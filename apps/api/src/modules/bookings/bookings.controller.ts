@@ -1,0 +1,65 @@
+import { Body, Controller, Get, Param, Patch, Post, Query, Req, Inject } from "@nestjs/common";
+import { Request } from "express";
+import { createBookingSchema, cancelBookingSchema, rescheduleBookingSchema, CreateBookingInput } from "@ngala/contracts";
+import { z } from "zod";
+import { Protected } from "../../common/roles.decorator";
+import { AuthUser } from "../../common/auth.guard";
+import { CurrentUser } from "../../common/current-user.decorator";
+import { ZodValidationPipe } from "../../common/zod-validation.pipe";
+import { idempotencyKey } from "../../common/idempotency";
+import { BookingsService } from "./bookings.service";
+
+const listQuery = z.object({ status: z.string().optional() });
+
+@Controller("bookings")
+export class BookingsController {
+  constructor(@Inject(BookingsService) private readonly bookings: BookingsService) {}
+
+  @Post()
+  @Protected()
+  create(
+    @CurrentUser() user: AuthUser,
+    @Req() request: Request,
+    @Body(new ZodValidationPipe(createBookingSchema)) body: CreateBookingInput,
+  ) {
+    return this.bookings.create(user, body, idempotencyKey(request));
+  }
+
+  @Get()
+  @Protected()
+  list(@CurrentUser() user: AuthUser, @Query(new ZodValidationPipe(listQuery)) query: z.infer<typeof listQuery>) {
+    return this.bookings.list(user, query.status);
+  }
+
+  @Get(":id")
+  @Protected()
+  get(@CurrentUser() user: AuthUser, @Param("id") id: string) {
+    return this.bookings.get(user, id);
+  }
+
+  @Patch(":id/cancel")
+  @Protected()
+  cancel(
+    @CurrentUser() user: AuthUser,
+    @Param("id") id: string,
+    @Body(new ZodValidationPipe(cancelBookingSchema)) body: z.infer<typeof cancelBookingSchema>,
+  ) {
+    return this.bookings.cancel(user, id, body.reason);
+  }
+
+  @Patch(":id/reschedule")
+  @Protected()
+  reschedule(
+    @CurrentUser() user: AuthUser,
+    @Param("id") id: string,
+    @Body(new ZodValidationPipe(rescheduleBookingSchema)) body: z.infer<typeof rescheduleBookingSchema>,
+  ) {
+    return this.bookings.reschedule(user, id, body.date, body.startTime);
+  }
+
+  @Post(":id/complete")
+  @Protected("provider", "admin")
+  complete(@Param("id") id: string) {
+    return this.bookings.complete(id);
+  }
+}

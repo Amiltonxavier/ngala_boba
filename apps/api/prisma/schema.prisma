@@ -1,0 +1,531 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String               @id @default(uuid()) @db.Uuid
+  email         String               @unique @db.VarChar(255)
+  fullName      String               @db.VarChar(120)
+  phone         String?              @db.VarChar(20)
+  role          String               @default("customer") @db.VarChar(40)
+  isVerified    Boolean              @default(false)
+  createdAt     DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime             @updatedAt @db.Timestamptz(3)
+  profile       UserProfile?
+  provider      Provider?
+  sessions      Session[]
+  organizations OrganizationMember[]
+  bookings      Booking[]
+  requests      ServiceRequest[]
+  payments      PaymentMethod[]
+  notifications Notification[]
+  reviews       Review[]
+  tickets       SupportTicket[]
+  auditLogs     AuditLog[]
+}
+
+model UserProfile {
+  userId      String   @id @db.Uuid
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  avatarUrl   String?  @db.VarChar(500)
+  city        String?  @db.VarChar(80)
+  neighborhood String? @db.VarChar(80)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+}
+
+model Session {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique @db.VarChar(64)
+  expiresAt DateTime @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([userId])
+}
+
+model VerificationCode {
+  id         String    @id @default(uuid()) @db.Uuid
+  email      String    @db.VarChar(255)
+  codeHash   String    @db.VarChar(64)
+  purpose    String    @default("login") @db.VarChar(40)
+  attempts   Int       @default(0)
+  expiresAt  DateTime  @db.Timestamptz(3)
+  consumedAt DateTime? @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([email, purpose])
+}
+
+model Role {
+  id          String         @id @default(uuid()) @db.Uuid
+  name        String         @unique @db.VarChar(40)
+  description String?        @db.VarChar(200)
+  permissions RolePermission[]
+}
+
+model Permission {
+  id    String          @id @default(uuid()) @db.Uuid
+  key   String          @unique @db.VarChar(80)
+  roles RolePermission[]
+}
+
+model RolePermission {
+  roleId       String     @db.Uuid
+  permissionId String     @db.Uuid
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
+
+model GeoLocation {
+  id        String        @id @default(uuid()) @db.Uuid
+  type      String        @db.VarChar(30)
+  name      String        @db.VarChar(120)
+  parentId  String?       @db.Uuid
+  parent    GeoLocation?  @relation("GeoHierarchy", fields: [parentId], references: [id])
+  children  GeoLocation[] @relation("GeoHierarchy")
+  latitude  Decimal?      @db.Decimal(9, 6)
+  longitude Decimal?      @db.Decimal(9, 6)
+
+  @@unique([type, name])
+}
+
+model Organization {
+  id          String               @id @default(uuid()) @db.Uuid
+  name        String               @db.VarChar(120)
+  slug        String               @unique @db.VarChar(120)
+  description String?              @db.Text
+  ownerId     String               @db.Uuid
+  city        String               @db.VarChar(80)
+  neighborhood String              @db.VarChar(80)
+  latitude    Decimal              @db.Decimal(9, 6)
+  longitude   Decimal              @db.Decimal(9, 6)
+  isVerified  Boolean              @default(false)
+  createdAt   DateTime             @default(now()) @db.Timestamptz(3)
+  branches    Branch[]
+  members     OrganizationMember[]
+  services    Service[]
+  bookings    Booking[]
+}
+
+model Branch {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String       @db.VarChar(120)
+  city           String       @db.VarChar(80)
+  neighborhood   String       @db.VarChar(80)
+  latitude       Decimal      @db.Decimal(9, 6)
+  longitude      Decimal      @db.Decimal(9, 6)
+}
+
+model OrganizationMember {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  userId         String       @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role           String       @default("member") @db.VarChar(40)
+  isActive       Boolean      @default(true)
+
+  @@unique([organizationId, userId])
+}
+
+model Provider {
+  id              String                @id @default(uuid()) @db.Uuid
+  userId          String                @unique @db.Uuid
+  user            User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  displayName     String                @db.VarChar(120)
+  slug            String                @unique @db.VarChar(120)
+  bio             String                @db.Text
+  city            String                @db.VarChar(80)
+  neighborhood    String                @db.VarChar(80)
+  latitude        Decimal               @db.Decimal(9, 6)
+  longitude       Decimal               @db.Decimal(9, 6)
+  serviceRadiusKm Int                   @default(25)
+  modalities      String[]
+  photoUrl        String?               @db.VarChar(500)
+  isVerified      Boolean               @default(false)
+  createdAt       DateTime              @default(now()) @db.Timestamptz(3)
+  categories      ProviderCategory[]
+  services        Service[]
+  portfolio       ProviderPortfolio[]
+  verifications   ProviderVerification[]
+  locations       ProviderLocation[]
+  schedules       Schedule[]
+  timeBlocks      TimeBlock[]
+  bookings        Booking[]
+  proposals       Proposal[]
+  matchCandidates MatchCandidate[]
+  reviews         Review[]
+}
+
+model ProviderCategory {
+  providerId String   @db.Uuid
+  categoryId String   @db.Uuid
+  provider   Provider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([providerId, categoryId])
+}
+
+model ProviderPortfolio {
+  id         String   @id @default(uuid()) @db.Uuid
+  providerId String   @db.Uuid
+  provider   Provider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  imageUrl   String   @db.VarChar(500)
+  caption    String   @db.VarChar(200)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+}
+
+model ProviderVerification {
+  id         String   @id @default(uuid()) @db.Uuid
+  providerId String   @db.Uuid
+  provider   Provider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  documentType String @db.VarChar(40)
+  documentUrl String  @db.VarChar(500)
+  status     String   @default("pending") @db.VarChar(40)
+  reviewedBy String?  @db.Uuid
+  reviewedAt DateTime? @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+}
+
+model ProviderLocation {
+  id        String   @id @default(uuid()) @db.Uuid
+  providerId String  @db.Uuid
+  provider  Provider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  label     String   @db.VarChar(120)
+  latitude  Decimal  @db.Decimal(9, 6)
+  longitude Decimal  @db.Decimal(9, 6)
+}
+
+model Category {
+  id          String             @id @default(uuid()) @db.Uuid
+  name        String             @db.VarChar(80)
+  slug        String             @unique @db.VarChar(80)
+  parentId    String?            @db.Uuid
+  parent      Category?          @relation("CategoryHierarchy", fields: [parentId], references: [id])
+  children    Category[]         @relation("CategoryHierarchy")
+  icon        String?            @db.VarChar(80)
+  isActive    Boolean            @default(true)
+  providers   ProviderCategory[]
+  services    Service[]
+  requests    ServiceRequest[]
+}
+
+model Service {
+  id             String          @id @default(uuid()) @db.Uuid
+  providerId     String?         @db.Uuid
+  organizationId String?         @db.Uuid
+  categoryId     String          @db.Uuid
+  category       Category        @relation(fields: [categoryId], references: [id])
+  provider       Provider?       @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  organization   Organization?   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String          @db.VarChar(120)
+  description    String          @db.Text
+  priceKz        Decimal         @db.Decimal(19, 4)
+  durationMinutes Int
+  modalities     String[]
+  travelFeeKz    Decimal         @default(0) @db.Decimal(19, 4)
+  isActive       Boolean         @default(true)
+  createdAt      DateTime        @default(now()) @db.Timestamptz(3)
+  addons         ServiceAddon[]
+  bookings       Booking[]
+
+  @@index([categoryId, isActive])
+}
+
+model ServiceAddon {
+  id              String  @id @default(uuid()) @db.Uuid
+  serviceId       String  @db.Uuid
+  service         Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  name            String  @db.VarChar(80)
+  priceKz         Decimal @db.Decimal(19, 4)
+  durationMinutes Int     @default(0)
+}
+
+model Schedule {
+  id         String   @id @default(uuid()) @db.Uuid
+  providerId String   @db.Uuid
+  provider   Provider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  dayOfWeek  Int
+  startTime  String   @db.VarChar(5)
+  endTime    String   @db.VarChar(5)
+  isActive   Boolean  @default(true)
+
+  @@unique([providerId, dayOfWeek, startTime])
+}
+
+model ScheduleException {
+  id         String   @id @default(uuid()) @db.Uuid
+  providerId String   @db.Uuid
+  date       DateTime @db.Date
+  isWorking  Boolean  @default(false)
+  startTime  String?  @db.VarChar(5)
+  endTime    String?  @db.VarChar(5)
+
+  @@unique([providerId, date])
+}
+
+model TimeBlock {
+  id         String   @id @default(uuid()) @db.Uuid
+  providerId String   @db.Uuid
+  provider   Provider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  startsAt   DateTime @db.Timestamptz(3)
+  endsAt     DateTime @db.Timestamptz(3)
+  reason     String?  @db.VarChar(200)
+
+  @@index([providerId, startsAt, endsAt])
+}
+
+model Booking {
+  id              String               @id @default(uuid()) @db.Uuid
+  reference       String               @unique @db.VarChar(20)
+  customerId      String               @db.Uuid
+  customer        User                 @relation(fields: [customerId], references: [id])
+  providerId      String?              @db.Uuid
+  provider        Provider?            @relation(fields: [providerId], references: [id])
+  organizationId  String?              @db.Uuid
+  organization    Organization?        @relation(fields: [organizationId], references: [id])
+  serviceId       String?              @db.Uuid
+  service         Service?             @relation(fields: [serviceId], references: [id])
+  status          String               @default("pending") @db.VarChar(40)
+  startsAt        DateTime             @db.Timestamptz(3)
+  endsAt          DateTime             @db.Timestamptz(3)
+  modality        String               @db.VarChar(20)
+  servicePriceKz  Decimal              @db.Decimal(19, 4)
+  addonTotalKz    Decimal              @default(0) @db.Decimal(19, 4)
+  travelKz        Decimal              @default(0) @db.Decimal(19, 4)
+  commissionRate  Decimal              @db.Decimal(9, 6)
+  commissionKz    Decimal              @db.Decimal(19, 4)
+  platformFeeKz   Decimal              @db.Decimal(19, 4)
+  totalKz         Decimal              @db.Decimal(19, 4)
+  providerPayoutKz Decimal             @db.Decimal(19, 4)
+  idempotencyKey  String?              @unique @db.VarChar(120)
+  holdExpiresAt   DateTime?            @db.Timestamptz(3)
+  cancelledAt     DateTime?            @db.Timestamptz(3)
+  completedAt     DateTime?            @db.Timestamptz(3)
+  createdAt       DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime             @updatedAt @db.Timestamptz(3)
+  items           BookingItem[]
+  history         BookingStatusHistory[]
+  payment         Payment?
+  commission      CommissionRecord?
+  review          Review?
+  proposal        Proposal?
+
+  @@index([providerId, startsAt, endsAt, status])
+  @@index([customerId, createdAt])
+}
+
+model BookingItem {
+  id              String  @id @default(uuid()) @db.Uuid
+  bookingId       String  @db.Uuid
+  booking         Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  name            String  @db.VarChar(120)
+  priceKz         Decimal @db.Decimal(19, 4)
+  durationMinutes Int     @default(0)
+  isAddon         Boolean @default(false)
+}
+
+model BookingStatusHistory {
+  id         String   @id @default(uuid()) @db.Uuid
+  bookingId  String   @db.Uuid
+  booking    Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  fromStatus String?  @db.VarChar(40)
+  toStatus   String   @db.VarChar(40)
+  note       String?  @db.VarChar(300)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+}
+
+model ServiceRequest {
+  id           String          @id @default(uuid()) @db.Uuid
+  customerId   String          @db.Uuid
+  customer     User            @relation(fields: [customerId], references: [id])
+  categoryId   String          @db.Uuid
+  category     Category        @relation(fields: [categoryId], references: [id])
+  title        String          @db.VarChar(120)
+  description  String          @db.Text
+  modality     String          @db.VarChar(20)
+  desiredDate  DateTime        @db.Date
+  city         String          @db.VarChar(80)
+  neighborhood String          @db.VarChar(80)
+  photoUrl     String?         @db.VarChar(500)
+  status       String          @default("open") @db.VarChar(40)
+  createdAt    DateTime        @default(now()) @db.Timestamptz(3)
+  proposals    Proposal[]
+  candidates   MatchCandidate[]
+}
+
+model MatchCandidate {
+  id        String        @id @default(uuid()) @db.Uuid
+  requestId String        @db.Uuid
+  providerId String       @db.Uuid
+  request   ServiceRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  provider  Provider      @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  score     Int           @default(0)
+  notifiedAt DateTime?    @db.Timestamptz(3)
+
+  @@unique([requestId, providerId])
+}
+
+model Proposal {
+  id         String        @id @default(uuid()) @db.Uuid
+  requestId  String        @db.Uuid
+  providerId String        @db.Uuid
+  bookingId  String?       @unique @db.Uuid
+  request    ServiceRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  provider   Provider      @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  booking    Booking?      @relation(fields: [bookingId], references: [id])
+  priceKz    Decimal       @db.Decimal(19, 4)
+  travelKz   Decimal       @default(0) @db.Decimal(19, 4)
+  message    String        @db.Text
+  validUntil DateTime      @db.Timestamptz(3)
+  startTime  String?       @db.VarChar(5)
+  status     String        @default("pending") @db.VarChar(40)
+  createdAt  DateTime      @default(now()) @db.Timestamptz(3)
+}
+
+model PaymentMethod {
+  id          String @id @default(uuid()) @db.Uuid
+  userId      String @db.Uuid
+  user        User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type        String @db.VarChar(40)
+  providerRef String? @db.VarChar(120)
+  isDefault   Boolean @default(false)
+}
+
+model Payment {
+  id        String   @id @default(uuid()) @db.Uuid
+  bookingId String   @unique @db.Uuid
+  booking   Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  method    String   @db.VarChar(40)
+  amountKz  Decimal  @db.Decimal(19, 4)
+  status    String   @default("pending") @db.VarChar(40)
+  reference String   @unique @db.VarChar(40)
+  paidAt    DateTime? @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+}
+
+model CommissionRule {
+  id            String   @id @default(uuid()) @db.Uuid
+  name          String   @db.VarChar(80)
+  rate          Decimal  @db.Decimal(9, 6)
+  platformFeeKz Decimal  @db.Decimal(19, 4)
+  effectiveFrom DateTime @db.Timestamptz(3)
+  isActive      Boolean  @default(true)
+  records       CommissionRecord[]
+}
+
+model CommissionRecord {
+  id             String         @id @default(uuid()) @db.Uuid
+  bookingId      String         @unique @db.Uuid
+  booking        Booking        @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  ruleId         String         @db.Uuid
+  rule           CommissionRule @relation(fields: [ruleId], references: [id])
+  rate           Decimal        @db.Decimal(9, 6)
+  amountKz       Decimal        @db.Decimal(19, 4)
+  providerPayoutKz Decimal      @db.Decimal(19, 4)
+  status         String         @default("accrued") @db.VarChar(40)
+  createdAt      DateTime       @default(now()) @db.Timestamptz(3)
+}
+
+model Review {
+  id        String   @id @default(uuid()) @db.Uuid
+  bookingId String   @unique @db.Uuid
+  booking   Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  customerId String  @db.Uuid
+  customer  User     @relation(fields: [customerId], references: [id])
+  providerId String  @db.Uuid
+  provider  Provider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  rating    Int
+  comment   String   @db.Text
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([providerId, createdAt])
+}
+
+model Notification {
+  id          String                 @id @default(uuid()) @db.Uuid
+  userId      String                 @db.Uuid
+  user        User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type        String                 @db.VarChar(60)
+  title       String                 @db.VarChar(160)
+  body        String                 @db.Text
+  data        Json?
+  isRead      Boolean                @default(false)
+  createdAt   DateTime               @default(now()) @db.Timestamptz(3)
+  deliveries  NotificationDelivery[]
+}
+
+model NotificationDelivery {
+  id             String       @id @default(uuid()) @db.Uuid
+  notificationId String       @db.Uuid
+  notification   Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  channel        String       @db.VarChar(20)
+  status         String       @default("pending") @db.VarChar(40)
+  sentAt         DateTime?    @db.Timestamptz(3)
+}
+
+model SupportTicket {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String?  @db.Uuid
+  user      User?    @relation(fields: [userId], references: [id])
+  subject   String   @db.VarChar(160)
+  description String @db.Text
+  status    String   @default("open") @db.VarChar(40)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+}
+
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  actorId    String?  @db.Uuid
+  actor      User?    @relation(fields: [actorId], references: [id])
+  action     String   @db.VarChar(120)
+  entityType String   @db.VarChar(80)
+  entityId   String   @db.VarChar(80)
+  metadata   Json?
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+}
+
+model OutboxEvent {
+  id          String    @id @default(uuid()) @db.Uuid
+  aggregateType String  @db.VarChar(80)
+  aggregateId String    @db.VarChar(80)
+  eventType   String    @db.VarChar(120)
+  payload     Json
+  processedAt DateTime? @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+}
+
+model ProcessedEvent {
+  id         String   @id @default(uuid()) @db.Uuid
+  eventId    String   @unique @db.VarChar(120)
+  processedAt DateTime @default(now()) @db.Timestamptz(3)
+}
+
+model IdempotencyRecord {
+  id        String   @id @default(uuid()) @db.Uuid
+  key       String   @unique @db.VarChar(120)
+  userId    String?  @db.Uuid
+  operation String   @db.VarChar(120)
+  response  Json
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+}
+
+model File {
+  id         String   @id @default(uuid()) @db.Uuid
+  key        String   @unique @db.VarChar(240)
+  url        String   @db.VarChar(500)
+  mimeType   String   @db.VarChar(120)
+  sizeBytes  Int
+  uploadedBy String?  @db.Uuid
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+}

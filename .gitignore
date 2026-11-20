@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.next/
+coverage/
+.expo/
+.env
+.env.local
+*.log
+generated/prisma/
+infra/docker/pgdata/
+.DS_Store

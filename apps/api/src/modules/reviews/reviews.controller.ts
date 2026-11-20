@@ -1,0 +1,26 @@
+import { Body, Controller, Get, Param, Post, Inject } from "@nestjs/common";
+import { createReviewSchema, CreateReviewInput } from "@ngala/contracts";
+import { Protected } from "../../common/roles.decorator";
+import { AuthUser } from "../../common/auth.guard";
+import { CurrentUser } from "../../common/current-user.decorator";
+import { ZodValidationPipe } from "../../common/zod-validation.pipe";
+import { ReviewsService } from "./reviews.service";
+
+@Controller()
+export class ReviewsController {
+  constructor(@Inject(ReviewsService) private readonly reviews: ReviewsService) {}
+
+  @Post("reviews")
+  @Protected()
+  create(
+    @CurrentUser() user: AuthUser,
+    @Body(new ZodValidationPipe(createReviewSchema)) body: CreateReviewInput,
+  ) {
+    return this.reviews.create(user, body);
+  }
+
+  @Get("providers/:id/reviews")
+  list(@Param("id") providerId: string) {
+    return this.reviews.listForProvider(providerId);
+  }
+}

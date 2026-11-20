@@ -1,0 +1,48 @@
+import "reflect-metadata";
+import { Logger } from "@nestjs/common";
+import { NestFactory } from "@nestjs/core";
+import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
+import pino from "pino";
+import { AppModule } from "./app.module";
+import { env } from "./config/env";
+import { AllExceptionsFilter } from "./common/all-exceptions.filter";
+import { ResponseInterceptor } from "./common/response.interceptor";
+import { PrismaService } from "./prisma/prisma.service";
+
+const pinoLogger = pino({
+  level: process.env.LOG_LEVEL ?? "info",
+  formatters: { level: (label) => ({ level: label }) },
+});
+
+async function bootstrap(): Promise<void> {
+  const app = await NestFactory.create(AppModule, {
+    logger: {
+      log: (message, context) => pinoLogger.info({ context }, message),
+      error: (message, stack, context) => pinoLogger.error({ context, stack }, message),
+      warn: (message, context) => pinoLogger.warn({ context }, message),
+      debug: (message, context) => pinoLogger.debug({ context }, message),
+      verbose: (message, context) => pinoLogger.trace({ context }, message),
+    },
+  });
+
+  app.setGlobalPrefix("api/v1");
+  app.enableCors({ origin: true, credentials: true });
+  app.useGlobalFilters(new AllExceptionsFilter());
+  app.useGlobalInterceptors(new ResponseInterceptor());
+  app.enableShutdownHooks();
+
+  const swagger = new DocumentBuilder()
+    .setTitle("Ngala boba API")
+    .setDescription("API do marketplace de serviços pessoais em Luanda")
+    .setVersion("1.0")
+    .addBearerAuth()
+    .addServer("http://localhost:3000")
+    .build();
+  SwaggerModule.setup("docs", app, SwaggerModule.createDocument(app, swagger));
+
+  await app.get(PrismaService).$connect();
+  await app.listen(env.PORT, "0.0.0.0");
+  new Logger("Bootstrap").log(`API disponível em http://localhost:${env.PORT}/api/v1`);
+}
+
+void bootstrap();

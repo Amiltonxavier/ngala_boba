@@ -1,0 +1,39 @@
+import { z } from "zod";
+import { idSchema, modalitySchema, moneySchema } from "./common";
+
+export const categorySchema = z.object({
+  id: idSchema,
+  name: z.string(),
+  slug: z.string(),
+  parentId: idSchema.nullable(),
+  icon: z.string().nullable(),
+});
+export type Category = z.infer<typeof categorySchema>;
+
+export const createCategorySchema = z.object({
+  name: z.string().min(2).max(80),
+  slug: z.string().min(2).max(80).regex(/^[a-z0-9-]+$/),
+  parentId: idSchema.optional(),
+  icon: z.string().optional(),
+});
+
+export const addonSchema = z.object({
+  name: z.string().min(2).max(80),
+  priceKz: moneySchema,
+  durationMinutes: z.number().int().nonnegative().default(0),
+});
+
+export const createServiceSchema = z.object({
+  categoryId: idSchema,
+  name: z.string().min(3).max(120),
+  description: z.string().min(10).max(2000),
+  priceKz: moneySchema.min(100),
+  durationMinutes: z.number().int().min(15).max(480),
+  modalities: z.array(modalitySchema).min(1),
+  travelFeeKz: moneySchema.default(0),
+  addons: z.array(addonSchema).default([]),
+  isActive: z.boolean().default(true),
+});
+export type CreateServiceInput = z.infer<typeof createServiceSchema>;
+
+export const updateServiceSchema = createServiceSchema.partial();

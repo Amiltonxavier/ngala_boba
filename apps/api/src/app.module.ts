@@ -1,0 +1,31 @@
+import { Module } from "@nestjs/common";
+import { PrismaModule } from "./prisma/prisma.module";
+import { IdentityModule } from "./modules/identity/identity.module";
+import { CatalogModule } from "./modules/catalog/catalog.module";
+import { ProvidersModule } from "./modules/providers/providers.module";
+import { GeographyModule } from "./modules/geography/geography.module";
+import { AvailabilityModule } from "./modules/availability/availability.module";
+import { BookingsModule } from "./modules/bookings/bookings.module";
+import { RequestsModule } from "./modules/requests/requests.module";
+import { PaymentsModule } from "./modules/payments/payments.module";
+import { ReviewsModule } from "./modules/reviews/reviews.module";
+import { NotificationsModule } from "./modules/notifications/notifications.module";
+import { AdminModule } from "./modules/admin/admin.module";
+
+@Module({
+  imports: [
+    PrismaModule,
+    IdentityModule,
+    CatalogModule,
+    ProvidersModule,
+    GeographyModule,
+    AvailabilityModule,
+    BookingsModule,
+    RequestsModule,
+    PaymentsModule,
+    ReviewsModule,
+    NotificationsModule,
+    AdminModule,
+  ],
+})
+export class AppModule {}

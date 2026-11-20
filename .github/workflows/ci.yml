@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgis/postgis:19-3.7
+        env:
+          POSTGRES_USER: kubika
+          POSTGRES_PASSWORD: kubika
+          POSTGRES_DB: kubika
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U kubika -d kubika"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://kubika:kubika@localhost:5432/kubika?schema=public
+      REDIS_URL: redis://localhost:6379
+      JWT_SECRET: ci-only-secret-with-at-least-16-chars
+      DEV_OTP: "true"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+
+      - name: Enable Corepack
+        run: |
+          if ! corepack enable; then
+            npm install -g corepack@latest
+            corepack enable
+          fi
+          corepack prepare pnpm@9.12.3 --activate
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Test
+        run: pnpm test
+
+      - name: Build
+        run: pnpm build
