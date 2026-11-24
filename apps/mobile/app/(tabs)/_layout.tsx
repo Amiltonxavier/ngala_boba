@@ -1,6 +1,7 @@
 import { Redirect, Tabs } from "expo-router";
 import { Text } from "react-native";
 import { useAuth } from "../../src/lib/auth-store";
+import { colors } from "../../src/design/tokens";
 
 const tabs = [
   { name: "index", title: "Explorar", icon: "⌕" },
@@ -18,9 +19,9 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: "#B8472B",
-        tabBarInactiveTintColor: "#8C8279",
-        tabBarStyle: { height: 62, paddingBottom: 6, borderTopColor: "#E7DED6" },
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.muted,
+        tabBarStyle: { height: 62, paddingBottom: 6, borderTopColor: colors.line },
         tabBarLabelStyle: { fontSize: 11, fontWeight: "600" },
       }}
     >

@@ -15,7 +15,7 @@
         "expo-splash-screen",
         {
           "resizeMode": "contain",
-          "backgroundColor": "#B8472B"
+          "backgroundColor": "#255C4D"
         }
       ]
     ],

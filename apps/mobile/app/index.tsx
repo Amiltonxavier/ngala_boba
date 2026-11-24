@@ -33,6 +33,12 @@ export default function WelcomeScreen() {
       <View className="gap-3 px-6 pb-6">
         <Button label="Começar" onPress={() => router.push("/auth/register")} />
         <Button label="Já tenho conta" variant="outline" onPress={() => router.push("/auth/otp")} />
+        <Button
+          label="Ver telas do guia visual"
+          variant="ghost"
+          className="mt-1"
+          onPress={() => router.push("/design/c01")}
+        />
         <Text className="mt-3 text-center text-[12px] text-muted">
           Estou aqui. É o que significa Ngala boba.
         </Text>

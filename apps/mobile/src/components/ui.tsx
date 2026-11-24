@@ -11,6 +11,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { formatKz } from "@ngala/shared";
+import { colors } from "../design/tokens";
 
 export function Screen({
   children,
@@ -72,7 +73,7 @@ export function Button({
       className={`min-h-[54px] items-center justify-center rounded-2xl px-5 ${base} ${disabled ? "opacity-50" : ""} ${className}`}
     >
       {loading ? (
-        <ActivityIndicator color={variant === "primary" ? "#fff" : "#B8472B"} />
+        <ActivityIndicator color={variant === "primary" ? colors.surface : colors.primary} />
       ) : (
         <Text
           className={`text-[16px] font-semibold ${variant === "primary" ? "text-white" : "text-primary"}`}
@@ -138,9 +139,9 @@ export function Money({ amountKz, className = "" }: { amountKz: number; classNam
 export function Badge({ label, tone = "neutral" }: { label: string; tone?: "neutral" | "success" | "warning" | "danger" }) {
   const colors = {
     neutral: "bg-canvas text-muted",
-    success: "bg-[#E7F4ED] text-success",
-    warning: "bg-[#FDF3E0] text-[#8A6218]",
-    danger: "bg-[#FBE9E7] text-danger",
+    success: "bg-soft text-success",
+    warning: "bg-warm text-ink",
+    danger: "bg-warm text-danger",
   };
   return (
     <View className={`self-start rounded-full px-3 py-1 ${colors[tone]}`}>
@@ -184,7 +185,7 @@ export function ErrorState({ message, retry }: { message: string; retry?: () => 
 export function Loading() {
   return (
     <View className="flex-1 items-center justify-center py-20">
-      <ActivityIndicator color="#B8472B" />
+      <ActivityIndicator color={colors.primary} />
     </View>
   );
 }
