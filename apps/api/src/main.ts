@@ -36,7 +36,7 @@ async function bootstrap(): Promise<void> {
     .setDescription("API do marketplace de serviços pessoais em Luanda")
     .setVersion("1.0")
     .addBearerAuth()
-    .addServer("http://localhost:3000")
+    .addServer(`http://localhost:${env.PORT}`)
     .build();
   SwaggerModule.setup("docs", app, SwaggerModule.createDocument(app, swagger));
 

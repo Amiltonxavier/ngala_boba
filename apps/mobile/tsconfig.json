@@ -15,8 +15,10 @@
     "allowSyntheticDefaultImports": true
   },
   "include": [
+    "*.d.ts",
     "app/**/*.tsx",
     "src/**/*.ts",
-    "src/**/*.tsx"
+    "src/**/*.tsx",
+    "nativewind-env.d.ts"
   ]
 }
