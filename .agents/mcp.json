@@ -1,9 +1,0 @@
-{
-  "mcpServers": {
-    "paper": {
-      "type": "stdio",
-      "command": "/home/amiltonxavier/.paper/bin/paper",
-      "args": ["mcp"]
-    }
-  }
-}
