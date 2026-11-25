@@ -11,7 +11,7 @@ const listServicesQuery = z.object({
   q: z.string().optional(),
   categoryId: z.uuid().optional(),
   providerId: z.uuid().optional(),
-  modality: z.enum(["salon", "home", "agreed"]).optional(),
+  modality: z.literal("salon").optional(),
 });
 
 @Controller()
@@ -40,7 +40,7 @@ export class CatalogController {
   }
 
   @Post("services")
-  @Protected("provider", "organization_admin")
+  @Protected("provider")
   createService(
     @CurrentUser() user: AuthUser,
     @Body(new ZodValidationPipe(createServiceSchema)) body: z.infer<typeof createServiceSchema>,
@@ -49,7 +49,7 @@ export class CatalogController {
   }
 
   @Patch("services/:id")
-  @Protected("provider", "organization_admin")
+  @Protected("provider")
   updateService(
     @CurrentUser() user: AuthUser,
     @Param("id") id: string,

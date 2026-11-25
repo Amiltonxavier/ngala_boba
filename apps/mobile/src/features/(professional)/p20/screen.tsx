@@ -50,11 +50,6 @@ export default function ProfessionalPerfilProfissional() {
           onPress={() => router.push(routeFor("P19"))}
         />
         <RowLink
-          title="Dados de recebimento"
-          subtitle="Conta bancária e levantamentos"
-          onPress={() => router.push(routeFor("P18"))}
-        />
-        <RowLink
           title="Verificação e documentos"
           subtitle="Documentos protegidos"
           onPress={() => router.push(routeFor("P03"))}

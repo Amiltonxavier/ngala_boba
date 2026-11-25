@@ -43,7 +43,7 @@ export default function ClientReverEPublicar() {
           <Text className="text-[17px] font-bold text-ink">{draft.title || "Sem título"}</Text>
           <Text className="mt-2 text-[13px] text-muted">{draft.categoryName} · {draft.city}, {draft.neighborhood} · {draft.desiredDate}</Text>
           <Text className="mt-3 text-[15px] leading-[21px] text-ink">{draft.description}</Text>
-          <Text className="mt-2 text-[13px] font-medium text-primary">{draft.modality === "home" ? "Ao domicílio" : draft.modality === "salon" ? "No estabelecimento" : "A combinar"}</Text>
+          <Text className="mt-2 text-[13px] font-medium text-primary">No estabelecimento</Text>
         </Card>
       </View>
       <Banner className="mt-3">Os profissionais vêem a zona e os detalhes do serviço, mas não a tua morada exacta.</Banner>

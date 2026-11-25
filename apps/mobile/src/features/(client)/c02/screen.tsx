@@ -30,12 +30,7 @@ export default function ClientComoQueresUsar() {
           <RowLink
             title="Sou profissional"
             subtitle="Gerir serviços e clientes"
-            onPress={() => router.push(routeFor("C04"))}
-          />
-          <RowLink
-            title="Tenho um estabelecimento"
-            subtitle="Gerir equipa, agenda e reservas"
-            onPress={() => router.push(routeFor("C04"))}
+            onPress={() => router.push(routeFor("P01"))}
           />
         </View>
 

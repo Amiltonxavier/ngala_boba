@@ -16,7 +16,7 @@ export class BookingsController {
   constructor(@Inject(BookingsService) private readonly bookings: BookingsService) {}
 
   @Post()
-  @Protected()
+  @Protected("customer")
   create(
     @CurrentUser() user: AuthUser,
     @Req() request: Request,
@@ -26,19 +26,19 @@ export class BookingsController {
   }
 
   @Get()
-  @Protected()
+  @Protected("customer", "provider", "admin")
   list(@CurrentUser() user: AuthUser, @Query(new ZodValidationPipe(listQuery)) query: z.infer<typeof listQuery>) {
     return this.bookings.list(user, query.status);
   }
 
   @Get(":id")
-  @Protected()
+  @Protected("customer", "provider", "admin")
   get(@CurrentUser() user: AuthUser, @Param("id") id: string) {
     return this.bookings.get(user, id);
   }
 
   @Patch(":id/cancel")
-  @Protected()
+  @Protected("customer", "provider", "admin")
   cancel(
     @CurrentUser() user: AuthUser,
     @Param("id") id: string,
@@ -48,7 +48,7 @@ export class BookingsController {
   }
 
   @Patch(":id/reschedule")
-  @Protected()
+  @Protected("customer", "provider", "admin")
   reschedule(
     @CurrentUser() user: AuthUser,
     @Param("id") id: string,
@@ -59,7 +59,7 @@ export class BookingsController {
 
   @Post(":id/complete")
   @Protected("provider", "admin")
-  complete(@Param("id") id: string) {
-    return this.bookings.complete(id);
+  complete(@CurrentUser() user: AuthUser, @Param("id") id: string) {
+    return this.bookings.complete(user, id);
   }
 }

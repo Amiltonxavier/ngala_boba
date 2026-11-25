@@ -39,11 +39,6 @@ export default function AdminVerificacoes() {
             subtitle="Pessoas e perfis da comunidade"
             onPress={() => router.push(routeFor("A02"))}
           />
-          <RowLink
-            title="Relatórios"
-            subtitle="Decisões e tempos de análise"
-            onPress={() => router.push(routeFor("A11"))}
-          />
         </View>
 
         <Banner className="mt-1">

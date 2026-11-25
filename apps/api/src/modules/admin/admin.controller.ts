@@ -8,7 +8,6 @@ import {
   AdminService,
   reviewVerificationSchema,
   updateRoleSchema,
-  updateTicketSchema,
 } from "./admin.service";
 
 @Controller("admin")
@@ -54,26 +53,9 @@ export class AdminController {
     return this.admin.bookings();
   }
 
-  @Get("commissions")
-  commissions() {
-    return this.admin.commissions();
-  }
-
   @Get("audit")
   audit() {
     return this.admin.audit();
   }
 
-  @Get("support")
-  support() {
-    return this.admin.supportTickets();
-  }
-
-  @Patch("support/:id")
-  updateTicket(
-    @Param("id") id: string,
-    @Body(new ZodValidationPipe(updateTicketSchema)) body: z.infer<typeof updateTicketSchema>,
-  ) {
-    return this.admin.updateTicket(id, body.status);
-  }
 }

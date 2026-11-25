@@ -4,24 +4,22 @@ import { PrismaService } from "../../prisma/prisma.service";
 import { Errors } from "../../common/errors";
 import { AuthUser } from "../../common/auth.guard";
 
-export const updateRoleSchema = z.object({ role: z.enum(["customer", "provider", "organization_admin", "admin"]) });
+export const updateRoleSchema = z.object({ role: z.enum(["customer", "provider", "admin"]) }).strict();
 export const reviewVerificationSchema = z.object({
   status: z.enum(["approved", "rejected"]),
   note: z.string().max(500).optional(),
 });
-export const updateTicketSchema = z.object({ status: z.enum(["open", "in_progress", "resolved", "closed"]) });
 
 @Injectable()
 export class AdminService {
   constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
 
   async overview() {
-    const [users, providers, bookings, requests, revenue, reviews] = await Promise.all([
+    const [users, providers, bookings, requests, reviews] = await Promise.all([
       this.prisma.user.count(),
       this.prisma.provider.count(),
       this.prisma.booking.count(),
       this.prisma.serviceRequest.count(),
-      this.prisma.commissionRecord.aggregate({ _sum: { amountKz: true } }),
       this.prisma.review.aggregate({ _avg: { rating: true } }),
     ]);
     return {
@@ -29,7 +27,6 @@ export class AdminService {
       providers,
       bookings,
       requests,
-      commissionKz: Number(revenue._sum.amountKz ?? 0),
       averageRating: Number((reviews._avg.rating ?? 0).toFixed(1)),
       verifiedProviders: await this.prisma.provider.count({ where: { isVerified: true } }),
     };
@@ -121,29 +118,4 @@ export class AdminService {
     });
   }
 
-  supportTickets() {
-    return this.prisma.supportTicket.findMany({
-      include: { user: { select: { fullName: true, email: true } } },
-      orderBy: { createdAt: "desc" },
-      take: 200,
-    });
-  }
-
-  updateTicket(id: string, status: string) {
-    return this.prisma.supportTicket.update({ where: { id }, data: { status } });
-  }
-
-  async commissions() {
-    const records = await this.prisma.commissionRecord.findMany({
-      include: { booking: { select: { reference: true, startsAt: true } } },
-      orderBy: { createdAt: "desc" },
-      take: 200,
-    });
-    return records.map((record) => ({
-      ...record,
-      rate: Number(record.rate),
-      amountKz: Number(record.amountKz),
-      providerPayoutKz: Number(record.providerPayoutKz),
-    }));
-  }
 }

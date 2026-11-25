@@ -1,66 +1,37 @@
-import { Text, View } from "react-native";
-import { router } from "expo-router";
-import {
-  AppBar,
-  Banner,
-  Body,
-  DesignScreen,
-  Page,
-  PrimaryButton,
-  RowLink,
-  SecondaryButton,
-  Title,
-} from "../../../shared/components/design";
+import { ActivityIndicator, Text, View } from "react-native";
+import { router, useLocalSearchParams } from "expo-router";
+import { AppBar, Banner, Card, DesignScreen, Page, PrimaryButton, SecondaryButton, Title } from "../../../shared/components/design";
+import { bookingsApi } from "../../../services";
+import { useApiQuery } from "../../../shared/hooks/useApiQuery";
+import { ErrorMessage } from "../../../shared/ui";
 import { routeFor } from "../../../shared/constants/design/routes";
 
 export default function ClientDetalhesDaReserva() {
-  return (
-    <DesignScreen>
-      <AppBar title="Detalhes da reserva" back onBack={() => router.push(routeFor("C25"))} />
-      <Page>
-        <Banner>✓ Confirmada · NB-2048</Banner>
-        <Title className="mt-4">Tranças box braids</Title>
-        <Body className="mt-4 text-muted">Ana Manuel · Estúdio Raiz</Body>
-
-        <View className="mt-4">
-          <RowLink
-            title="Sábado, 21 de novembro"
-            subtitle="10:00–12:30 · Hora de Angola"
-            onPress={() => router.push(routeFor("C15"))}
-          />
-          <RowLink
-            title="Local do atendimento"
-            subtitle="Estúdio Raiz · Talatona, Luanda"
-            onPress={() => router.push(routeFor("C12"))}
-          />
-          <RowLink
-            title="Pagamento confirmado"
-            subtitle="19.000 Kz · Ver comprovativo"
-            onPress={() => router.push(routeFor("C39"))}
-          />
-        </View>
-
-        <PrimaryButton
-          label="Conversar com Ana"
-          className="mt-1"
-          onPress={() => router.push(routeFor("C24"))}
-        />
-        <SecondaryButton
-          label="Reagendar"
-          className="mt-4"
-          onPress={() => router.push(routeFor("C51"))}
-        />
-        <SecondaryButton
-          label="Cancelar reserva"
-          className="mt-4"
-          onPress={() => router.push(routeFor("C37"))}
-        />
-
-        <Text className="mt-4 text-[12px] leading-[18px] text-muted">
-          Cancelamento gratuito até 20 nov às 10:00. Depois desse prazo, consulta as condições antes
-          de confirmar.
-        </Text>
-      </Page>
-    </DesignScreen>
-  );
+  const { bookingId } = useLocalSearchParams<{ bookingId?: string }>();
+  const booking = useApiQuery(["booking", bookingId], () => bookingsApi.get(bookingId!), { enabled: Boolean(bookingId) });
+  const data = booking.data as { reference: string; status: string; serviceName: string; description?: string; providerName: string; date: string; startTime: string; endTime: string; modality: string; quote: { totalKz: number }; freeCancellationAt: string } | undefined;
+  return <DesignScreen>
+    <AppBar title="Detalhes da reserva" back onBack={() => router.push(routeFor("C25"))} />
+    <Page>
+      {booking.isLoading ? <ActivityIndicator className="mt-5" /> : null}
+      <ErrorMessage message={booking.error instanceof Error ? booking.error.message : (!bookingId ? "A reserva não foi identificada." : null)} />
+      {data ? <>
+        <Banner>{data.status === "confirmed" ? "Reserva confirmada" : `Estado: ${data.status}`}</Banner>
+        <Title className="mt-4">{data.serviceName}</Title>
+        <Text className="mt-3 text-[15px] text-muted">{data.providerName} · {data.modality === "salon" ? "No estabelecimento" : data.modality}</Text>
+        {data.description ? <Text className="mt-3 text-[14px] leading-[21px] text-muted">{data.description}</Text> : null}
+        <View className="mt-5"><Card>
+          <View className="flex-row justify-between py-1"><Text className="text-[14px] text-muted">Data e hora</Text><Text className="text-[15px] font-bold text-ink">{data.date} · {data.startTime}–{data.endTime}</Text></View>
+          <View className="flex-row justify-between py-1"><Text className="text-[14px] text-muted">Valor do serviço</Text><Text className="text-[15px] font-bold text-ink">{data.quote.totalKz.toLocaleString("pt-AO")} Kz</Text></View>
+          <View className="flex-row justify-between py-1"><Text className="text-[14px] text-muted">Referência</Text><Text className="text-[15px] font-bold text-ink">{data.reference}</Text></View>
+        </Card></View>
+        <Banner className="mt-4">O acerto do serviço é feito directamente entre cliente e profissional, fora da aplicação.</Banner>
+        {!["cancelled", "completed", "expired"].includes(data.status) ? <>
+          <SecondaryButton label="Reagendar" className="mt-4" onPress={() => router.push({ pathname: String(routeFor("C51")), params: { bookingId } })} />
+          <SecondaryButton label="Cancelar reserva" className="mt-3" onPress={() => router.push({ pathname: String(routeFor("C37")), params: { bookingId } })} />
+        </> : null}
+      </> : null}
+      <PrimaryButton label="Voltar às reservas" className="mt-5" onPress={() => router.replace(routeFor("C25"))} />
+    </Page>
+  </DesignScreen>;
 }

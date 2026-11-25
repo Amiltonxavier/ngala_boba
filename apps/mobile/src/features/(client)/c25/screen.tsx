@@ -7,8 +7,6 @@ import {
   Card,
   DesignScreen,
   Page,
-  PrimaryButton,
-  RowLink,
   Segmented,
   TabBar,
   Title,
@@ -38,26 +36,13 @@ export default function ClientAsMinhasReservas() {
         {!token ? <Banner className="mt-4">Inicia sessão para consultar as tuas reservas.</Banner> : null}
         {token && !bookings.isLoading && upcoming.length === 0 ? <Banner className="mt-4">Ainda não tens reservas próximas.</Banner> : null}
         {upcoming.map((booking) => <View className="mt-4" key={booking.id}>
-          <Card onPress={() => router.push(routeFor("C26"))}>
+          <Card onPress={() => router.push({ pathname: String(routeFor("C26")), params: { bookingId: booking.id } })}>
             <Text className="text-[17px] font-bold text-ink">{booking.serviceName}</Text>
             <Text className="mt-2 text-[13px] text-muted">{booking.providerName} · {booking.startTime} · {booking.date}</Text>
-            <Text className="mt-2 text-[18px] font-bold text-primary">{booking.paymentStatus === "paid" ? "Pago" : "Pagamento pendente"} · {booking.quote.totalKz.toLocaleString("pt-AO")} Kz</Text>
+            <Text className="mt-2 text-[18px] font-bold text-primary">{booking.quote.totalKz.toLocaleString("pt-AO")} Kz · {booking.status}</Text>
           </Card>
         </View>)}
 
-        <PrimaryButton
-          label="Ver detalhes da reserva"
-          className="mt-1"
-          onPress={() => router.push(routeFor("C26"))}
-        />
-
-        <View className="mt-4">
-          <RowLink
-            title="Histórico de serviços"
-            subtitle="Consultar concluídos e cancelados"
-            onPress={() => router.push(routeFor("C32"))}
-          />
-        </View>
       </Page>
     </DesignScreen>
   );

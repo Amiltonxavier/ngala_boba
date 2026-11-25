@@ -35,7 +35,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 26
+          node-version-file: .nvmrc
 
       - name: Enable Corepack
         run: |
@@ -47,6 +47,24 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Validate Prisma schema
+        run: pnpm --filter api exec prisma validate
+
+      - name: Generate Prisma Client
+        run: pnpm db:generate
+
+      - name: Apply PostgreSQL + PostGIS migrations
+        run: pnpm --filter api exec prisma migrate deploy
+
+      - name: Verify applied migrations
+        run: pnpm --filter api exec prisma migrate status
+
+      - name: Verify PostGIS extension
+        run: echo "SELECT postgis_full_version();" | pnpm --filter api exec prisma db execute --stdin
+
+      - name: Verify repeatable seed
+        run: pnpm db:seed && pnpm db:seed
 
       - name: Lint
         run: pnpm lint

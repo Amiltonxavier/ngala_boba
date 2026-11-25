@@ -1,5 +1,5 @@
 import { request } from "../core/network/httpClient";
-import type { Booking, Category, CreateBookingInput, CreatePaymentInput, CreateProposalInput, CreateReviewInput, CreateServiceRequestInput } from "@ngala/contracts";
+import type { Booking, Category, CreateBookingInput, CreateProposalInput, CreateReviewInput, CreateServiceRequestInput } from "@ngala/contracts";
 
 const query = (params?: Record<string, string | number | boolean | undefined>) => {
   const values = new URLSearchParams();
@@ -23,10 +23,10 @@ export const availabilityApi = {
   schedules: (providerId: string) => request(`/availability/schedules${query({ providerId })}`),
 };
 export const bookingsApi = {
-  create: (input: CreateBookingInput) => request("/bookings", { method: "POST", body: input, headers: { "Idempotency-Key": `${Date.now()}-${Math.random().toString(36).slice(2)}` } }),
+  create: (input: CreateBookingInput, key = `${Date.now()}-${Math.random().toString(36).slice(2)}`) => request("/bookings", { method: "POST", body: input, headers: { "Idempotency-Key": key } }),
   list: (status?: string) => request<Booking[]>(`/bookings${query({ status })}`),
   get: (id: string) => request(`/bookings/${encodeURIComponent(id)}`),
-  cancel: (id: string, reason: string) => request(`/bookings/${encodeURIComponent(id)}/cancel`, { method: "PATCH", body: { reason } }),
+  cancel: (id: string, reason?: string) => request(`/bookings/${encodeURIComponent(id)}/cancel`, { method: "PATCH", body: reason ? { reason } : {} }),
   reschedule: (id: string, date: string, startTime: string) => request(`/bookings/${encodeURIComponent(id)}/reschedule`, { method: "PATCH", body: { date, startTime } }),
 };
 export const requestsApi = {
@@ -38,13 +38,9 @@ export const requestsApi = {
   acceptProposal: (id: string) => request(`/proposals/${encodeURIComponent(id)}/accept`, { method: "POST" }),
   rejectProposal: (id: string) => request(`/proposals/${encodeURIComponent(id)}/reject`, { method: "POST" }),
 };
-export const paymentsApi = {
-  create: (input: CreatePaymentInput) => request("/payments", { method: "POST", body: input, headers: { "Idempotency-Key": `${Date.now()}-${Math.random().toString(36).slice(2)}` } }),
-  finance: () => request("/payments/finance"),
-};
 export const reviewsApi = { create: (input: CreateReviewInput) => request("/reviews", { method: "POST", body: input }), listForProvider: (id: string) => request(`/providers/${encodeURIComponent(id)}/reviews`) };
 export const notificationsApi = { list: () => request("/notifications"), unreadCount: () => request("/notifications/unread-count"), markRead: (id: string) => request(`/notifications/${encodeURIComponent(id)}/read`, { method: "PATCH" }) };
 export const adminApi = {
-  overview: () => request<{ users: number; providers: number; bookings: number; requests: number; commissionKz: number; averageRating: number; verifiedProviders: number }>("/admin/overview"), users: () => request("/admin/users"), pendingVerifications: () => request("/admin/verifications/pending"),
-  bookings: () => request("/admin/bookings"), commissions: () => request("/admin/commissions"), audit: () => request("/admin/audit"), support: () => request("/admin/support"),
+  overview: () => request<{ users: number; providers: number; bookings: number; requests: number; averageRating: number; verifiedProviders: number }>("/admin/overview"), users: () => request("/admin/users"), pendingVerifications: () => request("/admin/verifications/pending"),
+  bookings: () => request("/admin/bookings"), audit: () => request("/admin/audit"),
 };

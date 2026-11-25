@@ -52,11 +52,6 @@ export default function AdminCategoriasEServicos() {
           subtitle="Serviços aguardam aprovação"
           onPress={() => router.push(routeFor("A06"))}
         />
-        <RowLink
-          title="Relatórios"
-          subtitle="Serviços publicados por categoria"
-          onPress={() => router.push(routeFor("A11"))}
-        />
       </Page>
     </DesignScreen>
   );

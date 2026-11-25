@@ -19,11 +19,6 @@ export default function ClientDefinicoes() {
         <RowLink title="Notificações de reservas" subtitle="Activadas · E-mail e aplicação" />
         <RowLink title="Novas propostas" subtitle="Activadas · Aplicação" />
         <RowLink title="Idioma" subtitle="Português · Angola" />
-        <RowLink
-          title="Privacidade"
-          subtitle="Gerir dados e permissões"
-          onPress={() => router.push(routeFor("C42"))}
-        />
         <RowLink title="Termos de utilização" subtitle="Consultar condições" />
         <RowLink title="Eliminar conta" subtitle="Pedir a eliminação dos teus dados" />
 

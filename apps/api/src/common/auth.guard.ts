@@ -5,6 +5,7 @@ import jwt from "jsonwebtoken";
 import { PrismaService } from "../prisma/prisma.service";
 import { env } from "../config/env";
 import { AppError } from "./errors";
+const ALLOW_UNVERIFIED_KEY = "allow-unverified";
 
 export interface AuthUser {
   id: string;
@@ -51,6 +52,9 @@ export class AuthGuard implements CanActivate {
     });
     if (!session || session.expiresAt < new Date() || session.user.id !== payload.sub) {
       throw new AppError("UNAUTHORIZED", "Sessão inválida ou expirada.", 401);
+    }
+    if (!session.user.isVerified && !Reflect.getMetadata(ALLOW_UNVERIFIED_KEY, context.getHandler())) {
+      throw new AppError("EMAIL_NOT_VERIFIED", "Confirma o teu e-mail para continuar.", 403);
     }
 
     request.authUser = {

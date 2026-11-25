@@ -4,12 +4,18 @@ import { AuthGuard } from "./auth.guard";
 import { AppError } from "./errors";
 
 export const ROLES_KEY = "roles";
+export const ALLOW_UNVERIFIED_KEY = "allow-unverified";
 export const Roles = (...roles: string[]) => SetMetadata(ROLES_KEY, roles);
+export const AllowUnverified = () => SetMetadata(ALLOW_UNVERIFIED_KEY, true);
 
 @Injectable()
 export class RolesGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {
-    const required = (Reflect.getMetadata(ROLES_KEY, context.getHandler()) ?? []) as string[];
+    const required = (
+      Reflect.getMetadata(ROLES_KEY, context.getHandler()) ??
+      Reflect.getMetadata(ROLES_KEY, context.getClass()) ??
+      []
+    ) as string[];
     if (required.length === 0) return true;
     const request = context.switchToHttp().getRequest<Request>();
     if (!request.authUser || !required.includes(request.authUser.role)) {

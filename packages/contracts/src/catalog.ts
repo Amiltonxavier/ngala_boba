@@ -30,10 +30,9 @@ export const createServiceSchema = z.object({
   priceKz: moneySchema.min(100),
   durationMinutes: z.number().int().min(15).max(480),
   modalities: z.array(modalitySchema).min(1),
-  travelFeeKz: moneySchema.default(0),
   addons: z.array(addonSchema).default([]),
   isActive: z.boolean().default(true),
-});
+}).strict();
 export type CreateServiceInput = z.infer<typeof createServiceSchema>;
 
 export const updateServiceSchema = createServiceSchema.partial();

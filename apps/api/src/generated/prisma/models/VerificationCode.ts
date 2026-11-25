@@ -39,6 +39,7 @@ export type VerificationCodeMinAggregateOutputType = {
   email: string | null
   codeHash: string | null
   purpose: string | null
+  requestIpHash: string | null
   attempts: number | null
   expiresAt: Date | null
   consumedAt: Date | null
@@ -50,6 +51,7 @@ export type VerificationCodeMaxAggregateOutputType = {
   email: string | null
   codeHash: string | null
   purpose: string | null
+  requestIpHash: string | null
   attempts: number | null
   expiresAt: Date | null
   consumedAt: Date | null
@@ -61,6 +63,7 @@ export type VerificationCodeCountAggregateOutputType = {
   email: number
   codeHash: number
   purpose: number
+  requestIpHash: number
   attempts: number
   expiresAt: number
   consumedAt: number
@@ -82,6 +85,7 @@ export type VerificationCodeMinAggregateInputType = {
   email?: true
   codeHash?: true
   purpose?: true
+  requestIpHash?: true
   attempts?: true
   expiresAt?: true
   consumedAt?: true
@@ -93,6 +97,7 @@ export type VerificationCodeMaxAggregateInputType = {
   email?: true
   codeHash?: true
   purpose?: true
+  requestIpHash?: true
   attempts?: true
   expiresAt?: true
   consumedAt?: true
@@ -104,6 +109,7 @@ export type VerificationCodeCountAggregateInputType = {
   email?: true
   codeHash?: true
   purpose?: true
+  requestIpHash?: true
   attempts?: true
   expiresAt?: true
   consumedAt?: true
@@ -202,6 +208,7 @@ export type VerificationCodeGroupByOutputType = {
   email: string
   codeHash: string
   purpose: string
+  requestIpHash: string | null
   attempts: number
   expiresAt: Date
   consumedAt: Date | null
@@ -236,6 +243,7 @@ export type VerificationCodeWhereInput = {
   email?: Prisma.StringFilter<"VerificationCode"> | string
   codeHash?: Prisma.StringFilter<"VerificationCode"> | string
   purpose?: Prisma.StringFilter<"VerificationCode"> | string
+  requestIpHash?: Prisma.StringNullableFilter<"VerificationCode"> | string | null
   attempts?: Prisma.IntFilter<"VerificationCode"> | number
   expiresAt?: Prisma.DateTimeFilter<"VerificationCode"> | Date | string
   consumedAt?: Prisma.DateTimeNullableFilter<"VerificationCode"> | Date | string | null
@@ -247,6 +255,7 @@ export type VerificationCodeOrderByWithRelationInput = {
   email?: Prisma.SortOrder
   codeHash?: Prisma.SortOrder
   purpose?: Prisma.SortOrder
+  requestIpHash?: Prisma.SortOrderInput | Prisma.SortOrder
   attempts?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   consumedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -261,6 +270,7 @@ export type VerificationCodeWhereUniqueInput = Prisma.AtLeast<{
   email?: Prisma.StringFilter<"VerificationCode"> | string
   codeHash?: Prisma.StringFilter<"VerificationCode"> | string
   purpose?: Prisma.StringFilter<"VerificationCode"> | string
+  requestIpHash?: Prisma.StringNullableFilter<"VerificationCode"> | string | null
   attempts?: Prisma.IntFilter<"VerificationCode"> | number
   expiresAt?: Prisma.DateTimeFilter<"VerificationCode"> | Date | string
   consumedAt?: Prisma.DateTimeNullableFilter<"VerificationCode"> | Date | string | null
@@ -272,6 +282,7 @@ export type VerificationCodeOrderByWithAggregationInput = {
   email?: Prisma.SortOrder
   codeHash?: Prisma.SortOrder
   purpose?: Prisma.SortOrder
+  requestIpHash?: Prisma.SortOrderInput | Prisma.SortOrder
   attempts?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   consumedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -291,6 +302,7 @@ export type VerificationCodeScalarWhereWithAggregatesInput = {
   email?: Prisma.StringWithAggregatesFilter<"VerificationCode"> | string
   codeHash?: Prisma.StringWithAggregatesFilter<"VerificationCode"> | string
   purpose?: Prisma.StringWithAggregatesFilter<"VerificationCode"> | string
+  requestIpHash?: Prisma.StringNullableWithAggregatesFilter<"VerificationCode"> | string | null
   attempts?: Prisma.IntWithAggregatesFilter<"VerificationCode"> | number
   expiresAt?: Prisma.DateTimeWithAggregatesFilter<"VerificationCode"> | Date | string
   consumedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"VerificationCode"> | Date | string | null
@@ -302,6 +314,7 @@ export type VerificationCodeCreateInput = {
   email: string
   codeHash: string
   purpose?: string
+  requestIpHash?: string | null
   attempts?: number
   expiresAt: Date | string
   consumedAt?: Date | string | null
@@ -313,6 +326,7 @@ export type VerificationCodeUncheckedCreateInput = {
   email: string
   codeHash: string
   purpose?: string
+  requestIpHash?: string | null
   attempts?: number
   expiresAt: Date | string
   consumedAt?: Date | string | null
@@ -324,6 +338,7 @@ export type VerificationCodeUpdateInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   codeHash?: Prisma.StringFieldUpdateOperationsInput | string
   purpose?: Prisma.StringFieldUpdateOperationsInput | string
+  requestIpHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attempts?: Prisma.IntFieldUpdateOperationsInput | number
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   consumedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -335,6 +350,7 @@ export type VerificationCodeUncheckedUpdateInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   codeHash?: Prisma.StringFieldUpdateOperationsInput | string
   purpose?: Prisma.StringFieldUpdateOperationsInput | string
+  requestIpHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attempts?: Prisma.IntFieldUpdateOperationsInput | number
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   consumedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -346,6 +362,7 @@ export type VerificationCodeCreateManyInput = {
   email: string
   codeHash: string
   purpose?: string
+  requestIpHash?: string | null
   attempts?: number
   expiresAt: Date | string
   consumedAt?: Date | string | null
@@ -357,6 +374,7 @@ export type VerificationCodeUpdateManyMutationInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   codeHash?: Prisma.StringFieldUpdateOperationsInput | string
   purpose?: Prisma.StringFieldUpdateOperationsInput | string
+  requestIpHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attempts?: Prisma.IntFieldUpdateOperationsInput | number
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   consumedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -368,6 +386,7 @@ export type VerificationCodeUncheckedUpdateManyInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   codeHash?: Prisma.StringFieldUpdateOperationsInput | string
   purpose?: Prisma.StringFieldUpdateOperationsInput | string
+  requestIpHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attempts?: Prisma.IntFieldUpdateOperationsInput | number
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   consumedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -379,6 +398,7 @@ export type VerificationCodeCountOrderByAggregateInput = {
   email?: Prisma.SortOrder
   codeHash?: Prisma.SortOrder
   purpose?: Prisma.SortOrder
+  requestIpHash?: Prisma.SortOrder
   attempts?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   consumedAt?: Prisma.SortOrder
@@ -394,6 +414,7 @@ export type VerificationCodeMaxOrderByAggregateInput = {
   email?: Prisma.SortOrder
   codeHash?: Prisma.SortOrder
   purpose?: Prisma.SortOrder
+  requestIpHash?: Prisma.SortOrder
   attempts?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   consumedAt?: Prisma.SortOrder
@@ -405,6 +426,7 @@ export type VerificationCodeMinOrderByAggregateInput = {
   email?: Prisma.SortOrder
   codeHash?: Prisma.SortOrder
   purpose?: Prisma.SortOrder
+  requestIpHash?: Prisma.SortOrder
   attempts?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   consumedAt?: Prisma.SortOrder
@@ -434,6 +456,7 @@ export type VerificationCodeSelect<ExtArgs extends runtime.Types.Extensions.Inte
   email?: boolean
   codeHash?: boolean
   purpose?: boolean
+  requestIpHash?: boolean
   attempts?: boolean
   expiresAt?: boolean
   consumedAt?: boolean
@@ -445,6 +468,7 @@ export type VerificationCodeSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   email?: boolean
   codeHash?: boolean
   purpose?: boolean
+  requestIpHash?: boolean
   attempts?: boolean
   expiresAt?: boolean
   consumedAt?: boolean
@@ -456,6 +480,7 @@ export type VerificationCodeSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   email?: boolean
   codeHash?: boolean
   purpose?: boolean
+  requestIpHash?: boolean
   attempts?: boolean
   expiresAt?: boolean
   consumedAt?: boolean
@@ -467,13 +492,14 @@ export type VerificationCodeSelectScalar = {
   email?: boolean
   codeHash?: boolean
   purpose?: boolean
+  requestIpHash?: boolean
   attempts?: boolean
   expiresAt?: boolean
   consumedAt?: boolean
   createdAt?: boolean
 }
 
-export type VerificationCodeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "codeHash" | "purpose" | "attempts" | "expiresAt" | "consumedAt" | "createdAt", ExtArgs["result"]["verificationCode"]>
+export type VerificationCodeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "codeHash" | "purpose" | "requestIpHash" | "attempts" | "expiresAt" | "consumedAt" | "createdAt", ExtArgs["result"]["verificationCode"]>
 
 export type $VerificationCodePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "VerificationCode"
@@ -483,6 +509,7 @@ export type $VerificationCodePayload<ExtArgs extends runtime.Types.Extensions.In
     email: string
     codeHash: string
     purpose: string
+    requestIpHash: string | null
     attempts: number
     expiresAt: Date
     consumedAt: Date | null
@@ -914,6 +941,7 @@ export interface VerificationCodeFieldRefs {
   readonly email: Prisma.FieldRef<"VerificationCode", 'String'>
   readonly codeHash: Prisma.FieldRef<"VerificationCode", 'String'>
   readonly purpose: Prisma.FieldRef<"VerificationCode", 'String'>
+  readonly requestIpHash: Prisma.FieldRef<"VerificationCode", 'String'>
   readonly attempts: Prisma.FieldRef<"VerificationCode", 'Int'>
   readonly expiresAt: Prisma.FieldRef<"VerificationCode", 'DateTime'>
   readonly consumedAt: Prisma.FieldRef<"VerificationCode", 'DateTime'>

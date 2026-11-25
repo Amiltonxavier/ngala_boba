@@ -67,10 +67,9 @@ export class AvailabilityService {
         select: { startsAt: true, endsAt: true },
       }),
     ]);
-    if (!service) throw Errors.notFound("Serviço");
-    if (service.providerId && service.providerId !== providerId) {
-      throw new Error("O serviço não pertence a este profissional.");
-    }
+    if (!service || service.providerId !== providerId || service.organizationId || !service.modalities.includes("salon")) throw Errors.notFound("Serviço");
+    const provider = await this.prisma.provider.findUnique({ where: { id: providerId }, include: { user: { select: { isVerified: true } } } });
+    if (!provider?.isVerified || !provider.user.isVerified) throw Errors.notFound("Profissional");
 
     if (exceptions?.isWorking === false) return [];
     const windows = exceptions?.isWorking

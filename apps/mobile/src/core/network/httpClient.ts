@@ -1,11 +1,14 @@
+import { Platform } from "react-native";
 import { API_TIMEOUT_MS } from "../constants";
 import { environment } from "../config/environment";
+import { isLoopbackApiHost } from "../config/apiUrl";
 import { ApiError, unwrap } from "../../shared/utils/envelope";
 import { useSessionStore } from "../../store/sessionStore";
 
 export type RequestOptions = Omit<RequestInit, "body"> & { body?: unknown; retryAuth?: boolean };
 
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  if (environment.apiUrlError) throw new ApiError("API_CONFIGURATION_ERROR", environment.apiUrlError, 0);
   const { retryAuth = true, ...init } = options;
   const token = useSessionStore.getState().accessToken;
   const headers = new Headers(init.headers);
@@ -23,9 +26,13 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
       signal: init.signal ?? controller.signal,
     });
   } catch (error) {
-    const message = error instanceof Error && error.name === "AbortError"
+    const isTimeout = error instanceof Error && error.name === "AbortError";
+    const loopbackOnNative = Platform.OS !== "web" && isLoopbackApiHost(environment.apiUrl);
+    const message = isTimeout
       ? "A ligação ao servidor excedeu o tempo limite."
-      : "Não foi possível ligar ao servidor. Verifica a tua ligação à internet.";
+      : loopbackOnNative
+        ? "Não foi possível ligar à API. Num dispositivo físico, configura EXPO_PUBLIC_API_URL com o IP local do computador e /api/v1."
+        : "Não foi possível ligar ao servidor. Verifica a tua ligação à internet e o host configurado em EXPO_PUBLIC_API_URL.";
     throw new ApiError("NETWORK_ERROR", message, 0, error);
   } finally {
     clearTimeout(timeout);

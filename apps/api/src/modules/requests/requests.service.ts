@@ -24,7 +24,7 @@ export class RequestsService {
   /** Deterministic score: category + proximity + modality + reputation. No IA. */
   private async match(requestId: string, categoryId: string) {
     const providers = await this.prisma.provider.findMany({
-      where: { categories: { some: { categoryId } }, user: { isVerified: true } },
+      where: { isVerified: true, categories: { some: { categoryId } }, user: { isVerified: true } },
       include: { reviews: { select: { rating: true } } },
     });
     const candidates = providers
@@ -94,7 +94,6 @@ export class RequestsService {
               select: {
                 id: true,
                 displayName: true,
-                photoUrl: true,
                 isVerified: true,
                 reviews: { select: { rating: true } },
               },
@@ -137,7 +136,7 @@ export class RequestsService {
 
     const proposal = await this.prisma.$transaction(async (tx) => {
       const created = await tx.proposal.create({
-        data: { ...input, requestId, providerId: provider.id },
+        data: { ...input, travelKz: 0, requestId, providerId: provider.id },
       });
       await tx.notification.create({
         data: {

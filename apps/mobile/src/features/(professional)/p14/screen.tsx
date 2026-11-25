@@ -46,11 +46,6 @@ export default function ProfessionalAMinhaAgenda() {
         />
 
         <View className="mt-4">
-          <RowLink
-            title="Histórico de serviços"
-            subtitle="Concluídos e cancelados"
-            onPress={() => router.push(routeFor("P24"))}
-          />
         </View>
       </Page>
     </DesignScreen>

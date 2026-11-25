@@ -54,12 +54,14 @@ model VerificationCode {
   email      String    @db.VarChar(255)
   codeHash   String    @db.VarChar(64)
   purpose    String    @default("login") @db.VarChar(40)
+  requestIpHash String? @db.VarChar(64)
   attempts   Int       @default(0)
   expiresAt  DateTime  @db.Timestamptz(3)
   consumedAt DateTime? @db.Timestamptz(3)
   createdAt  DateTime  @default(now()) @db.Timestamptz(3)
 
   @@index([email, purpose])
+  @@index([requestIpHash, createdAt])
 }
 
 model Role {

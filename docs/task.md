@@ -189,17 +189,17 @@ Antes de implementar os ecrãs, acede ao **FigCraft**, através do projecto `nga
 
 | Fase | Tarefas | Estado | Nota |
 |---|---|---|---|
-| 0 — Fundação | T00, T01, T03, T04, T06 | ✅ | Node 22.23.3 local (as docs visam 26); PGlite local em vez de PostgreSQL/PostGIS. |
-| 0 — Contentores e CI | T02, T05 | ✅/⏳ | Docker/Nginx/CI e migrations entregues; `docker compose config` OK, runtime de contentores não testado (sem daemon). |
-| 1 — Identidade | T07–T11 | ✅ | OTP, perfis, profissionais, estabelecimentos e papéis. |
-| 2 — Geografia e catálogo | T12–T15 | ✅ | Proximidade por haversine partilhado; GiST/PostGIS fica para produção. |
-| 3 — Disponibilidade e reservas | T16–T18 | ✅ | Idempotência com fingerprint canónico; conflito de slot coberto no smoke. |
-| 4 — Pedidos e propostas | T19–T21 | ✅ | Matching por categoria/localização; aceitação converte em reserva. |
-| 5 — Pagamentos e comissões | T22–T23 | ✅ | Comissão sobre o preço do serviço; histórico financeiro do profissional. |
-| 6 — Avaliações | T24 | ✅ | Só reservas elegíveis. |
+| 0 — Fundação | T00, T01, T03, T04, T06 | ⚠️ | Node 26.13.1 alinhado no repo/CI/Docker; migrations ainda sem execução real PostgreSQL + PostGIS. |
+| 0 — Contentores e CI | T02, T05 | ⚠️ | Compose e CI configurados; PostGIS gate aguarda run CI porque este ambiente não tem daemon acessível. |
+| 1 — Identidade | T07–T11 | ⚠️ | Há OTP, perfis e papéis; faltam exercícios integrados de rate limit, SMTP, refresh/revogação e autorização por conta. |
+| 2 — Geografia e catálogo | T12–T15 | ⚠️ | Haversine e catálogo existem; persistência real/PostGIS e fluxo profissional ainda sem gate integrado. |
+| 3 — Disponibilidade e reservas | T16–T18 | ⚠️ | Idempotência e API estão implementadas; mobile integrado nesta etapa, mas conflito/retry/auth ainda aguardam E2E PostgreSQL. |
+| 4 — Pedidos e propostas | T19–T21 | ⚠️ | Matching/API existem; fluxo cliente-profissional ainda sem teste integrado de persistência e autorização. |
+| 5 — Pagamentos e comissões | T22–T23 | ⛔ | Fora do MVP; controllers/rotas não são registados e o seed não cria regras novas. |
+| 6 — Avaliações | T24 | ⚠️ | API exige reserva concluída; falta executar o fluxo integrado cliente-profissional. |
 | 7 — Notificações | T25 ✅ · T26 ⚠️ | ⚠️ | Avisos de reservas/propostas OK; mobile apenas notificações locais — a API não regista tokens de dispositivo. |
-| 8 — Administração | T27 | ✅ | Consola React 19 + Vite com guard de papel `admin`. |
-| 9 — Aplicação mobile | T28–T30 | ✅ | Ecrãs do MVP sem chat; bundle web exportado com sucesso. |
+| 8 — Administração | T27 | ⚠️ | Rotas e API guardadas por `admin`; faltam testes integrados de operações e auditoria. |
+| 9 — Aplicação mobile | T28–T30 | ⚠️ | Allowlist e ligações API ajustadas; export web, runtime nativo e E2E ainda devem ser executados nesta etapa. |
 | 10 — Qualidade e entrega | T31 ✅ · T32 ⛔ · T33 ⚠️ · T34 ⛔ | ⚠️ | Vitest + smoke HTTP passam; k6 e lançamento não executados; Sentry/OTel só configurados. |
 
 Fora do MVP por decisão documentada: chat/messaging (T26 parcial apenas em notificações locais), push remoto, testes de carga e deploy. Nada foi cometido — o trabalho permanece na árvore de trabalho.

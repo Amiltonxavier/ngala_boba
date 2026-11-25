@@ -1,10 +1,8 @@
 import { Injectable, Inject } from "@nestjs/common";
 import { distanceKm } from "@ngala/shared";
-import { CreateProviderInput, submitVerificationSchema } from "@ngala/contracts";
-import { z } from "zod";
+import { CreateProviderInput } from "@ngala/contracts";
 import { PrismaService } from "../../prisma/prisma.service";
 import { Errors } from "../../common/errors";
-import { CatalogService } from "../catalog/catalog.service";
 
 function slugify(value: string): string {
   return value
@@ -19,7 +17,6 @@ function slugify(value: string): string {
 export class ProvidersService {
   constructor(
     @Inject(PrismaService) private readonly prisma: PrismaService,
-    @Inject(CatalogService) private readonly catalog: CatalogService,
   ) {}
 
   async list(query: {
@@ -33,6 +30,9 @@ export class ProvidersService {
     const providers = await this.prisma.provider.findMany({
       where: {
         ...(query.categoryId ? { categories: { some: { categoryId: query.categoryId } } } : {}),
+        modalities: { has: "salon" },
+        isVerified: true,
+        user: { isVerified: true },
         ...(query.modality ? { modalities: { has: query.modality } } : {}),
         ...(query.q
           ? {
@@ -46,8 +46,7 @@ export class ProvidersService {
       },
       include: {
         categories: { include: { category: true } },
-        services: { where: { isActive: true }, include: { addons: true } },
-        portfolio: true,
+        services: { where: { isActive: true, modalities: { has: "salon" }, organizationId: null }, include: { addons: true } },
         _count: { select: { reviews: true } },
         reviews: { select: { rating: true } },
       },
@@ -69,18 +68,19 @@ export class ProvidersService {
               ).toFixed(1),
             )
           : null;
-        const { reviews, ...rest } = provider;
+        const { reviews, latitude: _latitude, longitude: _longitude, photoUrl: _photoUrl, ...rest } = provider;
         return {
           ...rest,
-          latitude: latitude,
-          longitude: longitude,
+          photoUrl: null,
+          portfolio: [],
           distanceFromUserKm,
           rating,
           reviewCount: provider._count.reviews,
           services: rest.services.map((service) => ({
             ...service,
+            modalities: ["salon"],
             priceKz: Number(service.priceKz),
-            travelFeeKz: Number(service.travelFeeKz),
+            travelFeeKz: 0,
             addons: service.addons.map((addon) => ({ ...addon, priceKz: Number(addon.priceKz) })),
           })),
         };
@@ -92,19 +92,17 @@ export class ProvidersService {
       .sort((a, b) => (a.distanceFromUserKm ?? 0) - (b.distanceFromUserKm ?? 0));
   }
 
-  async getById(id: string) {
+  async getById(id: string, includeUnverified = false) {
     const provider = await this.prisma.provider.findUnique({
       where: { id },
       include: {
-        user: { select: { fullName: true, phone: true } },
+        user: { select: { isVerified: true } },
         categories: { include: { category: true } },
-        services: { where: { isActive: true }, include: { addons: true } },
-        portfolio: true,
-        locations: true,
-        reviews: { orderBy: { createdAt: "desc" }, take: 20, include: { customer: { select: { fullName: true } } } },
+        services: { where: { isActive: true, modalities: { has: "salon" }, organizationId: null }, include: { addons: true } },
+        reviews: { orderBy: { createdAt: "desc" }, take: 20 },
       },
     });
-    if (!provider) throw Errors.notFound("Profissional");
+    if (!provider || (!includeUnverified && (!provider.isVerified || !provider.user.isVerified))) throw Errors.notFound("Profissional");
 
     const rating = provider.reviews.length
       ? Number(
@@ -113,20 +111,16 @@ export class ProvidersService {
       : null;
 
     return {
-      ...provider,
-      latitude: Number(provider.latitude),
-      longitude: Number(provider.longitude),
+      ...(({ user: _user, ...safeProvider }) => safeProvider)(provider),
       rating,
       reviewCount: provider.reviews.length,
-      locations: provider.locations.map((location) => ({
-        ...location,
-        latitude: Number(location.latitude),
-        longitude: Number(location.longitude),
-      })),
+      photoUrl: null,
+      portfolio: [],
       services: provider.services.map((service) => ({
         ...service,
+        modalities: ["salon"],
         priceKz: Number(service.priceKz),
-        travelFeeKz: Number(service.travelFeeKz),
+        travelFeeKz: 0,
         addons: service.addons.map((addon) => ({ ...addon, priceKz: Number(addon.priceKz) })),
       })),
     };
@@ -150,7 +144,6 @@ export class ProvidersService {
         longitude: input.longitude,
         serviceRadiusKm: input.serviceRadiusKm,
         modalities: input.modalities,
-        photoUrl: input.photoUrl,
         categories: {
           create: input.categoryIds.map((categoryId) => ({ categoryId })),
         },
@@ -160,7 +153,7 @@ export class ProvidersService {
       },
     });
     await this.prisma.user.update({ where: { id: userId }, data: { role: "provider" } });
-    return this.getById(provider.id);
+    return this.getById(provider.id, true);
   }
 
   async update(userId: string, id: string, input: Partial<CreateProviderInput>) {
@@ -178,7 +171,6 @@ export class ProvidersService {
         ...(input.longitude !== undefined ? { longitude: input.longitude } : {}),
         ...(input.serviceRadiusKm !== undefined ? { serviceRadiusKm: input.serviceRadiusKm } : {}),
         ...(input.modalities ? { modalities: input.modalities } : {}),
-        ...(input.photoUrl ? { photoUrl: input.photoUrl } : {}),
         ...(input.categoryIds
           ? {
               categories: {
@@ -189,29 +181,7 @@ export class ProvidersService {
           : {}),
       },
     });
-    return this.getById(id);
+    return this.getById(id, true);
   }
 
-  addPortfolio(userId: string, providerId: string, imageUrl: string, caption: string) {
-    return this.assertOwner(userId, providerId).then(() =>
-      this.prisma.providerPortfolio.create({ data: { providerId, imageUrl, caption } }),
-    );
-  }
-
-  submitVerification(
-    userId: string,
-    providerId: string,
-    input: z.infer<typeof submitVerificationSchema>,
-  ) {
-    return this.assertOwner(userId, providerId).then(() =>
-      this.prisma.providerVerification.create({
-        data: { providerId, documentType: input.documentType, documentUrl: input.documentUrl },
-      }),
-    );
-  }
-
-  private async assertOwner(userId: string, providerId: string): Promise<void> {
-    const provider = await this.prisma.provider.findUniqueOrThrow({ where: { id: providerId } });
-    if (provider.userId !== userId) throw Errors.forbidden();
-  }
 }

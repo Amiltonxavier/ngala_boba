@@ -4,6 +4,13 @@ const groups = { C: "client", P: "professional", E: "business", A: "admin" } as 
 
 const limits = { C: 60, P: 24, E: 12, A: 16 } as const;
 
+const mvpRouteCodes = new Set([
+  ...Array.from({ length: 11 }, (_, index) => `C${String(index + 1).padStart(2, "0")}`),
+  ...[13, 14, 15, 16, 18, 19, 20, 21, 22, 23, 25, 26, 28, 29, 30, 31, 37, 38, 41, 43, 45, 46, 51, 52].map((n) => `C${String(n).padStart(2, "0")}`),
+  ...[1, 2, 3, 4, ...Array.from({ length: 10 }, (_, index) => index + 6), 19, 20, 22].map((n) => `P${String(n).padStart(2, "0")}`),
+  ...[1, 2, 3, 5, 6, 7, 8, 13, 14].map((n) => `A${String(n).padStart(2, "0")}`),
+]);
+
 /** Public route for a FigCraft screen code (`C07` → `/client/c07`). */
 export function routeFor(code: string): Href {
   const normalized = code.trim().toUpperCase();
@@ -13,6 +20,10 @@ export function routeFor(code: string): Href {
 
   if (!group || !/^[CPEA]\d{2}$/.test(normalized) || number < 1 || number > limits[prefix]) {
     throw new Error(`Código de tela desconhecido: ${code}`);
+  }
+
+  if (!mvpRouteCodes.has(normalized)) {
+    throw new Error(`A rota ${normalized} não está disponível no MVP.`);
   }
 
   return `/${group}/${normalized.toLowerCase()}` as Href;

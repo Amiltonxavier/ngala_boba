@@ -15,20 +15,21 @@ export function Button({ title, onPress, disabled = false, loading = false, vari
   </Pressable>;
 }
 
-export function Input({ label, value, onChangeText, placeholder, keyboardType, secureTextEntry, autoCapitalize = "none", error, autoComplete, maxLength, returnKeyType, onSubmitEditing }: {
+export function Input({ label, value, onChangeText, placeholder, keyboardType, secureTextEntry, autoCapitalize = "none", error, autoComplete, maxLength, returnKeyType, onSubmitEditing, className = "", multiline = false }: {
   label: string; value: string; onChangeText: (value: string) => void; placeholder?: string;
   keyboardType?: "default" | "email-address" | "phone-pad" | "number-pad"; secureTextEntry?: boolean;
   autoCapitalize?: "none" | "sentences" | "words" | "characters";
   error?: string | null; autoComplete?: "off" | "email" | "name" | "tel" | "one-time-code";
   maxLength?: number; returnKeyType?: "done" | "next" | "send" | "search"; onSubmitEditing?: () => void;
+  className?: string; multiline?: boolean;
 }) {
   const [focused, setFocused] = useState(false);
   return <View className="gap-2"><Text className="text-[13px] font-medium text-ink">{label}</Text>
-    <TextInput value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={colors.muted}
+    <TextInput value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={colors.muted} multiline={multiline} textAlignVertical={multiline ? "top" : "center"}
       keyboardType={keyboardType} secureTextEntry={secureTextEntry} autoCapitalize={autoCapitalize}
       autoComplete={autoComplete} maxLength={maxLength} returnKeyType={returnKeyType} onSubmitEditing={onSubmitEditing}
       onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} selectionColor={colors.primary}
-      className={`h-[55px] rounded-[12px] bg-surface px-4 text-[15px] text-ink ${error ? "border-2 border-error web:hover:border-error" : `border ${focused ? "border-primary" : "border-line"} web:hover:border-primary`}`} />
+      className={`${multiline ? "min-h-[110px] py-3" : "h-[55px]"} rounded-[12px] bg-surface px-4 text-[15px] text-ink ${error ? "border-2 border-error web:hover:border-error" : `border ${focused ? "border-primary" : "border-line"} web:hover:border-primary`} ${className}`} />
     {error ? <Text accessibilityRole="alert" className="text-[12px] leading-[16px] text-error">{error}</Text> : null}</View>;
 }
 

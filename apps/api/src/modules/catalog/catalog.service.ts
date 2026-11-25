@@ -44,6 +44,10 @@ export class CatalogService {
     const services = await this.prisma.service.findMany({
       where: {
         isActive: true,
+        providerId: { not: null },
+        organizationId: null,
+        modalities: { has: "salon" },
+        provider: { isVerified: true, user: { isVerified: true } },
         ...(query.categoryId ? { categoryId: query.categoryId } : {}),
         ...(query.providerId ? { providerId: query.providerId } : {}),
         ...(query.modality ? { modalities: { has: query.modality } } : {}),
@@ -67,15 +71,23 @@ export class CatalogService {
 
     return services.map(({ priceKz, travelFeeKz, ...service }) => ({
       ...service,
+      modalities: ["salon"],
       priceKz: Number(priceKz),
-      travelFeeKz: Number(travelFeeKz),
+      travelFeeKz: 0,
       addons: service.addons.map((addon) => ({ ...addon, priceKz: Number(addon.priceKz) })),
     }));
   }
 
   async getService(id: string) {
-    const service = await this.prisma.service.findUnique({
-      where: { id },
+    const service = await this.prisma.service.findFirst({
+      where: {
+        id,
+        isActive: true,
+        providerId: { not: null },
+        organizationId: null,
+        modalities: { has: "salon" },
+        provider: { isVerified: true, user: { isVerified: true } },
+      },
       include: {
         category: true,
         provider: { include: { categories: { include: { category: true } } } },
@@ -83,10 +95,13 @@ export class CatalogService {
       },
     });
     if (!service) throw Errors.notFound("Serviço");
+    const publicProvider = service.provider!;
     return {
       ...service,
+      modalities: ["salon"],
+      provider: publicProvider,
       priceKz: Number(service.priceKz),
-      travelFeeKz: Number(service.travelFeeKz),
+      travelFeeKz: 0,
       addons: service.addons.map((addon) => ({ ...addon, priceKz: Number(addon.priceKz) })),
     };
   }
@@ -103,7 +118,7 @@ export class CatalogService {
         priceKz: input.priceKz,
         durationMinutes: input.durationMinutes,
         modalities: input.modalities,
-        travelFeeKz: input.travelFeeKz,
+        travelFeeKz: 0,
         isActive: input.isActive,
         addons: {
           create: input.addons.map((addon) => ({
@@ -115,7 +130,7 @@ export class CatalogService {
       },
       include: { addons: true },
     });
-    return { ...service, priceKz: Number(service.priceKz), travelFeeKz: Number(service.travelFeeKz) };
+    return { ...service, modalities: ["salon"], priceKz: Number(service.priceKz), travelFeeKz: 0 };
   }
 
   async updateService(userId: string, id: string, input: Partial<CreateServiceInput>) {
@@ -132,12 +147,12 @@ export class CatalogService {
         ...(input.priceKz !== undefined ? { priceKz: input.priceKz } : {}),
         ...(input.durationMinutes !== undefined ? { durationMinutes: input.durationMinutes } : {}),
         ...(input.modalities ? { modalities: input.modalities } : {}),
-        ...(input.travelFeeKz !== undefined ? { travelFeeKz: input.travelFeeKz } : {}),
+        travelFeeKz: 0,
         ...(input.isActive !== undefined ? { isActive: input.isActive } : {}),
       },
       include: { addons: true },
     });
-    return { ...updated, priceKz: Number(updated.priceKz), travelFeeKz: Number(updated.travelFeeKz) };
+    return { ...updated, modalities: ["salon"], priceKz: Number(updated.priceKz), travelFeeKz: 0 };
   }
 
   slugify(value: string): string {

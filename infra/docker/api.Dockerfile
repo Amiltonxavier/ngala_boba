@@ -1,4 +1,4 @@
-FROM node:26-alpine AS base
+FROM node:26.13.1-alpine3.23 AS base
 WORKDIR /app
 RUN if ! corepack enable; then npm install -g corepack@latest && corepack enable; fi \
  && corepack prepare pnpm@9.12.3 --activate

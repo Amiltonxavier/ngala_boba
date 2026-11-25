@@ -1,58 +1,34 @@
-import { Text, View } from "react-native";
-import { router } from "expo-router";
-import {
-  AppBar,
-  Banner,
-  Card,
-  DesignScreen,
-  Page,
-  PrimaryButton,
-  SecondaryButton,
-  Title,
-} from "../../../shared/components/design";
+import { ActivityIndicator, Text, View } from "react-native";
+import { router, useLocalSearchParams } from "expo-router";
+import { AppBar, Banner, Card, DesignScreen, Page, Title } from "../../../shared/components/design";
+import { requestsApi } from "../../../services";
+import { useApiQuery } from "../../../shared/hooks/useApiQuery";
+import { ErrorMessage } from "../../../shared/ui";
 import { routeFor } from "../../../shared/constants/design/routes";
 
+type RequestWithProposals = { title: string; desiredDate: string; proposals: Array<{ id: string; priceKz: number; startTime?: string | null; note?: string | null; provider: { displayName: string; isVerified: boolean; reviews: Array<{ rating: number }> } }> };
+
 export default function ClientCompararPropostas() {
-  return (
-    <DesignScreen>
-      <AppBar title="Comparar propostas" back onBack={() => router.push(routeFor("C22"))} />
-      <Page>
-        <Title>Escolhe com confiança.</Title>
-        <Text className="mt-4 text-[15px] text-muted">Tranças ao domicílio · 23 nov · Manhã</Text>
-
-        <View className="mt-4">
-          <Card>
-            <Text className="text-[17px] font-bold text-ink">Ana Manuel</Text>
-            <Text className="mt-2 text-[13px] text-muted">★ 4,9 · Verificada · 09:00</Text>
-            <Text className="mt-2 text-[18px] font-bold text-primary">23.000 Kz</Text>
-          </Card>
-        </View>
-        <Text className="mt-4 text-[12px] text-muted">Inclui serviço, material, deslocação e taxa.</Text>
-
-        <View className="mt-4">
-          <Card>
-            <Text className="text-[17px] font-bold text-ink">Estúdio Raiz</Text>
-            <Text className="mt-2 text-[13px] text-muted">★ 4,8 · Verificado · 10:00</Text>
-            <Text className="mt-2 text-[18px] font-bold text-primary">24.000 Kz</Text>
-          </Card>
-        </View>
-        <Text className="mt-4 text-[12px] text-muted">Inclui serviço, material, deslocação e taxa.</Text>
-
-        <Banner className="mt-4">
-          A proposta de Ana: serviço 20.000 Kz + deslocação 2.000 Kz + taxa 1.000 Kz.
-        </Banner>
-
-        <PrimaryButton
-          label="Escolher proposta de Ana"
-          className="mt-4"
-          onPress={() => router.push(routeFor("C43"))}
-        />
-        <SecondaryButton
-          label="Tirar dúvidas no chat"
-          className="mt-4"
-          onPress={() => router.push(routeFor("C24"))}
-        />
-      </Page>
-    </DesignScreen>
-  );
+  const { requestId } = useLocalSearchParams<{ requestId?: string }>();
+  const request = useApiQuery(["request", requestId], () => requestsApi.get(requestId!), { enabled: Boolean(requestId) });
+  const data = request.data as RequestWithProposals | undefined;
+  return <DesignScreen>
+    <AppBar title="Comparar propostas" back onBack={() => router.push(routeFor("C22"))} />
+    <Page>
+      <Title>Propostas para o teu pedido.</Title>
+      {request.isLoading ? <ActivityIndicator className="mt-5" /> : null}
+      <ErrorMessage message={request.error instanceof Error ? request.error.message : (!requestId ? "Selecciona um pedido para consultar as propostas." : null)} />
+      {data ? <Text className="mt-3 text-[15px] text-muted">{data.title} · {data.desiredDate}</Text> : null}
+      {data?.proposals.length === 0 ? <Banner className="mt-4">Ainda não recebeste propostas para este pedido.</Banner> : null}
+      {data?.proposals.map((proposal) => {
+        const rating = proposal.provider.reviews.length ? proposal.provider.reviews.reduce((sum, review) => sum + review.rating, 0) / proposal.provider.reviews.length : null;
+        return <View className="mt-4" key={proposal.id}><Card onPress={() => router.push({ pathname: String(routeFor("C43")), params: { requestId, proposalId: proposal.id } })}>
+          <Text className="text-[17px] font-bold text-ink">{proposal.provider.displayName}{proposal.provider.isVerified ? " · Verificado" : ""}</Text>
+          <Text className="mt-2 text-[13px] text-muted">{rating === null ? "Ainda sem avaliações" : `★ ${rating.toLocaleString("pt-AO")}`} · {proposal.startTime ?? "Horário a combinar"}</Text>
+          <Text className="mt-2 text-[18px] font-bold text-primary">{Number(proposal.priceKz).toLocaleString("pt-AO")} Kz</Text>
+          {proposal.note ? <Text className="mt-2 text-[13px] text-muted">{proposal.note}</Text> : null}
+        </Card></View>;
+      })}
+    </Page>
+  </DesignScreen>;
 }

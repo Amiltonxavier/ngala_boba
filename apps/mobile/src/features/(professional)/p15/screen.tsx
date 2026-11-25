@@ -47,11 +47,6 @@ export default function ProfessionalDetalhesDaReserva() {
           A taxa do cliente não é descontada dos teus rendimentos.
         </Text>
 
-        <PrimaryButton
-          label="Enviar mensagem à cliente"
-          className="mt-4"
-          onPress={() => router.push(routeFor("P16"))}
-        />
 
         <Text className="mt-4 text-[12px] leading-[18px] text-muted">
           A conclusão do serviço fica disponível após o início do atendimento.

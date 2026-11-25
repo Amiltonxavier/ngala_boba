@@ -48,11 +48,6 @@ export default function AdminReservasDaPlataforma() {
           subtitle="12 processos pendentes"
           onPress={() => router.push(routeFor("A06"))}
         />
-        <RowLink
-          title="Relatórios"
-          subtitle="Reservas e comissões por período"
-          onPress={() => router.push(routeFor("A11"))}
-        />
       </Page>
     </DesignScreen>
   );

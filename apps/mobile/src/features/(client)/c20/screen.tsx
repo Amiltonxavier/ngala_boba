@@ -8,9 +8,7 @@ import { routeFor } from "../../../shared/constants/design/routes";
 import type { Modality } from "@ngala/contracts";
 
 const modalities: Array<{ value: Modality; label: string }> = [
-  { value: "home", label: "Ao domicílio" },
   { value: "salon", label: "No estabelecimento" },
-  { value: "agreed", label: "A combinar" },
 ];
 const isoDate = /^\d{4}-\d{2}-\d{2}$/;
 const isValidDate = (value: string) => isoDate.test(value) && !Number.isNaN(new Date(`${value}T00:00:00Z`).getTime()) && new Date(`${value}T00:00:00Z`).toISOString().slice(0, 10) === value;

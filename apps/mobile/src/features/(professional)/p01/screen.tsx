@@ -36,7 +36,7 @@ export default function ProfessionalBemVindo() {
         <SecondaryButton
           label="Já tenho perfil"
           className="mt-3"
-          onPress={() => router.push(routeFor("P05"))}
+          onPress={() => router.push(routeFor("P06"))}
         />
       </Page>
     </DesignScreen>

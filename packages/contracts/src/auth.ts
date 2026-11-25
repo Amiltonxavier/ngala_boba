@@ -5,8 +5,7 @@ export const registerSchema = z.object({
   fullName: z.string().min(2).max(120),
   email: emailSchema,
   phone: z.string().min(9).max(20).optional(),
-  role: roleSchema.default("customer"),
-});
+}).strict();
 export type RegisterInput = z.infer<typeof registerSchema>;
 
 export const requestOtpSchema = z.object({ email: emailSchema });

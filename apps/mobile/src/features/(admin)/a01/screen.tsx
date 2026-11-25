@@ -23,7 +23,6 @@ export default function AdminOperacoes() {
     ["Utilizadores", overview.data.users.toLocaleString("pt-AO")],
     ["Profissionais", overview.data.providers.toLocaleString("pt-AO")],
     ["Reservas", overview.data.bookings.toLocaleString("pt-AO")],
-    ["Comissões", `${overview.data.commissionKz.toLocaleString("pt-AO")} Kz`],
   ] : [];
   return (
     <DesignScreen tabBar={<TabBar active="A01" />}>
@@ -50,11 +49,6 @@ export default function AdminOperacoes() {
             title="Rever verificações"
             subtitle="12 perfis aguardam análise"
             onPress={() => router.push(routeFor("A06"))}
-          />
-          <RowLink
-            title="Moderação e denúncias"
-            subtitle="3 casos por resolver"
-            onPress={() => router.push(routeFor("A09"))}
           />
           <RowLink
             title="Gestão da plataforma"

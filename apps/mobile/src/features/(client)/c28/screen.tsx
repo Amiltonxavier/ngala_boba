@@ -30,11 +30,6 @@ export default function ClientNotificacoes() {
             subtitle="Tranças ao domicílio · Há 12 min"
             onPress={() => router.push(routeFor("C23"))}
           />
-          <RowLink
-            title="Ana enviou uma mensagem"
-            subtitle="“Espero por ti no sábado.” · Há 18 min"
-            onPress={() => router.push(routeFor("C24"))}
-          />
         </View>
 
         <Eyebrow className="mt-3">ANTERIORES</Eyebrow>

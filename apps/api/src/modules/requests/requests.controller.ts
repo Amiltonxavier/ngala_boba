@@ -11,7 +11,7 @@ export class RequestsController {
   constructor(@Inject(RequestsService) private readonly requests: RequestsService) {}
 
   @Post("requests")
-  @Protected()
+  @Protected("customer")
   create(
     @CurrentUser() user: AuthUser,
     @Body(new ZodValidationPipe(createServiceRequestSchema)) body: CreateServiceRequestInput,
@@ -20,7 +20,7 @@ export class RequestsController {
   }
 
   @Get("requests")
-  @Protected()
+  @Protected("customer")
   mine(@CurrentUser() user: AuthUser) {
     return this.requests.listMine(user);
   }
@@ -32,7 +32,7 @@ export class RequestsController {
   }
 
   @Get("requests/:id")
-  @Protected()
+  @Protected("customer", "provider", "admin")
   get(@CurrentUser() user: AuthUser, @Param("id") id: string) {
     return this.requests.get(user, id);
   }
@@ -48,13 +48,13 @@ export class RequestsController {
   }
 
   @Post("proposals/:id/accept")
-  @Protected()
+  @Protected("customer")
   accept(@CurrentUser() user: AuthUser, @Param("id") id: string) {
     return this.requests.acceptProposal(user, id);
   }
 
   @Post("proposals/:id/reject")
-  @Protected()
+  @Protected("customer")
   reject(@CurrentUser() user: AuthUser, @Param("id") id: string) {
     return this.requests.rejectProposal(user, id);
   }

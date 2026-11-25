@@ -54,7 +54,6 @@ export class ReviewsService {
     return this.prisma.review.findMany({
       where: { providerId },
       orderBy: { createdAt: "desc" },
-      include: { customer: { select: { fullName: true } } },
     });
   }
 }

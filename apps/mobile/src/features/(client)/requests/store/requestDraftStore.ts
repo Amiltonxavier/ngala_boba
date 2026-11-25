@@ -22,7 +22,7 @@ const emptyDraft: RequestDraft = {
   categoryName: "",
   title: "",
   description: "",
-  modality: "home",
+  modality: "salon",
   city: "",
   neighborhood: "",
   desiredDate: "",

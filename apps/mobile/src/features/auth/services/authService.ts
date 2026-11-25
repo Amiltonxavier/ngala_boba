@@ -4,9 +4,7 @@ import { useSessionStore } from "../../../store/sessionStore";
 
 export const authService = {
   register: async (input: RegisterInput) => {
-    const session = await request<Session>("/auth/register", { method: "POST", body: input });
-    await useSessionStore.getState().setSession(session);
-    return session;
+    return request<{ sentTo: string; expiresAt: string; devCode?: string }>("/auth/register", { method: "POST", body: input });
   },
   requestOtp: (input: RequestOtpInput) => request<{ sentTo: string; expiresAt: string; devCode?: string }>("/auth/otp/request", { method: "POST", body: input }),
   verifyOtp: async (input: VerifyOtpInput) => {
@@ -16,5 +14,9 @@ export const authService = {
   },
   me: () => request<{ id: string; fullName: string; email: string; phone: string | null; role: string; isVerified: boolean; city: string | null; neighborhood: string | null; providerId: string | null; createdAt: string }>("/auth/me"),
   updateProfile: (input: { fullName?: string; phone?: string; city?: string; neighborhood?: string; avatarUrl?: string }) => request("/auth/me", { method: "PATCH", body: input }),
-  signOut: () => useSessionStore.getState().clearSession(),
+  signOut: async () => {
+    try { await request("/auth/logout", { method: "POST" }); }
+    catch { /* Keep local sign-out available when the API cannot be reached. */ }
+    finally { await useSessionStore.getState().clearSession(); }
+  },
 };

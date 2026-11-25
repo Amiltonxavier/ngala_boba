@@ -50,18 +50,6 @@ async function main(): Promise<void> {
     });
   }
 
-  const commissionRule = await prisma.commissionRule.findFirst({ where: { name: "Regra padrão MVP" } });
-  if (!commissionRule) {
-    await prisma.commissionRule.create({
-      data: {
-        name: "Regra padrão MVP",
-        rate: 0.1,
-        platformFeeKz: 1000,
-        effectiveFrom: new Date("2026-01-01T00:00:00Z"),
-      },
-    });
-  }
-
   const admin = await prisma.user.upsert({
     where: { email: "admin@ngalaboba.ao" },
     create: { email: "admin@ngalaboba.ao", fullName: "Administração Ngala boba", role: "admin", isVerified: true },
@@ -85,7 +73,7 @@ async function main(): Promise<void> {
       latitude: -8.86,
       longitude: 13.16,
       serviceRadiusKm: 25,
-      modalities: ["salon", "home"],
+      modalities: ["salon"],
       isVerified: true,
     },
     update: {},
@@ -108,8 +96,8 @@ async function main(): Promise<void> {
         description: "Tranças box braids com produtos de qualidade. Inclui consulta e finalização.",
         priceKz: 18000,
         durationMinutes: 120,
-        modalities: ["salon", "home"],
-        travelFeeKz: 2500,
+        modalities: ["salon"],
+        travelFeeKz: 0,
       },
     }));
 

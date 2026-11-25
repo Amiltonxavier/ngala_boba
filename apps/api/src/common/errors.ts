@@ -12,6 +12,10 @@ export class AppError extends HttpException {
 }
 
 export const Errors = {
+  validation: (message: string) =>
+    new AppError("VALIDATION_ERROR", message, HttpStatus.BAD_REQUEST),
+  rateLimited: () =>
+    new AppError("RATE_LIMITED", "Demasiados pedidos. Tenta novamente mais tarde.", HttpStatus.TOO_MANY_REQUESTS),
   invalidCredentials: () =>
     new AppError("INVALID_CREDENTIALS", "Código inválido ou expirado.", HttpStatus.BAD_REQUEST),
   alreadyRegistered: () =>

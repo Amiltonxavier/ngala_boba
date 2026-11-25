@@ -7,7 +7,6 @@ import { GeographyModule } from "./modules/geography/geography.module";
 import { AvailabilityModule } from "./modules/availability/availability.module";
 import { BookingsModule } from "./modules/bookings/bookings.module";
 import { RequestsModule } from "./modules/requests/requests.module";
-import { PaymentsModule } from "./modules/payments/payments.module";
 import { ReviewsModule } from "./modules/reviews/reviews.module";
 import { NotificationsModule } from "./modules/notifications/notifications.module";
 import { AdminModule } from "./modules/admin/admin.module";
@@ -22,7 +21,6 @@ import { AdminModule } from "./modules/admin/admin.module";
     AvailabilityModule,
     BookingsModule,
     RequestsModule,
-    PaymentsModule,
     ReviewsModule,
     NotificationsModule,
     AdminModule,

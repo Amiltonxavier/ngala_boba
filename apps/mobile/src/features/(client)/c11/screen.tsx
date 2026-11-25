@@ -33,7 +33,7 @@ export default function ClientAnaManuel() {
           </Card>)}
           {!profile.services.length ? <Banner>Este profissional ainda não publicou serviços activos.</Banner> : null}
         </View>
-        <SecondaryButton label="Ver portefólio e avaliações" className="mt-2" onPress={() => router.push(routeFor("C13"))} />
+        <SecondaryButton label="Ver avaliações" className="mt-2" onPress={() => router.push({ pathname: String(routeFor("C13")), params: { providerId: profile.id } })} />
       </> : null}
     </Page>
   </DesignScreen>;

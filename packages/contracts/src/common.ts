@@ -14,7 +14,8 @@ export const paginationQuerySchema = z.object({
 export const roleSchema = z.enum(["customer", "provider", "organization_admin", "admin"]);
 export type Role = z.infer<typeof roleSchema>;
 
-export const modalitySchema = z.enum(["salon", "home", "agreed"]);
+// The MVP supports appointments at the provider's salon only.
+export const modalitySchema = z.literal("salon");
 export type Modality = z.infer<typeof modalitySchema>;
 
 export const bookingStatusSchema = z.enum([

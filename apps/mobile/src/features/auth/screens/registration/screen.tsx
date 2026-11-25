@@ -33,19 +33,11 @@ export default function ClientRegistrationScreen() {
     setLoading(true);
     setError(null);
     try {
-      await authService.register({ fullName: fullName.trim(), email: normalizedEmail, ...(phone.trim() ? { phone: phone.trim() } : {}), role: "customer" });
+      const response = await authService.register({ fullName: fullName.trim(), email: normalizedEmail, ...(phone.trim() ? { phone: phone.trim() } : {}) });
       setFullName("");
       setEmail("");
       setPhone("");
-      useAuthFlowStore.getState().setChallenge(normalizedEmail);
-
-      try {
-        const response = await authService.requestOtp({ email: normalizedEmail });
-        useAuthFlowStore.getState().setChallenge(normalizedEmail, response.devCode);
-      } catch (cause) {
-        const otpError = cause instanceof Error ? cause.message : "Não foi possível enviar o código.";
-        useAuthFlowStore.getState().setChallenge(normalizedEmail, null, otpError);
-      }
+      useAuthFlowStore.getState().setChallenge(normalizedEmail, response.devCode);
       router.replace({ pathname: "/client/feedback", params: { variant: "account-created" } });
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Não foi possível criar a conta.");

@@ -11,7 +11,7 @@ export class ReviewsController {
   constructor(@Inject(ReviewsService) private readonly reviews: ReviewsService) {}
 
   @Post("reviews")
-  @Protected()
+  @Protected("customer")
   create(
     @CurrentUser() user: AuthUser,
     @Body(new ZodValidationPipe(createReviewSchema)) body: CreateReviewInput,

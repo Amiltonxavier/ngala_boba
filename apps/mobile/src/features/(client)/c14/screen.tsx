@@ -1,6 +1,6 @@
 import { ActivityIndicator, Image, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
-import { AppBar, Banner, DesignScreen, Page, PrimaryButton, RowLink, Title } from "../../../shared/components/design";
+import { AppBar, Banner, DesignScreen, Page, PrimaryButton, Title } from "../../../shared/components/design";
 import { photoServiceImage } from "../../../shared/constants/design/icons";
 import { catalogApi } from "../../../services";
 import { useApiQuery } from "../../../shared/hooks/useApiQuery";
@@ -23,8 +23,7 @@ export default function ClientDetalhesServico() {
         <Text className="mt-4 text-[28px] font-bold text-primary">{item.priceKz.toLocaleString("pt-AO")} Kz</Text>
         <Banner className="mt-4">{item.durationMinutes} min · {item.modalities.join(" · ")}{item.addons.length ? ` · ${item.addons.length} extras disponíveis` : ""}</Banner>
         <Text className="mt-5 text-[15px] leading-[21px] text-muted">{item.description}</Text>
-        <View className="mt-5"><RowLink title="Local do atendimento" subtitle="Consulta a zona do profissional" onPress={() => router.push(routeFor("C12"))} /></View>
-        <Text className="mt-2 text-[13px] leading-[18px] text-muted">O horário fica reservado depois de confirmares a reserva e o pagamento.</Text>
+        <Banner className="mt-4">Atendimento no estabelecimento do profissional. Não é necessário pagamento na aplicação.</Banner>
         <PrimaryButton label="Escolher data e horário" className="mt-5" disabled={!serviceId || !providerId} onPress={() => router.push({ pathname: String(routeFor("C15")), params: { serviceId, providerId } })} />
       </>}
     </Page>

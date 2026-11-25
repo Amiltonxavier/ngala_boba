@@ -39,11 +39,6 @@ export default function AdminProfissionais() {
           subtitle="12 processos pendentes"
           onPress={() => router.push(routeFor("A06"))}
         />
-        <RowLink
-          title="Indicadores de talento"
-          subtitle="Perfis activos e novas inscrições"
-          onPress={() => router.push(routeFor("A11"))}
-        />
       </Page>
     </DesignScreen>
   );

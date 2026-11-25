@@ -1,5 +1,5 @@
 import { Injectable, Inject } from "@nestjs/common";
-import { createHash, randomInt } from "node:crypto";
+import { createHash, createHmac, randomInt, timingSafeEqual } from "node:crypto";
 import jwt, { type SignOptions } from "jsonwebtoken";
 import { RegisterInput, RequestOtpInput, Session, VerifyOtpInput } from "@ngala/contracts";
 import { PrismaService } from "../../prisma/prisma.service";
@@ -19,28 +19,34 @@ export class IdentityService {
     @Inject(MailService) private readonly mail: MailService,
   ) {}
 
-  async register(input: RegisterInput): Promise<Session> {
-    const existing = await this.prisma.user.findUnique({ where: { email: input.email } });
-    if (existing) throw Errors.alreadyRegistered();
-
-    const user = await this.prisma.user.create({
-      data: {
+  async register(input: RegisterInput, ipAddress: string): Promise<{ sentTo: string; expiresAt: Date; devCode?: string }> {
+    await this.prisma.user.upsert({
+      where: { email: input.email },
+      create: {
         email: input.email,
         fullName: input.fullName,
         phone: input.phone,
-        role: input.role,
+        role: "customer",
         profile: { create: {} },
       },
+      update: {},
     });
-    return this.createSession(user.id);
+    // Keep registration responses indistinguishable for existing and new emails.
+    return this.requestOtp({ email: input.email }, ipAddress);
   }
 
-  async requestOtp(input: RequestOtpInput): Promise<{ sentTo: string; expiresAt: Date; devCode?: string }> {
+  async requestOtp(input: RequestOtpInput, ipAddress: string): Promise<{ sentTo: string; expiresAt: Date; devCode?: string }> {
     const user = await this.prisma.user.findUnique({ where: { email: input.email } });
-    if (!user) throw Errors.notFound("Conta");
-
+    const now = new Date();
+    const requestIpHash = createHmac("sha256", env.JWT_SECRET).update(ipAddress || "unknown").digest("hex");
+    const windowStart = new Date(now.getTime() - 60 * 60_000);
+    const [emailRequests, ipRequests] = await Promise.all([
+      this.prisma.verificationCode.count({ where: { email: input.email, createdAt: { gte: windowStart } } }),
+      this.prisma.verificationCode.count({ where: { requestIpHash, createdAt: { gte: windowStart } } }),
+    ]);
+    if (emailRequests >= 3 || ipRequests >= 10) throw Errors.rateLimited();
     const code = String(randomInt(100000, 1000000));
-    const expiresAt = new Date(Date.now() + env.OTP_TTL_MINUTES * 60_000);
+    const expiresAt = new Date(now.getTime() + env.OTP_TTL_MINUTES * 60_000);
 
     await this.prisma.$transaction([
       this.prisma.verificationCode.updateMany({
@@ -48,12 +54,18 @@ export class IdentityService {
         data: { consumedAt: new Date() },
       }),
       this.prisma.verificationCode.create({
-        data: { email: input.email, codeHash: hashValue(code), expiresAt },
+        data: {
+          email: input.email,
+          codeHash: hashValue(code),
+          expiresAt,
+          requestIpHash,
+          ...(!user ? { consumedAt: now } : {}),
+        },
       }),
     ]);
 
-    await this.mail.sendOtp(input.email, code);
-    return { sentTo: input.email, expiresAt, ...(isDevOtp ? { devCode: code } : {}) };
+    if (user) await this.mail.sendOtp(input.email, code);
+    return { sentTo: input.email, expiresAt, ...(isDevOtp && user ? { devCode: code } : {}) };
   }
 
   async verifyOtp(input: VerifyOtpInput): Promise<Session> {
@@ -63,7 +75,9 @@ export class IdentityService {
     });
     if (!record || record.expiresAt < new Date() || record.attempts >= 5) throw Errors.invalidCredentials();
 
-    if (record.codeHash !== hashValue(input.code)) {
+    const expectedHash = Buffer.from(record.codeHash, "hex");
+    const receivedHash = Buffer.from(hashValue(input.code), "hex");
+    if (expectedHash.length !== receivedHash.length || !timingSafeEqual(expectedHash, receivedHash)) {
       await this.prisma.verificationCode.update({ where: { id: record.id }, data: { attempts: { increment: 1 } } });
       throw Errors.invalidCredentials();
     }
@@ -77,8 +91,15 @@ export class IdentityService {
     return this.createSession(user.id);
   }
 
-  async refresh(userId: string): Promise<Session> {
-    return this.createSession(userId);
+  async refresh(userId: string, currentToken: string): Promise<Session> {
+    const next = await this.createSession(userId);
+    await this.prisma.session.deleteMany({ where: { userId, tokenHash: hashToken(currentToken) } });
+    return next;
+  }
+
+  async logout(userId: string, currentToken: string): Promise<{ success: true }> {
+    await this.prisma.session.deleteMany({ where: { userId, tokenHash: hashToken(currentToken) } });
+    return { success: true };
   }
 
   async me(userId: string) {

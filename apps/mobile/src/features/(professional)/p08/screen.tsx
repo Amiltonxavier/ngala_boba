@@ -31,11 +31,6 @@ export default function ProfessionalOMeuPortfolio() {
 
         <Banner>As fotografias ficam visíveis apenas no teu perfil profissional.</Banner>
 
-        <PrimaryButton
-          label="Adicionar fotografia"
-          className="mt-4"
-          onPress={() => router.push(routeFor("P21"))}
-        />
         <SecondaryButton
           label="Voltar ao perfil"
           className="mt-3"

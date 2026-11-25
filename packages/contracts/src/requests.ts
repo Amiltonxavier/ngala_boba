@@ -9,17 +9,15 @@ export const createServiceRequestSchema = z.object({
   desiredDate: dateSchema,
   city: z.string().min(2).max(80),
   neighborhood: z.string().min(2).max(80),
-  photoUrl: z.url().optional(),
-});
+}).strict();
 export type CreateServiceRequestInput = z.infer<typeof createServiceRequestSchema>;
 
 export const createProposalSchema = z.object({
   priceKz: moneySchema.min(100),
-  travelKz: moneySchema.default(0),
   message: z.string().min(5).max(1000),
   validUntil: z.iso.datetime(),
   startTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(),
-});
+}).strict();
 export type CreateProposalInput = z.infer<typeof createProposalSchema>;
 
 export const proposalStatusSchema = z.enum(["pending", "accepted", "rejected", "expired", "closed"]);

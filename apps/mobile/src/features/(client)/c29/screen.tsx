@@ -33,16 +33,6 @@ export default function ClientOMeuPerfil() {
 
         <View className="mt-2">
           <RowLink
-            title="Os meus favoritos"
-            subtitle="Profissionais e espaços guardados"
-            onPress={() => router.push(routeFor("C27"))}
-          />
-          <RowLink
-            title="Pagamentos e comprovativos"
-            subtitle="Consulta os teus movimentos"
-            onPress={() => router.push(routeFor("C39"))}
-          />
-          <RowLink
             title="Notificações"
             subtitle="Novidades sobre os teus serviços"
             onPress={() => router.push(routeFor("C28"))}
@@ -51,11 +41,6 @@ export default function ClientOMeuPerfil() {
             title="Definições e privacidade"
             subtitle="Preferências e segurança"
             onPress={() => router.push(routeFor("C30"))}
-          />
-          <RowLink
-            title="Ajuda e apoio"
-            subtitle="Estamos aqui para ajudar"
-            onPress={() => router.push(routeFor("C42"))}
           />
         </View>
 

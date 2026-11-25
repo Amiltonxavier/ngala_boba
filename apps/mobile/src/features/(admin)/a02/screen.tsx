@@ -38,11 +38,6 @@ export default function AdminUtilizadores() {
             onPress={() => router.push(routeFor("A03"))}
           />
           <RowLink
-            title="Gerir estabelecimentos"
-            subtitle="Espaços, responsáveis e equipas"
-            onPress={() => router.push(routeFor("A04"))}
-          />
-          <RowLink
             title="Categorias e serviços"
             subtitle="Organizar o marketplace"
             onPress={() => router.push(routeFor("A05"))}
@@ -51,11 +46,6 @@ export default function AdminUtilizadores() {
             title="Reservas"
             subtitle="Pesquisar e acompanhar"
             onPress={() => router.push(routeFor("A08"))}
-          />
-          <RowLink
-            title="Comissões"
-            subtitle="Regras e transparência"
-            onPress={() => router.push(routeFor("A10"))}
           />
         </View>
       </Page>

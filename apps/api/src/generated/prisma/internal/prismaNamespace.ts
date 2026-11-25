@@ -3571,6 +3571,7 @@ export const VerificationCodeScalarFieldEnum = {
   email: 'email',
   codeHash: 'codeHash',
   purpose: 'purpose',
+  requestIpHash: 'requestIpHash',
   attempts: 'attempts',
   expiresAt: 'expiresAt',
   consumedAt: 'consumedAt',
