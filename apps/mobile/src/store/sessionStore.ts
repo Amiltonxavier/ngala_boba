@@ -1,0 +1,62 @@
+import { create } from "zustand";
+import { Platform } from "react-native";
+import type { Session } from "@ngala/contracts";
+import * as SecureStore from "expo-secure-store";
+import { SESSION_STORAGE_KEY } from "../core/constants";
+
+const readStoredSession = async () => {
+  if (Platform.OS === "web") return globalThis.localStorage?.getItem(SESSION_STORAGE_KEY) ?? null;
+  return SecureStore.getItemAsync(SESSION_STORAGE_KEY);
+};
+
+const writeStoredSession = async (value: string) => {
+  if (Platform.OS === "web") {
+    globalThis.localStorage?.setItem(SESSION_STORAGE_KEY, value);
+    return;
+  }
+  await SecureStore.setItemAsync(SESSION_STORAGE_KEY, value);
+};
+
+const removeStoredSession = async () => {
+  if (Platform.OS === "web") {
+    globalThis.localStorage?.removeItem(SESSION_STORAGE_KEY);
+    return;
+  }
+  await SecureStore.deleteItemAsync(SESSION_STORAGE_KEY);
+};
+
+type SessionState = {
+  accessToken: string | null;
+  user: Session["user"] | null;
+  isReady: boolean;
+  setSession: (session: Session) => Promise<void>;
+  clearSession: () => Promise<void>;
+  initialize: () => Promise<void>;
+};
+
+export const useSessionStore = create<SessionState>((set) => ({
+  accessToken: null,
+  user: null,
+  isReady: false,
+  setSession: async (session) => {
+    await writeStoredSession(JSON.stringify(session));
+    set({ accessToken: session.accessToken, user: session.user, isReady: true });
+  },
+  clearSession: async () => {
+    await removeStoredSession();
+    set({ accessToken: null, user: null, isReady: true });
+  },
+  initialize: async () => {
+    try {
+      const stored = await readStoredSession();
+      if (stored) {
+        const session = JSON.parse(stored) as Session;
+        if (session.accessToken && new Date(session.expiresAt).getTime() > Date.now()) {
+          set({ accessToken: session.accessToken, user: session.user, isReady: true });
+          return;
+        }
+      }
+      await removeStoredSession();
+    } finally { set({ isReady: true }); }
+  },
+}));

@@ -1,0 +1,40 @@
+import { useState } from "react";
+import { ActivityIndicator, Image, Text, View } from "react-native";
+import { router, useLocalSearchParams } from "expo-router";
+import { AppBar, Banner, Card, DesignScreen, Page, SecondaryButton, Title } from "../../../shared/components/design";
+import { photoProfessionalImage } from "../../../shared/constants/design/icons";
+import { providersApi } from "../../../services";
+import { useApiQuery } from "../../../shared/hooks/useApiQuery";
+import { ErrorMessage } from "../../../shared/ui";
+import { routeFor } from "../../../shared/constants/design/routes";
+
+export default function ClientAnaManuel() {
+  const [imageFailed, setImageFailed] = useState(false);
+  const { providerId } = useLocalSearchParams<{ providerId?: string }>();
+  const provider = useApiQuery(["providers", providerId], () => providersApi.get(providerId!), { enabled: Boolean(providerId) });
+  const profile = provider.data;
+  return <DesignScreen>
+    <AppBar title={profile?.displayName ?? "Perfil profissional"} back onBack={() => router.push(routeFor("C10"))} />
+    <Page>
+      {profile?.photoUrl && !imageFailed ? <Image source={{ uri: profile.photoUrl }} onError={() => setImageFailed(true)} className="h-[220px] w-full rounded-[18px]" resizeMode="cover" /> : <Image source={photoProfessionalImage} className="h-[220px] w-full rounded-[18px]" resizeMode="cover" />}
+      {provider.isLoading ? <ActivityIndicator className="mt-4" /> : null}
+      <ErrorMessage message={provider.error instanceof Error ? provider.error.message : null} />
+      {!providerId ? <Banner className="mt-4">Abre este perfil a partir dos resultados da pesquisa.</Banner> : null}
+      {profile ? <>
+        <Title className="mt-4">{profile.displayName}</Title>
+        <Text className="mt-3 text-[15px] text-muted">{profile.categories.map((item) => item.category.name).join(" · ")} · {profile.neighborhood}, {profile.city}</Text>
+        <Text className="mt-4 text-[13px] font-bold text-primary">{profile.isVerified ? "✓ Identidade verificada" : "Identidade por verificar"}{profile.rating !== null ? `    ★ ${profile.rating.toLocaleString("pt-AO")} (${profile.reviewCount})` : "    Sem avaliações ainda"}</Text>
+        <Text className="mt-4 text-[15px] leading-[21px] text-muted">{profile.bio}</Text>
+        <View className="mt-5 gap-3">
+          {profile.services.map((service) => <Card key={service.id} onPress={() => router.push({ pathname: String(routeFor("C14")), params: { serviceId: service.id, providerId: profile.id } })}>
+            <Text className="text-[17px] font-bold text-ink">{service.name}</Text>
+            <Text className="mt-1 text-[13px] text-muted">{service.durationMinutes} min · {service.modalities.join(" · ")}</Text>
+            <Text className="mt-2 text-[18px] font-bold text-primary">{service.priceKz.toLocaleString("pt-AO")} Kz</Text>
+          </Card>)}
+          {!profile.services.length ? <Banner>Este profissional ainda não publicou serviços activos.</Banner> : null}
+        </View>
+        <SecondaryButton label="Ver portefólio e avaliações" className="mt-2" onPress={() => router.push(routeFor("C13"))} />
+      </> : null}
+    </Page>
+  </DesignScreen>;
+}

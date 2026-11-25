@@ -31,8 +31,8 @@ Tokens transcribed from the FigCraft "Foundations & Tokens" board:
 - Radii: input 12, button 14, image 18, card 24, screen 28.
 - One 17-icon line set at 24×24, 1.8 px round stroke, plus one reused placeholder photograph.
 
-Design system source in code: `apps/mobile/src/design/tokens.ts`, `apps/mobile/tailwind.config.js`,
-`apps/mobile/src/design/icons.ts`, `apps/mobile/src/components/FigcraftScreen.tsx`.
+Design system source in code: `apps/mobile/src/theme/tokens.ts`, `apps/mobile/tailwind.config.js`,
+`apps/mobile/src/shared/constants/design/icons.ts`, `apps/mobile/src/shared/components/design.tsx`.
 
 ## References
 
@@ -61,3 +61,9 @@ labels; avoid inventing flows, business rules or visual alternatives.
 - 2026-11-24 — Add `nativewind/types` to mobile TypeScript types so `className` usage typechecks.
 - 2026-11-24 — After the merge, keep `nativewind-env.d.ts` (already referenced by `tsconfig.json`)
   instead of duplicating the type registration.
+- 2026-11-25 — Keep auth forms controlled, use one 16 px field/action rhythm and fixed 54 px primary
+  actions, and clear values only after successful submissions so errors remain recoverable.
+- 2026-11-25 — Render OTP as six visible cells backed by one paste-friendly, one-time-code input; this
+  keeps keyboard autofill and web paste usable while the six-digit state stays visually clear.
+- 2026-11-25 — Use the available service, salon and professional photos in their matching client
+  screens, and use the local professional photo when an API image fails to load.

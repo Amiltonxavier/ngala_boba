@@ -1,0 +1,450 @@
+import React from "react";
+import { Image, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { router } from "expo-router";
+import { designIcons, photoProfessionalImage, type DesignIconName } from "../constants/design/icons";
+import { routeFor } from "../constants/design/routes";
+
+/** Shared pieces transcribed from the FigCraft mobile screens. */
+
+export function Icon({
+  name,
+  size = 24,
+  tint,
+}: {
+  name: DesignIconName;
+  size?: number;
+  tint?: string;
+}) {
+  return (
+    <Image
+      source={designIcons[name]}
+      style={{ width: size, height: size, tintColor: tint }}
+      resizeMode="contain"
+    />
+  );
+}
+
+export function DesignScreen({
+  children,
+  tabBar,
+}: {
+  children: React.ReactNode;
+  tabBar?: React.ReactNode;
+}) {
+  return (
+    <SafeAreaView className="flex-1 bg-canvas" edges={["top", "bottom"]}>
+      <ScrollView
+        className="flex-1"
+        contentContainerStyle={{ paddingBottom: 24 }}
+        showsVerticalScrollIndicator={false}
+      >
+        {children}
+      </ScrollView>
+      {tabBar}
+    </SafeAreaView>
+  );
+}
+
+export function AppBar({
+  title,
+  back = false,
+  right,
+  onBack,
+}: {
+  title: string;
+  back?: boolean;
+  right?: React.ReactNode;
+  onBack?: () => void;
+}) {
+  return (
+    <View className={`${back ? "h-[76px]" : "h-[54px]"} flex-row items-center px-4`}>
+      {back ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Voltar"
+          onPress={onBack ?? (() => router.back())}
+          style={({ pressed }) => ({ opacity: pressed ? 0.72 : 1 })}
+          className="mr-2 h-11 w-11 items-center justify-center rounded-full web:hover:bg-soft active:bg-soft"
+        >
+          <Icon name="back" tint="#255C4D" />
+        </Pressable>
+      ) : null}
+      <Text className="flex-1 text-[16px] font-bold text-ink">{title}</Text>
+      {right}
+    </View>
+  );
+}
+
+export function Page({
+  children,
+  className = "",
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return <View className={`px-6 pt-6 ${className}`}>{children}</View>;
+}
+
+export function Title({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return <Text className={`text-[28px] font-bold leading-[38px] text-ink ${className}`}>{children}</Text>;
+}
+
+export function SectionTitle({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return <Text className={`text-[20px] font-bold text-ink ${className}`}>{children}</Text>;
+}
+
+export function Body({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return <Text className={`text-[15px] leading-[21px] text-ink ${className}`}>{children}</Text>;
+}
+
+export function Caption({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return <Text className={`text-[13px] leading-[18px] text-muted ${className}`}>{children}</Text>;
+}
+
+export function Eyebrow({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return (
+    <Text className={`text-[11px] font-semibold uppercase tracking-[1.5px] text-primary ${className}`}>
+      {children}
+    </Text>
+  );
+}
+
+export function DesignField({
+  label,
+  value,
+  placeholder,
+  className = "",
+  onChangeText,
+  keyboardType,
+  error,
+}: {
+  label: string;
+  value?: string;
+  placeholder?: string;
+  className?: string;
+  onChangeText?: (value: string) => void;
+  keyboardType?: "default" | "email-address" | "phone-pad" | "number-pad";
+  error?: string | null;
+}) {
+  const [focused, setFocused] = React.useState(false);
+  return (
+    <View className={className}>
+      <Text className="mb-2 text-[13px] font-medium text-ink">{label}</Text>
+      <TextInput
+        value={onChangeText ? value : undefined}
+        defaultValue={onChangeText ? undefined : value}
+        onChangeText={onChangeText}
+        keyboardType={keyboardType}
+        placeholder={placeholder}
+        placeholderTextColor="#63716C"
+        selectionColor="#255C4D"
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        className={`h-[55px] rounded-[12px] bg-surface px-4 text-[15px] text-ink ${error ? "border-2 border-error web:hover:border-error" : `border ${focused ? "border-primary" : "border-line"} web:hover:border-primary`}`}
+      />
+      {error ? <Text accessibilityRole="alert" className="mt-1 text-[12px] text-error">{error}</Text> : null}
+    </View>
+  );
+}
+
+export function PrimaryButton({
+  label,
+  onPress,
+  className = "",
+  disabled = false,
+}: {
+  label: string;
+  onPress?: () => void;
+  className?: string;
+  disabled?: boolean;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => ({ opacity: disabled ? 0.55 : pressed ? 0.88 : 1, transform: [{ scale: pressed && !disabled ? 0.99 : 1 }] })}
+      className={`h-[54px] w-full items-center justify-center rounded-[14px] bg-primary px-5 web:hover:bg-primary-dark active:bg-primary-dark ${className}`}
+    >
+      <Text className="text-[16px] font-semibold text-surface">{label}</Text>
+    </Pressable>
+  );
+}
+
+export function SecondaryButton({
+  label,
+  onPress,
+  className = "",
+  disabled = false,
+}: {
+  label: string;
+  onPress?: () => void;
+  className?: string;
+  disabled?: boolean;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => ({ opacity: disabled ? 0.55 : pressed ? 0.88 : 1, transform: [{ scale: pressed && !disabled ? 0.99 : 1 }] })}
+      className={`h-[54px] w-full items-center justify-center rounded-[14px] bg-soft px-5 web:hover:bg-primary-light active:bg-primary-light ${className}`}
+    >
+      <Text className="text-[16px] font-semibold text-primary">{label}</Text>
+    </Pressable>
+  );
+}
+
+export function GhostButton({
+  label,
+  onPress,
+  className = "",
+}: {
+  label: string;
+  onPress?: () => void;
+  className?: string;
+}) {
+  return (
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => ({ opacity: pressed ? 0.72 : 1 })} className={`h-[44px] items-center justify-center web:hover:opacity-80 active:opacity-70 ${className}`}>
+      <Text className="text-[15px] font-semibold text-primary">{label}</Text>
+    </Pressable>
+  );
+}
+
+export function Banner({
+  children,
+  tone = "soft",
+  className = "",
+}: {
+  children: React.ReactNode;
+  tone?: "soft" | "lime" | "warm";
+  className?: string;
+}) {
+  const background = tone === "lime" ? "bg-lime" : tone === "warm" ? "bg-warm" : "bg-soft";
+  return (
+    <View className={`rounded-[14px] p-4 ${background} ${className}`}>
+      <Text className="text-[13px] leading-[18px] font-medium text-primary">{children}</Text>
+    </View>
+  );
+}
+
+export function Card({
+  children,
+  onPress,
+  className = "",
+}: {
+  children: React.ReactNode;
+  onPress?: () => void;
+  className?: string;
+}) {
+  const body = <View className={`rounded-[20px] bg-surface p-4 ${className}`}>{children}</View>;
+  return onPress ? (
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => ({ opacity: pressed ? 0.88 : 1, transform: [{ scale: pressed ? 0.99 : 1 }] })} className="mb-3 web:hover:opacity-90 active:opacity-80">
+      {body}
+    </Pressable>
+  ) : (
+    <View className="mb-3">{body}</View>
+  );
+}
+
+export function RowLink({
+  title,
+  subtitle,
+  onPress,
+  right,
+  className = "",
+}: {
+  title: string;
+  subtitle?: string;
+  onPress?: () => void;
+  right?: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      style={({ pressed }) => ({ opacity: pressed ? 0.88 : 1, transform: [{ scale: pressed ? 0.99 : 1 }] })}
+      onPress={onPress}
+      className={`mb-3 flex-row items-center rounded-[20px] bg-surface p-4 web:hover:bg-soft active:bg-soft ${className}`}
+    >
+      <View className="flex-1 pr-3">
+        <Text className="text-[16px] font-semibold text-ink">{title}</Text>
+        {subtitle ? <Text className="mt-1 text-[13px] text-muted">{subtitle}</Text> : null}
+      </View>
+      {right ?? <Text className="text-[24px] leading-[24px] text-muted">›</Text>}
+    </Pressable>
+  );
+}
+
+export function PersonRow({
+  name,
+  meta,
+  rating,
+  note,
+  image,
+  onPress,
+}: {
+  name: string;
+  meta: string;
+  rating?: string;
+  note?: string;
+  image?: string | null;
+  onPress?: () => void;
+}) {
+  const [imageSource, setImageSource] = React.useState(image ? { uri: image } : photoProfessionalImage);
+  React.useEffect(() => setImageSource(image ? { uri: image } : photoProfessionalImage), [image]);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => ({ opacity: pressed ? 0.88 : 1, transform: [{ scale: pressed ? 0.99 : 1 }] })}
+      className="mb-3 flex-row rounded-[20px] bg-surface p-4 web:hover:bg-soft active:bg-soft"
+    >
+      <Image source={imageSource} onError={() => setImageSource(photoProfessionalImage)} className="h-[84px] w-[76px] rounded-[12px]" resizeMode="cover" />
+      <View className="ml-3 flex-1 justify-center">
+        <Text className="text-[17px] font-bold text-ink">{name}</Text>
+        <Text className="mt-1 text-[13px] text-muted">{meta}</Text>
+        {rating ? <Text className="mt-1 text-[13px] font-medium text-primary">{rating}</Text> : null}
+        {note ? <Text className="mt-1 text-[15px] text-ink">{note}</Text> : null}
+      </View>
+    </Pressable>
+  );
+}
+
+export function Stat({ value, label }: { value: string; label: string }) {
+  return (
+    <View className="flex-1 rounded-[20px] bg-surface p-4">
+      <Text className="text-[24px] font-bold text-primary">{value}</Text>
+      <Text className="mt-1 text-[13px] text-muted">{label}</Text>
+    </View>
+  );
+}
+
+export function Segmented({
+  items,
+  active,
+  onChange,
+}: {
+  items: string[];
+  active: string;
+  onChange?: (item: string) => void;
+}) {
+  return (
+    <View className="flex-row rounded-[14px] bg-soft p-1">
+      {items.map((item) => {
+        const selected = item === active;
+        return (
+          <Pressable
+            key={item}
+            accessibilityRole="button"
+            onPress={() => onChange?.(item)}
+            style={({ pressed }) => ({ opacity: pressed ? 0.82 : 1 })}
+            className={`flex-1 items-center justify-center rounded-[10px] py-2 ${selected ? "bg-surface" : ""}`}
+          >
+            <Text className={`text-[13px] font-semibold ${selected ? "text-primary" : "text-muted"}`}>
+              {item}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+export function Chip({
+  label,
+  active = false,
+  onPress,
+}: {
+  label: string;
+  active?: boolean;
+  onPress?: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => ({ opacity: pressed ? 0.84 : 1 })}
+      className={`rounded-full px-4 py-2 ${active ? "bg-primary" : "border border-line bg-surface"}`}
+    >
+      <Text className={`text-[13px] font-semibold ${active ? "text-surface" : "text-muted"}`}>{label}</Text>
+    </Pressable>
+  );
+}
+
+export function SuccessMark() {
+  return (
+    <View className="h-20 w-20 items-center justify-center rounded-full bg-soft">
+      <Icon name="check" size={36} tint="#246247" />
+    </View>
+  );
+}
+
+export function Avatar({ name, size = 56 }: { name: string; size?: number }) {
+  return (
+    <View
+      className="items-center justify-center rounded-full bg-soft"
+      style={{ width: size, height: size }}
+    >
+      <Text className="text-[20px] font-bold text-primary">{name.slice(0, 1).toUpperCase()}</Text>
+    </View>
+  );
+}
+
+const tabSets = {
+  C: [
+    { code: "C07", icon: "home", label: "Início" },
+    { code: "C25", icon: "calendar", label: "Reservas" },
+    { code: "C22", icon: "grid", label: "Pedidos" },
+    { code: "C47", icon: "chat", label: "Mensagens" },
+    { code: "C29", icon: "user", label: "Perfil" },
+  ],
+  P: [
+    { code: "P05", icon: "home", label: "Início" },
+    { code: "P14", icon: "calendar", label: "Agenda" },
+    { code: "P10", icon: "grid", label: "Pedidos" },
+    { code: "P17", icon: "wallet", label: "Saldo" },
+    { code: "P20", icon: "user", label: "Perfil" },
+  ],
+  E: [
+    { code: "E02", icon: "home", label: "Resumo" },
+    { code: "E07", icon: "calendar", label: "Agenda" },
+    { code: "E04", icon: "user", label: "Equipa" },
+    { code: "E03", icon: "grid", label: "Gestão" },
+    { code: "E11", icon: "wallet", label: "Saldo" },
+  ],
+  A: [
+    { code: "A01", icon: "home", label: "Resumo" },
+    { code: "A06", icon: "shield", label: "Verificações" },
+    { code: "A02", icon: "grid", label: "Gestão" },
+    { code: "A11", icon: "wallet", label: "Relatórios" },
+  ],
+} as const;
+
+export function TabBar({ active }: { active: string }) {
+  const items = tabSets[active[0].toUpperCase() as keyof typeof tabSets];
+  return (
+    <View className="h-[74px] flex-row items-center border-t border-line bg-surface px-2">
+      {items.map((item) => {
+        const selected = item.code === active;
+        return (
+          <Pressable
+            key={item.code}
+            accessibilityRole="tab"
+            accessibilityState={{ selected }}
+            onPress={() => router.replace(routeFor(item.code))}
+            className="flex-1 items-center justify-center py-2"
+          >
+            <Icon name={item.icon} tint={selected ? "#255C4D" : "#63716C"} />
+            <Text className={`mt-1 text-[10px] ${selected ? "font-semibold text-primary" : "text-muted"}`}>
+              {item.label}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}

@@ -1,0 +1,41 @@
+export class ApiError extends Error {
+  constructor(
+    public readonly code: string,
+    message: string,
+    public readonly status: number,
+    public readonly details: unknown = null,
+  ) {
+    super(message);
+  }
+}
+
+interface ApiEnvelope<T> {
+  success: boolean;
+  data: T;
+  error?: { code: string; message: string; details?: unknown };
+}
+
+/** Unwraps the API's success/error envelope; never trusts a 200 with a failure payload. */
+export function unwrap<T>(json: unknown, status: number): T {
+  const envelope = json as ApiEnvelope<T> | null;
+  if (!responseIsEnvelope(envelope)) {
+    throw new ApiError("INVALID_RESPONSE", "O servidor devolveu uma resposta inválida.", status);
+  }
+  if (!statusOk(status) || !envelope.success) {
+    throw new ApiError(
+      envelope.error?.code ?? "API_ERROR",
+      envelope.error?.message ?? "Ocorreu um erro inesperado.",
+      status,
+      envelope.error?.details ?? null,
+    );
+  }
+  return envelope.data;
+}
+
+function responseIsEnvelope(value: ApiEnvelope<unknown> | null): value is ApiEnvelope<unknown> {
+  return typeof value === "object" && value !== null && "success" in value;
+}
+
+function statusOk(status: number): boolean {
+  return status >= 200 && status < 300;
+}

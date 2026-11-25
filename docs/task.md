@@ -1,7 +1,6 @@
 # TASK — Ordem de execução de tarefas (MVP)
 
 > Baseado em `prd.md`, `ARCHITECTURE.md` e `DATABASE.md`.
-> **O chat (`messaging`) fica fora do MVP.** Não faz parte da primeira versão e não bloqueia a entrega. Mantêm-se apenas as notificações de reservas e propostas.
 
 ## Regras de sequência
 
@@ -118,7 +117,7 @@
 | T20 | Matching | Distribuição a profissionais elegíveis por categoria, localização, disponibilidade e reputação — sem IA |
 | T21 | Propostas | Recepção, comparação, selecção e conversão da proposta em contratação |
 
-## Fase 5 — Pagamentos e comissões
+## Fase 5 — Pagamentos e comissões (Não não parte para o MVP)
 
 | ID | Tarefa | Âmbito |
 |---|---|---|
@@ -140,19 +139,37 @@
 
 > **Fora do MVP:** o módulo `messaging` (chat entre cliente e profissional). Não deve ser implementado nesta fase nem bloquear a entrega; fica para uma versão posterior.
 
-## Fase 8 — Administração
+## Fase 8 — Administração (Não faz parte para o MVP)
 
 | ID | Tarefa | Âmbito |
 |---|---|---|
 | T27 | Administração | Dashboard, gestão de utilizadores, profissionais e estabelecimentos, validação de perfis, categorias/serviços, reservas, denúncias e indicadores (PRD 3.9) |
 
-## Fase 9 — Aplicação mobile
+## Fase 9 — Desenvolvimento da Aplicação Mobile
 
-| ID | Tarefa | Âmbito |
-|---|---|---|
-| T28 | Projecto mobile | React Native, Expo SDK 58, Expo Router, TypeScript e NativeWind |
-| T29 | Fundamentos | TanStack Query, Zustand, React Hook Form, Zod com contratos em `packages/contracts`, Expo SecureStore |
-| T30 | Ecrãs do MVP | Autenticação OTP, descoberta, perfil, serviços, reserva, pedidos/propostas, avaliações e notificações — **sem ecrã de chat** |
+| ID  | Tarefa                          | Âmbito                                                                                                                          |
+| --- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| T28 | Configuração do projecto mobile | Configurar React Native, Expo SDK 58, Expo Router, TypeScript e NativeWind.                                                     |
+| T29 | Implementação dos fundamentos   | Integrar TanStack Query, Zustand, React Hook Form, Zod, contratos partilhados de `packages/contracts` e Expo SecureStore.       |
+| T30 | Implementação dos ecrãs do MVP  | Implementar os ecrãs de autenticação OTP, descoberta, perfil, serviços, reservas, pedidos/propostas, avaliações e notificações. |
+
+### Instruções para T30 — Implementação das interfaces
+
+Antes de implementar os ecrãs, acede ao **FigCraft**, através do projecto `ngala_boba`, e consulta o projecto `MVP`, onde já estão desenhadas todas as interfaces mobile.
+
+**Regras obrigatórias:**
+
+1. Utiliza o FigCraft exclusivamente para consultar os layouts existentes. Não alteres, cries ou elimines qualquer elemento no FigCraft.
+2. Reproduz as interfaces existentes no projecto mobile, utilizando componentes `.tsx` com React Native.
+3. Respeita fielmente os layouts, espaçamentos, cores, tipografia, componentes, navegação e estrutura visual definidos no FigCraft.
+4. Cria uma pasta dedicada para agrupar e organizar todos os ecrãs do MVP, respeitando a arquitectura existente do projecto.
+5. Utiliza componentes reutilizáveis sempre que necessário, evitando duplicação de código.
+6. Não inventes, redesenhes ou substituas interfaces. Todas as implementações devem ter como referência os layouts existentes no FigCraft.
+
+**Objectivo:** transpor integralmente os ecrãs (MVP) já desenhados no FigCraft para o projecto React Native, mantendo a fidelidade visual e uma estrutura de código organizada e reutilizável.&#x20; 
+
+**Nota:** Não montar as telas em JSON as telas devem ser montadas em .tsx, com reaproveitamento de components
+
 
 ## Fase 10 — Qualidade e entrega
 
