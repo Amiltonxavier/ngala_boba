@@ -1,6 +1,12 @@
 import { Body, Controller, Get, Param, Patch, Post, Query, Req, Inject } from "@nestjs/common";
 import { Request } from "express";
-import { createBookingSchema, cancelBookingSchema, rescheduleBookingSchema, CreateBookingInput } from "@ngala/contracts";
+import {
+  bookingStatusSchema,
+  createBookingSchema,
+  cancelBookingSchema,
+  rescheduleBookingSchema,
+  CreateBookingInput,
+} from "@ngala/contracts";
 import { z } from "zod";
 import { Protected } from "../../common/roles.decorator";
 import { AuthUser } from "../../common/auth.guard";
@@ -11,7 +17,10 @@ import { paginationQuerySchema } from "../../common/pagination";
 import { UuidPipe } from "../../common/uuid.pipe";
 import { BookingsService } from "./bookings.service";
 
-const listQuery = paginationQuerySchema.extend({ status: z.string().optional() });
+const listQuery = paginationQuerySchema.extend({
+  status: bookingStatusSchema.optional(),
+  view: z.enum(["upcoming", "history"]).optional(),
+});
 
 @Controller("bookings")
 export class BookingsController {
@@ -30,14 +39,30 @@ export class BookingsController {
   @Get()
   @Protected("customer", "provider", "admin")
   list(@CurrentUser() user: AuthUser, @Query(new ZodValidationPipe(listQuery)) query: z.infer<typeof listQuery>) {
-    const { status, ...pagination } = query;
-    return this.bookings.list(user, status, pagination);
+    const { status, view, ...pagination } = query;
+    return this.bookings.list(user, { status, view }, pagination);
   }
 
   @Get(":id")
   @Protected("customer", "provider", "admin")
   get(@CurrentUser() user: AuthUser, @Param("id", UuidPipe) id: string) {
     return this.bookings.get(user, id);
+  }
+
+  @Post(":id/confirm")
+  @Protected("provider", "admin")
+  confirm(@CurrentUser() user: AuthUser, @Param("id", UuidPipe) id: string) {
+    return this.bookings.confirm(id, user);
+  }
+
+  @Post(":id/reject")
+  @Protected("provider", "admin")
+  reject(
+    @CurrentUser() user: AuthUser,
+    @Param("id", UuidPipe) id: string,
+    @Body(new ZodValidationPipe(cancelBookingSchema)) body: z.infer<typeof cancelBookingSchema>,
+  ) {
+    return this.bookings.reject(id, user, body.reason);
   }
 
   @Patch(":id/cancel")

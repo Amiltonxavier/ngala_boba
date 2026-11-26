@@ -91,6 +91,7 @@ function buildPrisma() {
       updateMany: vi.fn<() => Promise<unknown>>(async () => ({ count: 0 })),
       findUnique: vi.fn<() => Promise<unknown>>(async () => bookingRow()),
       findFirst: vi.fn<(args: { where: Record<string, unknown> }) => Promise<unknown>>(async () => null),
+      count: vi.fn(async () => 0),
       update: vi.fn(async ({ data }: { data: Record<string, unknown> }) => ({ ...bookingRow(), ...data })),
       create: vi.fn(async ({ data }: { data: Record<string, unknown> }) => ({
         id: "booking-new",
@@ -313,6 +314,221 @@ describe("BookingsService accepted proposal availability", () => {
       service.createFromProposal({ ...proposal, startTime: "15:00" }, "customer-1"),
     ).rejects.toMatchObject({ code: "BOOKING_OUTSIDE_SCHEDULE", status: 409 });
     expect(prisma.booking.create).not.toHaveBeenCalled();
+  });
+});
+
+const providerActor = {
+  id: "user-provider",
+  email: "ana@exemplo.ao",
+  fullName: "Ana Manuel",
+  role: "provider",
+  isVerified: true,
+};
+
+describe("BookingsService lifecycle", () => {
+  it("lets the owning professional confirm a pending booking and notifies the customer", async () => {
+    const { service, prisma } = buildService();
+    prisma.booking.findUnique.mockResolvedValue(bookingRow({ status: "pending" }));
+
+    const updated = await service.confirm("booking-1", providerActor);
+
+    expect(prisma.booking.update).toHaveBeenCalledWith({
+      where: { id: "booking-1" },
+      data: { status: "confirmed", holdExpiresAt: null },
+    });
+    expect(prisma.notification.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        userId: "customer-1",
+        type: "booking_confirmed",
+        data: { bookingId: "booking-1" },
+      }),
+    });
+    expect(updated).toMatchObject({ status: "confirmed" });
+  });
+
+  it("does not let the customer confirm their own booking", async () => {
+    const { service, prisma } = buildService();
+    prisma.booking.findUnique.mockResolvedValue(bookingRow({ status: "pending" }));
+
+    await expect(service.confirm("booking-1", customer)).rejects.toMatchObject({
+      code: "FORBIDDEN",
+      status: 403,
+    });
+    expect(prisma.booking.update).not.toHaveBeenCalled();
+  });
+
+  it("revalidates availability before confirming and keeps 409 on conflict", async () => {
+    const { service, prisma } = buildService();
+    prisma.booking.findUnique.mockResolvedValue(bookingRow({ status: "pending" }));
+    prisma.booking.findFirst.mockResolvedValue({ id: "other-booking" });
+
+    await expect(service.confirm("booking-1", providerActor)).rejects.toMatchObject({
+      code: "BOOKING_SLOT_UNAVAILABLE",
+      status: 409,
+    });
+    expect(prisma.booking.update).not.toHaveBeenCalled();
+  });
+
+  it("rejects confirmation of a booking that is no longer pending", async () => {
+    const { service, prisma } = buildService();
+
+    await expect(service.confirm("booking-1", providerActor)).rejects.toMatchObject({
+      code: "BOOKING_NOT_PENDING",
+      status: 409,
+    });
+  });
+
+  it("rejects a pending booking, records the reason and notifies the customer", async () => {
+    const { service, prisma } = buildService();
+    prisma.booking.findUnique.mockResolvedValue(bookingRow({ status: "pending" }));
+
+    const updated = await service.reject("booking-1", providerActor, "Agenda cheia nesse dia.");
+
+    expect(prisma.booking.update).toHaveBeenCalledWith({
+      where: { id: "booking-1" },
+      data: { status: "cancelled", cancelledAt: expect.any(Date) },
+    });
+    expect(prisma.bookingStatusHistory.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        fromStatus: "pending",
+        toStatus: "cancelled",
+        note: "Agenda cheia nesse dia.",
+      }),
+    });
+    expect(prisma.notification.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ type: "booking_rejected", userId: "customer-1" }),
+    });
+    expect(updated).toMatchObject({ status: "cancelled" });
+  });
+
+  it("does not let the customer reject their own booking", async () => {
+    const { service, prisma } = buildService();
+    prisma.booking.findUnique.mockResolvedValue(bookingRow({ status: "pending" }));
+
+    await expect(service.reject("booking-1", customer)).rejects.toMatchObject({ status: 403 });
+    expect(prisma.booking.update).not.toHaveBeenCalled();
+  });
+
+  it("rejects a booking that is not pending", async () => {
+    const { service } = buildService();
+
+    await expect(service.reject("booking-1", providerActor)).rejects.toMatchObject({
+      code: "BOOKING_NOT_PENDING",
+      status: 409,
+    });
+  });
+
+  it("does not complete a pending booking and completes a confirmed one", async () => {
+    const { service, prisma } = buildService();
+    prisma.booking.findUnique.mockResolvedValue(bookingRow({ status: "pending" }));
+
+    await expect(service.complete(providerActor, "booking-1")).rejects.toMatchObject({
+      code: "BOOKING_NOT_COMPLETABLE",
+      status: 409,
+    });
+    expect(prisma.booking.update).not.toHaveBeenCalled();
+
+    prisma.booking.findUnique.mockResolvedValue(bookingRow({ status: "confirmed" }));
+    await expect(service.complete(providerActor, "booking-1")).resolves.toMatchObject({
+      status: "completed",
+    });
+    expect(prisma.notification.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ type: "booking_completed" }),
+    });
+  });
+
+  it("only cancels pending or confirmed bookings and records history", async () => {
+    const { service, prisma } = buildService();
+    prisma.booking.findUnique.mockResolvedValue(bookingRow({ status: "in_progress" }));
+
+    await expect(service.cancel(customer, "booking-1")).rejects.toMatchObject({
+      code: "BOOKING_NOT_CANCELLABLE",
+      status: 409,
+    });
+
+    prisma.booking.findUnique.mockResolvedValue(bookingRow({ status: "pending" }));
+    await expect(service.cancel(customer, "booking-1", "Imprevisto.")).resolves.toMatchObject({
+      status: "cancelled",
+    });
+    expect(prisma.bookingStatusHistory.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ fromStatus: "pending", toStatus: "cancelled", note: "Imprevisto." }),
+    });
+    expect(prisma.notification.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ type: "booking_cancelled" }),
+    });
+  });
+
+  it("reschedules a proposal booking using its recorded duration", async () => {
+    const { service, prisma } = buildService();
+    prisma.booking.findUnique.mockResolvedValue(
+      bookingRow({
+        serviceId: null,
+        status: "confirmed",
+        startsAt: new Date("2026-12-02T08:00:00.000Z"),
+        endsAt: new Date("2026-12-02T09:30:00.000Z"),
+      }),
+    );
+
+    await service.reschedule(customer, "booking-1", "2026-12-02", "10:00");
+
+    expect(prisma.booking.update).toHaveBeenCalledWith({
+      where: { id: "booking-1" },
+      data: {
+        startsAt: new Date("2026-12-02T09:00:00.000Z"),
+        endsAt: new Date("2026-12-02T10:30:00.000Z"),
+      },
+    });
+    expect(prisma.notification.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ type: "booking_rescheduled", userId: "customer-1" }),
+    });
+  });
+
+  it("filters upcoming and history lists with stable ordering", async () => {
+    const { service, prisma } = buildService();
+
+    await service.list(customer, { view: "upcoming" }, { limit: 20 });
+    expect(prisma.booking.findMany).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        where: { customerId: "customer-1", status: { in: ["pending", "confirmed", "in_progress"] } },
+        orderBy: [{ startsAt: "asc" }, { id: "asc" }],
+      }),
+    );
+
+    await service.list(customer, { view: "history" }, { limit: 20 });
+    expect(prisma.booking.findMany).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        where: { customerId: "customer-1", status: { in: ["completed", "cancelled", "expired"] } },
+        orderBy: [{ startsAt: "desc" }, { id: "desc" }],
+      }),
+    );
+
+    await service.list(customer, { status: "completed", view: "upcoming" }, { limit: 20 });
+    expect(prisma.booking.findMany).toHaveBeenLastCalledWith(
+      expect.objectContaining({ where: { customerId: "customer-1", status: "completed" } }),
+    );
+  });
+
+  it("includes payment, review and history in the booking detail", async () => {
+    const { service, prisma } = buildService();
+    prisma.booking.findUnique.mockResolvedValue({
+      ...bookingRow(),
+      service: { name: "Tranças box braids", description: "Tranças com finalização." },
+      provider: { displayName: "Ana Manuel", user: { fullName: "Ana Manuel" } },
+      items: [{ id: "item-1", name: "Tranças", priceKz: 18000, durationMinutes: 60, isAddon: false }],
+      history: [{ id: "history-1", toStatus: "confirmed" }],
+      review: { id: "review-1", rating: 5, comment: "Excelente." },
+      payment: { id: "payment-1", method: "cash", status: "paid", amountKz: 18000, reference: "PAY-1" },
+    });
+
+    const detail = await service.get(customer, "booking-1");
+
+    expect(detail).toMatchObject({
+      serviceId: "service-1",
+      providerId: "provider-1",
+      payment: { method: "cash", status: "paid", amountKz: 18000 },
+      review: { id: "review-1", rating: 5 },
+      history: [{ id: "history-1", toStatus: "confirmed" }],
+    });
   });
 });
 

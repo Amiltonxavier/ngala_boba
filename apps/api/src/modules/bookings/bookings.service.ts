@@ -139,24 +139,26 @@ export class BookingsService {
     });
   }
 
+  /** Only the professional who owns the booking (or an admin) may confirm it after revalidation. */
   async confirm(bookingId: string, actor: AuthUser) {
     const booking = await this.prisma.booking.findUnique({ where: { id: bookingId } });
     if (!booking) throw Errors.notFound("Reserva");
-    if (!(await this.canManage(actor, booking))) throw Errors.forbidden();
+    if (actor.role !== "admin" && !(await this.isProviderOwner(actor, booking))) throw Errors.forbidden();
     if (booking.status !== "pending") throw Errors.bookingNotPending();
+    if (!booking.providerId) throw Errors.bookingNotPending();
 
-    const conflict = await this.prisma.booking.findFirst({
-      where: {
-        id: { not: booking.id },
-        providerId: booking.providerId,
-        status: { in: ["confirmed", "in_progress"] },
-        startsAt: { lt: booking.endsAt },
-        endsAt: { gt: booking.startsAt },
-      },
-    });
-    if (conflict) throw Errors.duplicateBooking();
-
+    const providerId = booking.providerId;
     const updated = await this.prisma.$transaction(async (tx) => {
+      await expirePendingHolds(tx);
+      const current = await tx.booking.findUnique({ where: { id: booking.id }, select: { status: true } });
+      if (!current || current.status !== "pending") throw Errors.bookingNotPending();
+      await assertBookingAvailability(tx, {
+        providerId,
+        startsAt: booking.startsAt,
+        endsAt: booking.endsAt,
+        excludeBookingId: booking.id,
+      });
+
       const result = await tx.booking.update({
         where: { id: booking.id },
         data: { status: "confirmed", holdExpiresAt: null },
@@ -172,12 +174,65 @@ export class BookingsService {
           payload: { bookingId: booking.id },
         },
       });
+      await tx.notification.create({
+        data: {
+          userId: booking.customerId,
+          type: "booking_confirmed",
+          title: "Reserva confirmada",
+          body: `A tua reserva foi confirmada para ${luandaDate(booking.startsAt)} às ${luandaClock(booking.startsAt)}.`,
+          data: { bookingId: booking.id },
+          deliveries: { create: [{ channel: "database" }] },
+        },
+      });
       return result;
     });
     return this.serialize(updated);
   }
 
-  async list(user: AuthUser, status: string | undefined, pagination: PaginationQuery) {
+  /** Rejecting a pending booking cancels it with a reason and notifies the customer. */
+  async reject(bookingId: string, actor: AuthUser, reason?: string) {
+    const booking = await this.prisma.booking.findUnique({ where: { id: bookingId } });
+    if (!booking) throw Errors.notFound("Reserva");
+    if (actor.role !== "admin" && !(await this.isProviderOwner(actor, booking))) throw Errors.forbidden();
+    if (booking.status !== "pending") throw Errors.bookingNotPending();
+
+    const note = reason ?? "Reserva rejeitada pelo profissional.";
+    const updated = await this.prisma.$transaction(async (tx) => {
+      const result = await tx.booking.update({
+        where: { id: booking.id },
+        data: { status: "cancelled", cancelledAt: new Date() },
+      });
+      await tx.bookingStatusHistory.create({
+        data: { bookingId: booking.id, fromStatus: "pending", toStatus: "cancelled", note },
+      });
+      await tx.outboxEvent.create({
+        data: {
+          aggregateType: "booking",
+          aggregateId: booking.id,
+          eventType: "booking.rejected",
+          payload: { bookingId: booking.id, reason: note },
+        },
+      });
+      await tx.notification.create({
+        data: {
+          userId: booking.customerId,
+          type: "booking_rejected",
+          title: "Reserva não aceite",
+          body: `O profissional não aceitou a reserva de ${luandaDate(booking.startsAt)}. ${note}`,
+          data: { bookingId: booking.id },
+          deliveries: { create: [{ channel: "database" }] },
+        },
+      });
+      return result;
+    });
+    return this.serialize(updated);
+  }
+
+  async list(
+    user: AuthUser,
+    filters: { status?: string; view?: "upcoming" | "history" },
+    pagination: PaginationQuery,
+  ) {
     await expirePendingHolds(this.prisma);
     const provider = user.role === "provider"
       ? await this.prisma.provider.findUnique({ where: { userId: user.id }, select: { id: true } })
@@ -186,15 +241,25 @@ export class BookingsService {
       ...(user.role === "admin" ? {} : user.role === "provider"
         ? { providerId: provider?.id ?? "00000000-0000-0000-0000-000000000000" }
         : { customerId: user.id }),
-      ...(status ? { status } : {}),
+      ...(filters.status
+        ? { status: filters.status }
+        : filters.view === "upcoming"
+          ? { status: { in: ["pending", "confirmed", "in_progress"] } }
+          : filters.view === "history"
+            ? { status: { in: ["completed", "cancelled", "expired"] } }
+            : {}),
     };
+    const orderBy =
+      filters.view === "upcoming"
+        ? [{ startsAt: "asc" as const }, { id: "asc" as const }]
+        : [{ startsAt: "desc" as const }, { id: "desc" as const }];
     const page = await findPage(
       pagination,
       (args) =>
         this.prisma.booking.findMany({
           where,
           include: { service: { select: { name: true } }, provider: { select: { displayName: true } } },
-          orderBy: [{ startsAt: "desc" }, { id: "desc" }],
+          orderBy,
           ...args,
         }),
       () => this.prisma.booking.count({ where }),
@@ -218,6 +283,7 @@ export class BookingsService {
         service: { select: { name: true, description: true } },
         provider: { select: { displayName: true, user: { select: { fullName: true } } } },
         items: true,
+        payment: true,
         history: { orderBy: { createdAt: "desc" } },
         review: true,
       },
@@ -232,6 +298,7 @@ export class BookingsService {
       serviceName: booking.service?.name ?? "Serviço sob demanda",
       description: booking.service?.description ?? "",
       providerName: booking.provider?.displayName ?? "Estabelecimento",
+      payment: booking.payment ? { ...booking.payment, amountKz: Number(booking.payment.amountKz) } : null,
       review: booking.review,
       items: booking.items.map((item) => ({ ...item, priceKz: Number(item.priceKz) })),
       history: booking.history,
@@ -242,7 +309,7 @@ export class BookingsService {
     const booking = await this.prisma.booking.findUnique({ where: { id } });
     if (!booking) throw Errors.notFound("Reserva");
     if (!(await this.canManage(actorFor(user), booking))) throw Errors.forbidden();
-    if (["cancelled", "completed", "expired"].includes(booking.status)) {
+    if (!["pending", "confirmed"].includes(booking.status)) {
       throw Errors.bookingNotCancellable();
     }
 
@@ -296,7 +363,30 @@ export class BookingsService {
       });
       const result = await tx.booking.update({ where: { id }, data: { startsAt, endsAt } });
       await tx.bookingStatusHistory.create({
-        data: { bookingId: id, fromStatus: booking.status, toStatus: booking.status, note: "Reagendamento." },
+        data: {
+          bookingId: id,
+          fromStatus: booking.status,
+          toStatus: booking.status,
+          note: `Reagendamento para ${luandaDate(startsAt)} às ${luandaClock(startsAt)}.`,
+        },
+      });
+      await tx.outboxEvent.create({
+        data: {
+          aggregateType: "booking",
+          aggregateId: id,
+          eventType: "booking.rescheduled",
+          payload: { bookingId: id, startsAt: startsAt.toISOString(), endsAt: endsAt.toISOString() },
+        },
+      });
+      await tx.notification.create({
+        data: {
+          userId: booking.customerId,
+          type: "booking_rescheduled",
+          title: "Reserva reagendada",
+          body: `A tua reserva foi reagendada para ${luandaDate(startsAt)} às ${luandaClock(startsAt)}.`,
+          data: { bookingId: id },
+          deliveries: { create: [{ channel: "database" }] },
+        },
       });
       return result;
     });
@@ -484,8 +574,18 @@ export class BookingsService {
 
   private async canManage(user: AuthUser, booking: { customerId: string; providerId: string | null }): Promise<boolean> {
     if (user.role === "admin" || user.id === booking.customerId) return true;
+    return this.isProviderOwner(user, booking);
+  }
+
+  private async isProviderOwner(
+    user: AuthUser,
+    booking: { providerId: string | null },
+  ): Promise<boolean> {
     if (!booking.providerId) return false;
-    const provider = await this.prisma.provider.findUnique({ where: { id: booking.providerId } });
+    const provider = await this.prisma.provider.findUnique({
+      where: { id: booking.providerId },
+      select: { userId: true },
+    });
     return provider?.userId === user.id;
   }
 }
