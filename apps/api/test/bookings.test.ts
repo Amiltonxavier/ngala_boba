@@ -1,0 +1,379 @@
+import { describe, expect, it, vi } from "vitest";
+import { BookingsService } from "../src/modules/bookings/bookings.service";
+import { AvailabilityService } from "../src/modules/availability/availability.service";
+
+function providerRow(overrides: Record<string, unknown> = {}) {
+  return {
+    id: "provider-1",
+    userId: "user-provider",
+    displayName: "Ana Manuel",
+    city: "Luanda",
+    neighborhood: "Talatona",
+    latitude: -8.86,
+    longitude: 13.16,
+    serviceRadiusKm: 25,
+    modalities: ["salon"],
+    isVerified: true,
+    user: { isVerified: true },
+    locations: [{ label: "Talatona", latitude: -8.86, longitude: 13.16 }],
+    ...overrides,
+  };
+}
+
+function serviceRow(overrides: Record<string, unknown> = {}) {
+  return {
+    id: "service-1",
+    providerId: "provider-1",
+    organizationId: null,
+    name: "Tranças box braids",
+    description: "Tranças com finalização.",
+    priceKz: 18000,
+    durationMinutes: 60,
+    modalities: ["salon"],
+    isActive: true,
+    addons: [],
+    provider: providerRow(),
+    ...overrides,
+  };
+}
+
+function bookingRow(overrides: Record<string, unknown> = {}) {
+  return {
+    id: "booking-1",
+    reference: "NB-TESTE",
+    customerId: "customer-1",
+    providerId: "provider-1",
+    serviceId: "service-1",
+    status: "confirmed",
+    startsAt: new Date("2026-12-02T08:00:00.000Z"),
+    endsAt: new Date("2026-12-02T09:00:00.000Z"),
+    modality: "salon",
+    servicePriceKz: 18000,
+    addonTotalKz: 0,
+    travelKz: 0,
+    commissionKz: 0,
+    platformFeeKz: 0,
+    totalKz: 18000,
+    providerPayoutKz: 18000,
+    createdAt: new Date("2026-11-20T10:00:00.000Z"),
+    ...overrides,
+  };
+}
+
+const customer = {
+  id: "customer-1",
+  email: "cliente@exemplo.ao",
+  fullName: "Joana Silva",
+  role: "customer",
+  isVerified: true,
+};
+
+const input = {
+  serviceId: "service-1",
+  date: "2026-12-02",
+  startTime: "10:00",
+  modality: "salon" as const,
+  addonIds: [],
+};
+
+function buildPrisma() {
+  const prisma = {
+    service: { findUnique: vi.fn<() => Promise<unknown>>(async () => serviceRow()) },
+    provider: {
+      findUnique: vi.fn<() => Promise<unknown>>(async () => providerRow()),
+      findUniqueOrThrow: vi.fn<() => Promise<unknown>>(async () => providerRow()),
+    },
+    schedule: { findMany: vi.fn<() => Promise<unknown>>(async () => [{ startTime: "09:00", endTime: "17:00" }]) },
+    scheduleException: { findUnique: vi.fn<() => Promise<unknown>>(async () => null) },
+    timeBlock: { findMany: vi.fn<() => Promise<unknown>>(async () => []) },
+    booking: {
+      findMany: vi.fn<() => Promise<unknown>>(async () => []),
+      updateMany: vi.fn<() => Promise<unknown>>(async () => ({ count: 0 })),
+      findUnique: vi.fn<() => Promise<unknown>>(async () => bookingRow()),
+      findFirst: vi.fn<(args: { where: Record<string, unknown> }) => Promise<unknown>>(async () => null),
+      update: vi.fn(async ({ data }: { data: Record<string, unknown> }) => ({ ...bookingRow(), ...data })),
+      create: vi.fn(async ({ data }: { data: Record<string, unknown> }) => ({
+        id: "booking-new",
+        createdAt: new Date("2026-11-20T10:00:00.000Z"),
+        ...data,
+      })),
+    },
+    bookingStatusHistory: {
+      createMany: vi.fn(async () => ({ count: 0 })),
+      create: vi.fn(async () => ({ id: "history-1" })),
+    },
+    outboxEvent: {
+      createMany: vi.fn(async () => ({ count: 0 })),
+      create: vi.fn(async () => ({ id: "event-1" })),
+    },
+    notification: { create: vi.fn(async () => ({ id: "notification-1" })) },
+    geoLocation: { findFirst: vi.fn<() => Promise<unknown>>(async () => null) },
+    proposal: { update: vi.fn(async () => ({ id: "proposal-1" })), updateMany: vi.fn(async () => ({ count: 0 })) },
+    serviceRequest: { update: vi.fn(async () => ({ id: "request-1" })) },
+  };
+
+  return {
+    ...prisma,
+    $transaction: vi.fn(async (callback: (tx: unknown) => Promise<unknown>) => callback(prisma)),
+  };
+}
+
+function buildService() {
+  const prisma = buildPrisma();
+  return { service: new BookingsService(prisma as never), prisma };
+}
+
+describe("BookingsService direct booking availability", () => {
+  it("creates the booking only inside the weekly window and stores the hold", async () => {
+    const { service, prisma } = buildService();
+
+    const created = await service.create(customer, input);
+
+    expect(prisma.booking.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          providerId: "provider-1",
+          status: "pending",
+          holdExpiresAt: expect.any(Date),
+        }),
+      }),
+    );
+    expect(created).toMatchObject({ id: "booking-new", status: "pending", date: "2026-12-02", startTime: "10:00" });
+  });
+
+  it("expires stale holds and ignores unrelated pending holds in the conflict filter", async () => {
+    const { service, prisma } = buildService();
+    prisma.booking.findMany.mockResolvedValue([{ id: "booking-expired" }]);
+
+    await service.create(customer, input);
+
+    expect(prisma.booking.updateMany).toHaveBeenCalledWith({
+      where: { id: "booking-expired", status: "pending" },
+      data: { status: "expired", holdExpiresAt: null },
+    });
+    const where = prisma.booking.findFirst.mock.calls[0]?.[0]?.where;
+    expect(where).toMatchObject({
+      providerId: "provider-1",
+      startsAt: { lt: new Date("2026-12-02T10:00:00.000Z") },
+      endsAt: { gt: new Date("2026-12-02T09:00:00.000Z") },
+    });
+    expect(where).not.toHaveProperty("holdExpiresAt");
+    expect(where.OR).toEqual([
+      { status: { in: ["confirmed", "in_progress"] } },
+      { status: "pending", holdExpiresAt: { gt: expect.any(Date) } },
+    ]);
+  });
+
+  it("rejects a slot outside the professional schedule with 409", async () => {
+    const { service, prisma } = buildService();
+    prisma.schedule.findMany.mockResolvedValue([{ startTime: "09:00", endTime: "12:00" }]);
+
+    await expect(service.create(customer, { ...input, startTime: "16:00" })).rejects.toMatchObject({
+      code: "BOOKING_OUTSIDE_SCHEDULE",
+      status: 409,
+    });
+    expect(prisma.booking.create).not.toHaveBeenCalled();
+  });
+
+  it("rejects a non-working day with 409", async () => {
+    const { service, prisma } = buildService();
+    prisma.scheduleException.findUnique.mockResolvedValue({ isWorking: false });
+
+    await expect(service.create(customer, input)).rejects.toMatchObject({ code: "BOOKING_DAY_OFF", status: 409 });
+    expect(prisma.booking.create).not.toHaveBeenCalled();
+  });
+
+  it("rejects a blocked interval with 409", async () => {
+    const { service, prisma } = buildService();
+    prisma.timeBlock.findMany.mockResolvedValue([{ id: "block-1" }]);
+
+    await expect(service.create(customer, input)).rejects.toMatchObject({
+      code: "BOOKING_TIME_BLOCKED",
+      status: 409,
+    });
+    expect(prisma.booking.create).not.toHaveBeenCalled();
+  });
+
+  it("rejects a professional that is not approved", async () => {
+    const { service, prisma } = buildService();
+    prisma.provider.findUnique.mockResolvedValue(providerRow({ isVerified: false }));
+
+    await expect(service.create(customer, input)).rejects.toMatchObject({
+      code: "PROVIDER_NOT_BOOKABLE",
+      status: 409,
+    });
+    expect(prisma.booking.create).not.toHaveBeenCalled();
+  });
+
+  it("still rejects a concurrent booking for the same interval", async () => {
+    const { service, prisma } = buildService();
+    prisma.booking.findFirst.mockResolvedValue({ id: "concurrent" });
+
+    await expect(service.create(customer, input)).rejects.toMatchObject({
+      code: "BOOKING_SLOT_UNAVAILABLE",
+      status: 409,
+    });
+    expect(prisma.booking.create).not.toHaveBeenCalled();
+  });
+});
+
+describe("BookingsService reschedule availability", () => {
+  it("revalidates the window and excludes the booking itself from the conflict", async () => {
+    const { service, prisma } = buildService();
+
+    const updated = await service.reschedule(customer, "booking-1", "2026-12-02", "10:00");
+
+    expect(prisma.booking.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ id: { not: "booking-1" }, providerId: "provider-1" }),
+      }),
+    );
+    expect(prisma.booking.update).toHaveBeenCalledWith({
+      where: { id: "booking-1" },
+      data: { startsAt: new Date("2026-12-02T09:00:00.000Z"), endsAt: new Date("2026-12-02T10:00:00.000Z") },
+    });
+    expect(updated).toMatchObject({ startTime: "10:00", endTime: "11:00" });
+  });
+
+  it("rejects rescheduling outside the window", async () => {
+    const { service, prisma } = buildService();
+    prisma.schedule.findMany.mockResolvedValue([{ startTime: "09:00", endTime: "12:00" }]);
+
+    await expect(service.reschedule(customer, "booking-1", "2026-12-02", "16:00")).rejects.toMatchObject({
+      code: "BOOKING_OUTSIDE_SCHEDULE",
+      status: 409,
+    });
+    expect(prisma.booking.update).not.toHaveBeenCalled();
+  });
+});
+
+describe("BookingsService accepted proposal availability", () => {
+  const proposal = {
+    id: "proposal-1",
+    requestId: "request-1",
+    providerId: "provider-1",
+    priceKz: 20000,
+    travelKz: 0,
+    startTime: "10:00",
+    request: {
+      customerId: "customer-1",
+      title: "Tranças para evento",
+      desiredDate: new Date("2026-12-02T00:00:00.000Z"),
+      modality: "salon",
+      city: "Luanda",
+      neighborhood: "Talatona",
+    },
+  };
+
+  it("creates the booking and closes the request and remaining proposals", async () => {
+    const { service, prisma } = buildService();
+
+    const created = await service.createFromProposal(proposal, "customer-1");
+
+    expect(prisma.booking.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          providerId: "provider-1",
+          status: "confirmed",
+          startsAt: new Date("2026-12-02T09:00:00.000Z"),
+          endsAt: new Date("2026-12-02T10:00:00.000Z"),
+        }),
+      }),
+    );
+    expect(prisma.proposal.update).toHaveBeenCalledWith({
+      where: { id: "proposal-1" },
+      data: { bookingId: "booking-new", status: "accepted" },
+    });
+    expect(prisma.serviceRequest.update).toHaveBeenCalledWith({
+      where: { id: "request-1" },
+      data: { status: "closed" },
+    });
+    expect(created).toMatchObject({ id: "booking-new", status: "confirmed" });
+  });
+
+  it("rejects a request outside the service area with 422", async () => {
+    const { service, prisma } = buildService();
+    prisma.provider.findUnique.mockResolvedValue(providerRow({ serviceRadiusKm: 5 }));
+    prisma.geoLocation.findFirst.mockResolvedValue({ latitude: -8.85, longitude: 13.39 });
+
+    await expect(
+      service.createFromProposal(
+        { ...proposal, request: { ...proposal.request, neighborhood: "Cacuaco" } },
+        "customer-1",
+      ),
+    ).rejects.toMatchObject({ code: "BOOKING_OUTSIDE_SERVICE_AREA", status: 422 });
+    expect(prisma.booking.create).not.toHaveBeenCalled();
+  });
+
+  it("rejects a proposal slot outside the professional schedule", async () => {
+    const { service, prisma } = buildService();
+    prisma.schedule.findMany.mockResolvedValue([{ startTime: "09:00", endTime: "11:00" }]);
+
+    await expect(
+      service.createFromProposal({ ...proposal, startTime: "15:00" }, "customer-1"),
+    ).rejects.toMatchObject({ code: "BOOKING_OUTSIDE_SCHEDULE", status: 409 });
+    expect(prisma.booking.create).not.toHaveBeenCalled();
+  });
+});
+
+describe("AvailabilityService slots with expired holds", () => {
+  it("expires stale holds and excludes them from the slots of the day", async () => {
+    const prisma = {
+      service: { findUnique: vi.fn<() => Promise<unknown>>(async () => serviceRow()) },
+      provider: { findUnique: vi.fn<() => Promise<unknown>>(async () => providerRow()) },
+      schedule: { findMany: vi.fn<() => Promise<unknown>>(async () => [{ startTime: "09:00", endTime: "11:00" }]) },
+      scheduleException: { findUnique: vi.fn<() => Promise<unknown>>(async () => null) },
+      booking: {
+        findMany: vi
+          .fn<(args?: { where: Record<string, unknown> }) => Promise<unknown>>()
+          .mockResolvedValueOnce([{ id: "booking-expired" }])
+          .mockResolvedValueOnce([]),
+        updateMany: vi.fn(async () => ({ count: 1 })),
+      },
+      bookingStatusHistory: { createMany: vi.fn(async () => ({ count: 1 })) },
+      outboxEvent: { createMany: vi.fn(async () => ({ count: 1 })) },
+      timeBlock: { findMany: vi.fn<() => Promise<unknown>>(async () => []) },
+    };
+    const availability = new AvailabilityService(prisma as never);
+
+    const slots = await availability.getSlots("provider-1", "service-1", "2026-12-02");
+
+    expect(prisma.booking.updateMany).toHaveBeenCalledWith({
+      where: { id: "booking-expired", status: "pending" },
+      data: { status: "expired", holdExpiresAt: null },
+    });
+    const readWhere = prisma.booking.findMany.mock.calls[1]?.[0]?.where ?? {};
+    expect(readWhere).toMatchObject({
+      providerId: "provider-1",
+      startsAt: { lt: expect.any(Date) },
+      endsAt: { gt: expect.any(Date) },
+    });
+    expect(readWhere.OR).toEqual([
+      { status: { in: ["confirmed", "in_progress"] } },
+      { status: "pending", holdExpiresAt: { gt: expect.any(Date) } },
+    ]);
+    expect(slots).toEqual([
+      { start: "09:00", end: "10:00", available: true },
+      { start: "10:00", end: "11:00", available: true },
+    ]);
+  });
+
+  it("does not expose slots for an inactive service", async () => {
+    const prisma = {
+      service: { findUnique: vi.fn<() => Promise<unknown>>(async () => serviceRow({ isActive: false })) },
+      booking: { findMany: vi.fn(async () => []), updateMany: vi.fn(async () => ({ count: 0 })) },
+      provider: { findUnique: vi.fn<() => Promise<unknown>>(async () => providerRow()) },
+      schedule: { findMany: vi.fn(async () => []) },
+      scheduleException: { findUnique: vi.fn(async () => null) },
+      timeBlock: { findMany: vi.fn(async () => []) },
+      bookingStatusHistory: { createMany: vi.fn(async () => ({ count: 0 })) },
+      outboxEvent: { createMany: vi.fn(async () => ({ count: 0 })) },
+    };
+    const availability = new AvailabilityService(prisma as never);
+
+    await expect(availability.getSlots("provider-1", "service-1", "2026-12-02")).rejects.toMatchObject({
+      code: "NOT_FOUND",
+      status: 404,
+    });
+  });
+});

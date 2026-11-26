@@ -7,17 +7,13 @@ import { Errors } from "../../common/errors";
 import { withIdempotency } from "../../common/idempotency";
 import { AuthUser } from "../../common/auth.guard";
 import { findPage, PaginationQuery } from "../../common/pagination";
-
-const ACTIVE_STATUSES = ["pending", "confirmed", "in_progress"];
-
-function clock(value: Date): string {
-  const luanda = new Date(value.getTime() + 60 * 60 * 1000);
-  return `${String(luanda.getUTCHours()).padStart(2, "0")}:${String(luanda.getUTCMinutes()).padStart(2, "0")}`;
-}
-
-function luandaDate(value: Date): string {
-  return new Date(value.getTime() + 60 * 60 * 1000).toISOString().slice(0, 10);
-}
+import {
+  assertBookingAvailability,
+  assertServiceArea,
+  expirePendingHolds,
+  luandaClock,
+  luandaDate,
+} from "../../common/booking-availability";
 
 @Injectable()
 export class BookingsService {
@@ -60,17 +56,20 @@ export class BookingsService {
       });
 
       const booking = await this.prisma.$transaction(async (tx) => {
-        const conflict = await tx.booking.findFirst({
-          where: {
-            providerId: providerId ?? "00000000-0000-0000-0000-000000000000",
-            status: { in: ACTIVE_STATUSES },
-            AND: [
-              { startsAt: { lt: endsAt } },
-              { OR: [{ endsAt: { gt: startsAt } }, { holdExpiresAt: { gt: new Date() } }] },
-            ],
-          },
+        await expirePendingHolds(tx);
+        const currentService = await tx.service.findUnique({
+          where: { id: service.id },
+          select: { isActive: true, modalities: true, providerId: true },
         });
-        if (conflict) throw Errors.slotUnavailable();
+        if (
+          !currentService ||
+          !currentService.isActive ||
+          currentService.providerId !== providerId ||
+          !currentService.modalities.includes("salon")
+        ) {
+          throw Errors.notFound("Serviço");
+        }
+        await assertBookingAvailability(tx, { providerId, startsAt, endsAt });
 
         const created = await tx.booking.create({
           data: {
@@ -179,6 +178,7 @@ export class BookingsService {
   }
 
   async list(user: AuthUser, status: string | undefined, pagination: PaginationQuery) {
+    await expirePendingHolds(this.prisma);
     const provider = user.role === "provider"
       ? await this.prisma.provider.findUnique({ where: { userId: user.id }, select: { id: true } })
       : null;
@@ -211,6 +211,7 @@ export class BookingsService {
   }
 
   async get(user: AuthUser, id: string) {
+    await expirePendingHolds(this.prisma);
     const booking = await this.prisma.booking.findUnique({
       where: { id },
       include: {
@@ -279,22 +280,20 @@ export class BookingsService {
       throw Errors.bookingNotReschedulable();
     }
 
+    if (!booking.providerId) throw Errors.bookingNotReschedulable();
+    const providerId = booking.providerId;
     const startsAt = combineLuandaDateTime(date, startTime);
     const endsAt = new Date(startsAt.getTime() + (booking.endsAt.getTime() - booking.startsAt.getTime()));
     if (startsAt <= new Date()) throw Errors.timeInPast();
 
-    const conflict = await this.prisma.booking.findFirst({
-      where: {
-        id: { not: id },
-        providerId: booking.providerId,
-        status: { in: ACTIVE_STATUSES },
-        startsAt: { lt: endsAt },
-        endsAt: { gt: startsAt },
-      },
-    });
-    if (conflict) throw Errors.slotUnavailable();
-
     const updated = await this.prisma.$transaction(async (tx) => {
+      await expirePendingHolds(tx);
+      await assertBookingAvailability(tx, {
+        providerId,
+        startsAt,
+        endsAt,
+        excludeBookingId: id,
+      });
       const result = await tx.booking.update({ where: { id }, data: { startsAt, endsAt } });
       await tx.bookingStatusHistory.create({
         data: { bookingId: id, fromStatus: booking.status, toStatus: booking.status, note: "Reagendamento." },
@@ -345,14 +344,20 @@ export class BookingsService {
       priceKz: unknown;
       travelKz: unknown;
       startTime: string | null;
-      request: { customerId: string; title: string; desiredDate: Date; modality: string };
+      request: {
+        customerId: string;
+        title: string;
+        desiredDate: Date;
+        modality: string;
+        city: string;
+        neighborhood: string;
+      };
     },
     customerId: string,
   ) {
     if (proposal.request.modality !== "salon") {
       throw Errors.validation("O MVP permite reservas apenas no estabelecimento.");
     }
-    const provider = await this.prisma.provider.findUniqueOrThrow({ where: { id: proposal.providerId } });
     const commissionRate = 0;
     const quote = calculateQuote({
       servicePriceKz: Number(proposal.priceKz),
@@ -372,17 +377,16 @@ export class BookingsService {
           "09:00",
         );
     const endsAt = new Date(startsAt.getTime() + 60 * 60 * 1000);
+    if (startsAt <= new Date()) throw Errors.timeInPast();
 
     return this.prisma.$transaction(async (tx) => {
-      const conflict = await tx.booking.findFirst({
-        where: {
-          providerId: provider.id,
-          status: { in: ACTIVE_STATUSES },
-          startsAt: { lt: endsAt },
-          endsAt: { gt: startsAt },
-        },
+      await expirePendingHolds(tx);
+      const provider = await assertBookingAvailability(tx, {
+        providerId: proposal.providerId,
+        startsAt,
+        endsAt,
       });
-      if (conflict) throw Errors.duplicateBooking();
+      await assertServiceArea(tx, provider, proposal.request);
 
       const created = await tx.booking.create({
         data: {
@@ -459,8 +463,8 @@ export class BookingsService {
       reference: booking.reference,
       status: booking.status,
       date: luandaDate(booking.startsAt),
-      startTime: clock(booking.startsAt),
-      endTime: clock(booking.endsAt),
+      startTime: luandaClock(booking.startsAt),
+      endTime: luandaClock(booking.endsAt),
       startsAt: booking.startsAt.toISOString(),
       endsAt: booking.endsAt.toISOString(),
       modality: booking.modality,

@@ -10,6 +10,7 @@ import {
 } from "@ngala/contracts";
 import { PrismaService } from "../../prisma/prisma.service";
 import { Errors } from "../../common/errors";
+import { expirePendingHolds } from "../../common/booking-availability";
 
 type ScheduleTimes = { startTime: string; endTime: string };
 
@@ -160,6 +161,8 @@ export class AvailabilityService {
   async getSlots(providerId: string, serviceId: string, date: string) {
     const parsedDate = dateSchema.parse(date);
     const dayOfWeek = new Date(`${parsedDate}T12:00:00Z`).getUTCDay();
+    const now = new Date();
+    await expirePendingHolds(this.prisma, now);
 
     const [service, schedules, exceptions, bookings, blocks] = await Promise.all([
       this.prisma.service.findUnique({ where: { id: serviceId } }),
@@ -170,9 +173,12 @@ export class AvailabilityService {
       this.prisma.booking.findMany({
         where: {
           providerId,
-          status: { in: ["pending", "confirmed", "in_progress"] },
           startsAt: { lt: combineLuandaDateTime(parsedDate, "23:59") },
           endsAt: { gt: combineLuandaDateTime(parsedDate, "00:00") },
+          OR: [
+            { status: { in: ["confirmed", "in_progress"] } },
+            { status: "pending", holdExpiresAt: { gt: now } },
+          ],
         },
         select: { startsAt: true, endsAt: true },
       }),
@@ -185,9 +191,22 @@ export class AvailabilityService {
         select: { startsAt: true, endsAt: true },
       }),
     ]);
-    if (!service || service.providerId !== providerId || service.organizationId || !service.modalities.includes("salon")) throw Errors.notFound("Serviço");
-    const provider = await this.prisma.provider.findUnique({ where: { id: providerId }, include: { user: { select: { isVerified: true } } } });
-    if (!provider?.isVerified || !provider.user.isVerified) throw Errors.notFound("Profissional");
+    if (
+      !service ||
+      !service.isActive ||
+      service.providerId !== providerId ||
+      service.organizationId ||
+      !service.modalities.includes("salon")
+    ) {
+      throw Errors.notFound("Serviço");
+    }
+    const provider = await this.prisma.provider.findUnique({
+      where: { id: providerId },
+      include: { user: { select: { isVerified: true } } },
+    });
+    if (!provider?.isVerified || !provider.user.isVerified || !provider.modalities.includes("salon")) {
+      throw Errors.notFound("Profissional");
+    }
 
     if (exceptions?.isWorking === false) return [];
     const windows = exceptions?.isWorking

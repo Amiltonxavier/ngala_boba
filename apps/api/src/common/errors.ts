@@ -69,6 +69,36 @@ export const Errors = {
       "Não é possível marcar ou reagendar para um horário no passado.",
       HttpStatus.BAD_REQUEST,
     ),
+  providerNotBookable: () =>
+    new AppError(
+      "PROVIDER_NOT_BOOKABLE",
+      "Este profissional não está disponível para reservas.",
+      HttpStatus.CONFLICT,
+    ),
+  bookingOutsideSchedule: () =>
+    new AppError(
+      "BOOKING_OUTSIDE_SCHEDULE",
+      "O horário escolhido está fora da disponibilidade do profissional.",
+      HttpStatus.CONFLICT,
+    ),
+  bookingDayOff: () =>
+    new AppError(
+      "BOOKING_DAY_OFF",
+      "O profissional não trabalha nesta data.",
+      HttpStatus.CONFLICT,
+    ),
+  bookingTimeBlocked: () =>
+    new AppError(
+      "BOOKING_TIME_BLOCKED",
+      "O profissional tem este período bloqueado.",
+      HttpStatus.CONFLICT,
+    ),
+  bookingOutsideServiceArea: () =>
+    new AppError(
+      "BOOKING_OUTSIDE_SERVICE_AREA",
+      "O local do pedido está fora da zona de atendimento do profissional.",
+      HttpStatus.UNPROCESSABLE_ENTITY,
+    ),
   bookingNotPending: () =>
     new AppError("BOOKING_NOT_PENDING", "Esta reserva já não está pendente.", HttpStatus.CONFLICT),
   bookingNotCancellable: () =>
