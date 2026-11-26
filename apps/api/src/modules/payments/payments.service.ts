@@ -18,12 +18,12 @@ export class PaymentsService {
       const booking = await this.prisma.booking.findUnique({ where: { id: input.bookingId } });
       if (!booking) throw Errors.notFound("Reserva");
       if (booking.customerId !== user.id) throw Errors.forbidden();
-      if (booking.status !== "pending") throw new Error("Esta reserva já foi paga ou cancelada.");
+      if (booking.status !== "pending") throw Errors.paymentNotPending();
       if (await this.prisma.payment.findUnique({ where: { bookingId: booking.id } })) {
-        throw new Error("Já existe um pagamento para esta reserva.");
+        throw Errors.paymentAlreadyExists();
       }
       if (input.method === "multicaixa_express" && !input.phone) {
-        throw new Error("É necessário o número associado ao Multicaixa Express.");
+        throw Errors.paymentMethodRequired();
       }
 
       const isPaid = input.method === "multicaixa_express";
@@ -78,25 +78,5 @@ export class PaymentsService {
         amountKz: Number(booking.totalKz),
       };
     });
-  }
-
-  async providerFinance(userId: string) {
-    const provider = await this.prisma.provider.findUnique({ where: { userId } });
-    if (!provider) throw Errors.notFound("Profissional");
-    const records = await this.prisma.commissionRecord.findMany({
-      where: { booking: { providerId: provider.id } },
-      include: { booking: { select: { reference: true, startsAt: true, totalKz: true } } },
-      orderBy: { createdAt: "desc" },
-    });
-    return records.map((record) => ({
-      id: record.id,
-      reference: record.booking.reference,
-      date: record.booking.startsAt,
-      bookingTotalKz: Number(record.booking.totalKz),
-      rate: Number(record.rate),
-      commissionKz: Number(record.amountKz),
-      providerPayoutKz: Number(record.providerPayoutKz),
-      status: record.status,
-    }));
   }
 }

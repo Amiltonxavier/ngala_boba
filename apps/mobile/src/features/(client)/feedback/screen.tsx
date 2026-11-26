@@ -27,9 +27,9 @@ export default function ClientFeedbackScreen() {
       useAuthFlowStore.getState().clearChallenge();
       router.replace(routeFor("C03"));
     } else if (variant === "booking-confirmed") {
-      router.replace(routeFor("C24"));
+      router.replace(routeFor("C25"));
     } else {
-      router.replace(routeFor("C42"));
+      router.replace(routeFor("C07"));
     }
   };
 

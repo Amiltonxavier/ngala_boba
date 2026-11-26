@@ -14,7 +14,7 @@ import { routeFor } from "../../../shared/constants/design/routes";
 
 export default function ProfessionalOsMeusServicos() {
   return (
-    <DesignScreen tabBar={<TabBar active="P05" />}>
+    <DesignScreen tabBar={<TabBar active="P06" />}>
       <AppBar title="Os meus serviços" />
       <Page>
         <Title>O teu catálogo.</Title>

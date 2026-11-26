@@ -7,9 +7,11 @@ import { AuthUser } from "../../common/auth.guard";
 import { CurrentUser } from "../../common/current-user.decorator";
 import { ZodValidationPipe } from "../../common/zod-validation.pipe";
 import { idempotencyKey } from "../../common/idempotency";
+import { paginationQuerySchema } from "../../common/pagination";
+import { UuidPipe } from "../../common/uuid.pipe";
 import { BookingsService } from "./bookings.service";
 
-const listQuery = z.object({ status: z.string().optional() });
+const listQuery = paginationQuerySchema.extend({ status: z.string().optional() });
 
 @Controller("bookings")
 export class BookingsController {
@@ -28,12 +30,13 @@ export class BookingsController {
   @Get()
   @Protected("customer", "provider", "admin")
   list(@CurrentUser() user: AuthUser, @Query(new ZodValidationPipe(listQuery)) query: z.infer<typeof listQuery>) {
-    return this.bookings.list(user, query.status);
+    const { status, ...pagination } = query;
+    return this.bookings.list(user, status, pagination);
   }
 
   @Get(":id")
   @Protected("customer", "provider", "admin")
-  get(@CurrentUser() user: AuthUser, @Param("id") id: string) {
+  get(@CurrentUser() user: AuthUser, @Param("id", UuidPipe) id: string) {
     return this.bookings.get(user, id);
   }
 
@@ -41,7 +44,7 @@ export class BookingsController {
   @Protected("customer", "provider", "admin")
   cancel(
     @CurrentUser() user: AuthUser,
-    @Param("id") id: string,
+    @Param("id", UuidPipe) id: string,
     @Body(new ZodValidationPipe(cancelBookingSchema)) body: z.infer<typeof cancelBookingSchema>,
   ) {
     return this.bookings.cancel(user, id, body.reason);
@@ -51,7 +54,7 @@ export class BookingsController {
   @Protected("customer", "provider", "admin")
   reschedule(
     @CurrentUser() user: AuthUser,
-    @Param("id") id: string,
+    @Param("id", UuidPipe) id: string,
     @Body(new ZodValidationPipe(rescheduleBookingSchema)) body: z.infer<typeof rescheduleBookingSchema>,
   ) {
     return this.bookings.reschedule(user, id, body.date, body.startTime);
@@ -59,7 +62,7 @@ export class BookingsController {
 
   @Post(":id/complete")
   @Protected("provider", "admin")
-  complete(@CurrentUser() user: AuthUser, @Param("id") id: string) {
+  complete(@CurrentUser() user: AuthUser, @Param("id", UuidPipe) id: string) {
     return this.bookings.complete(user, id);
   }
 }

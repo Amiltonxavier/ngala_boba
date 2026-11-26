@@ -2,6 +2,7 @@ import { Injectable, Inject } from "@nestjs/common";
 import { CreateServiceInput } from "@ngala/contracts";
 import { PrismaService } from "../../prisma/prisma.service";
 import { Errors } from "../../common/errors";
+import { findPage, PaginationQuery } from "../../common/pagination";
 
 function slugify(value: string): string {
   return value
@@ -18,7 +19,7 @@ export class CatalogService {
 
   listCategories() {
     return this.prisma.category.findMany({
-      where: { isActive: true },
+      where: { isActive: true, parentId: null },
       orderBy: { name: "asc" },
       include: { _count: { select: { services: true } } },
     });
@@ -40,42 +41,51 @@ export class CatalogService {
     categoryId?: string;
     providerId?: string;
     modality?: string;
-  }) {
-    const services = await this.prisma.service.findMany({
-      where: {
-        isActive: true,
-        providerId: { not: null },
-        organizationId: null,
-        modalities: { has: "salon" },
-        provider: { isVerified: true, user: { isVerified: true } },
-        ...(query.categoryId ? { categoryId: query.categoryId } : {}),
-        ...(query.providerId ? { providerId: query.providerId } : {}),
-        ...(query.modality ? { modalities: { has: query.modality } } : {}),
-        ...(query.q
-          ? {
-              OR: [
-                { name: { contains: query.q, mode: "insensitive" as const } },
-                { description: { contains: query.q, mode: "insensitive" as const } },
-              ],
-            }
-          : {}),
-      },
-      include: {
-        category: { select: { id: true, name: true, slug: true } },
-        provider: { select: { id: true, displayName: true, isVerified: true, slug: true } },
-        addons: true,
-      },
-      orderBy: { createdAt: "desc" },
-      take: 100,
-    });
+  }, pagination: PaginationQuery) {
+    const where = {
+      isActive: true,
+      providerId: { not: null },
+      organizationId: null,
+      modalities: { has: "salon" },
+      provider: { isVerified: true, user: { isVerified: true } },
+      ...(query.categoryId ? { categoryId: query.categoryId } : {}),
+      ...(query.providerId ? { providerId: query.providerId } : {}),
+      ...(query.modality ? { modalities: { has: query.modality } } : {}),
+      ...(query.q
+        ? {
+            OR: [
+              { name: { contains: query.q, mode: "insensitive" as const } },
+              { description: { contains: query.q, mode: "insensitive" as const } },
+            ],
+          }
+        : {}),
+    };
+    const page = await findPage(
+      pagination,
+      (args) =>
+        this.prisma.service.findMany({
+          where,
+          include: {
+            category: { select: { id: true, name: true, slug: true } },
+            provider: { select: { id: true, displayName: true, isVerified: true, slug: true } },
+            addons: true,
+          },
+          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+          ...args,
+        }),
+      () => this.prisma.service.count({ where }),
+    );
 
-    return services.map(({ priceKz, travelFeeKz, ...service }) => ({
-      ...service,
-      modalities: ["salon"],
-      priceKz: Number(priceKz),
-      travelFeeKz: 0,
-      addons: service.addons.map((addon) => ({ ...addon, priceKz: Number(addon.priceKz) })),
-    }));
+    return {
+      ...page,
+      items: page.items.map(({ priceKz, travelFeeKz: _travelFeeKz, ...service }) => ({
+        ...service,
+        modalities: ["salon"],
+        priceKz: Number(priceKz),
+        travelFeeKz: 0,
+        addons: service.addons.map((addon) => ({ ...addon, priceKz: Number(addon.priceKz) })),
+      })),
+    };
   }
 
   async getService(id: string) {
@@ -108,7 +118,7 @@ export class CatalogService {
 
   async createService(userId: string, input: CreateServiceInput) {
     const provider = await this.prisma.provider.findUnique({ where: { userId } });
-    if (!provider) throw new Error("O utilizador ainda não tem um perfil de profissional.");
+    if (!provider) throw Errors.providerProfileRequired();
     const service = await this.prisma.service.create({
       data: {
         providerId: provider.id,
@@ -136,7 +146,8 @@ export class CatalogService {
   async updateService(userId: string, id: string, input: Partial<CreateServiceInput>) {
     const service = await this.prisma.service.findUnique({ where: { id } });
     if (!service) throw Errors.notFound("Serviço");
-    const provider = await this.prisma.provider.findUniqueOrThrow({ where: { userId } });
+    const provider = await this.prisma.provider.findUnique({ where: { userId } });
+    if (!provider) throw Errors.providerProfileRequired();
     if (service.providerId !== provider.id) throw Errors.forbidden();
 
     const updated = await this.prisma.service.update({

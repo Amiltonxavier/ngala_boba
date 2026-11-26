@@ -8,23 +8,24 @@ describe("routeFor", () => {
     expect(routeFor("A14")).toBe("/admin/a14");
   });
 
-  it("keeps all 112 design codes as references", () => {
-    expect(designCodes).toHaveLength(112);
+  it("keeps every client, professional and admin design code as a reference", () => {
+    expect(designCodes).toHaveLength(100);
     expect(designCodes).toContain("C60");
-    expect(designCodes).toContain("E12");
+    expect(designCodes).toContain("P24");
     expect(designCodes).toContain("A16");
   });
 
   it("rejects routes outside the MVP allowlist", () => {
     expect(() => routeFor("C12")).toThrow(/não está disponível no MVP/);
+    expect(() => routeFor("C47")).toThrow(/não está disponível no MVP/);
     expect(() => routeFor("P24")).toThrow(/não está disponível no MVP/);
-    expect(() => routeFor("E12")).toThrow(/não está disponível no MVP/);
     expect(() => routeFor("A16")).toThrow(/não está disponível no MVP/);
   });
 
-  it("rejects unknown codes", () => {
+  it("rejects unknown codes, including retired business screens", () => {
     expect(() => routeFor("C61")).toThrow();
     expect(() => routeFor("P00")).toThrow();
+    expect(() => routeFor("E12")).toThrow();
     expect(() => routeFor("X01")).toThrow();
     expect(() => routeFor("C1")).toThrow();
   });

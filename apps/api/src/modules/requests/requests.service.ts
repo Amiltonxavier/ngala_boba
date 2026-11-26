@@ -4,6 +4,7 @@ import { distanceKm } from "@ngala/shared";
 import { PrismaService } from "../../prisma/prisma.service";
 import { Errors } from "../../common/errors";
 import { AuthUser } from "../../common/auth.guard";
+import { findPage, PaginationQuery } from "../../common/pagination";
 import { BookingsService } from "../bookings/bookings.service";
 
 @Injectable()
@@ -60,26 +61,36 @@ export class RequestsService {
     );
   }
 
-  async listMine(user: AuthUser) {
-    return this.prisma.serviceRequest.findMany({
-      where: { customerId: user.id },
-      include: { category: { select: { name: true } }, _count: { select: { proposals: true } } },
-      orderBy: { createdAt: "desc" },
-      take: 100,
-    });
+  async listMine(user: AuthUser, pagination: PaginationQuery) {
+    return findPage(
+      pagination,
+      (args) =>
+        this.prisma.serviceRequest.findMany({
+          where: { customerId: user.id },
+          include: { category: { select: { name: true } }, _count: { select: { proposals: true } } },
+          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+          ...args,
+        }),
+      () => this.prisma.serviceRequest.count({ where: { customerId: user.id } }),
+    );
   }
 
-  async listForProvider(user: AuthUser) {
+  async listForProvider(user: AuthUser, pagination: PaginationQuery) {
     const provider = await this.prisma.provider.findUnique({ where: { userId: user.id } });
-    if (!provider) return [];
-    return this.prisma.matchCandidate.findMany({
-      where: { providerId: provider.id, request: { status: "open" } },
-      include: {
-        request: { include: { category: { select: { name: true } } } },
-      },
-      orderBy: [{ score: "desc" }, { notifiedAt: "asc" }],
-      take: 100,
-    });
+    const providerId = provider?.id ?? "00000000-0000-0000-0000-000000000000";
+    return findPage(
+      pagination,
+      (args) =>
+        this.prisma.matchCandidate.findMany({
+          where: { providerId, request: { status: "open" } },
+          include: {
+            request: { include: { category: { select: { name: true } } } },
+          },
+          orderBy: [{ score: "desc" }, { id: "asc" }],
+          ...args,
+        }),
+      () => this.prisma.matchCandidate.count({ where: { providerId, request: { status: "open" } } }),
+    );
   }
 
   async get(user: AuthUser, id: string) {
@@ -130,9 +141,9 @@ export class RequestsService {
       where: { requestId_providerId: { requestId, providerId: provider.id } },
     });
     if (!candidate) throw Errors.forbidden();
-    if (new Date(input.validUntil) <= new Date()) throw new Error("A validade da proposta já passou.");
+    if (new Date(input.validUntil) <= new Date()) throw Errors.invalidProposalValidity();
     const existing = await this.prisma.proposal.findFirst({ where: { requestId, providerId: provider.id } });
-    if (existing) throw new Error("Já submeteste uma proposta para este pedido.");
+    if (existing) throw Errors.proposalAlreadySubmitted();
 
     const proposal = await this.prisma.$transaction(async (tx) => {
       const created = await tx.proposal.create({

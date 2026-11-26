@@ -5,7 +5,6 @@ import {
   Card,
   DesignScreen,
   Page,
-  RowLink,
   Segmented,
   TabBar,
   Title,
@@ -24,14 +23,14 @@ export default function ProfessionalHistoricoDeServicos() {
         </View>
 
         <View className="mt-4">
-          <Card onPress={() => router.push(routeFor("P17"))}>
+          <Card>
             <Text className="text-[17px] font-bold text-ink">Tratamento capilar</Text>
             <Text className="mt-2 text-[13px] text-muted">14 nov · Joana António</Text>
             <Text className="mt-2 text-[15px] font-semibold text-primary">
               Líquido · 7.200 Kz
             </Text>
           </Card>
-          <Card onPress={() => router.push(routeFor("P17"))}>
+          <Card>
             <Text className="text-[17px] font-bold text-ink">Tranças box braids</Text>
             <Text className="mt-2 text-[13px] text-muted">9 nov · Marta Silva</Text>
             <Text className="mt-2 text-[15px] font-semibold text-primary">
@@ -39,12 +38,6 @@ export default function ProfessionalHistoricoDeServicos() {
             </Text>
           </Card>
         </View>
-
-        <RowLink
-          title="Ver rendimentos"
-          subtitle="Comissões e valores por período"
-          onPress={() => router.push(routeFor("P17"))}
-        />
       </Page>
     </DesignScreen>
   );

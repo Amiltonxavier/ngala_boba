@@ -6,6 +6,7 @@ import { env } from "../../config/env";
 import { Errors } from "../../common/errors";
 import { withIdempotency } from "../../common/idempotency";
 import { AuthUser } from "../../common/auth.guard";
+import { findPage, PaginationQuery } from "../../common/pagination";
 
 const ACTIVE_STATUSES = ["pending", "confirmed", "in_progress"];
 
@@ -31,7 +32,7 @@ export class BookingsService {
       if (!service || !service.isActive) throw Errors.notFound("Serviço");
       if (!service.providerId || service.organizationId) throw Errors.notFound("Serviço");
       if (!service.modalities.includes(input.modality)) {
-        throw new Error("Este serviço não está disponível na modalidade escolhida.");
+        throw Errors.serviceModalityUnavailable();
       }
       if (service.providerId && input.providerId && input.providerId !== service.providerId) {
         throw Errors.validation("O profissional não corresponde ao serviço seleccionado.");
@@ -42,7 +43,7 @@ export class BookingsService {
         service.durationMinutes + addons.reduce((sum, addon) => sum + addon.durationMinutes, 0);
       const startsAt = combineLuandaDateTime(input.date, input.startTime);
       const endsAt = new Date(startsAt.getTime() + durationMinutes * 60_000);
-      if (startsAt <= new Date()) throw new Error("Não é possível reservar um horário no passado.");
+      if (startsAt <= new Date()) throw Errors.timeInPast();
 
       const providerId = service.providerId;
       if (!providerId) throw Errors.notFound("Profissional");
@@ -143,7 +144,7 @@ export class BookingsService {
     const booking = await this.prisma.booking.findUnique({ where: { id: bookingId } });
     if (!booking) throw Errors.notFound("Reserva");
     if (!(await this.canManage(actor, booking))) throw Errors.forbidden();
-    if (booking.status !== "pending") throw new Error("Esta reserva já não está pendente.");
+    if (booking.status !== "pending") throw Errors.bookingNotPending();
 
     const conflict = await this.prisma.booking.findFirst({
       where: {
@@ -177,27 +178,36 @@ export class BookingsService {
     return this.serialize(updated);
   }
 
-  async list(user: AuthUser, status?: string) {
+  async list(user: AuthUser, status: string | undefined, pagination: PaginationQuery) {
     const provider = user.role === "provider"
       ? await this.prisma.provider.findUnique({ where: { userId: user.id }, select: { id: true } })
       : null;
-    const bookings = await this.prisma.booking.findMany({
-      where: {
-        ...(user.role === "admin" ? {} : user.role === "provider"
-          ? { providerId: provider?.id ?? "00000000-0000-0000-0000-000000000000" }
-          : { customerId: user.id }),
-        ...(status ? { status } : {}),
-      },
-      include: { service: { select: { name: true } }, provider: { select: { displayName: true } } },
-      orderBy: { startsAt: "desc" },
-      take: 100,
-    });
-    return bookings.map((booking) => ({
-      ...this.serialize(booking),
-      serviceName: booking.service?.name ?? "Serviço sob demanda",
-      providerName: booking.provider?.displayName ?? "Estabelecimento",
-      freeCancellationAt: this.freeCancellationAt(booking.startsAt),
-    }));
+    const where = {
+      ...(user.role === "admin" ? {} : user.role === "provider"
+        ? { providerId: provider?.id ?? "00000000-0000-0000-0000-000000000000" }
+        : { customerId: user.id }),
+      ...(status ? { status } : {}),
+    };
+    const page = await findPage(
+      pagination,
+      (args) =>
+        this.prisma.booking.findMany({
+          where,
+          include: { service: { select: { name: true } }, provider: { select: { displayName: true } } },
+          orderBy: [{ startsAt: "desc" }, { id: "desc" }],
+          ...args,
+        }),
+      () => this.prisma.booking.count({ where }),
+    );
+    return {
+      ...page,
+      items: page.items.map((booking) => ({
+        ...this.serialize(booking),
+        serviceName: booking.service?.name ?? "Serviço sob demanda",
+        providerName: booking.provider?.displayName ?? "Estabelecimento",
+        freeCancellationAt: this.freeCancellationAt(booking.startsAt),
+      })),
+    };
   }
 
   async get(user: AuthUser, id: string) {
@@ -232,7 +242,7 @@ export class BookingsService {
     if (!booking) throw Errors.notFound("Reserva");
     if (!(await this.canManage(actorFor(user), booking))) throw Errors.forbidden();
     if (["cancelled", "completed", "expired"].includes(booking.status)) {
-      throw new Error("Esta reserva não pode ser cancelada.");
+      throw Errors.bookingNotCancellable();
     }
 
     const updated = await this.prisma.$transaction(async (tx) => {
@@ -266,12 +276,12 @@ export class BookingsService {
     if (!booking) throw Errors.notFound("Reserva");
     if (!(await this.canManage(actorFor(user), booking))) throw Errors.forbidden();
     if (!["pending", "confirmed"].includes(booking.status)) {
-      throw new Error("Esta reserva não pode ser reagendada.");
+      throw Errors.bookingNotReschedulable();
     }
 
     const startsAt = combineLuandaDateTime(date, startTime);
     const endsAt = new Date(startsAt.getTime() + (booking.endsAt.getTime() - booking.startsAt.getTime()));
-    if (startsAt <= new Date()) throw new Error("Não é possível reagendar para o passado.");
+    if (startsAt <= new Date()) throw Errors.timeInPast();
 
     const conflict = await this.prisma.booking.findFirst({
       where: {
@@ -301,7 +311,7 @@ export class BookingsService {
       throw Errors.forbidden();
     }
     if (booking.status !== "confirmed" && booking.status !== "in_progress") {
-      throw new Error("A reserva ainda não pode ser concluída.");
+      throw Errors.bookingNotCompletable();
     }
     const updated = await this.prisma.$transaction(async (tx) => {
       const result = await tx.booking.update({

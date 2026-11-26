@@ -31,6 +31,19 @@ describe("ResponseInterceptor", () => {
     );
     expect(empty).toEqual({ success: true, data: null, meta: null });
   });
+
+  it("keeps the item array in data and moves pagination to meta", async () => {
+    const interceptor = new ResponseInterceptor();
+    const handler = {
+      handle: () => of({ items: [{ id: "1" }], meta: { nextCursor: "1", total: 4 } }),
+    } as CallHandler;
+    const result = await firstValueFrom(interceptor.intercept({} as ExecutionContext, handler));
+    expect(result).toEqual({
+      success: true,
+      data: [{ id: "1" }],
+      meta: { nextCursor: "1", total: 4 },
+    });
+  });
 });
 
 describe("AllExceptionsFilter", () => {

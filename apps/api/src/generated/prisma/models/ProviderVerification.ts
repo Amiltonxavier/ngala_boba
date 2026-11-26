@@ -32,6 +32,7 @@ export type ProviderVerificationMinAggregateOutputType = {
   status: string | null
   reviewedBy: string | null
   reviewedAt: Date | null
+  rejectionReason: string | null
   createdAt: Date | null
 }
 
@@ -43,6 +44,7 @@ export type ProviderVerificationMaxAggregateOutputType = {
   status: string | null
   reviewedBy: string | null
   reviewedAt: Date | null
+  rejectionReason: string | null
   createdAt: Date | null
 }
 
@@ -54,6 +56,7 @@ export type ProviderVerificationCountAggregateOutputType = {
   status: number
   reviewedBy: number
   reviewedAt: number
+  rejectionReason: number
   createdAt: number
   _all: number
 }
@@ -67,6 +70,7 @@ export type ProviderVerificationMinAggregateInputType = {
   status?: true
   reviewedBy?: true
   reviewedAt?: true
+  rejectionReason?: true
   createdAt?: true
 }
 
@@ -78,6 +82,7 @@ export type ProviderVerificationMaxAggregateInputType = {
   status?: true
   reviewedBy?: true
   reviewedAt?: true
+  rejectionReason?: true
   createdAt?: true
 }
 
@@ -89,6 +94,7 @@ export type ProviderVerificationCountAggregateInputType = {
   status?: true
   reviewedBy?: true
   reviewedAt?: true
+  rejectionReason?: true
   createdAt?: true
   _all?: true
 }
@@ -173,6 +179,7 @@ export type ProviderVerificationGroupByOutputType = {
   status: string
   reviewedBy: string | null
   reviewedAt: Date | null
+  rejectionReason: string | null
   createdAt: Date
   _count: ProviderVerificationCountAggregateOutputType | null
   _min: ProviderVerificationMinAggregateOutputType | null
@@ -205,6 +212,7 @@ export type ProviderVerificationWhereInput = {
   status?: Prisma.StringFilter<"ProviderVerification"> | string
   reviewedBy?: Prisma.UuidNullableFilter<"ProviderVerification"> | string | null
   reviewedAt?: Prisma.DateTimeNullableFilter<"ProviderVerification"> | Date | string | null
+  rejectionReason?: Prisma.StringNullableFilter<"ProviderVerification"> | string | null
   createdAt?: Prisma.DateTimeFilter<"ProviderVerification"> | Date | string
   provider?: Prisma.XOR<Prisma.ProviderScalarRelationFilter, Prisma.ProviderWhereInput>
 }
@@ -217,6 +225,7 @@ export type ProviderVerificationOrderByWithRelationInput = {
   status?: Prisma.SortOrder
   reviewedBy?: Prisma.SortOrderInput | Prisma.SortOrder
   reviewedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  rejectionReason?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   provider?: Prisma.ProviderOrderByWithRelationInput
 }
@@ -232,6 +241,7 @@ export type ProviderVerificationWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.StringFilter<"ProviderVerification"> | string
   reviewedBy?: Prisma.UuidNullableFilter<"ProviderVerification"> | string | null
   reviewedAt?: Prisma.DateTimeNullableFilter<"ProviderVerification"> | Date | string | null
+  rejectionReason?: Prisma.StringNullableFilter<"ProviderVerification"> | string | null
   createdAt?: Prisma.DateTimeFilter<"ProviderVerification"> | Date | string
   provider?: Prisma.XOR<Prisma.ProviderScalarRelationFilter, Prisma.ProviderWhereInput>
 }, "id">
@@ -244,6 +254,7 @@ export type ProviderVerificationOrderByWithAggregationInput = {
   status?: Prisma.SortOrder
   reviewedBy?: Prisma.SortOrderInput | Prisma.SortOrder
   reviewedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  rejectionReason?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.ProviderVerificationCountOrderByAggregateInput
   _max?: Prisma.ProviderVerificationMaxOrderByAggregateInput
@@ -261,6 +272,7 @@ export type ProviderVerificationScalarWhereWithAggregatesInput = {
   status?: Prisma.StringWithAggregatesFilter<"ProviderVerification"> | string
   reviewedBy?: Prisma.UuidNullableWithAggregatesFilter<"ProviderVerification"> | string | null
   reviewedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ProviderVerification"> | Date | string | null
+  rejectionReason?: Prisma.StringNullableWithAggregatesFilter<"ProviderVerification"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ProviderVerification"> | Date | string
 }
 
@@ -271,6 +283,7 @@ export type ProviderVerificationCreateInput = {
   status?: string
   reviewedBy?: string | null
   reviewedAt?: Date | string | null
+  rejectionReason?: string | null
   createdAt?: Date | string
   provider: Prisma.ProviderCreateNestedOneWithoutVerificationsInput
 }
@@ -283,6 +296,7 @@ export type ProviderVerificationUncheckedCreateInput = {
   status?: string
   reviewedBy?: string | null
   reviewedAt?: Date | string | null
+  rejectionReason?: string | null
   createdAt?: Date | string
 }
 
@@ -293,6 +307,7 @@ export type ProviderVerificationUpdateInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   reviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUpdateOneRequiredWithoutVerificationsNestedInput
 }
@@ -305,6 +320,7 @@ export type ProviderVerificationUncheckedUpdateInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   reviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -316,6 +332,7 @@ export type ProviderVerificationCreateManyInput = {
   status?: string
   reviewedBy?: string | null
   reviewedAt?: Date | string | null
+  rejectionReason?: string | null
   createdAt?: Date | string
 }
 
@@ -326,6 +343,7 @@ export type ProviderVerificationUpdateManyMutationInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   reviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -337,6 +355,7 @@ export type ProviderVerificationUncheckedUpdateManyInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   reviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -358,6 +377,7 @@ export type ProviderVerificationCountOrderByAggregateInput = {
   status?: Prisma.SortOrder
   reviewedBy?: Prisma.SortOrder
   reviewedAt?: Prisma.SortOrder
+  rejectionReason?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -369,6 +389,7 @@ export type ProviderVerificationMaxOrderByAggregateInput = {
   status?: Prisma.SortOrder
   reviewedBy?: Prisma.SortOrder
   reviewedAt?: Prisma.SortOrder
+  rejectionReason?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -380,6 +401,7 @@ export type ProviderVerificationMinOrderByAggregateInput = {
   status?: Prisma.SortOrder
   reviewedBy?: Prisma.SortOrder
   reviewedAt?: Prisma.SortOrder
+  rejectionReason?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -432,6 +454,7 @@ export type ProviderVerificationCreateWithoutProviderInput = {
   status?: string
   reviewedBy?: string | null
   reviewedAt?: Date | string | null
+  rejectionReason?: string | null
   createdAt?: Date | string
 }
 
@@ -442,6 +465,7 @@ export type ProviderVerificationUncheckedCreateWithoutProviderInput = {
   status?: string
   reviewedBy?: string | null
   reviewedAt?: Date | string | null
+  rejectionReason?: string | null
   createdAt?: Date | string
 }
 
@@ -482,6 +506,7 @@ export type ProviderVerificationScalarWhereInput = {
   status?: Prisma.StringFilter<"ProviderVerification"> | string
   reviewedBy?: Prisma.UuidNullableFilter<"ProviderVerification"> | string | null
   reviewedAt?: Prisma.DateTimeNullableFilter<"ProviderVerification"> | Date | string | null
+  rejectionReason?: Prisma.StringNullableFilter<"ProviderVerification"> | string | null
   createdAt?: Prisma.DateTimeFilter<"ProviderVerification"> | Date | string
 }
 
@@ -492,6 +517,7 @@ export type ProviderVerificationCreateManyProviderInput = {
   status?: string
   reviewedBy?: string | null
   reviewedAt?: Date | string | null
+  rejectionReason?: string | null
   createdAt?: Date | string
 }
 
@@ -502,6 +528,7 @@ export type ProviderVerificationUpdateWithoutProviderInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   reviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -512,6 +539,7 @@ export type ProviderVerificationUncheckedUpdateWithoutProviderInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   reviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -522,6 +550,7 @@ export type ProviderVerificationUncheckedUpdateManyWithoutProviderInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   reviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -535,6 +564,7 @@ export type ProviderVerificationSelect<ExtArgs extends runtime.Types.Extensions.
   status?: boolean
   reviewedBy?: boolean
   reviewedAt?: boolean
+  rejectionReason?: boolean
   createdAt?: boolean
   provider?: boolean | Prisma.ProviderDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["providerVerification"]>
@@ -547,6 +577,7 @@ export type ProviderVerificationSelectCreateManyAndReturn<ExtArgs extends runtim
   status?: boolean
   reviewedBy?: boolean
   reviewedAt?: boolean
+  rejectionReason?: boolean
   createdAt?: boolean
   provider?: boolean | Prisma.ProviderDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["providerVerification"]>
@@ -559,6 +590,7 @@ export type ProviderVerificationSelectUpdateManyAndReturn<ExtArgs extends runtim
   status?: boolean
   reviewedBy?: boolean
   reviewedAt?: boolean
+  rejectionReason?: boolean
   createdAt?: boolean
   provider?: boolean | Prisma.ProviderDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["providerVerification"]>
@@ -571,10 +603,11 @@ export type ProviderVerificationSelectScalar = {
   status?: boolean
   reviewedBy?: boolean
   reviewedAt?: boolean
+  rejectionReason?: boolean
   createdAt?: boolean
 }
 
-export type ProviderVerificationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "providerId" | "documentType" | "documentUrl" | "status" | "reviewedBy" | "reviewedAt" | "createdAt", ExtArgs["result"]["providerVerification"]>
+export type ProviderVerificationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "providerId" | "documentType" | "documentUrl" | "status" | "reviewedBy" | "reviewedAt" | "rejectionReason" | "createdAt", ExtArgs["result"]["providerVerification"]>
 export type ProviderVerificationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   provider?: boolean | Prisma.ProviderDefaultArgs<ExtArgs>
 }
@@ -598,6 +631,7 @@ export type $ProviderVerificationPayload<ExtArgs extends runtime.Types.Extension
     status: string
     reviewedBy: string | null
     reviewedAt: Date | null
+    rejectionReason: string | null
     createdAt: Date
   }, ExtArgs["result"]["providerVerification"]>
   composites: {}
@@ -1030,6 +1064,7 @@ export interface ProviderVerificationFieldRefs {
   readonly status: Prisma.FieldRef<"ProviderVerification", 'String'>
   readonly reviewedBy: Prisma.FieldRef<"ProviderVerification", 'String'>
   readonly reviewedAt: Prisma.FieldRef<"ProviderVerification", 'DateTime'>
+  readonly rejectionReason: Prisma.FieldRef<"ProviderVerification", 'String'>
   readonly createdAt: Prisma.FieldRef<"ProviderVerification", 'DateTime'>
 }
     

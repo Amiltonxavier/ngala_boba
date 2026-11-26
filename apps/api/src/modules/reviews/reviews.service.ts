@@ -13,7 +13,7 @@ export class ReviewsService {
     if (!booking || booking.customerId !== user.id || !booking.providerId) throw Errors.reviewNotEligible();
     if (booking.status !== "completed") throw Errors.reviewNotEligible();
     if (await this.prisma.review.findUnique({ where: { bookingId: booking.id } })) {
-      throw new Error("Esta reserva já foi avaliada.");
+      throw Errors.reviewAlreadyExists();
     }
 
     const review = await this.prisma.$transaction(async (tx) => {

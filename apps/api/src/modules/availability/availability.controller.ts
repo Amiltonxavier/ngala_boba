@@ -5,7 +5,11 @@ import { Protected } from "../../common/roles.decorator";
 import { AuthUser } from "../../common/auth.guard";
 import { CurrentUser } from "../../common/current-user.decorator";
 import { ZodValidationPipe } from "../../common/zod-validation.pipe";
+import { UuidPipe } from "../../common/uuid.pipe";
 import { AvailabilityService } from "./availability.service";
+
+const schedulesQuerySchema = z.object({ providerId: z.uuid() });
+const legacySlotsQuerySchema = z.object({ serviceId: z.uuid(), date: dateSchema });
 
 const scheduleSchema = z.object({
   providerId: z.uuid(),
@@ -20,8 +24,8 @@ export class AvailabilityController {
 
   @Get("schedules")
   @Protected("provider", "admin")
-  schedules(@Query("providerId") providerId: string) {
-    return this.availability.listSchedules(providerId);
+  schedules(@Query(new ZodValidationPipe(schedulesQuerySchema)) query: z.infer<typeof schedulesQuerySchema>) {
+    return this.availability.listSchedules(query.providerId);
   }
 
   @Post("schedules")
@@ -41,10 +45,9 @@ export class AvailabilityController {
 
   @Get(":providerId/availability")
   legacySlots(
-    @Param("providerId") providerId: string,
-    @Query("serviceId") serviceId: string,
-    @Query("date") date: string,
+    @Param("providerId", UuidPipe) providerId: string,
+    @Query(new ZodValidationPipe(legacySlotsQuerySchema)) query: z.infer<typeof legacySlotsQuerySchema>,
   ) {
-    return this.availability.getSlots(providerId, serviceId, dateSchema.parse(date));
+    return this.availability.getSlots(providerId, query.serviceId, query.date);
   }
 }

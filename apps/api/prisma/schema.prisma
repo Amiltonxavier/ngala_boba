@@ -196,6 +196,7 @@ model ProviderVerification {
   status     String   @default("pending") @db.VarChar(40)
   reviewedBy String?  @db.Uuid
   reviewedAt DateTime? @db.Timestamptz(3)
+  rejectionReason String? @db.VarChar(500)
   createdAt  DateTime @default(now()) @db.Timestamptz(3)
 }
 

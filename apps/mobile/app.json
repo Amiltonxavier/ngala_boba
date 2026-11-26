@@ -9,7 +9,6 @@
     "plugins": [
       "expo-router",
       "expo-secure-store",
-      "expo-notifications",
       "expo-font",
       [
         "expo-splash-screen",
@@ -21,12 +20,6 @@
     ],
     "ios": {
       "supportsTablet": true
-    },
-    "android": {
-      "permissions": [
-        "android.permission.RECEIVE_BOOT_COMPLETED",
-        "android.permission.VIBRATE"
-      ]
     },
     "web": {
       "bundler": "metro"

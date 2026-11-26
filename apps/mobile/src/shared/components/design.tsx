@@ -399,29 +399,19 @@ const tabSets = {
     { code: "C07", icon: "home", label: "Início" },
     { code: "C25", icon: "calendar", label: "Reservas" },
     { code: "C22", icon: "grid", label: "Pedidos" },
-    { code: "C47", icon: "chat", label: "Mensagens" },
     { code: "C29", icon: "user", label: "Perfil" },
   ],
   P: [
-    { code: "P05", icon: "home", label: "Início" },
+    { code: "P06", icon: "home", label: "Início" },
     { code: "P14", icon: "calendar", label: "Agenda" },
     { code: "P10", icon: "grid", label: "Pedidos" },
-    { code: "P17", icon: "wallet", label: "Saldo" },
     { code: "P20", icon: "user", label: "Perfil" },
-  ],
-  E: [
-    { code: "E02", icon: "home", label: "Resumo" },
-    { code: "E07", icon: "calendar", label: "Agenda" },
-    { code: "E04", icon: "user", label: "Equipa" },
-    { code: "E03", icon: "grid", label: "Gestão" },
-    { code: "E11", icon: "wallet", label: "Saldo" },
   ],
   A: [
     { code: "A01", icon: "home", label: "Resumo" },
     { code: "A06", icon: "shield", label: "Verificações" },
     { code: "A02", icon: "grid", label: "Gestão" },
-    { code: "A11", icon: "wallet", label: "Relatórios" },
-  ],
+  ]
 } as const;
 
 export function TabBar({ active }: { active: string }) {

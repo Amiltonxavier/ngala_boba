@@ -1,10 +1,24 @@
-import { Body, Controller, Get, Param, Patch, Post, Query, Inject } from "@nestjs/common";
-import { createProviderSchema, CreateProviderInput } from "@ngala/contracts";
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Inject } from "@nestjs/common";
+import {
+  createProviderSchema,
+  CreateProviderInput,
+  providerLocationInputSchema,
+  ProviderLocationInput,
+  providerLocationUpdateSchema,
+  ProviderLocationUpdateInput,
+  providerPortfolioInputSchema,
+  ProviderPortfolioInput,
+  providerPortfolioUpdateSchema,
+  ProviderPortfolioUpdateInput,
+  submitVerificationSchema,
+} from "@ngala/contracts";
 import { z } from "zod";
 import { AllowUnverified, Protected } from "../../common/roles.decorator";
 import { AuthUser } from "../../common/auth.guard";
 import { CurrentUser } from "../../common/current-user.decorator";
 import { ZodValidationPipe } from "../../common/zod-validation.pipe";
+import { paginationQuerySchema } from "../../common/pagination";
+import { UuidPipe } from "../../common/uuid.pipe";
 import { ProvidersService } from "./providers.service";
 
 const listProvidersQuery = z.object({
@@ -14,9 +28,10 @@ const listProvidersQuery = z.object({
   latitude: z.coerce.number().min(-90).max(90).optional(),
   longitude: z.coerce.number().min(-180).max(180).optional(),
   radiusKm: z.coerce.number().min(1).max(200).optional(),
-});
+}).extend(paginationQuerySchema.shape);
 
 const updateProviderSchema = createProviderSchema.partial();
+
 
 @Controller("providers")
 export class ProvidersController {
@@ -24,11 +39,112 @@ export class ProvidersController {
 
   @Get()
   list(@Query(new ZodValidationPipe(listProvidersQuery)) query: z.infer<typeof listProvidersQuery>) {
-    return this.providers.list(query);
+    const { limit, cursor, ...filters } = query;
+    return this.providers.list(filters, { limit, cursor });
+  }
+
+  @Get(":id/verifications")
+  @Protected("provider")
+  listVerifications(@CurrentUser() user: AuthUser, @Param("id", UuidPipe) id: string) {
+    return this.providers.listVerifications(user.id, id);
+  }
+
+  @Post(":id/verifications")
+  @Protected("provider")
+  submitVerification(
+    @CurrentUser() user: AuthUser,
+    @Param("id", UuidPipe) id: string,
+    @Body(new ZodValidationPipe(submitVerificationSchema)) body: z.infer<typeof submitVerificationSchema>,
+  ) {
+    return this.providers.submitVerification(user.id, id, body);
+  }
+
+  @Get(":id/portfolio")
+  listPortfolio(
+    @Param("id", UuidPipe) id: string,
+    @Query(new ZodValidationPipe(paginationQuerySchema)) query: z.infer<typeof paginationQuerySchema>,
+  ) {
+    return this.providers.listPortfolio(id, query);
+  }
+
+  @Post(":id/portfolio")
+  @Protected("provider")
+  @AllowUnverified()
+  addPortfolioItem(
+    @CurrentUser() user: AuthUser,
+    @Param("id", UuidPipe) id: string,
+    @Body(new ZodValidationPipe(providerPortfolioInputSchema)) body: ProviderPortfolioInput,
+  ) {
+    return this.providers.addPortfolioItem(user.id, id, body);
+  }
+
+  @Patch(":id/portfolio/:itemId")
+  @Protected("provider")
+  @AllowUnverified()
+  updatePortfolioItem(
+    @CurrentUser() user: AuthUser,
+    @Param("id", UuidPipe) id: string,
+    @Param("itemId", UuidPipe) itemId: string,
+    @Body(new ZodValidationPipe(providerPortfolioUpdateSchema)) body: ProviderPortfolioUpdateInput,
+  ) {
+    return this.providers.updatePortfolioItem(user.id, id, itemId, body);
+  }
+
+  @Delete(":id/portfolio/:itemId")
+  @Protected("provider")
+  @AllowUnverified()
+  removePortfolioItem(
+    @CurrentUser() user: AuthUser,
+    @Param("id", UuidPipe) id: string,
+    @Param("itemId", UuidPipe) itemId: string,
+  ) {
+    return this.providers.removePortfolioItem(user.id, id, itemId);
+  }
+
+  @Get(":id/locations")
+  listLocations(
+    @Param("id", UuidPipe) id: string,
+    @Query(new ZodValidationPipe(paginationQuerySchema)) query: z.infer<typeof paginationQuerySchema>,
+  ) {
+    return this.providers.listLocations(id, query);
+  }
+
+  @Post(":id/locations")
+  @Protected("provider")
+  @AllowUnverified()
+  addLocation(
+    @CurrentUser() user: AuthUser,
+    @Param("id", UuidPipe) id: string,
+    @Body(new ZodValidationPipe(providerLocationInputSchema)) body: ProviderLocationInput,
+  ) {
+    return this.providers.addLocation(user.id, id, body);
+  }
+
+  @Patch(":id/locations/:locationId")
+  @Protected("provider")
+  @AllowUnverified()
+  updateLocation(
+    @CurrentUser() user: AuthUser,
+    @Param("id", UuidPipe) id: string,
+    @Param("locationId", UuidPipe) locationId: string,
+    @Body(new ZodValidationPipe(providerLocationUpdateSchema)) body: ProviderLocationUpdateInput,
+  ) {
+    return this.providers.updateLocation(user.id, id, locationId, body);
+  }
+
+  @Delete(":id/locations/:locationId")
+  @Protected("provider")
+  @AllowUnverified()
+  removeLocation(
+    @CurrentUser() user: AuthUser,
+    @Param("id", UuidPipe) id: string,
+    @Param("locationId", UuidPipe) locationId: string,
+  ) {
+    return this.providers.removeLocation(user.id, id, locationId);
   }
 
   @Get(":id")
-  get(@Param("id") id: string) {
+  get(@Param("id", UuidPipe) id: string) {
     return this.providers.getById(id);
   }
 
@@ -46,10 +162,10 @@ export class ProvidersController {
   @AllowUnverified()
   update(
     @CurrentUser() user: AuthUser,
-    @Param("id") id: string,
+    @Param("id", UuidPipe) id: string,
     @Body(new ZodValidationPipe(updateProviderSchema)) body: Partial<CreateProviderInput>,
   ) {
-    return this.providers.update(user.id, id, body);
+    return this.providers.update(user.id, user.role, id, body);
   }
 
 }

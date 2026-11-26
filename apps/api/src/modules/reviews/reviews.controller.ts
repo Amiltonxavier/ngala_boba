@@ -4,6 +4,7 @@ import { Protected } from "../../common/roles.decorator";
 import { AuthUser } from "../../common/auth.guard";
 import { CurrentUser } from "../../common/current-user.decorator";
 import { ZodValidationPipe } from "../../common/zod-validation.pipe";
+import { UuidPipe } from "../../common/uuid.pipe";
 import { ReviewsService } from "./reviews.service";
 
 @Controller()
@@ -20,7 +21,7 @@ export class ReviewsController {
   }
 
   @Get("providers/:id/reviews")
-  list(@Param("id") providerId: string) {
+  list(@Param("id", UuidPipe) providerId: string) {
     return this.reviews.listForProvider(providerId);
   }
 }

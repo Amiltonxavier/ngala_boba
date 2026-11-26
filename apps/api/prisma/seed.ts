@@ -7,11 +7,100 @@ const prisma = new PrismaClient({
 });
 
 const CATEGORIES = [
-  { name: "Cabelo", slug: "cabelo", icon: "scissors", children: ["Tranças", "Cortes", "Coloração", "Penteados"] },
-  { name: "Unhas", slug: "unhas", icon: "nail", children: ["Manicure", "Pedicure", "Gel", "Unhas postiças"] },
-  { name: "Beleza", slug: "beleza", icon: "sparkles", children: ["Maquilhagem", "Depilação", "Tratamentos faciais"] },
-  { name: "Bem-estar", slug: "bem-estar", icon: "heart", children: ["Massagem", "Terapias", "Yoga"] },
-  { name: "Moda", slug: "moda", icon: "shirt", children: ["Estilismo", "Costura"] },
+  {
+    name: "Barbearia e cuidados masculinos",
+    slug: "barbearia-cuidados-masculinos",
+    icon: "scissors",
+    children: [
+      "Corte clássico",
+      "Degradê/fade",
+      "Corte freestyle",
+      "Corte infantil",
+      "Corte à máquina",
+      "Barba",
+      "Corte e barba",
+      "Tratamento capilar masculino",
+    ],
+  },
+  {
+    name: "Cabeleireiro, penteados e tranças",
+    slug: "cabeleireiro-penteados-trancas",
+    icon: "scissors",
+    children: [
+      "Corte feminino",
+      "Corte masculino",
+      "Corte infantil",
+      "Escova e brushing",
+      "Coloração e madeixas",
+      "Penteados",
+      "Penteados protectores",
+      "Box braids",
+      "Knotless braids",
+      "Twists",
+      "Cornrows",
+      "Desmanche de tranças",
+    ],
+  },
+  {
+    name: "Manicure e pedicure",
+    slug: "manicure-pedicure",
+    icon: "nail",
+    children: [
+      "Manicure simples",
+      "Manicure com verniz",
+      "Verniz gel",
+      "Unhas de gel",
+      "Unhas acrílicas",
+      "Nail art",
+      "Pedicure simples",
+      "Pedicure com verniz",
+      "Remoção de produto",
+    ],
+  },
+  {
+    name: "Aplicação e manutenção de perucas",
+    slug: "aplicacao-manutencao-perucas",
+    icon: "sparkles",
+    children: [
+      "Aplicação de peruca",
+      "Instalação de lace",
+      "Personalização de lace",
+      "Corte e styling de peruca",
+      "Colocação de extensões",
+      "Manutenção de extensões",
+      "Remoção de peruca ou extensões",
+      "Lavagem e tratamento de perucas",
+    ],
+  },
+  {
+    name: "Maquilhagem e preparação para eventos",
+    slug: "maquilhagem-preparacao-eventos",
+    icon: "sparkles",
+    children: [
+      "Maquilhagem social",
+      "Maquilhagem para noivas",
+      "Maquilhagem para eventos",
+      "Maquilhagem para fotografia",
+      "Acompanhamento e retoques",
+      "Penteados para eventos",
+      "Preparação de noivos",
+      "Pacotes de beleza para noivas",
+    ],
+  },
+];
+
+// Categorias das versões anteriores do seed; ficam inactivas para não duplicar o catálogo.
+const LEGACY_CATEGORY_SLUGS = ["cabelo", "unhas", "beleza", "bem-estar", "moda"];
+
+const DEMO_PORTFOLIO = [
+  {
+    imageUrl: "https://picsum.photos/seed/ngala-ana-trancas/800/800",
+    caption: "Box braids médias · Talatona",
+  },
+  {
+    imageUrl: "https://picsum.photos/seed/ngala-ana-knotless/800/800",
+    caption: "Knotless braids e finalização",
+  },
 ];
 
 const GEO = [
@@ -33,13 +122,29 @@ async function main(): Promise<void> {
       update: {},
     });
     for (const child of category.children) {
-      const slug = `${category.slug}-${child.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-")}`;
+      const slug = `${category.slug}-${child.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "")}`;
       await prisma.category.upsert({
         where: { slug },
         create: { name: child, slug, parentId: parent.id },
-        update: {},
+        update: { name: child, parentId: parent.id, isActive: true },
       });
     }
+  }
+
+  const legacyParents = await prisma.category.findMany({
+    where: { slug: { in: LEGACY_CATEGORY_SLUGS } },
+    select: { id: true },
+  });
+  if (legacyParents.length > 0) {
+    const legacyParentIds = legacyParents.map((category) => category.id);
+    await prisma.category.updateMany({
+      where: { parentId: { in: legacyParentIds } },
+      data: { isActive: false },
+    });
+    await prisma.category.updateMany({
+      where: { id: { in: legacyParentIds } },
+      data: { isActive: false },
+    });
   }
 
   for (const location of GEO) {
@@ -74,11 +179,16 @@ async function main(): Promise<void> {
       longitude: 13.16,
       serviceRadiusKm: 25,
       modalities: ["salon"],
+      photoUrl: "https://picsum.photos/seed/ngala-ana-perfil/800/800",
       isVerified: true,
     },
-    update: {},
+    update: {
+      modalities: ["salon"],
+      photoUrl: "https://picsum.photos/seed/ngala-ana-perfil/800/800",
+      isVerified: true,
+    },
   });
-  const cabelo = await prisma.category.findUniqueOrThrow({ where: { slug: "cabelo" } });
+  const cabelo = await prisma.category.findUniqueOrThrow({ where: { slug: "cabeleireiro-penteados-trancas" } });
   await prisma.providerCategory.upsert({
     where: { providerId_categoryId: { providerId: provider.id, categoryId: cabelo.id } },
     create: { providerId: provider.id, categoryId: cabelo.id },
@@ -100,6 +210,18 @@ async function main(): Promise<void> {
         travelFeeKz: 0,
       },
     }));
+  if (serviceRecord.categoryId !== cabelo.id) {
+    await prisma.service.update({ where: { id: serviceRecord.id }, data: { categoryId: cabelo.id } });
+  }
+
+  for (const item of DEMO_PORTFOLIO) {
+    const existingItem = await prisma.providerPortfolio.findFirst({
+      where: { providerId: provider.id, caption: item.caption },
+    });
+    if (!existingItem) {
+      await prisma.providerPortfolio.create({ data: { providerId: provider.id, ...item } });
+    }
+  }
 
   if ((await prisma.serviceAddon.count({ where: { serviceId: serviceRecord.id } })) === 0) {
     await prisma.serviceAddon.create({
@@ -121,7 +243,7 @@ async function main(): Promise<void> {
     update: {},
   });
 
-  console.warn("Seed concluído: categorias, geografia, comissão, admin e dados de demonstração.");
+  console.warn("Seed concluído: categorias do MVP, geografia, admin e dados de demonstração.");
   console.warn("Contas de demonstração: admin@ngalaboba.ao, ana@exemplo.ao, cliente@exemplo.ao (usar OTP com DEV_OTP=true).");
 }
 

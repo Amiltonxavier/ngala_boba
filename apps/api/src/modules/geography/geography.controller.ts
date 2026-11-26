@@ -1,4 +1,5 @@
 import { Controller, Get, Param, Query, Inject } from "@nestjs/common";
+import { UuidPipe } from "../../common/uuid.pipe";
 import { GeographyService } from "./geography.service";
 
 @Controller("geography")
@@ -14,7 +15,7 @@ export class GeographyController {
   }
 
   @Get(":id")
-  get(@Param("id") id: string) {
+  get(@Param("id", UuidPipe) id: string) {
     return this.geography.get(id);
   }
 }

@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, Req, Inject } from "@nestjs/common";
+import { Body, Controller, Post, Req, Inject } from "@nestjs/common";
 import { Request } from "express";
 import { createPaymentSchema, CreatePaymentInput } from "@ngala/contracts";
 import { Protected } from "../../common/roles.decorator";
@@ -20,11 +20,5 @@ export class PaymentsController {
     @Body(new ZodValidationPipe(createPaymentSchema)) body: CreatePaymentInput,
   ) {
     return this.payments.create(user, body, idempotencyKey(request));
-  }
-
-  @Get("finance")
-  @Protected("provider")
-  finance(@CurrentUser() user: AuthUser) {
-    return this.payments.providerFinance(user.id);
   }
 }

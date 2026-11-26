@@ -10,3 +10,4 @@ generated/prisma/
 infra/docker/pgdata/
 .DS_Store
 .freebuff/
+uploads/

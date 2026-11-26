@@ -1,0 +1,182 @@
+# Ngala boba — MVP
+
+**Produto:** Ngala boba  
+**Documento:** Minimum Viable Product (MVP)  
+**Mercado inicial:** Angola — zonas-piloto seleccionadas de Luanda  
+**Base:** Product Definition Document (PD.md)
+
+---
+
+## 1. Objectivo do MVP
+
+Disponibilizar uma primeira versão funcional da Ngala boba que permita ligar clientes a profissionais de beleza e cuidados pessoais, através de dois modelos de contratação:
+
+- **Reserva directa:** o cliente procura um serviço, consulta profissionais e solicita uma reserva.
+- **Pedido sob demanda:** o cliente publica o serviço de que necessita e recebe propostas de profissionais.
+
+O MVP deve validar a procura, a capacidade de resposta dos profissionais e a execução dos principais fluxos de contratação numa área geográfica limitada.
+
+## 2. Plataformas a entregar
+
+- **Aplicação mobile do cliente:** descoberta, contratação e acompanhamento dos serviços.
+- **Aplicação mobile do profissional:** apresentação dos serviços e gestão dos pedidos e reservas.
+
+## 3. Âmbito funcional
+
+### 3.1. Aplicação do cliente
+
+O cliente deve conseguir:
+
+1. Criar uma conta e gerir o seu perfil.
+2. Consultar as categorias e os serviços disponíveis.
+3. Pesquisar serviços e aplicar filtros básicos.
+4. Consultar perfis e portefólios dos profissionais.
+5. Solicitar uma reserva directamente a um profissional.
+6. Publicar um pedido de serviço, indicando a necessidade.
+7. Receber e consultar propostas de profissionais.
+8. Escolher uma proposta e acompanhar a contratação.
+9. Consultar o histórico de pedidos e reservas.
+10. Receber notificações relacionadas com os seus pedidos e reservas.
+11. Avaliar o profissional após a conclusão do serviço.
+
+### 3.2. Aplicação do profissional
+
+O profissional deve conseguir:
+
+1. Criar uma conta e submeter os dados necessários à verificação.
+2. Criar e actualizar o seu perfil profissional.
+3. Adicionar trabalhos ao seu portefólio.
+4. Cadastrar serviços, respectivos preços e duração estimada.
+5. Definir horários e zonas de atendimento.
+6. Receber e consultar pedidos de clientes.
+7. Enviar propostas para os pedidos recebidos.
+8. Consultar e gerir as reservas.
+9. Confirmar a conclusão dos serviços.
+10. Consultar o histórico e receber notificações relacionadas com a sua actividade.
+
+## 4. Categorias iniciais
+
+O catálogo inicial deve concentrar-se nas seguintes categorias:
+
+- Barbearia e cuidados masculinos.
+- Cabeleireiro, penteados e tranças.
+- Manicure e pedicure.
+- Aplicação e manutenção de perucas.
+- Maquilhagem e preparação para eventos.
+
+A disponibilização efectiva deve respeitar a existência de profissionais aptos a prestar os serviços nas zonas-piloto.
+
+## 5. Fluxos principais
+
+### 5.1. Reserva directa
+
+1. O cliente consulta uma categoria ou pesquisa um serviço.
+2. O cliente consulta os profissionais disponíveis no catálogo.
+3. O cliente analisa o perfil, portefólio, preço e informação do serviço.
+4. O cliente solicita uma reserva.
+5. O profissional recebe e gere a solicitação.
+6. A reserva é acompanhada na plataforma até à conclusão.
+7. O profissional confirma a conclusão do serviço.
+8. O cliente pode submeter uma avaliação.
+
+### 5.2. Pedido sob demanda
+
+1. O cliente publica um pedido com a descrição da necessidade.
+2. Os profissionais elegíveis recebem ou consultam o pedido.
+3. Os profissionais interessados enviam propostas.
+4. O cliente consulta as propostas recebidas.
+5. O cliente escolhe uma proposta.
+6. A contratação passa a ser acompanhada como reserva.
+7. O profissional confirma a conclusão do serviço.
+8. O cliente pode submeter uma avaliação.
+
+### 5.3. Entrada de um profissional
+
+1. O profissional cria uma conta.
+2. Submete os dados necessários à verificação.
+3. A administração analisa o registo.
+4. A administração aprova ou rejeita o profissional.
+5. Após aprovação, o profissional pode disponibilizar o perfil, portefólio e catálogo de serviços na plataforma.
+
+## 6. Pagamentos e comissões
+
+No MVP, a plataforma deve suportar apenas o controlo operacional e o registo dos valores:
+
+- Registo do método de pagamento utilizado.
+- Confirmação operacional do serviço e do pagamento.
+- Registo do valor acordado.
+- Registo e controlo manual de comissões, quando necessário.
+
+O MVP não inclui processamento financeiro automatizado, liquidação automática aos profissionais ou reconciliação automática.
+
+## 7. Regras essenciais
+
+- Apenas profissionais aprovados pela administração podem disponibilizar serviços e receber oportunidades na plataforma.
+- Os serviços publicados devem apresentar preço ou modalidade de orçamento e duração estimada.
+- Os horários e as zonas de atendimento definidos pelo profissional devem ser considerados na contratação.
+- Uma reserva só deve ser confirmada depois de validada a disponibilidade do profissional.
+- O cliente deve poder consultar as propostas recebidas antes de seleccionar uma.
+- A avaliação deve estar associada a um serviço concluído.
+- As denúncias devem poder ser consultadas e tratadas pela administração.
+- As operações administrativas relevantes devem respeitar os perfis e permissões de acesso.
+
+## 8. Requisitos técnicos e operacionais mínimos
+
+A entrega deve assegurar:
+
+- Autenticação e gestão de sessões.
+- Autorização por perfil: cliente, profissional e administrador.
+- Protecção dos dados e dos acessos.
+- API e persistência dos dados necessários aos fluxos do MVP.
+- Armazenamento de imagens de perfil e portefólio.
+- Pesquisa por categoria e localização, com filtros básicos.
+- Paginação e carregamento progressivo de resultados.
+- Prevenção de reservas duplicadas.
+- Tratamento de erros e falhas de conectividade.
+- Notificações relativas aos pedidos e reservas.
+- Registo e monitorização de erros e operações críticas.
+- Backups e capacidade de recuperação dos dados.
+
+## 9. Fora do âmbito do MVP
+
+Os seguintes elementos não fazem parte desta entrega:
+
+- Pesquisa visual com inteligência artificial.
+- Rastreamento em tempo real.
+- Programa avançado de recompensas e fidelização.
+- Marketplace de produtos.
+- Planos e assinaturas complexos.
+- Gestão empresarial avançada, incluindo gestão de equipas e estabelecimentos.
+- Expansão internacional automatizada e operação multi-país.
+- Integrações financeiras complexas sem parceiro validado.
+- Integração automatizada com prestadores de pagamento.
+- Reembolsos, estornos, liquidação e reconciliação automáticas.
+- Recomendações inteligentes e funcionalidades avançadas de pesquisa.
+- Pacotes de serviços, pedidos para eventos e serviços para grupos.
+- Destaques patrocinados.
+- Estatísticas e ferramentas avançadas de gestão profissional.
+
+## 10. Critérios de conclusão do MVP
+
+O MVP considera-se entregue quando:
+
+- [ ] Um cliente consegue criar conta e gerir o seu perfil.
+- [ ] O cliente consegue consultar categorias, pesquisar serviços e aplicar filtros básicos.
+- [ ] O cliente consegue consultar perfis e portefólios de profissionais aprovados.
+- [ ] O cliente consegue solicitar uma reserva directa.
+- [ ] O cliente consegue publicar um pedido, receber propostas e seleccionar uma.
+- [ ] O cliente consegue acompanhar pedidos e reservas, consultar o histórico e receber notificações.
+- [ ] O cliente consegue avaliar um serviço concluído.
+- [ ] Um profissional consegue registar-se e submeter os dados para verificação.
+- [ ] A administração consegue aprovar ou rejeitar profissionais.
+- [ ] Um profissional aprovado consegue gerir o perfil, portefólio, serviços, preços, duração, horários e zonas de atendimento.
+- [ ] O profissional consegue receber pedidos, enviar propostas, gerir reservas e confirmar a conclusão dos serviços.
+- [ ] A administração consegue gerir categorias e serviços, consultar pedidos e reservas e tratar denúncias.
+- [ ] A plataforma consegue registar o método de pagamento, o valor acordado e a confirmação operacional do pagamento.
+- [ ] A plataforma disponibiliza relatórios operacionais básicos.
+- [ ] Os acessos estão protegidos por autenticação e permissões adequadas.
+- [ ] Os fluxos críticos tratam erros e evitam reservas duplicadas.
+
+---
+
+**Princípio de controlo do âmbito:** qualquer funcionalidade que não esteja explicitamente identificada neste documento deve ser considerada fora do MVP, salvo decisão de âmbito aprovada.

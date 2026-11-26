@@ -286,6 +286,7 @@ export const ProviderVerificationScalarFieldEnum = {
   status: 'status',
   reviewedBy: 'reviewedBy',
   reviewedAt: 'reviewedAt',
+  rejectionReason: 'rejectionReason',
   createdAt: 'createdAt'
 } as const
 

@@ -1,6 +1,7 @@
 import "reflect-metadata";
 import { Logger } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
+import { NestExpressApplication } from "@nestjs/platform-express";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import pino from "pino";
 import { AppModule } from "./app.module";
@@ -8,6 +9,7 @@ import { env } from "./config/env";
 import { AllExceptionsFilter } from "./common/all-exceptions.filter";
 import { ResponseInterceptor } from "./common/response.interceptor";
 import { PrismaService } from "./prisma/prisma.service";
+import { localStorageRoot } from "./modules/files/storage/local.storage";
 
 const pinoLogger = pino({
   level: process.env.LOG_LEVEL ?? "info",
@@ -15,7 +17,7 @@ const pinoLogger = pino({
 });
 
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule, {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     logger: {
       log: (message, context) => pinoLogger.info({ context }, message),
       error: (message, stack, context) => pinoLogger.error({ context, stack }, message),
@@ -26,6 +28,10 @@ async function bootstrap(): Promise<void> {
   });
 
   app.setGlobalPrefix("api/v1");
+  if (env.STORAGE_DRIVER === "local") {
+    // Development-only storage: production uploads go to the configured S3 bucket.
+    app.useStaticAssets(localStorageRoot(), { prefix: "/uploads/", index: false });
+  }
   app.enableCors({ origin: true, credentials: true });
   app.useGlobalFilters(new AllExceptionsFilter());
   app.useGlobalInterceptors(new ResponseInterceptor());

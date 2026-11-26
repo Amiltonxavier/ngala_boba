@@ -1,9 +1,12 @@
-import { Body, Controller, Get, Param, Post, Inject } from "@nestjs/common";
+import { Body, Controller, Get, Param, Post, Query, Inject } from "@nestjs/common";
 import { createProposalSchema, createServiceRequestSchema, CreateProposalInput, CreateServiceRequestInput } from "@ngala/contracts";
+import { z } from "zod";
 import { Protected } from "../../common/roles.decorator";
 import { AuthUser } from "../../common/auth.guard";
 import { CurrentUser } from "../../common/current-user.decorator";
 import { ZodValidationPipe } from "../../common/zod-validation.pipe";
+import { paginationQuerySchema } from "../../common/pagination";
+import { UuidPipe } from "../../common/uuid.pipe";
 import { RequestsService } from "./requests.service";
 
 @Controller()
@@ -21,19 +24,25 @@ export class RequestsController {
 
   @Get("requests")
   @Protected("customer")
-  mine(@CurrentUser() user: AuthUser) {
-    return this.requests.listMine(user);
+  mine(
+    @CurrentUser() user: AuthUser,
+    @Query(new ZodValidationPipe(paginationQuerySchema)) query: z.infer<typeof paginationQuerySchema>,
+  ) {
+    return this.requests.listMine(user, query);
   }
 
   @Get("requests/inbox")
   @Protected("provider")
-  inbox(@CurrentUser() user: AuthUser) {
-    return this.requests.listForProvider(user);
+  inbox(
+    @CurrentUser() user: AuthUser,
+    @Query(new ZodValidationPipe(paginationQuerySchema)) query: z.infer<typeof paginationQuerySchema>,
+  ) {
+    return this.requests.listForProvider(user, query);
   }
 
   @Get("requests/:id")
   @Protected("customer", "provider", "admin")
-  get(@CurrentUser() user: AuthUser, @Param("id") id: string) {
+  get(@CurrentUser() user: AuthUser, @Param("id", UuidPipe) id: string) {
     return this.requests.get(user, id);
   }
 
@@ -41,7 +50,7 @@ export class RequestsController {
   @Protected("provider")
   propose(
     @CurrentUser() user: AuthUser,
-    @Param("id") id: string,
+    @Param("id", UuidPipe) id: string,
     @Body(new ZodValidationPipe(createProposalSchema)) body: CreateProposalInput,
   ) {
     return this.requests.createProposal(user, id, body);
@@ -49,13 +58,13 @@ export class RequestsController {
 
   @Post("proposals/:id/accept")
   @Protected("customer")
-  accept(@CurrentUser() user: AuthUser, @Param("id") id: string) {
+  accept(@CurrentUser() user: AuthUser, @Param("id", UuidPipe) id: string) {
     return this.requests.acceptProposal(user, id);
   }
 
   @Post("proposals/:id/reject")
   @Protected("customer")
-  reject(@CurrentUser() user: AuthUser, @Param("id") id: string) {
+  reject(@CurrentUser() user: AuthUser, @Param("id", UuidPipe) id: string) {
     return this.requests.rejectProposal(user, id);
   }
 }

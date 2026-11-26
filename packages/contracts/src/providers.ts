@@ -11,6 +11,7 @@ export const createProviderSchema = z.object({
   longitude: z.number().min(-180).max(180),
   serviceRadiusKm: z.number().min(1).max(100).default(25),
   modalities: z.array(modalitySchema).min(1),
+  photoUrl: z.url().nullable().optional(),
 }).strict();
 export type CreateProviderInput = z.infer<typeof createProviderSchema>;
 
@@ -19,8 +20,41 @@ export const portfolioSchema = z.object({
   providerId: idSchema,
   imageUrl: z.url(),
   caption: z.string(),
+  createdAt: z.coerce.date(),
 });
 export type PortfolioItem = z.infer<typeof portfolioSchema>;
+
+export const providerPortfolioInputSchema = z.object({
+  imageUrl: z.url(),
+  caption: z.string().trim().min(2).max(200),
+}).strict();
+export type ProviderPortfolioInput = z.infer<typeof providerPortfolioInputSchema>;
+
+export const providerPortfolioUpdateSchema = providerPortfolioInputSchema
+  .partial()
+  .refine((value) => Object.keys(value).length > 0, { message: "Indica pelo menos um campo a actualizar." });
+export type ProviderPortfolioUpdateInput = z.infer<typeof providerPortfolioUpdateSchema>;
+
+export const providerLocationSchema = z.object({
+  id: idSchema,
+  providerId: idSchema,
+  label: z.string(),
+  latitude: z.number(),
+  longitude: z.number(),
+});
+export type ProviderLocationItem = z.infer<typeof providerLocationSchema>;
+
+export const providerLocationInputSchema = z.object({
+  label: z.string().trim().min(2).max(120),
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
+}).strict();
+export type ProviderLocationInput = z.infer<typeof providerLocationInputSchema>;
+
+export const providerLocationUpdateSchema = providerLocationInputSchema
+  .partial()
+  .refine((value) => Object.keys(value).length > 0, { message: "Indica pelo menos um campo a actualizar." });
+export type ProviderLocationUpdateInput = z.infer<typeof providerLocationUpdateSchema>;
 
 export const submitVerificationSchema = z.object({
   documentType: z.enum(["id", "passport", "professional_license"]),

@@ -1,212 +1,621 @@
-# TASK — Ordem de execução de tarefas (MVP)
+# TASK — Plano de execução para entrega do MVP
 
-> Baseado em `prd.md`, `ARCHITECTURE.md` e `DATABASE.md`.
+**Produto:** Ngala boba  
+**Referência funcional única:** `docs/MVP.md`  
+**Auditoria:** 26 de novembro de 2026  
+**Âmbito auditado:** `apps/api`, `apps/mobile`, `packages/contracts`, `packages/shared`, `apps/api/prisma`
 
-## Regras de sequência
-
-- Executar por dependência: fundação → modelo de dados → domínios base → fluxos centrais → administração → mobile → entrega.
-- Nenhuma fase avança enquanto as tarefas bloqueantes da fase anterior estiverem por concluir.
-- A aplicação mobile (Fase 9) pode correr em paralelo a partir da Fase 2, consumindo os contratos partilhados em `packages/contracts`.
-- Prioridade alinhada com as três capacidades do PRD: **Descobrir → Contratar → Gerir**.
-
----
-
-## Setup e ferramentas (pré-requisitos)
-
-> Executar antes de T01. Versões conforme `ARCHITECTURE.md` §25.1/25.2 e `DATABASE.md` §3 (verificadas em novembro de 2026).
-
-### Ferramentas a instalar
-
-| Ferramenta | Versão | Instalação / nota |
-|---|---|---|
-| Node.js | 26 LTS | `nvm install 26 && nvm use 26` (ou fnm/asdf); activar Corepack com `corepack enable` |
-| pnpm | compatível com Node 26 | `corepack prepare pnpm@latest --activate` — gestor de pacotes do monorepo |
-| Turborepo | 2.11 | `pnpm add turbo --save-dev --ignore-workspace-root-check` na raiz; ver `ARCHITECTURE.md` §5.2 |
-| Git | — | `git` com `user.name` e `user.email` configurados |
-| Docker Engine | 29 | Docker Desktop ou `docker-ce` + `docker-compose-plugin`; utilizador no grupo `docker` |
-| PostgreSQL + PostGIS | 19 / 3.7 | Via container em `infra/docker`; `psql` local apenas para inspecção |
-| Redis | 8 | Via container em `infra/docker` |
-| Expo CLI / EAS CLI | SDK 58 | `pnpm add -g eas-cli`; Expo Go no telemóvel ou Android Studio/Xcode (Fase 9) |
-| k6 | — | `sudo apt install k6` — testes de carga (Fase 10) |
-| VS Code | — | Extensões: ESLint, Prettier, Prisma, Docker, Expo |
-
-### Ficheiros de configuração (criar em T01)
-
-- `pnpm-workspace.yaml` com `apps/*` e `packages/*`.
-- `turbo.json` com tarefas `build`, `lint`, `typecheck`, `test` e `dev` (`cache: false`, `persistent: true`).
-- `package.json` raiz com scripts delegando em `turbo run` (`dev`, `build`, `lint`, `typecheck`, `test`), mais `db:migrate` e `db:seed`.
-- `tsconfig.base.json`, `eslint.config.mjs`, `.prettierrc`, `.editorconfig` partilhados.
-- `.gitignore` com `node_modules`, `dist`, `.env`, cobertura e `.expo`.
-- `.env.example` na raiz, em `apps/api` e em `apps/mobile`, sem segredos reais.
-- `infra/docker/docker-compose.yml` com API, PostgreSQL + PostGIS, Redis e Nginx.
-- `.github/workflows/ci.yml` com lint, typecheck, testes e build (T05).
-
-### Variáveis de ambiente (`.env.example`)
-
-| Variável | Exemplo local | Utilização |
-|---|---|---|
-| `DATABASE_URL` | `postgresql://kubika:kubika@localhost:5432/kubika?schema=public` | Prisma / migrations |
-| `REDIS_URL` | `redis://localhost:6379` | Cache, rate limit e filas |
-| `PORT` | `3000` | API |
-| `JWT_SECRET` | (gerar localmente) | Sessões |
-| `OTP_TTL_MINUTES` | `10` | Validade do código OTP |
-| `SMTP_*` / `ETHEREAL_*` | Ethereal Email | Envio de OTP em desenvolvimento/teste |
-| `SENTRY_DSN` | (vazio em dev) | Captura de erros |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | `http://localhost:4318` | Tracing |
-| `EXPO_PUBLIC_API_URL` | `http://localhost:3000/api/v1` | App mobile |
-
-### Arranque local
-
-1. `pnpm install`
-2. `cp .env.example .env` e preencher os valores locais.
-3. `docker compose -f infra/docker/docker-compose.yml up -d --build` — API, PostgreSQL + PostGIS e Redis em Docker.
-4. `docker compose -f infra/docker/docker-compose.yml exec api pnpm prisma generate && docker compose -f infra/docker/docker-compose.yml exec api pnpm prisma migrate deploy && docker compose -f infra/docker/docker-compose.yml exec api pnpm db:seed`
-5. API em `http://localhost:3000`, Swagger em `/docs` (porta publicada pelo compose).
-6. `pnpm --filter mobile start` — abrir no Expo Go.
-
-### Verificação local (antes de cada fase)
-
-`pnpm lint && pnpm typecheck && pnpm test` (scripts de raiz executados via Turborepo)
+> Este documento é o plano de execução. Nenhuma tarefa abaixo foi implementada durante a auditoria.
+>
+> O plano contém **apenas** trabalho necessário para satisfazer o `docs/MVP.md`. Funcionalidades já correctas não geram tarefas. Funcionalidades fora do MVP são identificadas para remoção ou desactivação na T01.
 
 ---
 
-## Fase 0 — Fundação e infraestrutura (bloqueante)
+## 1. Resumo da auditoria
 
-| ID | Tarefa | Âmbito |
-|---|---|---|
-| T00 | Preparar ambiente local | Instalar ferramentas, criar `.env` e validar arranque conforme secção Setup (bloqueante para T01) |
-| T01 | Criar a estrutura do monorepo | `apps/api`, `packages/{contracts,shared,config}`, `turbo.json`, `infra/{docker,nginx,scripts}`, `docs/` (secção 5.2 da arquitectura) |
-| T02 | Ambientes e contentores | Docker (API, PostgreSQL + PostGIS, Redis), Nginx, scripts de arranque |
-| T03 | Bootstrap da API | NestJS, `main.ts`, `config/`, `common/`, Swagger, validação com Zod |
-| T04 | Observabilidade e erros | Pino, OpenTelemetry, Sentry, logs estruturados e tracing |
-| T05 | CI/CD | GitHub Actions: lint, typecheck, testes, build e publicação |
-| T06 | Base de dados | Prisma 7, `schema.prisma`, migrations iniciais, extensão PostGIS, seeders de geografia e categorias |
+### 1.1. Método
 
-## Fase 1 — Identidade e perfis
+- Leitura integral dos módulos da API, contratos partilhados, schema Prisma, seed e migrações.
+- Leitura de todas as rotas e ecrãs mobile, serviços de rede, stores e regras de navegação.
+- Execução da API local com a base embebida e chamadas HTTP reais aos fluxos críticos.
+- Execução de `vitest` e `tsc` existentes: API com 10 testes verdes; mobile com 15 testes verdes. Nenhum destes testes cobre os fluxos E2E abaixo.
 
-| ID | Tarefa | Âmbito |
-|---|---|---|
-| T07 | Autenticação | Registo e login por e-mail + OTP, sessões, NestJS + Passport (PRD 3.1) |
-| T08 | Utilizadores | Perfis de cliente e profissional, dados pessoais e profissionais |
-| T09 | Profissionais | Perfil, portefólio, localizações, áreas de serviço e submissão de documentação |
-| T10 | Estabelecimentos | Registo, filiais, membros e horários (PRD 2.3) |
-| T11 | Papéis e permissões | `roles`, `permissions` e isolamento entre organizações |
+### 1.2. Evidência de runtime
 
-## Fase 2 — Geografia e catálogo (Descobrir)
+| Verificação executada | Resultado observado |
+|---|---|
+| `GET /api/v1/categories` | `200` com categorias do seed |
+| `GET /api/v1/providers` | `200`; `portfolio: []` e `photoUrl: null` fixos |
+| `GET /api/v1/availability/slots` | `200` com objectos `{ start, end, available }` |
+| `POST /api/v1/bookings` | `201`/`200`; reserva criada em `pending` |
+| Repetir `POST /bookings` no mesmo horário | `409 BOOKING_SLOT_UNAVAILABLE` (prevenção de duplicados funciona) |
+| `POST /api/v1/bookings/:id/confirm` | `404` — endpoint não existe |
+| `POST /api/v1/bookings/:id/complete` em `pending` | `500 INTERNAL_ERROR` em vez de erro de domínio |
+| `POST /api/v1/payments` | `404` — `PaymentsModule` não está registado |
+| `POST /api/v1/providers/:id/verifications` | `404` — profissional não consegue submeter verificação |
+| `POST /api/v1/providers/:id/portfolio` | `404` — portefólio não tem API |
+| `GET /api/v1/admin/requests` | `404` |
+| `GET /api/v1/admin/tickets` | `404` |
+| Notificação ao profissional após reserva | `booking_created` criada correctamente |
 
-| ID | Tarefa | Âmbito |
-|---|---|---|
-| T12 | Geografia | Países, regiões, municípios, localidades e `locations` com PostGIS |
-| T13 | Catálogo | Categorias/subcategorias, serviços, variantes, custos adicionais, preço, duração, modalidades e activação (PRD 3.3) |
-| T14 | Pesquisa e filtros | Listagem, pesquisa por nome/serviço, filtros por categoria, localização e modalidade, proximidade (PRD 3.2) |
-| T15 | Perfis públicos | Visualização de perfil, portefólio, preços, duração, avaliações e selo de verificado |
+### 1.3. Conclusão
 
-## Fase 3 — Disponibilidade e reservas (Contratar)
+A base técnica está funcional: autenticação OTP, sessões, perfis, catálogo, criação de reservas com idempotência, pedidos, propostas, avaliações e notificações persistidas existem. Porém, o MVP **não é entregável no estado actual**:
 
-| ID | Tarefa | Âmbito |
-|---|---|---|
-| T16 | Disponibilidade | `schedules`, excepções e blocos de tempo |
-| T17 | Reservas directas | Consulta de disponibilidade, selecção, resumo/preço, confirmação, estados, cancelamento, reagendamento e histórico (PRD 3.4) |
-| T18 | Consistência | Prevenção de reservas duplicadas, idempotência, transacções e Transactional Outbox (arquitectura, secções 9 e 10) |
+1. **O ciclo da reserva está interrompido**: o profissional não tem endpoint para confirmar a reserva; `confirm` só é chamado pelo módulo de pagamentos, que não está registado. Sem confirmação, `complete` falha e a avaliação nunca é desbloqueada.
+2. **O onboarding do profissional está interrompido**: não existe endpoint para submeter a verificação. A fila de aprovação da administração nunca recebe processos, e um profissional novo nunca fica visível publicamente.
+3. **A aplicação do profissional é 100% estática**: nenhum ecrã `P*` consome a API.
+4. **A administração está quase toda estática**: apenas `A01` consome a API.
+5. **O portefólio e as imagens não existem**: a API devolve `portfolio: []`/`photoUrl: null` e não há upload nem armazenamento.
+6. **A pesquisa não cumpre o MVP**: sem filtro por localização, sem filtros na UI e sem paginação.
+7. **O contrato de horários está quebrado**: a API devolve objectos e o mobile trata-os como strings.
+8. **Pagamentos e denúncias não existem**: módulo de pagamentos não registado; não há API de denúncias.
+9. **Existem rotas e tab bars que rebentam**: `C47`, `P05`, `P17` e `A11` não estão na allowlist, mas são usadas nas tab bars.
+10. **O registo termina numa rota inexistente**: `/client/feedback` não tem ficheiro de rota.
 
-## Fase 4 — Pedidos sob demanda e propostas
+### 1.4. Matriz de requisitos do MVP
 
-| ID | Tarefa | Âmbito |
-|---|---|---|
-| T19 | Pedidos | Criação com descrição, categoria, modalidade, localização e data (PRD 3.5) |
-| T20 | Matching | Distribuição a profissionais elegíveis por categoria, localização, disponibilidade e reputação — sem IA |
-| T21 | Propostas | Recepção, comparação, selecção e conversão da proposta em contratação |
+Legenda: **OK** funcional · **PARCIAL** existe mas incompleto · **ERRO** comportamento incorrecto · **AUSENTE** não implementado · **FORA** fora do MVP.
 
-## Fase 5 — Pagamentos e comissões (Não não parte para o MVP)
+#### 3.1. Aplicação do cliente
 
-| ID | Tarefa | Âmbito |
-|---|---|---|
-| T22 | Pagamentos | Registo do método e do estado; dinheiro e meios digitais disponíveis na operação (PRD 3.7) |
-| T23 | Comissões | Cálculo da comissão da plataforma e histórico financeiro do profissional |
-
-## Fase 6 — Avaliações e reputação (Gerir)
-
-| ID | Tarefa | Âmbito |
-|---|---|---|
-| T24 | Avaliações | Classificação por estrelas, comentários, apenas reservas verificadas e exposição nos perfis (PRD 3.8) |
-
-## Fase 7 — Notificações (sem chat)
-
-| ID | Tarefa | Âmbito |
-|---|---|---|
-| T25 | Notificações | Avisos de reservas e propostas e actualizações relevantes (PRD 3.6) |
-| T26 | Push notifications | Integração com Expo Notifications na aplicação mobile |
-
-> **Fora do MVP:** o módulo `messaging` (chat entre cliente e profissional). Não deve ser implementado nesta fase nem bloquear a entrega; fica para uma versão posterior.
-
-## Fase 8 — Administração (Não faz parte para o MVP)
-
-| ID | Tarefa | Âmbito |
-|---|---|---|
-| T27 | Administração | Dashboard, gestão de utilizadores, profissionais e estabelecimentos, validação de perfis, categorias/serviços, reservas, denúncias e indicadores (PRD 3.9) |
-
-## Fase 9 — Desenvolvimento da Aplicação Mobile
-
-| ID  | Tarefa                          | Âmbito                                                                                                                          |
-| --- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| T28 | Configuração do projecto mobile | Configurar React Native, Expo SDK 58, Expo Router, TypeScript e NativeWind.                                                     |
-| T29 | Implementação dos fundamentos   | Integrar TanStack Query, Zustand, React Hook Form, Zod, contratos partilhados de `packages/contracts` e Expo SecureStore.       |
-| T30 | Implementação dos ecrãs do MVP  | Implementar os ecrãs de autenticação OTP, descoberta, perfil, serviços, reservas, pedidos/propostas, avaliações e notificações. |
-
-### Instruções para T30 — Implementação das interfaces
-
-Antes de implementar os ecrãs, acede ao **FigCraft**, através do projecto `ngala_boba`, e consulta o projecto `MVP`, onde já estão desenhadas todas as interfaces mobile.
-
-**Regras obrigatórias:**
-
-1. Utiliza o FigCraft exclusivamente para consultar os layouts existentes. Não alteres, cries ou elimines qualquer elemento no FigCraft.
-2. Reproduz as interfaces existentes no projecto mobile, utilizando componentes `.tsx` com React Native.
-3. Respeita fielmente os layouts, espaçamentos, cores, tipografia, componentes, navegação e estrutura visual definidos no FigCraft.
-4. Cria uma pasta dedicada para agrupar e organizar todos os ecrãs do MVP, respeitando a arquitectura existente do projecto.
-5. Utiliza componentes reutilizáveis sempre que necessário, evitando duplicação de código.
-6. Não inventes, redesenhes ou substituas interfaces. Todas as implementações devem ter como referência os layouts existentes no FigCraft.
-
-**Objectivo:** transpor integralmente os ecrãs (MVP) já desenhados no FigCraft para o projecto React Native, mantendo a fidelidade visual e uma estrutura de código organizada e reutilizável.&#x20; 
-
-**Nota:** Não montar as telas em JSON as telas devem ser montadas em .tsx, com reaproveitamento de components
-
-
-## Fase 10 — Qualidade e entrega
-
-| ID | Tarefa | Âmbito |
-|---|---|---|
-| T31 | Testes | Jest + Supertest (unitários, integração e feature), validação de contratos |
-| T32 | Desempenho | Testes de carga (k6), índices e optimização de queries |
-| T33 | Operação | Alertas, dashboards, Sentry, backups e recuperação |
-| T34 | Lançamento | Verificar os critérios de sucesso do MVP (PRD 3.10) e lançar em Luanda |
-
----
-
-## Estado de execução (20 de Novembro de 2026)
-
-> Legenda: ✅ concluído e verificado · ⚠️ parcial / limitação local · ⏳ ficheiros entregues, runtime não validado · ⛔ não executado neste ambiente.
-> A evidência de verificação está em `IMPLEMENTATION-LEDGER.md`.
-
-| Fase | Tarefas | Estado | Nota |
+| Requisito | Estado | Evidência | Tarefas |
 |---|---|---|---|
-| 0 — Fundação | T00, T01, T03, T04, T06 | ⚠️ | Node 26.13.1 alinhado no repo/CI/Docker; migrations ainda sem execução real PostgreSQL + PostGIS. |
-| 0 — Contentores e CI | T02, T05 | ⚠️ | Compose e CI configurados; PostGIS gate aguarda run CI porque este ambiente não tem daemon acessível. |
-| 1 — Identidade | T07–T11 | ⚠️ | Há OTP, perfis e papéis; faltam exercícios integrados de rate limit, SMTP, refresh/revogação e autorização por conta. |
-| 2 — Geografia e catálogo | T12–T15 | ⚠️ | Haversine e catálogo existem; persistência real/PostGIS e fluxo profissional ainda sem gate integrado. |
-| 3 — Disponibilidade e reservas | T16–T18 | ⚠️ | Idempotência e API estão implementadas; mobile integrado nesta etapa, mas conflito/retry/auth ainda aguardam E2E PostgreSQL. |
-| 4 — Pedidos e propostas | T19–T21 | ⚠️ | Matching/API existem; fluxo cliente-profissional ainda sem teste integrado de persistência e autorização. |
-| 5 — Pagamentos e comissões | T22–T23 | ⛔ | Fora do MVP; controllers/rotas não são registados e o seed não cria regras novas. |
-| 6 — Avaliações | T24 | ⚠️ | API exige reserva concluída; falta executar o fluxo integrado cliente-profissional. |
-| 7 — Notificações | T25 ✅ · T26 ⚠️ | ⚠️ | Avisos de reservas/propostas OK; mobile apenas notificações locais — a API não regista tokens de dispositivo. |
-| 8 — Administração | T27 | ⚠️ | Rotas e API guardadas por `admin`; faltam testes integrados de operações e auditoria. |
-| 9 — Aplicação mobile | T28–T30 | ⚠️ | Allowlist e ligações API ajustadas; export web, runtime nativo e E2E ainda devem ser executados nesta etapa. |
-| 10 — Qualidade e entrega | T31 ✅ · T32 ⛔ · T33 ⚠️ · T34 ⛔ | ⚠️ | Vitest + smoke HTTP passam; k6 e lançamento não executados; Sentry/OTel só configurados. |
+| 1. Criar conta e gerir perfil | PARCIAL | Registo/OTP e `PATCH /auth/me` funcionam; `C29` mostra dados fixos; registo navega para rota inexistente; avatar não é editável | T18, T20 |
+| 2. Consultar categorias e serviços | PARCIAL | `GET /categories` e `GET /services` funcionam; seed não corresponde às categorias do MVP | T02, T08, T21 |
+| 3. Pesquisar e filtrar | PARCIAL | Só `q` e `categoryId`; localização não é enviada; `C33` está estático e sem rota; sem paginação | T08, T21 |
+| 4. Perfis e portefólios | PARCIAL | Perfil público e serviços funcionam; portefólio vazio e foto nula por hardcode | T06, T21 |
+| 5. Reserva directa | PARCIAL | Criação com idempotência e conflito funcionam; não há confirmação pelo profissional | T09, T10, T22 |
+| 6. Publicar pedido | OK | `POST /requests` e `C19`–`C21` funcionam | T11, T23 |
+| 7. Receber/consultar propostas | PARCIAL | API e `C23` funcionam; campo `message` não é renderizado (mobile espera `note`); profissional não recebe aviso de novo pedido | T11, T14, T23 |
+| 8. Escolher proposta e acompanhar | PARCIAL | `accept` cria reserva automaticamente confirmada, sem validar disponibilidade; acompanhamento sem histórico | T09, T10, T11, T22 |
+| 9. Histórico de pedidos/reservas | AUSENTE/ERRO | Abas “Histórico”/“Concluídos” estáticas; API lista tudo sem filtro nem paginação | T10, T22, T23 |
+| 10. Notificações | AUSENTE na UI | API lista notificações; `C28` é estática; faltam eventos de confirmação e verificação | T14, T24 |
+| 11. Avaliar serviço concluído | ERRO | API e `C31` correctos, mas inalcançável porque a reserva nunca passa a `confirmed` | T10, T22 |
 
-Fora do MVP por decisão documentada: chat/messaging (T26 parcial apenas em notificações locais), push remoto, testes de carga e deploy. Nada foi cometido — o trabalho permanece na árvore de trabalho.
+#### 3.2. Aplicação do profissional
 
-## Pós-MVP (fora desta ordem)
+| Requisito | Estado | Evidência | Tarefas |
+|---|---|---|---|
+| 1. Conta e submissão para verificação | AUSENTE | Registo cria sempre `customer`; não há endpoint de submissão; `P03` estático | T05, T26 |
+| 2. Criar/actualizar perfil | AUSENTE na UI | `POST/PATCH /providers` existem; `P02`/`P20` estáticos | T06, T27 |
+| 3. Portefólio | AUSENTE | Sem CRUD, sem upload, resposta pública fixa em `[]` | T06, T27 |
+| 4. Serviços, preços e duração | PARCIAL | API `POST/PATCH /services` funcional; `P06`/`P07` estáticos | T27 |
+| 5. Horários e zonas | PARCIAL | `Schedule` tem leitura/escrita; sem excepções, bloqueios nem zonas; UI estática | T07, T28 |
+| 6. Receber/consultar pedidos | PARCIAL | `GET /requests/inbox` funcional; sem notificação de novo pedido; UI estática | T11, T14, T29 |
+| 7. Enviar propostas | PARCIAL | `POST /requests/:id/proposals` funcional; sem lista de propostas enviadas; UI estática | T11, T29 |
+| 8. Gerir reservas | AUSENTE | Sem endpoint de confirmação; UI estática | T10, T30 |
+| 9. Confirmar conclusão | ERRO | `complete` existe mas inalcançável e devolve 500 em estados inválidos | T10, T30 |
+| 10. Histórico e notificações | AUSENTE | `P24` sem rota; não existe ecrã de notificações do profissional | T30, T31 |
 
-- Chat/messaging entre cliente e profissional.
-- Recomendações e matching por IA, assistentes e previsão de procura.
-- Expansão geográfica, múltiplas moedas e funcionalidades financeiras avançadas.
-- Funcionalidades sociais, gestão empresarial avançada, logística e marketplace de produtos.
+#### 4–8. Regras, pagamentos e requisitos técnicos
+
+| Requisito | Estado | Evidência | Tarefas |
+|---|---|---|---|
+| 5 categorias iniciais | ERRO | Seed cria Cabelo/Unhas/Beleza/Bem-estar/Moda | T02 |
+| Apenas profissionais aprovados | PARCIAL | Listagens filtram `isVerified`, mas `POST /bookings` não valida profissional aprovado | T05, T09 |
+| Preço e duração visíveis | OK | Catálogo e serviços devolvem ambos | — |
+| Horários/zonas considerados | ERRO | Criação de reserva não valida horários, excepções, bloqueios nem zona | T09 |
+| Reserva confirmada após disponibilidade | ERRO | Não há confirmação; proposta aceite fica `confirmed` automaticamente | T09, T10, T11 |
+| Cliente vê propostas antes de escolher | OK | `GET /requests/:id` devolve propostas ao dono | — |
+| Avaliação associada a serviço concluído | OK na API | `POST /reviews` exige `completed` | — |
+| Denúncias tratadas pela administração | AUSENTE | `SupportTicket` existe, sem endpoints nem UI; `A09/A12/A16` sem rota | T13, T33 |
+| Permissões administrativas | PARCIAL | `RolesGuard` funciona; não há operações administrativas completas; `PATCH /providers` rejeita admin por verificação de dono | T03, T13, T32 |
+| Autenticação e sessões | OK | OTP, JWT, sessão persistida, refresh e logout funcionam | — |
+| Autorização por perfil | PARCIAL | API correcta na maioria; mobile com gates e entrada incorrectos | T18 |
+| Protecção de dados e acessos | PARCIAL | Falta armazenamento de ficheiros e validação de propriedade em horários/portefólio | T04, T06, T07 |
+| Persistência dos fluxos | OK | Schema cobre os fluxos | — |
+| Imagens de perfil/portefólio | AUSENTE | Sem upload, sem storage, sem URLs públicas | T04, T06 |
+| Pesquisa por categoria/localização | PARCIAL | Categoria funciona; localização (cidade/bairro) não filtra | T08 |
+| Paginação e carregamento progressivo | AUSENTE | `take: 100/200` fixo em todas as listas | T03, T08 |
+| Prevenção de reservas duplicadas | PARCIAL | Conflito de horário funciona; holds pendentes nunca expiram | T09 |
+| Erros e conectividade | PARCIAL | `httpClient` trata rede; API devolve 500 em erros de negócio | T03, T19 |
+| Notificações de pedidos/reservas | PARCIAL | Persistidas, mas UI estática e eventos em falta | T14, T24, T31 |
+| Registo/monitorização de erros | AUSENTE | Pino existe; `SENTRY_DSN` não é usado; faltam dependências/telemetria | T15 |
+| Backups e recuperação | AUSENTE | Sem script, política ou teste de restauro | T16 |
+
+#### 10. Critérios de conclusão
+
+Todos os critérios são cobertos pelas tarefas indicadas; a verificação final é a T34.
+
+| Critério do MVP | Tarefas |
+|---|---|
+| Cliente cria conta e gere perfil | T18, T20 |
+| Cliente consulta categorias, pesquisa e filtra | T02, T08, T21 |
+| Cliente consulta perfis e portefólios aprovados | T06, T21 |
+| Cliente solicita reserva directa | T09, T10, T22 |
+| Cliente publica pedido, recebe e selecciona proposta | T11, T23 |
+| Cliente acompanha, consulta histórico e recebe notificações | T10, T14, T22, T24 |
+| Cliente avalia serviço concluído | T10, T22 |
+| Profissional regista-se e submete verificação | T05, T26 |
+| Administração aprova/rejeita profissionais | T05, T32 |
+| Profissional gere perfil, portefólio, serviços, preços, duração, horários e zonas | T06, T07, T27, T28 |
+| Profissional recebe pedidos, envia propostas, gere reservas e conclui serviços | T10, T11, T29, T30 |
+| Administração gere catálogo, consulta pedidos/reservas e trata denúncias | T13, T33 |
+| Registo de método, valor acordado e confirmação de pagamento | T12, T25, T30 |
+| Relatórios operacionais básicos | T13, T33 |
+| Acessos protegidos por autenticação e permissões | T03, T18 |
+| Erros tratados e reservas duplicadas evitadas | T03, T09, T19 |
+
+### 1.5. Funcionalidades fora do MVP
+
+As seguintes superfícies existem no código e devem ser removidas ou desactivadas na T01. Não devem receber tarefas de implementação.
+
+| Superfície | Localização | Acção |
+|---|---|---|
+| App de estabelecimentos/negócio (`E01`–`E12`) | `apps/mobile/src/features/(business)`, JSON `E*` | Remover ecrãs e referências; manter JSON apenas como referência de design |
+| Perfil de estabelecimento `C12` | `features/(client)/c12` | Remover do fluxo (MVP só tem profissional) |
+| Chat/mensagens `C24`, `C47`, `C55`–`C57`, `P16` | ecrãs e tab bar | Remover; chat está fora do MVP |
+| Favoritos `C27` | ecrã e navegação | Remover |
+| Atendimento ao domicílio `C54` e textos de domicílio | ecrãs e cópias | Remover/ajustar para “no estabelecimento” |
+| Carteira/levantamentos `P17`, `P18`, `P23` | ecrãs | Remover |
+| Dashboard de negócio `P05` | ecrã e tab bar | Remover |
+| Comissões/taxas automáticas `A10`, `A15`, `payments/finance` | ecrãs e API | Desactivar; comissão é controlo manual, não módulo do MVP |
+| Estabelecimentos na administração `A04` | ecrã | Remover |
+| Gateway Multicaixa/`C17`, comprovativo `C39`, `C44` | ecrãs | Remover o fluxo automático; o MVP só regista método/valor/confirmação operacional |
+| Ecrãs duplicados/estados sem rota (`C32`, `C34`–`C36`, `C40`, `C42`, `C48`–`C50`, `C53`, `C58`–`C60`) | `features/(client)` | Remover rotas/ecrãs duplicados; preservar apenas componentes de estado reutilizáveis |
+| Avaliações do profissional `P19` | ecrã | Remover; não é requisito do MVP |
+| Push remoto | `expo-notifications` | Desactivar plugin/dependência não utilizada; MVP exige notificações in-app |
+| Organizações/filiais e regras de comissão | schema Prisma | Sem superfície de execução; não criar endpoints nem migrações nesta entrega |
+
+---
+
+## 2. Regras de execução
+
+- Executar por ordem de ID. Uma tarefa só começa quando todas as dependências estiverem concluídas e verificadas.
+- A API é a fonte de verdade dos contratos. O mobile consome `packages/contracts`; não duplicar tipos nem usar `as` para esconder divergências.
+- Nenhuma tarefa pode introduzir funcionalidade fora do `docs/MVP.md`.
+- Não manter ecrãs estáticos com dados de demonstração em fluxos do MVP. Dados fixos só são aceitáveis em componentes de estado (vazio/erro/carregamento).
+- Preservar os layouts existentes; não criar ecrãs em JSON. Os ecrãs são `.tsx` e devem reutilizar componentes de `shared/components` e `shared/ui`.
+- Toda a lista pública nova deve ser paginada.
+- Toda a operação crítica deve validar propriedade/perfil e devolver erro de domínio 4xx com código estável.
+- Critérios de conclusão devem ser comprovados com chamadas HTTP, execução da app ou testes automatizados; não basta o ficheiro existir.
+
+---
+
+## 3. Fases e tarefas
+
+### Fase 0 — Preparação, âmbito e contratos
+
+#### T01 — Remover ou desactivar tudo o que está fora do MVP
+
+- **Âmbito:** mobile (principal), api (pontos indicados)
+- **Descrição:** Remover/desactivar as superfícies da tabela 1.5. Eliminar ficheiros de ecrãs sem uso, respectivas rotas e referências de navegação. Corrigir as tab bars para conter apenas rotas do MVP: cliente sem “Mensagens” (C47); profissional com `P06`, `P10`, `P14` e `P20` (sem `P05`/`P17`); administração com `A01`, `A06` e `A02` (sem `A11` até à T33). Actualizar `routes.ts` e os testes de rotas/design. Remover do `app.module.ts` qualquer módulo fora do MVP e retirar `providerFinance`/comissões do runtime. Desactivar `expo-notifications` (plugin/dependência) enquanto não houver push no MVP. Não apagar os JSON de design `E*`; mantê-los apenas como referência, sem importação em runtime.
+- **Critério de conclusão:**
+  - Nenhuma rota, tab bar ou `router.push` referencia `E*`, `C12`, `C24`, `C27`, `C32`, `C47`, `C54`–`C57`, `P05`, `P16`–`P18`, `P23`, `A04`, `A10`, `A15`.
+  - `routeFor` rejeita todos os códigos fora do conjunto MVP e aceita os ecrãs que permanecem.
+  - Tocar em cada item de tab bar abre uma rota existente (sem excepção).
+  - `pnpm --filter mobile typecheck`, `lint` e `test` passam.
+  - `GET /api/v1/payments/finance` deixa de existir ou fica explicitamente desactivado.
+- **Dependências:** nenhuma.
+
+#### T02 — Alinhar seed e catálogo inicial com as categorias do MVP
+
+- **Âmbito:** api
+- **Descrição:** Substituir as categorias do seed pelas cinco do `docs/MVP.md`: “Barbearia e cuidados masculinos”, “Cabeleireiro, penteados e tranças”, “Manicure e pedicure”, “Aplicação e manutenção de perucas”, “Maquilhagem e preparação para eventos”. Ajustar subcategorias e o profissional de demonstração (categoria, serviço, portefólio mínimo, horários). Garantir seed idempotente. Não criar regras de comissão.
+- **Critério de conclusão:**
+  - Seed numa base limpa cria exactamente as cinco categorias activas de topo com os nomes do MVP.
+  - `GET /api/v1/categories` devolve as cinco categorias.
+  - O profissional de demonstração fica aprovado, com serviço, preço, duração, horário e portefólio.
+  - Executar o seed duas vezes não duplica registos.
+- **Dependências:** nenhuma.
+
+#### T03 — Normalizar erros, validações, permissões e paginação na API
+
+- **Âmbito:** api
+- **Descrição:** Substituir todos os `throw new Error(...)` de regras de negócio por `AppError`/`Errors` com código e status adequados (409 para conflito, 400 para validação, 403 para permissão, 404 para ausência). Corrigir o filtro de excepções para nunca expor 500 em rejeições de domínio. Aplicar paginação (`limit`/`cursor`) e meta (`nextCursor`, `total` quando aplicável) às listas de serviços, profissionais, reservas, pedidos, propostas, notificações e administração. Adicionar validação de query obrigatória e de UUID. Corrigir `PATCH /providers/:id` para não rejeitar administradores por engano e garantir que só o dono (ou admin) altera o perfil.
+- **Critério de conclusão:**
+  - Reserva em estado inválido, cancelamento repetido, reagendamento inválido, proposta duplicada e serviço inexistente devolvem 4xx com código estável; nenhum devolve `INTERNAL_ERROR`.
+  - `GET /bookings?limit=2&cursor=...`, `GET /providers`, `GET /services`, `GET /requests`, `GET /notifications` devolvem `meta.nextCursor` (ou `null`) e respeitam o limite.
+  - Query inválida devolve `VALIDATION_ERROR` com campo.
+  - Um administrador consegue executar uma actualização permitida sem receber 403 indevido.
+- **Dependências:** nenhuma.
+
+#### T04 — Infra-estrutura de ficheiros e imagens
+
+- **Âmbito:** api
+- **Descrição:** Implementar upload autenticado para imagens de perfil, portefólio e documentos de verificação. Validar MIME (JPEG/PNG/WebP), tamanho máximo e extensão; gerar chave única; guardar em armazenamento configurável por ambiente (S3-compatible ou disco local em desenvolvimento); persistir `File` e devolver URL pública. Garantir que só o dono associa a URL ao seu perfil/portefólio/verificação.
+- **Critério de conclusão:**
+  - `POST /files` autenticado devolve `{ id, url, mimeType, sizeBytes }`.
+  - Ficheiro inválido (tipo/tamanho) devolve 4xx.
+  - Utilizador não autenticado recebe 401; outro utilizador não consegue reutilizar a chave de outrem.
+  - A URL devolvida é acessível e o registo `File` existe na base.
+  - Variáveis de armazenamento documentadas em `.env.example`.
+- **Dependências:** T03.
+
+---
+
+### Fase 1 — API: identidade, verificação e perfil profissional
+
+#### T05 — Submissão e decisão de verificação do profissional
+
+- **Âmbito:** api
+- **Descrição:** Criar `POST /providers/:id/verifications` (apenas o dono) com `documentType` e `documentUrl` validados pela T04. Estado inicial `pending`; impedir mais de um processo pendente; permitir nova submissão após rejeição. Completar a decisão administrativa: aprovar marca `Provider.isVerified = true`; rejeitar mantém `false` e guarda o motivo; ambas registam auditoria e enviam notificação ao profissional. Incluir o motivo de rejeição na resposta de consulta do profissional.
+- **Critério de conclusão:**
+  - Profissional autenticado submete documento e recebe 201; o processo aparece em `GET /admin/verifications/pending`.
+  - Aprovação torna o profissional visível em `GET /providers` e notifica-o.
+  - Rejeição mantém-no invisível, notifica-o e permite nova submissão.
+  - Dono diferente recebe 403; segundo processo pendente recebe 409.
+  - A decisão fica em `AuditLog`.
+- **Dependências:** T04.
+
+#### T06 — Perfil profissional, fotografia, portefólio e zonas de atendimento
+
+- **Âmbito:** api
+- **Descrição:** Passar a devolver `photoUrl` e `portfolio` reais nas respostas pública e privada. Aceitar `photoUrl` no `PATCH /providers/:id`. Criar CRUD de portefólio (`GET/POST/PATCH/DELETE /providers/:id/portfolio`) e CRUD de zonas de atendimento (`GET/POST/PATCH/DELETE /providers/:id/locations`) com validação de propriedade. Remover o hardcode `portfolio: []`/`photoUrl: null`.
+- **Critério de conclusão:**
+  - Profissional adiciona foto e itens de portefólio; `GET /providers/:id` devolve-os.
+  - Profissional adiciona/remove zonas; a resposta pública reflecte-as.
+  - Outro utilizador recebe 403 em todas as escritas.
+  - Profissional não aprovado continua invisível na listagem pública.
+- **Dependências:** T04, T05.
+
+#### T07 — Horários, excepções e bloqueios de disponibilidade
+
+- **Âmbito:** api
+- **Descrição:** Completar a gestão de disponibilidade: listar horários do próprio profissional (sem expor dados privados a outros profissionais), criar/actualizar/remover horários semanais, criar/remover excepções por data (`ScheduleException`) e bloqueios de período (`TimeBlock`). Validar horas (`HH:MM`, início < fim), sobreposições e propriedade. A disponibilidade calculada (`GET /availability/slots`) deve usar horários, excepções, bloqueios e reservas activas.
+- **Critério de conclusão:**
+  - Profissional cria horário semanal, marca um dia como não útil, cria um bloqueio e remove-o.
+  - `GET /availability/slots` reflecte cada alteração imediatamente.
+  - Profissional diferente recebe 403 ao alterar; leitura de horários alheios não expõe dados privados.
+  - Horário inválido/sobreposto devolve 4xx com código.
+- **Dependências:** T03.
+
+#### T08 — Pesquisa, filtros e paginação do catálogo público
+
+- **Âmbito:** api
+- **Descrição:** Completar `GET /providers` e `GET /services` com pesquisa por texto, categoria, cidade, bairro, raio/distância e modalidade `salon`; devolver apenas profissionais aprovados e serviços activos de profissionais aprovados. Incluir `photoUrl`, portefólio resumido, rating/reviewCount e preço mínimo. Paginar com `limit`/`cursor` e `meta`. Paginar também `GET /providers/:id/reviews`.
+- **Critério de conclusão:**
+  - `GET /providers?city=Luanda&neighborhood=Talatona&categoryId=...&q=...&limit=...&cursor=...` filtra e pagina correctamente.
+  - Profissional não aprovado e serviço inactivo nunca aparecem.
+  - `GET /services` aplica os mesmos filtros de localização via profissional.
+  - A resposta de cada item inclui foto e portefólio (ou lista vazia real).
+  - Reviews do profissional são paginadas.
+- **Dependências:** T06, T03.
+
+---
+
+### Fase 2 — API: reservas, propostas, pagamentos e administração
+
+#### T09 — Consistência de disponibilidade na contratação
+
+- **Âmbito:** api
+- **Descrição:** Validar, no `POST /bookings`, no reagendamento e na aceitação de proposta: profissional aprovado, serviço activo, modalidade `salon`, horário dentro de janela semanal, ausência de excepção de não-trabalho, ausência de bloqueio, ausência de sobreposição e zona de atendimento compatível. Expirar holds/reservas `pending` não confirmados (por leitura e/ou job) para libertar horários. Manter a transacção e a chave de idempotência.
+- **Critério de conclusão:**
+  - Reserva fora do horário, em dia bloqueado ou em zona fora do raio devolve 409/422 com código.
+  - Reserva concorrente no mesmo intervalo continua a impedir duplicação.
+  - Reserva `pending` expirada liberta o horário em `GET /availability/slots`.
+  - Profissional não aprovado ou serviço inactivo não pode ser reservado via API directa.
+- **Dependências:** T07, T08.
+
+#### T10 — Ciclo de vida completo da reserva
+
+- **Âmbito:** api
+- **Descrição:** Adicionar `POST /bookings/:id/confirm` (profissional dono ou admin) e `POST /bookings/:id/reject` (ou usar cancelamento com motivo) para reservas `pending`. Confirmar apenas depois de revalidar disponibilidade. Notificar o cliente em confirmação, rejeição, cancelamento e reagendamento. Corrigir `complete` para exigir `confirmed`/`in_progress`, devolver erro de domínio em estados inválidos e notificar o cliente. Garantir que cancelar/reagendar usa máquina de estados e histórico. Listar com filtros (`status`, `upcoming|history`) e paginação; detalhe deve incluir `serviceId`, `providerId`, pagamento, avaliação e histórico. Suportar reagendamento de reservas criadas por proposta (sem `serviceId`) usando a duração registada.
+- **Critério de conclusão:**
+  - Profissional confirma reserva `pending`; cliente recebe notificação; estado passa a `confirmed`.
+  - Cliente não consegue confirmar a própria reserva.
+  - `complete` em `pending` devolve 4xx; em `confirmed` passa a `completed` e notifica.
+  - `GET /bookings?status=completed&limit=...` e filtro de histórico funcionam.
+  - Reserva de proposta pode ser reagendada e cancelada.
+  - Transições inválidas devolvem 409 com código estável.
+- **Dependências:** T09.
+
+#### T11 — Pedidos, matching e propostas
+
+- **Âmbito:** api
+- **Descrição:** Corrigir o matching para usar categoria, cidade/bairro do pedido e zonas de atendimento do profissional (não coordenadas fixas de Luanda), respeitando disponibilidade na data desejada, e registar os candidatos elegíveis. A entrega das notificações de pedido é tratada na T14. Expor `GET /proposals` (propostas enviadas pelo profissional) e `GET /requests/:id/proposals` quando aplicável. Harmonizar o campo de mensagem (`message`) com o mobile. Na aceitação: validar disponibilidade, preço, duração e estado da proposta; criar reserva com a duração correcta; fechar as restantes propostas; tratar proposta expirada/closed. A rejeição actualiza o estado para que o profissional a possa consultar.
+- **Critério de conclusão:**
+  - Pedido em Talatona aparece no inbox dos profissionais com zona compatível e gera candidato elegível; profissional fora da zona não aparece.
+  - Profissional não elegível não consegue propor (403).
+  - Cliente vê `message`, preço e horário na proposta.
+  - Aceitar cria reserva consistente com a disponibilidade e fecha as demais.
+  - A lista de propostas enviadas mostra estados `pending/accepted/rejected/expired/closed`.
+- **Dependências:** T09, T10.
+
+#### T12 — Registo operacional de pagamentos
+
+- **Âmbito:** api
+- **Descrição:** Registar o `PaymentsModule` no `AppModule` e reformular o serviço: o MVP **não processa pagamentos**. O cliente registra o método (`cash`/`multicaixa_express`) e o valor acordado; o profissional/admin confirma operacionalmente o pagamento (`pending` → `paid`) ou regista falha. Não confirmar automaticamente a reserva. Impedir duplicados por reserva. Incluir método/status/valor no detalhe da reserva. Remover `providerFinance`/comissões do MVP.
+- **Critério de conclusão:**
+  - `POST /payments` cria registo para reserva do cliente com valor total acordado; duplicado devolve 409.
+  - `PATCH /payments/:id/confirm` (profissional dono/admin) marca `paid` e notifica o cliente.
+  - A reserva mantém o estado que o profissional definiu; o pagamento não a confirma sozinho.
+  - Cliente de outra reserva recebe 403.
+  - `GET /bookings/:id` inclui pagamento.
+- **Dependências:** T10, T03.
+
+#### T13 — Operações administrativas em falta
+
+- **Âmbito:** api
+- **Descrição:** Adicionar: listagem administrativa de pedidos; actualização/desactivação de categorias; moderação/desactivação de serviços; denúncias (`POST /support-tickets` autenticado, `GET /admin/tickets`, `GET /admin/tickets/:id`, `PATCH /admin/tickets/:id` para estado e decisão com auditoria); relatório operacional básico (reservas por estado, serviços concluídos, valor acordado, profissionais pendentes/aprovados, pedidos/propostas). Todas as rotas sob `@Protected("admin")`.
+- **Critério de conclusão:**
+  - Administrador lista pedidos e reservas com paginação.
+  - Actualiza/desactiva categoria e serviço; deixam de aparecer no catálogo público.
+  - Cria/consulta/actualiza denúncia com estado e nota; decisão fica em auditoria.
+  - Relatório devolve valores conferíveis contra a base.
+  - Utilizador não-admin recebe 403 em todas as rotas.
+- **Dependências:** T03, T10, T11.
+
+#### T14 — Cobertura completa de notificações
+
+- **Âmbito:** api
+- **Descrição:** Consolidar as notificações num único ponto de criação: impedir duplicados, garantir destinatário e actor correctos, paginar a listagem, manter contagem de não lidas e marcação de leitura com ownership. Verificar os eventos já emitidos nas T05/T10/T11/T12 e completar as lacunas: pedido publicado para profissionais elegíveis, proposta rejeitada, verificação aprovada/rejeitada e pagamento confirmado. Não notificar o próprio actor e não introduzir push remoto.
+- **Critério de conclusão:**
+  - Cada evento coberto (reserva, pedido, proposta, verificação e pagamento) gera exactamente uma notificação para o destinatário esperado.
+  - O actor não recebe notificação da sua própria acção.
+  - `GET /notifications` pagina; `unread-count` e `PATCH /:id/read` funcionam apenas sobre notificações do utilizador.
+  - Teste de integração cobre todos os eventos.
+- **Dependências:** T05, T10, T11, T12.
+
+#### T15 — Observabilidade, erros e auditoria
+
+- **Âmbito:** api
+- **Descrição:** Implementar captura centralizada de erros e operações críticas. Configurar monitorização de erros por DSN/endpoint de ambiente (Sentry ou OTLP já suportado pela infra), com `requestId`/utilizador e sem dados sensíveis. Auditar operações administrativas e de estado crítico (verificação, papéis, categoria/serviço, pagamento, reserva). Garantir que erros 4xx não são registados como falhas internas e que 5xx têm stack.
+- **Critério de conclusão:**
+  - Um erro 5xx induzido é capturado com identificador de pedido e rota, sem segredos.
+  - Aprovação de verificação, alteração de papel, desactivação de catálogo e confirmação de pagamento geram `AuditLog`.
+  - Logs de erro de negócio aparecem como 4xx, não como 500.
+  - Variáveis de configuração documentadas.
+- **Dependências:** T03.
+
+#### T16 — Backups e recuperação
+
+- **Âmbito:** api/infra
+- **Descrição:** Criar script e procedimento de backup/restauro da base PostgreSQL, com retenção e verificação. Documentar no runbook e testar o restauro numa base limpa.
+- **Critério de conclusão:**
+  - Script gera dump consistente a partir da base semeada.
+  - Restauro numa base limpa reproduz categorias, utilizadores, profissionais, serviços e reservas.
+  - Procedimento e periodicidade documentados; comando repetível em CI/local.
+- **Dependências:** T02.
+
+#### T17 — Testes de integração dos fluxos críticos da API
+
+- **Âmbito:** api
+- **Descrição:** Criar suite com base PostgreSQL real (definida por `TEST_DATABASE_URL`) cobrindo: OTP/sessão/refresh/logout; permissões por perfil; submissão/aprovação/rejeição de verificação; criação/confirmação/conclusão/cancelamento/reagendamento de reserva; conflito e idempotência; pedido → matching → proposta → aceite → reserva; pagamento; avaliação; paginação; denúncias. Validar também a forma dos contratos consumidos pelo mobile (nomes de campos, tipos, datas, valores).
+- **Critério de conclusão:**
+  - `pnpm --filter api test` executa a suite de integração contra Postgres e passa.
+  - Existem casos negativos para 401/403/409/422.
+  - O contrato de slots, propostas e reservas coincide com os tipos usados no mobile.
+- **Dependências:** T05–T14.
+
+---
+
+### Fase 3 — Mobile: fundação e aplicação do cliente
+
+#### T18 — Sessão, entrada e navegação por perfil
+
+- **Âmbito:** mobile
+- **Descrição:** Corrigir a entrada da aplicação: `app/index.tsx` deve redireccionar conforme sessão e papel (`customer` → C07, `provider` → área profissional, `admin` → A01, sem sessão → C01). Corrigir o fluxo de registo para uma rota existente (criar `app/client/feedback.tsx` ou redireccionar para C05). Após criação do perfil profissional, actualizar a sessão com `GET /auth/me` para o gate reconhecer `provider`. Ajustar `RoleRouteGate` para redireccionar cada papel ao seu próprio início. Fazer o logout de `C30` chamar `authService.signOut`.
+- **Critério de conclusão:**
+  - Sem sessão, a app abre em C01; cliente autenticado em C07; profissional em P06/P14; admin em A01.
+  - Registar conta conduz ao ecrã de verificação OTP, não a rota inexistente.
+  - Criar perfil profissional muda a área acessível sem reiniciar a app.
+  - “Terminar sessão” apaga sessão local e chama `/auth/logout`; volta a C01.
+  - Nenhum gate entra em ciclo de redireccionamento.
+- **Dependências:** T01, T05.
+
+#### T19 — Camada de dados mobile, contratos e estados
+
+- **Âmbito:** mobile
+- **Descrição:** Alinhar tipos e serviços com os contratos reais: corrigir slots para `{ start, end, available }`; remover casts que mascaram divergências; normalizar respostas paginadas; implementar hook de carregamento progressivo; padronizar estados de carregamento, vazio, erro de rede e retry. Reutilizar `ErrorMessage`/`Banner`/componentes de estado. Documentar `EXPO_PUBLIC_API_URL`.
+- **Critério de conclusão:**
+  - `tsc` passa sem casts inseguros nos fluxos do MVP.
+  - Listas usam paginação e carregam mais resultados.
+  - Falha de rede mostra mensagem com retry e não ecrã branco.
+  - Slots são consumidos como objectos e apenas os `available: true` são seleccionáveis.
+- **Dependências:** T03, T08.
+
+#### T20 — Perfil e sessão do cliente
+
+- **Âmbito:** mobile
+- **Descrição:** Ligar `C29` a `GET /auth/me`/sessão (nome, e-mail, telefone, cidade, bairro, avatar), `C41` a `PATCH /auth/me` (incluindo avatar quando disponível) e `C30` ao logout real. Remover definições sem funcionalidade (idioma, eliminar conta, toggles não persistidos) ou desactivá-las visualmente. Não inventar gestão de conta fora do MVP.
+- **Critério de conclusão:**
+  - `C29` mostra os dados reais do utilizador autenticado.
+  - Editar nome/telefone/cidade/bairro persiste e sobrevive a reload.
+  - Logout funciona e limpa o estado.
+  - Nenhum controlo visível promete funcionalidade inexistente.
+- **Dependências:** T18, T19.
+
+#### T21 — Descoberta, pesquisa, filtros e perfil público
+
+- **Âmbito:** mobile
+- **Descrição:** Substituir dados fixos: `C07` lista profissionais reais aprovados; `C08` envia texto e localização; `C09`/`C10` aplicam categoria, cidade/bairro, raio e paginação; `C33` (reactivada como filtros do MVP) aplica e limpa filtros; `C11` mostra foto, portefólio, avaliações e serviços reais; `C13` consome avaliações paginadas; `C14` mantém detalhe do serviço. Garantir que o cartão de profissional de `C07` navega com `providerId`.
+- **Critério de conclusão:**
+  - Home apresenta profissionais da API; nenhum cartão é estático.
+  - Pesquisa por texto/categoria/cidade devolve resultados filtrados; paginação carrega mais.
+  - Filtros aplicados em `C33` reflectem-se em `C10` e podem ser limpos.
+  - `C11` mostra portefólio e foto reais; “Ver avaliações” abre `C13` com dados do profissional.
+  - Estados vazio/erro funcionam.
+- **Dependências:** T08, T19, T20.
+
+#### T22 — Reserva directa, histórico e avaliação
+
+- **Âmbito:** mobile
+- **Descrição:** Completar o fluxo: `C15` consome slots objecto, ignora indisponíveis e permite escolher data; `C16` cria reserva com idempotência; `C18` mostra estado real; `C25` separa “Próximas” e “Histórico” com dados reais e paginação; `C26` mostra detalhe, pagamento, estado e acção de avaliação quando `completed`; `C37` cancela; `C51` reagenda respeitando slots e reservas de proposta; `C31` avalia apenas concluídas e fica acessível a partir de `C26`/notificação. Ajustar cópias para “no estabelecimento”.
+- **Critério de conclusão:**
+  - Reserva completa em dispositivo contra a API: serviço → data/hora → resumo → criada.
+  - Horários indisponíveis não são seleccionáveis; reserva duplicada mostra erro claro.
+  - Reserva confirmada pelo profissional aparece em “Próximas”; concluída passa a “Histórico”.
+  - Cancelar e reagendar actualizam o detalhe.
+  - Avaliação só é possível em `completed` e fica visível no perfil do profissional.
+- **Dependências:** T09, T10, T12, T19.
+
+#### T23 — Pedidos e propostas do cliente
+
+- **Âmbito:** mobile
+- **Descrição:** Ligar `C19`–`C21` (publicação com categoria, descrição, localização, data e modalidade `salon`), `C22` (pedidos em aberto/concluídos com dados reais), `C23` (propostas com preço, horário, `message` e reputação), `C43` (aceitar com confirmação) e `C46` (contratação criada). Tratar propostas expiradas/fechadas e erros de conflito.
+- **Critério de conclusão:**
+  - Publicar pedido aparece em `C22` e no inbox do profissional elegível.
+  - Propostas recebidas mostram mensagem, preço e horário.
+  - Aceitar cria reserva e abre `C46`; propostas restantes deixam de estar pendentes.
+  - Abas de estado filtram correctamente; erros são visíveis e recuperáveis.
+- **Dependências:** T11, T19, T22.
+
+#### T24 — Notificações do cliente
+
+- **Âmbito:** mobile
+- **Descrição:** Ligar `C28` a `GET /notifications`, contagem de não lidas e `PATCH /:id/read`. Navegar para o destino indicado no payload (reserva, pedido, proposta, avaliação). Actualizar após acções relevantes. Não implementar chat nem push remoto.
+- **Critério de conclusão:**
+  - Notificação gerada por reserva/proposta aparece em `C28`.
+  - Abrir uma notificação abre o ecrã correcto com o identificador certo.
+  - Marcar como lida actualiza a lista e a contagem.
+  - Lista vazia e erro de rede têm estado próprio.
+- **Dependências:** T14, T19, T22, T23.
+
+#### T25 — Registo de pagamento no cliente
+
+- **Âmbito:** mobile
+- **Descrição:** Criar um ecrã de registo operacional de pagamento (a rota automática `C17` foi removida na T01; reutilizar os componentes visuais e o padrão dos restantes ecrãs): escolher método (`cash`/`multicaixa_express`), confirmar o valor acordado e enviar `POST /payments`; mostrar método/estado/valor em `C26`. Não pedir PIN, não processar pagamento e não prometer confirmação automática.
+- **Critério de conclusão:**
+  - Cliente registra método e vê o estado `pending` na reserva.
+  - Não existe chamada a gateway nem recolha de PIN.
+  - Pagamento duplicado mostra erro claro.
+  - Profissional/admin vêem o método e o valor no detalhe da reserva.
+- **Dependências:** T12, T22.
+
+---
+
+### Fase 4 — Mobile: aplicação do profissional
+
+#### T26 — Entrada e onboarding do profissional
+
+- **Âmbito:** mobile
+- **Descrição:** Ligar `P01`–`P04`: autenticação/registo, criação do perfil profissional (`POST /providers`), selecção de imagem (adicionar dependência Expo compatível com SDK 58), upload do documento (T04), submissão de verificação (T05), ecrã de “em análise” com estado real e motivo de rejeição. Após criar perfil, actualizar sessão/papel e encaminhar para a área profissional. Remover textos de domicílio.
+- **Critério de conclusão:**
+  - Novo profissional cria conta, perfil e submete documento pela app.
+  - `P04` mostra estado `pending`; após aprovação, a app entra na área profissional; após rejeição mostra motivo e permite reenviar.
+  - Profissional não aprovado não acede a reservas/pedidos.
+  - Não há dados fixos no onboarding.
+- **Dependências:** T05, T18, T19.
+
+#### T27 — Perfil, serviços e portefólio do profissional
+
+- **Âmbito:** mobile
+- **Descrição:** Ligar `P20`/`P02` a `GET/PATCH /providers`, incluindo foto; `P06`/`P07` a `GET/POST/PATCH /services` (categoria, preço, duração, modalidade, activação, extras quando aplicável); `P08`/`P21` ao CRUD de portefólio com upload, reutilizando o selector de imagem da T26. Validar propriedade e mostrar erros.
+- **Critério de conclusão:**
+  - Alterações de perfil/foto e portefólio aparecem no perfil público do cliente.
+  - Criar/editar/desactivar serviço reflecte-se no catálogo.
+  - Preço e duração são obrigatórios e validados.
+  - Profissional só edita os seus próprios serviços.
+- **Dependências:** T06, T26.
+
+#### T28 — Disponibilidade e zonas de atendimento
+
+- **Âmbito:** mobile
+- **Descrição:** Ligar `P09` a horários semanais, excepções e bloqueios (`P22`); ligar zonas de atendimento ao CRUD de `ProviderLocation`. Mostrar estado actual, permitir adicionar/remover e validar horas. Garantir que as alterações se reflectem nos slots vistos pelo cliente.
+- **Critério de conclusão:**
+  - Profissional define dias/horas, marca um dia não útil e cria um bloqueio.
+  - Cliente deixa de ver slots nesses períodos.
+  - Zonas adicionadas/removidas persistem e condicionam o matching.
+  - Horas inválidas mostram erro antes do envio.
+- **Dependências:** T07, T27.
+
+#### T29 — Pedidos e propostas do profissional
+
+- **Âmbito:** mobile
+- **Descrição:** Ligar `P10` (inbox de pedidos com filtro disponíveis/minhas propostas), `P11` (detalhe do pedido com descrição, zona, data e contagem), `P12` (criar proposta com preço, mensagem, validade e horário) e `P13` (propostas enviadas e estados). Corrigir cópias de domicílio para estabelecimento.
+- **Critério de conclusão:**
+  - Pedidos compatíveis aparecem em `P10`; não elegíveis não aparecem.
+  - Enviar proposta faz aparecer no cliente e em `P13`.
+  - Estados accepted/rejected/expired/closed são visíveis.
+  - Tentativa de propor duas vezes mostra erro claro.
+- **Dependências:** T11, T26, T27.
+
+#### T30 — Agenda, reservas e conclusão do serviço
+
+- **Âmbito:** mobile
+- **Descrição:** Ligar `P14` (agenda por data), `P15` (detalhe com cliente, serviço, valor, pagamento) e `P24` (histórico) às reservas do profissional. Adicionar acções de confirmar, cancelar e concluir conforme o estado; mostrar pagamento registado e permitir confirmação operacional (T12).
+- **Critério de conclusão:**
+  - Profissional confirma reserva pendente e o cliente vê `confirmed`.
+  - Concluir reserva confirmada desbloqueia a avaliação do cliente.
+  - Acções inválidas ficam desactivadas ou mostram erro de domínio.
+  - Agenda e histórico usam dados reais e paginação.
+- **Dependências:** T10, T12, T28.
+
+#### T31 — Notificações do profissional
+
+- **Âmbito:** mobile
+- **Descrição:** Criar/ligar um ecrã de notificações na área profissional (reutilizando os componentes de `C28`), com lista, contagem de não lidas, marcação de leitura e navegação para reserva/pedido/verificação.
+- **Critério de conclusão:**
+  - Notificações de reserva, proposta e verificação aparecem para o profissional.
+  - Abrir navega para o ecrã correcto.
+  - Marcar como lida actualiza contagem.
+  - Acesso é restrito a profissional autenticado.
+- **Dependências:** T14, T18, T30.
+
+---
+
+### Fase 5 — Mobile: administração
+
+#### T32 — Verificações e utilizadores na administração
+
+- **Ámbito:** mobile
+- **Descrição:** Ligar `A01` (indicadores reais), `A02`/`A03` (lista/pesquisa de utilizadores e profissionais), `A06` (fila de verificações pendentes), `A07` (detalhe e decisão), `A13`/`A14` (resultado/pedido de correcção). Remover segmento “Espaços” e dados fixos.
+- **Critério de conclusão:**
+  - Aprovar/rejeitar em `A07` altera o estado na API e actualiza a fila.
+  - `A01` mostra contagens reais.
+  - Pesquisa de utilizadores/profissionais devolve dados reais.
+  - Utilizador não-admin não acede.
+- **Dependências:** T05, T18, T19, T26.
+
+#### T33 — Catálogo, reservas, pedidos, denúncias e relatórios
+
+- **Âmbito:** mobile
+- **Descrição:** Ligar `A05` (criar/editar/desactivar categorias e moderar serviços), `A08` (reservas e pedidos da plataforma com filtros), `A09`/`A12`/`A16` (denúncias: lista, detalhe, decisão, confirmação) e `A11` (relatório operacional básico). Reactivar `A11` na allowlist e na tab bar de administração. Ajustar `A11` para métricas do MVP, sem comissões/receita automática.
+- **Critério de conclusão:**
+  - Categoria/serviço desactivado desaparece do catálogo público.
+  - Reservas e pedidos são consultáveis e filtráveis.
+  - Denúncia pode ser analisada e resolvida com nota; decisão fica auditada.
+  - Relatório mostra valores da API, sem dados fixos.
+  - Todas as acções exigem perfil admin.
+- **Dependências:** T13, T18, T19.
+
+---
+
+### Fase 6 — Validação e entrega
+
+#### T34 — Validação final dos critérios do MVP
+
+- **Âmbito:** api + mobile
+- **Descrição:** Executar o checklist da secção 10 do `docs/MVP.md` de ponta a ponta, com API e base reais e ambas as apps. Corrigir apenas defeitos bloqueantes ou violações do MVP encontrados nesta validação, registando evidência. Confirmar que nenhum fluxo do MVP depende de dados fixos.
+- **Critério de conclusão:**
+  - Os 16 critérios de conclusão do MVP são verificados com evidência (pedido HTTP, ecrã ou teste).
+  - Fluxo completo cliente: conta → pesquisa → reserva → confirmação → conclusão → avaliação.
+  - Fluxo completo profissional: conta → verificação → perfil/serviços → horários → pedido/proposta → reserva → conclusão.
+  - Fluxo completo administração: aprovação → catálogo → reservas/pedidos → denúncia → relatório.
+  - Nenhum ecrã do MVP apresenta dados de demonstração fixos.
+  - Limitações residuais (push remoto, comissões automáticas) estão documentadas como fora do MVP.
+- **Dependências:** T01–T33.
+
+#### T35 — Preparação operacional do piloto
+
+- **Âmbito:** api + infra
+- **Descrição:** Preparar ambiente de piloto em Luanda: variáveis de produção, armazenamento de imagens, SMTP, monitorização, seed de categorias, backup/restauro verificado e runbook de operação. Confirmar que os acessos de administração e os dados de demonstração não vão para produção.
+- **Critério de conclusão:**
+  - API arranca com configuração de piloto e `SENTRY_DSN`/monitorização activos.
+  - Upload de imagem e envio de OTP funcionam no ambiente alvo.
+  - Backup gerado e restaurado com sucesso; procedimento disponível.
+  - Runbook cobre arranque, migrações, seed, backup, restauro e incidentes.
+  - Nenhuma credencial ou conta de demonstração fica activa em produção.
+- **Dependências:** T15, T16, T34.
+
+---
+
+## 4. Checklist de aceitação do plano
+
+Antes de considerar o MVP entregue, confirmar:
+
+- [ ] Todos os requisitos de `docs/MVP.md` têm evidência de funcionamento, não apenas código.
+- [ ] O profissional consegue submeter verificação; a administração consegue aprovar/rejeitar.
+- [ ] A reserva percorre `pending → confirmed → completed` e desbloqueia a avaliação.
+- [ ] O cliente consulta propostas, escolhe uma e acompanha a reserva.
+- [ ] O profissional gere perfil, portefólio, serviços, horários e zonas.
+- [ ] O cliente pesquisa por categoria e localização, com filtros e paginação.
+- [ ] O pagamento é registado operacionalmente, sem processamento automático.
+- [ ] A administração trata denúncias e consulta relatórios operacionais.
+- [ ] Nenhum ecrã do MVP usa dados fixos de demonstração.
+- [ ] Nenhuma rota, tab bar ou navegação aponta para ecrãs removidos ou fora do MVP.
+- [ ] Erros de negócio devolvem 4xx com código; erros internos são monitorizados.
+- [ ] Backups e restauro foram testados.
+- [ ] Funcionalidades fora do MVP foram removidas ou desactivadas.

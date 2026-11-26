@@ -5,14 +5,18 @@ import { Protected } from "../../common/roles.decorator";
 import { AuthUser } from "../../common/auth.guard";
 import { CurrentUser } from "../../common/current-user.decorator";
 import { ZodValidationPipe } from "../../common/zod-validation.pipe";
+import { paginationQuerySchema } from "../../common/pagination";
+import { UuidPipe } from "../../common/uuid.pipe";
 import { CatalogService } from "./catalog.service";
 
-const listServicesQuery = z.object({
-  q: z.string().optional(),
-  categoryId: z.uuid().optional(),
-  providerId: z.uuid().optional(),
-  modality: z.literal("salon").optional(),
-});
+const listServicesQuery = z
+  .object({
+    q: z.string().optional(),
+    categoryId: z.uuid().optional(),
+    providerId: z.uuid().optional(),
+    modality: z.literal("salon").optional(),
+  })
+  .extend(paginationQuerySchema.shape);
 
 @Controller()
 export class CatalogController {
@@ -31,11 +35,12 @@ export class CatalogController {
 
   @Get("services")
   listServices(@Query(new ZodValidationPipe(listServicesQuery)) query: z.infer<typeof listServicesQuery>) {
-    return this.catalog.listServices(query);
+    const { limit, cursor, ...filters } = query;
+    return this.catalog.listServices(filters, { limit, cursor });
   }
 
   @Get("services/:id")
-  getService(@Param("id") id: string) {
+  getService(@Param("id", UuidPipe) id: string) {
     return this.catalog.getService(id);
   }
 
@@ -52,7 +57,7 @@ export class CatalogController {
   @Protected("provider")
   updateService(
     @CurrentUser() user: AuthUser,
-    @Param("id") id: string,
+    @Param("id", UuidPipe) id: string,
     @Body(new ZodValidationPipe(updateServiceSchema)) body: z.infer<typeof updateServiceSchema>,
   ) {
     return this.catalog.updateService(user.id, id, body);

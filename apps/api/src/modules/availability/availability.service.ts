@@ -24,7 +24,7 @@ export class AvailabilityService {
     const provider = await this.prisma.provider.findUniqueOrThrow({ where: { id: providerId } });
     if (provider.userId !== userId) throw Errors.forbidden();
     if (input.dayOfWeek < 0 || input.dayOfWeek > 6 || input.startTime >= input.endTime) {
-      throw new Error("Horário inválido.");
+      throw Errors.invalidSchedule("O horário de fim tem de ser posterior ao de início.");
     }
     return this.prisma.schedule.upsert({
       where: {
