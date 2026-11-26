@@ -3,6 +3,7 @@ import { CreateReviewInput } from "@ngala/contracts";
 import { PrismaService } from "../../prisma/prisma.service";
 import { Errors } from "../../common/errors";
 import { AuthUser } from "../../common/auth.guard";
+import { findPage, PaginationQuery } from "../../common/pagination";
 
 @Injectable()
 export class ReviewsService {
@@ -50,10 +51,17 @@ export class ReviewsService {
     return review;
   }
 
-  listForProvider(providerId: string) {
-    return this.prisma.review.findMany({
-      where: { providerId },
-      orderBy: { createdAt: "desc" },
-    });
+  listForProvider(providerId: string, pagination: PaginationQuery) {
+    return findPage(
+      pagination,
+      (args) =>
+        this.prisma.review.findMany({
+          where: { providerId },
+          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+          include: { customer: { select: { fullName: true } } },
+          ...args,
+        }),
+      () => this.prisma.review.count({ where: { providerId } }),
+    );
   }
 }

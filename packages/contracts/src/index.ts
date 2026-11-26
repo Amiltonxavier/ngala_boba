@@ -3,6 +3,7 @@ export * from "./auth";
 export * from "./catalog";
 export * from "./providers";
 export * from "./bookings";
+export * from "./availability";
 export * from "./requests";
 export * from "./payments";
 export * from "./reviews";

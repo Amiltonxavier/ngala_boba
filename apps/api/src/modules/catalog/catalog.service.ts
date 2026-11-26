@@ -1,8 +1,43 @@
 import { Injectable, Inject } from "@nestjs/common";
 import { CreateServiceInput } from "@ngala/contracts";
 import { PrismaService } from "../../prisma/prisma.service";
+import { Prisma } from "../../generated/prisma/client";
 import { Errors } from "../../common/errors";
+import { likePattern, providerDistanceSql } from "../../common/geo";
 import { findPage, PaginationQuery } from "../../common/pagination";
+
+const serviceListInclude = {
+  category: { select: { id: true, name: true, slug: true } },
+  provider: {
+    select: {
+      id: true,
+      displayName: true,
+      isVerified: true,
+      slug: true,
+      photoUrl: true,
+      city: true,
+      neighborhood: true,
+      latitude: true,
+      longitude: true,
+      portfolio: { orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: 4 },
+    },
+  },
+  addons: true,
+} satisfies Prisma.ServiceInclude;
+
+type ServiceListRow = Prisma.ServiceGetPayload<{ include: typeof serviceListInclude }>;
+
+type ServiceFilters = {
+  q?: string;
+  categoryId?: string;
+  providerId?: string;
+  modality?: string;
+  city?: string;
+  neighborhood?: string;
+  latitude?: number;
+  longitude?: number;
+  radiusKm?: number;
+};
 
 function slugify(value: string): string {
   return value
@@ -36,18 +71,20 @@ export class CatalogService {
     });
   }
 
-  async listServices(query: {
-    q?: string;
-    categoryId?: string;
-    providerId?: string;
-    modality?: string;
-  }, pagination: PaginationQuery) {
+  async listServices(query: ServiceFilters, pagination: PaginationQuery) {
     const where = {
       isActive: true,
       providerId: { not: null },
       organizationId: null,
       modalities: { has: "salon" },
-      provider: { isVerified: true, user: { isVerified: true } },
+      provider: {
+        isVerified: true,
+        user: { isVerified: true },
+        ...(query.city ? { city: { equals: query.city, mode: "insensitive" as const } } : {}),
+        ...(query.neighborhood
+          ? { neighborhood: { equals: query.neighborhood, mode: "insensitive" as const } }
+          : {}),
+      },
       ...(query.categoryId ? { categoryId: query.categoryId } : {}),
       ...(query.providerId ? { providerId: query.providerId } : {}),
       ...(query.modality ? { modalities: { has: query.modality } } : {}),
@@ -60,31 +97,113 @@ export class CatalogService {
           }
         : {}),
     };
+    const orderBy = [{ createdAt: "desc" as const }, { id: "desc" as const }];
+    const radiusFilter =
+      query.radiusKm !== undefined && query.latitude !== undefined && query.longitude !== undefined;
+
+    if (radiusFilter) {
+      return this.listServicesByRadius(query, pagination);
+    }
+
     const page = await findPage(
       pagination,
       (args) =>
         this.prisma.service.findMany({
           where,
-          include: {
-            category: { select: { id: true, name: true, slug: true } },
-            provider: { select: { id: true, displayName: true, isVerified: true, slug: true } },
-            addons: true,
-          },
-          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+          include: serviceListInclude,
+          orderBy,
           ...args,
         }),
       () => this.prisma.service.count({ where }),
     );
 
+    return { items: page.items.map((service) => this.serializeService(service)), meta: page.meta };
+  }
+
+  /** Radius search runs entirely in SQL: distance filter, keyset pagination and count. */
+  private async listServicesByRadius(query: ServiceFilters, pagination: PaginationQuery) {
+    const conditions: Prisma.Sql[] = [
+      Prisma.sql`s."isActive" = true`,
+      Prisma.sql`s."providerId" IS NOT NULL`,
+      Prisma.sql`s."organizationId" IS NULL`,
+      Prisma.sql`'salon' = ANY(s.modalities)`,
+      Prisma.sql`p."isVerified" = true`,
+      Prisma.sql`u."isVerified" = true`,
+    ];
+    if (query.modality) conditions.push(Prisma.sql`${query.modality} = ANY(s.modalities)`);
+    if (query.city) conditions.push(Prisma.sql`p.city ILIKE ${query.city}`);
+    if (query.neighborhood) conditions.push(Prisma.sql`p.neighborhood ILIKE ${query.neighborhood}`);
+    if (query.categoryId) conditions.push(Prisma.sql`s."categoryId" = ${query.categoryId}::uuid`);
+    if (query.providerId) conditions.push(Prisma.sql`s."providerId" = ${query.providerId}::uuid`);
+    if (query.q) {
+      const pattern = likePattern(query.q);
+      conditions.push(Prisma.sql`(s.name ILIKE ${pattern} OR s.description ILIKE ${pattern})`);
+    }
+
+    const distance = providerDistanceSql(query.latitude!, query.longitude!);
+    const candidates = Prisma.sql`(
+      SELECT s.id, ${distance} AS distance
+      FROM "Service" s
+      JOIN "Provider" p ON p.id = s."providerId"
+      JOIN "User" u ON u.id = p."userId"
+      WHERE ${Prisma.join(conditions, " AND ")}
+    )`;
+
+    let cursorDistance: number | null = null;
+    if (pagination.cursor) {
+      const cursorRows = await this.prisma.$queryRaw<{ distance: number }[]>(Prisma.sql`
+        SELECT c.distance FROM ${candidates} c WHERE c.id = ${pagination.cursor}::uuid
+      `);
+      if (cursorRows.length === 0) throw Errors.invalidCursor();
+      cursorDistance = Number(cursorRows[0].distance);
+    }
+
+    const radius = Prisma.sql`c.distance <= ${query.radiusKm!}`;
+    const [rows, totalRows] = await Promise.all([
+      this.prisma.$queryRaw<{ id: string; distance: number }[]>(Prisma.sql`
+        SELECT c.id, c.distance FROM ${candidates} c
+        WHERE ${radius}${cursorDistance !== null
+          ? Prisma.sql` AND (c.distance, c.id) > (${cursorDistance}::double precision, ${pagination.cursor}::uuid)`
+          : Prisma.empty}
+        ORDER BY c.distance ASC, c.id ASC
+        LIMIT ${pagination.limit + 1}
+      `),
+      this.prisma.$queryRaw<{ count: number }[]>(Prisma.sql`
+        SELECT COUNT(*)::int AS count FROM ${candidates} c WHERE ${radius}
+      `),
+    ]);
+
+    const hasMore = rows.length > pagination.limit;
+    const pageRows = hasMore ? rows.slice(0, pagination.limit) : rows;
+    const ids = pageRows.map((row) => row.id);
+    const services = await this.prisma.service.findMany({
+      where: { id: { in: ids } },
+      include: serviceListInclude,
+    });
+    const byId = new Map(services.map((service) => [service.id, service]));
+
     return {
-      ...page,
-      items: page.items.map(({ priceKz, travelFeeKz: _travelFeeKz, ...service }) => ({
-        ...service,
-        modalities: ["salon"],
-        priceKz: Number(priceKz),
-        travelFeeKz: 0,
-        addons: service.addons.map((addon) => ({ ...addon, priceKz: Number(addon.priceKz) })),
-      })),
+      items: ids
+        .map((id) => byId.get(id))
+        .filter((service): service is ServiceListRow => service !== undefined)
+        .map((service) => this.serializeService(service)),
+      meta: {
+        nextCursor: hasMore ? ids[ids.length - 1] : null,
+        total: Number(totalRows[0]?.count ?? 0),
+      },
+    };
+  }
+
+  private serializeService(service: ServiceListRow) {
+    const { priceKz, travelFeeKz: _travelFeeKz, provider: providerRow, ...rest } = service;
+    const { latitude: _latitude, longitude: _longitude, ...publicProvider } = providerRow!;
+    return {
+      ...rest,
+      provider: publicProvider,
+      modalities: ["salon"],
+      priceKz: Number(priceKz),
+      travelFeeKz: 0,
+      addons: service.addons.map((addon) => ({ ...addon, priceKz: Number(addon.priceKz) })),
     };
   }
 
@@ -100,7 +219,12 @@ export class CatalogService {
       },
       include: {
         category: true,
-        provider: { include: { categories: { include: { category: true } } } },
+        provider: {
+          include: {
+            categories: { include: { category: true } },
+            portfolio: { orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: 4 },
+          },
+        },
         addons: true,
       },
     });

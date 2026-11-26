@@ -1,5 +1,16 @@
-import { Body, Controller, Get, Param, Post, Query, Inject } from "@nestjs/common";
-import { availabilityQuerySchema, dateSchema, timeSchema } from "@ngala/contracts";
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Inject } from "@nestjs/common";
+import {
+  availabilityQuerySchema,
+  dateSchema,
+  scheduleExceptionInputSchema,
+  ScheduleExceptionInput,
+  timeBlockInputSchema,
+  TimeBlockInput,
+  weeklyScheduleInputSchema,
+  weeklyScheduleUpdateSchema,
+  WeeklyScheduleInput,
+  WeeklyScheduleUpdateInput,
+} from "@ngala/contracts";
 import { z } from "zod";
 import { Protected } from "../../common/roles.decorator";
 import { AuthUser } from "../../common/auth.guard";
@@ -11,31 +22,96 @@ import { AvailabilityService } from "./availability.service";
 const schedulesQuerySchema = z.object({ providerId: z.uuid() });
 const legacySlotsQuerySchema = z.object({ serviceId: z.uuid(), date: dateSchema });
 
-const scheduleSchema = z.object({
-  providerId: z.uuid(),
-  dayOfWeek: z.number().int().min(0).max(6),
-  startTime: timeSchema,
-  endTime: timeSchema,
-});
-
 @Controller("availability")
 export class AvailabilityController {
   constructor(@Inject(AvailabilityService) private readonly availability: AvailabilityService) {}
 
   @Get("schedules")
   @Protected("provider", "admin")
-  schedules(@Query(new ZodValidationPipe(schedulesQuerySchema)) query: z.infer<typeof schedulesQuerySchema>) {
-    return this.availability.listSchedules(query.providerId);
+  schedules(
+    @CurrentUser() user: AuthUser,
+    @Query(new ZodValidationPipe(schedulesQuerySchema)) query: z.infer<typeof schedulesQuerySchema>,
+  ) {
+    return this.availability.listSchedules(user.id, user.role, query.providerId);
   }
 
   @Post("schedules")
   @Protected("provider")
-  setSchedule(
+  createSchedule(
     @CurrentUser() user: AuthUser,
-    @Body(new ZodValidationPipe(scheduleSchema)) body: z.infer<typeof scheduleSchema>,
+    @Body(new ZodValidationPipe(weeklyScheduleInputSchema)) body: WeeklyScheduleInput,
   ) {
     const { providerId, ...input } = body;
-    return this.availability.setSchedule(user.id, providerId, input);
+    return this.availability.createSchedule(user.id, providerId, input);
+  }
+
+  @Patch("schedules/:scheduleId")
+  @Protected("provider")
+  updateSchedule(
+    @CurrentUser() user: AuthUser,
+    @Param("scheduleId", UuidPipe) scheduleId: string,
+    @Body(new ZodValidationPipe(weeklyScheduleUpdateSchema)) body: WeeklyScheduleUpdateInput,
+  ) {
+    return this.availability.updateSchedule(user.id, scheduleId, body);
+  }
+
+  @Delete("schedules/:scheduleId")
+  @Protected("provider")
+  removeSchedule(@CurrentUser() user: AuthUser, @Param("scheduleId", UuidPipe) scheduleId: string) {
+    return this.availability.removeSchedule(user.id, scheduleId);
+  }
+
+  @Get("exceptions")
+  @Protected("provider", "admin")
+  exceptions(
+    @CurrentUser() user: AuthUser,
+    @Query(new ZodValidationPipe(schedulesQuerySchema)) query: z.infer<typeof schedulesQuerySchema>,
+  ) {
+    return this.availability.listExceptions(user.id, user.role, query.providerId);
+  }
+
+  @Post("exceptions")
+  @Protected("provider")
+  setException(
+    @CurrentUser() user: AuthUser,
+    @Body(new ZodValidationPipe(scheduleExceptionInputSchema)) body: ScheduleExceptionInput,
+  ) {
+    const { providerId, ...input } = body;
+    return this.availability.setException(user.id, providerId, input);
+  }
+
+  @Delete("exceptions/:exceptionId")
+  @Protected("provider")
+  removeException(
+    @CurrentUser() user: AuthUser,
+    @Param("exceptionId", UuidPipe) exceptionId: string,
+  ) {
+    return this.availability.removeException(user.id, exceptionId);
+  }
+
+  @Get("blocks")
+  @Protected("provider", "admin")
+  blocks(
+    @CurrentUser() user: AuthUser,
+    @Query(new ZodValidationPipe(schedulesQuerySchema)) query: z.infer<typeof schedulesQuerySchema>,
+  ) {
+    return this.availability.listBlocks(user.id, user.role, query.providerId);
+  }
+
+  @Post("blocks")
+  @Protected("provider")
+  createBlock(
+    @CurrentUser() user: AuthUser,
+    @Body(new ZodValidationPipe(timeBlockInputSchema)) body: TimeBlockInput,
+  ) {
+    const { providerId, ...input } = body;
+    return this.availability.createBlock(user.id, providerId, input);
+  }
+
+  @Delete("blocks/:blockId")
+  @Protected("provider")
+  removeBlock(@CurrentUser() user: AuthUser, @Param("blockId", UuidPipe) blockId: string) {
+    return this.availability.removeBlock(user.id, blockId);
   }
 
   @Get("slots")

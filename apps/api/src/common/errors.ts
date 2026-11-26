@@ -37,6 +37,26 @@ export const Errors = {
     new AppError("INVALID_SCHEDULE", message, HttpStatus.BAD_REQUEST, [
       { field: "startTime", message },
     ]),
+  scheduleAlreadyExists: () =>
+    new AppError(
+      "SCHEDULE_ALREADY_EXISTS",
+      "Já existe um horário com esta hora de início para este dia.",
+      HttpStatus.CONFLICT,
+    ),
+  scheduleOverlap: () =>
+    new AppError(
+      "SCHEDULE_OVERLAP",
+      "Este horário sobrepõe-se a outro horário activo do mesmo dia.",
+      HttpStatus.CONFLICT,
+    ),
+  invalidScheduleException: (message: string) =>
+    new AppError("INVALID_SCHEDULE_EXCEPTION", message, HttpStatus.BAD_REQUEST, [
+      { field: "startTime", message },
+    ]),
+  invalidTimeBlock: (message: string) =>
+    new AppError("INVALID_TIME_BLOCK", message, HttpStatus.BAD_REQUEST, [
+      { field: "endsAt", message },
+    ]),
   serviceModalityUnavailable: () =>
     new AppError(
       "SERVICE_MODALITY_UNAVAILABLE",

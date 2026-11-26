@@ -22,8 +22,10 @@ import { UuidPipe } from "../../common/uuid.pipe";
 import { ProvidersService } from "./providers.service";
 
 const listProvidersQuery = z.object({
-  q: z.string().optional(),
+  q: z.string().trim().min(1).max(120).optional(),
   categoryId: z.uuid().optional(),
+  city: z.string().trim().min(2).max(80).optional(),
+  neighborhood: z.string().trim().min(2).max(80).optional(),
   modality: z.literal("salon").optional(),
   latitude: z.coerce.number().min(-90).max(90).optional(),
   longitude: z.coerce.number().min(-180).max(180).optional(),

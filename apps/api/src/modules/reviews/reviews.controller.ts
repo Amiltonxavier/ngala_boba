@@ -1,5 +1,7 @@
-import { Body, Controller, Get, Param, Post, Inject } from "@nestjs/common";
+import { Body, Controller, Get, Param, Post, Query, Inject } from "@nestjs/common";
 import { createReviewSchema, CreateReviewInput } from "@ngala/contracts";
+import { z } from "zod";
+import { paginationQuerySchema } from "../../common/pagination";
 import { Protected } from "../../common/roles.decorator";
 import { AuthUser } from "../../common/auth.guard";
 import { CurrentUser } from "../../common/current-user.decorator";
@@ -21,7 +23,10 @@ export class ReviewsController {
   }
 
   @Get("providers/:id/reviews")
-  list(@Param("id", UuidPipe) providerId: string) {
-    return this.reviews.listForProvider(providerId);
+  list(
+    @Param("id", UuidPipe) providerId: string,
+    @Query(new ZodValidationPipe(paginationQuerySchema)) query: z.infer<typeof paginationQuerySchema>,
+  ) {
+    return this.reviews.listForProvider(providerId, query);
   }
 }
