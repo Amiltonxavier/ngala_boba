@@ -7,16 +7,33 @@ import { AllExceptionsFilter } from "../src/common/all-exceptions.filter";
 import { ResponseInterceptor } from "../src/common/response.interceptor";
 import { AppError } from "../src/common/errors";
 
-function responseHost() {
+const { captureServerError } = vi.hoisted(() => ({ captureServerError: vi.fn() }));
+vi.mock("../src/common/observability", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../src/common/observability")>()),
+  captureServerError,
+}));
+
+function responseHost({
+  url = "/api/v1/bookings",
+  requestId,
+  userId,
+}: { url?: string; requestId?: string; userId?: string } = {}) {
   const json = vi.fn();
+  const setHeader = vi.fn();
   const status = vi.fn().mockReturnValue({ json });
   const host = {
     switchToHttp: () => ({
-      getResponse: () => ({ status, json }),
-      getRequest: () => ({ method: "POST", url: "/api/v1/bookings" }),
+      getResponse: () => ({ status, json, setHeader }),
+      getRequest: () => ({
+        method: "POST",
+        url,
+        originalUrl: url,
+        headers: requestId ? { "x-request-id": requestId } : {},
+        authUser: userId ? { id: userId } : undefined,
+      }),
     }),
   };
-  return { host: host as never, status, json };
+  return { host: host as never, status, json, setHeader };
 }
 
 describe("ResponseInterceptor", () => {
@@ -76,6 +93,37 @@ describe("AllExceptionsFilter", () => {
       success: false,
       error: { code: "INTERNAL_ERROR", message: "Ocorreu um erro inesperado.", details: null },
     });
+  });
+
+  it("reports a 5xx with request id, method and path but never the query string", () => {
+    const { host, status, setHeader } = responseHost({
+      url: "/api/v1/bookings?token=super-secret",
+      requestId: "req-12345678",
+      userId: "user-1",
+    });
+    const error = new Error("db password leaked");
+
+    new AllExceptionsFilter().catch(error, host);
+
+    expect(status).toHaveBeenCalledWith(HttpStatus.INTERNAL_SERVER_ERROR);
+    expect(setHeader).toHaveBeenCalledWith("x-request-id", "req-12345678");
+    expect(captureServerError).toHaveBeenCalledWith(error, {
+      requestId: "req-12345678",
+      method: "POST",
+      route: "/api/v1/bookings",
+      userId: "user-1",
+    });
+  });
+
+  it("keeps 4xx errors out of error monitoring and echoes the request id", () => {
+    const { host, status, setHeader } = responseHost({ requestId: "req-12345678" });
+    captureServerError.mockClear();
+
+    new AllExceptionsFilter().catch(ErrorsSlotUnavailable(), host);
+
+    expect(status).toHaveBeenCalledWith(HttpStatus.CONFLICT);
+    expect(setHeader).toHaveBeenCalledWith("x-request-id", "req-12345678");
+    expect(captureServerError).not.toHaveBeenCalled();
   });
 });
 

@@ -163,39 +163,19 @@ function normalize(value: string): string {
     .toLowerCase();
 }
 
-/**
- * Service-area check for bookings that carry a client location (accepted
- * proposals). A direct salon booking happens at the professional's own address,
- * so the contract has no client zone to compare and this rule is not applied.
- */
-export async function assertServiceArea(
-  db: DbClient,
-  provider: {
-    city: string;
-    neighborhood: string;
-    latitude: unknown;
-    longitude: unknown;
-    serviceRadiusKm: number;
-    locations: { label: string; latitude: unknown; longitude: unknown }[];
-  },
-  target: { city: string; neighborhood: string },
-) {
-  if (normalize(provider.city) !== normalize(target.city)) throw Errors.bookingOutsideServiceArea();
+export type ServiceAreaProvider = {
+  city: string;
+  neighborhood: string;
+  latitude: unknown;
+  longitude: unknown;
+  serviceRadiusKm: number;
+  locations: { label: string; latitude: unknown; longitude: unknown }[];
+};
 
-  const labelled = [provider.neighborhood, ...provider.locations.map((location) => location.label)];
-  if (labelled.some((label) => normalize(label) === normalize(target.neighborhood))) return;
+export type AreaPoint = { latitude: unknown; longitude: unknown };
 
-  const area = await db.geoLocation.findFirst({
-    where: {
-      name: { equals: target.neighborhood, mode: "insensitive" },
-      latitude: { not: null },
-      longitude: { not: null },
-    },
-    select: { latitude: true, longitude: true },
-  });
-  // Same city but no coordinates for the neighbourhood: cannot refine the check.
-  if (area?.latitude === null || area?.latitude === undefined || area.longitude === null) return;
-
+/** Nearest distance in km from the provider (own address or any zone) to a point. */
+export function providerDistanceToAreaKm(provider: ServiceAreaProvider, area: AreaPoint): number {
   const points = [
     { latitude: provider.latitude, longitude: provider.longitude },
     ...provider.locations.map((location) => ({
@@ -203,7 +183,7 @@ export async function assertServiceArea(
       longitude: location.longitude,
     })),
   ];
-  const nearestKm = Math.min(
+  return Math.min(
     ...points.map((point) =>
       distanceKm(
         Number(point.latitude),
@@ -213,5 +193,131 @@ export async function assertServiceArea(
       ),
     ),
   );
-  if (nearestKm > provider.serviceRadiusKm) throw Errors.bookingOutsideServiceArea();
+}
+
+/**
+ * A professional covers a client neighbourhood when it shares the city and
+ * either lists the neighbourhood (own address or `ProviderLocation` label) or
+ * is within `serviceRadiusKm` of its coordinates. With the same city but no
+ * coordinates for the neighbourhood, `requireEvidence` decides whether the city
+ * match alone is enough: booking validation accepts it (cannot refine), while
+ * request matching requires a listed neighbourhood or coordinates so providers
+ * from other neighbourhoods are not invited.
+ */
+export function isCoveredByProvider(
+  provider: ServiceAreaProvider,
+  target: { city: string; neighborhood: string },
+  area: AreaPoint | null,
+  options: { requireEvidence?: boolean } = {},
+): boolean {
+  if (normalize(provider.city) !== normalize(target.city)) return false;
+
+  const labelled = [provider.neighborhood, ...provider.locations.map((location) => location.label)];
+  if (labelled.some((label) => normalize(label) === normalize(target.neighborhood))) return true;
+  if (!area) return options.requireEvidence ? false : true;
+  return providerDistanceToAreaKm(provider, area) <= provider.serviceRadiusKm;
+}
+
+/**
+ * Service-area check for bookings that carry a client location (accepted
+ * proposals). A direct salon booking happens at the professional's own address,
+ * so the contract has no client zone to compare and this rule is not applied.
+ */
+export async function assertServiceArea(
+  db: DbClient,
+  provider: ServiceAreaProvider,
+  target: { city: string; neighborhood: string },
+) {
+  if (normalize(provider.city) !== normalize(target.city)) throw Errors.bookingOutsideServiceArea();
+
+  const labelled = [provider.neighborhood, ...provider.locations.map((location) => location.label)];
+  if (labelled.some((label) => normalize(label) === normalize(target.neighborhood))) return;
+
+  const area = await findAreaCoordinates(db, target.neighborhood);
+  if (!area) return;
+  if (providerDistanceToAreaKm(provider, area) > provider.serviceRadiusKm) {
+    throw Errors.bookingOutsideServiceArea();
+  }
+}
+
+/** Coordinates of a neighbourhood used to refine the city-level area match. */
+export async function findAreaCoordinates(
+  db: DbClient,
+  neighborhood: string,
+): Promise<{ latitude: unknown; longitude: unknown } | null> {
+  const area = await db.geoLocation.findFirst({
+    where: {
+      name: { equals: neighborhood, mode: "insensitive" },
+      latitude: { not: null },
+      longitude: { not: null },
+    },
+    select: { latitude: true, longitude: true },
+  });
+  if (!area || area.latitude === null || area.longitude === null) return null;
+  return area;
+}
+
+const MINUTES_PER_DAY = 24 * 60;
+
+function clockToMinutes(clock: string): number {
+  const [hours, minutes] = clock.split(":").map(Number);
+  return hours * 60 + minutes;
+}
+
+/**
+ * Date-level availability used by request matching: the professional works that
+ * day (weekly window or working exception), it is not a day off and at least
+ * one minute of a working window remains outside the time blocks. The desired
+ * request date has no start time, so this is the strongest check possible
+ * before a proposal is sent.
+ */
+export async function isAvailableOnDate(
+  db: DbClient,
+  providerId: string,
+  date: string,
+): Promise<boolean> {
+  const dateValue = new Date(`${date}T00:00:00Z`);
+  // Luanda is UTC+1 year-round, so local midnight is 23:00 UTC of the day before.
+  const dayStart = new Date(`${date}T00:00:00Z`).getTime() - 60 * 60 * 1000;
+  const dayEnd = dayStart + MINUTES_PER_DAY * 60 * 1000;
+
+  const [schedules, exception, blocks] = await Promise.all([
+    db.schedule.findMany({
+      where: { providerId, dayOfWeek: luandaDayOfWeek(date), isActive: true },
+      select: { startTime: true, endTime: true },
+    }),
+    db.scheduleException.findUnique({
+      where: { providerId_date: { providerId, date: dateValue } },
+      select: { isWorking: true, startTime: true, endTime: true },
+    }),
+    db.timeBlock.findMany({
+      where: { providerId, startsAt: { lt: new Date(dayEnd) }, endsAt: { gt: new Date(dayStart) } },
+      select: { startsAt: true, endsAt: true },
+    }),
+  ]);
+
+  if (exception?.isWorking === false) return false;
+  const windows =
+    exception?.isWorking && exception.startTime && exception.endTime
+      ? [{ startTime: exception.startTime, endTime: exception.endTime }]
+      : schedules;
+  if (windows.length === 0) return false;
+
+  const blocked = blocks
+    .map((block) => ({
+      start: (Math.max(block.startsAt.getTime(), dayStart) - dayStart) / 60_000,
+      end: (Math.min(block.endsAt.getTime(), dayEnd) - dayStart) / 60_000,
+    }))
+    .filter((interval) => interval.end > interval.start);
+
+  return windows.some((window) => {
+    const start = clockToMinutes(window.startTime);
+    const end = clockToMinutes(window.endTime);
+    const blockedMinutes = blocked.reduce(
+      (sum, interval) =>
+        sum + Math.max(0, Math.min(end, interval.end) - Math.max(start, interval.start)),
+      0,
+    );
+    return end - start - blockedMinutes > 0;
+  });
 }

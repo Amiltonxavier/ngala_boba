@@ -16,7 +16,7 @@ export default function ClientReagendarReserva() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const slots = useApiQuery(["availability", "reschedule", details?.providerId, details?.serviceId, date], () => availabilityApi.slots({ providerId: details!.providerId!, serviceId: details!.serviceId!, date }), { enabled: Boolean(details?.providerId && details?.serviceId && /^\d{4}-\d{2}-\d{2}$/.test(date)) });
-  const times = useMemo(() => Array.isArray(slots.data) ? slots.data as string[] : [], [slots.data]);
+  const times = useMemo(() => Array.isArray(slots.data) ? slots.data.filter((slot) => slot.available).map((slot) => slot.start) : [], [slots.data]);
   useEffect(() => { setSelectedTime(null); }, [date]);
   const confirm = async () => {
     if (!bookingId || !date || !selectedTime) { setError("Selecciona uma nova data e horário disponível."); return; }

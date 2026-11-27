@@ -18,8 +18,10 @@ export const providersApi = {
   list: (params?: Record<string, string | number | boolean | undefined>) => request<Array<{ id: string; displayName: string; bio: string; city: string; neighborhood: string; isVerified: boolean; photoUrl: string | null; rating: number | null; reviewCount: number; categories: Array<{ category: { name: string } }>; services: Array<{ id: string; name: string; priceKz: number; durationMinutes: number; modalities: string[] }> }>>(`/providers${query(params)}`),
   get: (id: string) => request<{ id: string; displayName: string; bio: string; city: string; neighborhood: string; isVerified: boolean; photoUrl: string | null; rating: number | null; reviewCount: number; categories: Array<{ category: { name: string } }>; services: Array<{ id: string; name: string; description: string; priceKz: number; durationMinutes: number; modalities: string[] }>; portfolio: Array<{ id: string; imageUrl: string; caption: string }>; reviews: Array<{ id: string; rating: number; comment: string; customer: { fullName: string } }> }>(`/providers/${encodeURIComponent(id)}`),
 };
+export type AvailabilitySlot = { start: string; end: string; available: boolean };
+
 export const availabilityApi = {
-  slots: (params: { providerId: string; serviceId: string; date: string }) => request(`/availability/slots${query(params)}`),
+  slots: (params: { providerId: string; serviceId: string; date: string }) => request<AvailabilitySlot[]>(`/availability/slots${query(params)}`),
   schedules: (providerId: string) => request(`/availability/schedules${query({ providerId })}`),
 };
 export const bookingsApi = {

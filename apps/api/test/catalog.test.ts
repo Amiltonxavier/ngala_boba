@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { CatalogService } from "../src/modules/catalog/catalog.service";
 import { ProvidersService } from "../src/modules/providers/providers.service";
 import { ReviewsService } from "../src/modules/reviews/reviews.service";
+import { NotificationsService } from "../src/modules/notifications/notifications.service";
 
 function providerRow(overrides: Record<string, unknown> = {}) {
   return {
@@ -218,7 +219,7 @@ describe("ReviewsService public list", () => {
         count: vi.fn(async () => 1),
       },
     };
-    const service = new ReviewsService(prisma as never);
+    const service = new ReviewsService(prisma as never, new NotificationsService(prisma as never));
 
     const page = await service.listForProvider("provider-1", { limit: 20 });
 

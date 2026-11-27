@@ -12,6 +12,16 @@ const mvpRouteCodes = new Set([
 ]);
 
 /** Public route for a FigCraft screen code (`C07` → `/client/c07`). */
+export type UserRole = "customer" | "provider" | "organization_admin" | "admin";
+
+/** Landing route for each authenticated role, or the public welcome without a session. */
+export function homeRouteFor(role: UserRole | string | null | undefined): Href {
+  if (role === "provider") return routeFor("P06");
+  if (role === "admin" || role === "organization_admin") return routeFor("A01");
+  if (role === "customer") return routeFor("C07");
+  return routeFor("C01");
+}
+
 export function routeFor(code: string): Href {
   const normalized = code.trim().toUpperCase();
   const prefix = normalized[0] as keyof typeof groups;

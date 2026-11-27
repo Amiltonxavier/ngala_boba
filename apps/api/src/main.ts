@@ -6,13 +6,15 @@ import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import pino from "pino";
 import { AppModule } from "./app.module";
 import { env } from "./config/env";
-import { AllExceptionsFilter } from "./common/all-exceptions.filter";
-import { ResponseInterceptor } from "./common/response.interceptor";
+import { configureApp } from "./app.setup";
+import { initErrorMonitoring } from "./common/observability";
 import { PrismaService } from "./prisma/prisma.service";
 import { localStorageRoot } from "./modules/files/storage/local.storage";
 
+initErrorMonitoring();
+
 const pinoLogger = pino({
-  level: process.env.LOG_LEVEL ?? "info",
+  level: env.LOG_LEVEL,
   formatters: { level: (label) => ({ level: label }) },
 });
 
@@ -27,14 +29,12 @@ async function bootstrap(): Promise<void> {
     },
   });
 
-  app.setGlobalPrefix("api/v1");
+  configureApp(app);
   if (env.STORAGE_DRIVER === "local") {
     // Development-only storage: production uploads go to the configured S3 bucket.
     app.useStaticAssets(localStorageRoot(), { prefix: "/uploads/", index: false });
   }
   app.enableCors({ origin: true, credentials: true });
-  app.useGlobalFilters(new AllExceptionsFilter());
-  app.useGlobalInterceptors(new ResponseInterceptor());
   app.enableShutdownHooks();
 
   const swagger = new DocumentBuilder()

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { AdminService, reviewVerificationSchema } from "../src/modules/admin/admin.service";
 import { ProvidersService } from "../src/modules/providers/providers.service";
+import { NotificationsService } from "../src/modules/notifications/notifications.service";
 
 function buildPrisma() {
   const prisma = {
@@ -120,7 +121,7 @@ describe("ProvidersService verifications", () => {
 describe("AdminService verification review", () => {
   function build(verificationStatus = "pending") {
     const prisma = buildPrisma();
-    const service = new AdminService(prisma as never);
+    const service = new AdminService(prisma as never, new NotificationsService(prisma as never));
     prisma.providerVerification.findUnique.mockResolvedValue({
       id: "verification-1",
       providerId: "provider-1",

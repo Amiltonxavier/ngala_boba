@@ -18,6 +18,8 @@ const envSchema = z
     SMTP_PASSWORD: z.string().default(""),
     MAIL_FROM: z.string().default("Ngala boba <nao-responda@ngalaboba.ao>"),
     SENTRY_DSN: z.string().default(""),
+    SENTRY_ENVIRONMENT: z.string().default("development"),
+    LOG_LEVEL: z.enum(["trace", "debug", "info", "warn", "error", "fatal"]).default("info"),
     STORAGE_DRIVER: z.enum(["local", "s3"]).default("local"),
     STORAGE_LOCAL_DIR: z.string().default("uploads"),
     STORAGE_PUBLIC_BASE_URL: z.string().default(""),

@@ -17,7 +17,11 @@ export const createProposalSchema = z.object({
   message: z.string().min(5).max(1000),
   validUntil: z.iso.datetime(),
   startTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(),
+  /** Time reserved for the proposed service, used to build the booking window. */
+  durationMinutes: z.number().int().min(15).max(480).default(60),
 }).strict();
 export type CreateProposalInput = z.infer<typeof createProposalSchema>;
 
 export const proposalStatusSchema = z.enum(["pending", "accepted", "rejected", "expired", "closed"]);
+
+export const serviceRequestStatusSchema = z.enum(["open", "closed"]);

@@ -34,6 +34,19 @@ na rede local. A consola web administrativa não está presente neste checkout.
 permitir testar o fluxo sem servidor SMTP. Em produção, configurar SMTP e
 colocar `DEV_OTP=false`.
 
+## Observabilidade e erros
+
+- `LOG_LEVEL` controla o nível do Pino (`trace`…`fatal`, por omissão `info`).
+- `SENTRY_DSN` activa o envio de erros 5xx; vazio desactiva a integração.
+  `SENTRY_ENVIRONMENT` identifica o ambiente nos eventos.
+- Todas as respostas incluem `x-request-id`; um valor bem formado enviado pelo
+  cliente é reutilizado. O mesmo id aparece nos logs de 4xx e nos eventos 5xx.
+- Erros de negócio 4xx são registados como aviso e não são enviados para o
+  monitor. Os 5xx levam apenas `request_id`, rota, método e id do utilizador;
+  cabeçalhos, corpo, query string e breadcrumbs são removidos do evento.
+- Operações críticas (verificação, papéis, catálogo, denúncias, pagamento e
+  reserva) ficam em `AuditLog` e são consultáveis em `GET /admin/audit`.
+
 ## Arranque com Docker (produção / PostGIS)
 
 ```bash
@@ -52,4 +65,23 @@ O `DEV_OTP` local nunca é herdado pelo contentor; em produção configurar SMTP
 pnpm lint && pnpm typecheck && pnpm test
 ```
 
+Os testes de integração da API usam PostgreSQL real. Sem `TEST_DATABASE_URL`
+são ignorados; para os executar, apontar para uma base dedicada (o nome deve
+conter `test`, porque o schema `public` é limpo):
+
+```bash
+TEST_DATABASE_URL='postgresql://kubika:kubika@localhost:5432/kubika_test' \
+  pnpm --filter api test
+```
+
+O seed é aplicado automaticamente; não usar uma base com dados reais.
+
 Documentação de execução: `docs/IMPLEMENTATION-LEDGER.md`.
+
+## Backup e recuperação
+
+`infra/scripts/db-backup.sh` gera um dump lógico com checksum, contagens de
+verificação e retenção configurável; `infra/scripts/db-restore.sh` restaura para
+uma base limpa e compara as contagens. Política, agendamento e procedimento de
+incidente em `docs/runbook-backup.md`. Os dumps contêm dados pessoais e nunca
+devem ser versionados.

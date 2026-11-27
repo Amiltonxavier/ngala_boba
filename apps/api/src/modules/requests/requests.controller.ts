@@ -40,10 +40,29 @@ export class RequestsController {
     return this.requests.listForProvider(user, query);
   }
 
+  @Get("proposals")
+  @Protected("provider")
+  proposals(
+    @CurrentUser() user: AuthUser,
+    @Query(new ZodValidationPipe(paginationQuerySchema)) query: z.infer<typeof paginationQuerySchema>,
+  ) {
+    return this.requests.listProposals(user, query);
+  }
+
   @Get("requests/:id")
   @Protected("customer", "provider", "admin")
   get(@CurrentUser() user: AuthUser, @Param("id", UuidPipe) id: string) {
     return this.requests.get(user, id);
+  }
+
+  @Get("requests/:id/proposals")
+  @Protected("customer", "provider", "admin")
+  requestProposals(
+    @CurrentUser() user: AuthUser,
+    @Param("id", UuidPipe) id: string,
+    @Query(new ZodValidationPipe(paginationQuerySchema)) query: z.infer<typeof paginationQuerySchema>,
+  ) {
+    return this.requests.listRequestProposals(user, id, query);
   }
 
   @Post("requests/:id/proposals")

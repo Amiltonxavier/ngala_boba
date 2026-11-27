@@ -7,7 +7,7 @@ import { useApiQuery } from "../../../shared/hooks/useApiQuery";
 import { ErrorMessage } from "../../../shared/ui";
 import { routeFor } from "../../../shared/constants/design/routes";
 
-type RequestWithProposals = { title: string; desiredDate: string; proposals: Array<{ id: string; priceKz: number; startTime?: string | null; note?: string | null; provider: { displayName: string } }> };
+type RequestWithProposals = { title: string; desiredDate: string; proposals: Array<{ id: string; priceKz: number; startTime?: string | null; message?: string | null; provider: { displayName: string } }> };
 
 export default function ClientContratarProposta() {
   const { requestId, proposalId } = useLocalSearchParams<{ requestId?: string; proposalId?: string }>();
@@ -37,7 +37,7 @@ export default function ClientContratarProposta() {
           <Text className="text-[17px] font-bold text-ink">{proposal.provider.displayName}</Text>
           <Text className="mt-2 text-[13px] text-muted">No estabelecimento · {proposal.startTime ?? "Horário a confirmar"}</Text>
           <Text className="mt-3 text-[18px] font-bold text-primary">{Number(proposal.priceKz).toLocaleString("pt-AO")} Kz</Text>
-          {proposal.note ? <Text className="mt-2 text-[13px] text-muted">{proposal.note}</Text> : null}
+          {proposal.message ? <Text className="mt-2 text-[13px] text-muted">{proposal.message}</Text> : null}
         </Card></View>
         <Banner className="mt-4">Aceitar cria uma reserva. Nenhum pagamento é processado na aplicação; o acerto é directo entre as partes.</Banner>
       </> : !request.isLoading ? <Banner className="mt-4">Não encontrámos esta proposta. Volta à lista e selecciona uma proposta activa.</Banner> : null}

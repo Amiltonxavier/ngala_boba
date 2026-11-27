@@ -7,6 +7,7 @@ import { Errors } from "../../common/errors";
 import { withIdempotency } from "../../common/idempotency";
 import { AuthUser } from "../../common/auth.guard";
 import { findPage, PaginationQuery } from "../../common/pagination";
+import { NotificationsService } from "../notifications/notifications.service";
 import {
   assertBookingAvailability,
   assertServiceArea,
@@ -17,7 +18,10 @@ import {
 
 @Injectable()
 export class BookingsService {
-  constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
+  constructor(
+    @Inject(PrismaService) private readonly prisma: PrismaService,
+    @Inject(NotificationsService) private readonly notifications: NotificationsService,
+  ) {}
 
   async create(user: AuthUser, input: CreateBookingInput, key?: string) {
     return withIdempotency(this.prisma, key, user.id, "create-booking", input, async () => {
@@ -121,15 +125,14 @@ export class BookingsService {
 
         if (providerId) {
           const provider = await tx.provider.findUniqueOrThrow({ where: { id: providerId } });
-          await tx.notification.create({
-            data: {
-              userId: provider.userId,
-              type: "booking_created",
-              title: "Nova reserva",
-              body: `${user.fullName} reservou ${service.name}.`,
-              data: { bookingId: created.id },
-              deliveries: { create: [{ channel: "database" }] },
-            },
+          await this.notifications.notify(tx, {
+            userId: provider.userId,
+            actorId: user.id,
+            type: "booking_created",
+            title: "Nova reserva",
+            body: `${user.fullName} reservou ${service.name}.`,
+            data: { bookingId: created.id },
+            dedupeKey: `booking_created:${created.id}:${provider.userId}`,
           });
         }
         return created;
@@ -166,6 +169,15 @@ export class BookingsService {
       await tx.bookingStatusHistory.create({
         data: { bookingId: booking.id, fromStatus: "pending", toStatus: "confirmed" },
       });
+      await tx.auditLog.create({
+        data: {
+          actorId: actor.id,
+          action: "booking.confirmed",
+          entityType: "booking",
+          entityId: booking.id,
+          metadata: { fromStatus: "pending", toStatus: "confirmed" },
+        },
+      });
       await tx.outboxEvent.create({
         data: {
           aggregateType: "booking",
@@ -174,15 +186,14 @@ export class BookingsService {
           payload: { bookingId: booking.id },
         },
       });
-      await tx.notification.create({
-        data: {
-          userId: booking.customerId,
-          type: "booking_confirmed",
-          title: "Reserva confirmada",
-          body: `A tua reserva foi confirmada para ${luandaDate(booking.startsAt)} às ${luandaClock(booking.startsAt)}.`,
-          data: { bookingId: booking.id },
-          deliveries: { create: [{ channel: "database" }] },
-        },
+      await this.notifications.notify(tx, {
+        userId: booking.customerId,
+        actorId: actor.id,
+        type: "booking_confirmed",
+        title: "Reserva confirmada",
+        body: `A tua reserva foi confirmada para ${luandaDate(booking.startsAt)} às ${luandaClock(booking.startsAt)}.`,
+        data: { bookingId: booking.id },
+        dedupeKey: `booking_confirmed:${booking.id}:${booking.customerId}`,
       });
       return result;
     });
@@ -205,6 +216,15 @@ export class BookingsService {
       await tx.bookingStatusHistory.create({
         data: { bookingId: booking.id, fromStatus: "pending", toStatus: "cancelled", note },
       });
+      await tx.auditLog.create({
+        data: {
+          actorId: actor.id,
+          action: "booking.rejected",
+          entityType: "booking",
+          entityId: booking.id,
+          metadata: { fromStatus: "pending", toStatus: "cancelled", reason: note },
+        },
+      });
       await tx.outboxEvent.create({
         data: {
           aggregateType: "booking",
@@ -213,15 +233,14 @@ export class BookingsService {
           payload: { bookingId: booking.id, reason: note },
         },
       });
-      await tx.notification.create({
-        data: {
-          userId: booking.customerId,
-          type: "booking_rejected",
-          title: "Reserva não aceite",
-          body: `O profissional não aceitou a reserva de ${luandaDate(booking.startsAt)}. ${note}`,
-          data: { bookingId: booking.id },
-          deliveries: { create: [{ channel: "database" }] },
-        },
+      await this.notifications.notify(tx, {
+        userId: booking.customerId,
+        actorId: actor.id,
+        type: "booking_rejected",
+        title: "Reserva não aceite",
+        body: `O profissional não aceitou a reserva de ${luandaDate(booking.startsAt)}. ${note}`,
+        data: { bookingId: booking.id },
+        dedupeKey: `booking_rejected:${booking.id}:${booking.customerId}`,
       });
       return result;
     });
@@ -321,19 +340,38 @@ export class BookingsService {
       await tx.bookingStatusHistory.create({
         data: { bookingId: id, fromStatus: booking.status, toStatus: "cancelled", note: reason },
       });
+      await tx.auditLog.create({
+        data: {
+          actorId: user.id,
+          action: "booking.cancelled",
+          entityType: "booking",
+          entityId: id,
+          metadata: { fromStatus: booking.status, toStatus: "cancelled", reason: reason ?? null },
+        },
+      });
       await tx.outboxEvent.create({
         data: { aggregateType: "booking", aggregateId: id, eventType: "booking.cancelled", payload: { bookingId: id } },
       });
-      await tx.notification.create({
-        data: {
-          userId: booking.customerId,
+      let recipientId = booking.customerId;
+      let body = "A tua reserva foi cancelada.";
+      if (user.id === booking.customerId) {
+        const provider = booking.providerId
+          ? await tx.provider.findUnique({ where: { id: booking.providerId }, select: { userId: true } })
+          : null;
+        recipientId = provider?.userId ?? "";
+        body = "O cliente cancelou a reserva.";
+      }
+      if (recipientId) {
+        await this.notifications.notify(tx, {
+          userId: recipientId,
+          actorId: user.id,
           type: "booking_cancelled",
           title: "Reserva cancelada",
-          body: "A tua reserva foi cancelada.",
+          body,
           data: { bookingId: id },
-          deliveries: { create: [{ channel: "database" }] },
-        },
-      });
+          dedupeKey: `booking_cancelled:${id}:${recipientId}`,
+        });
+      }
       return result;
     });
     return this.serialize(updated);
@@ -370,6 +408,18 @@ export class BookingsService {
           note: `Reagendamento para ${luandaDate(startsAt)} às ${luandaClock(startsAt)}.`,
         },
       });
+      await tx.auditLog.create({
+        data: {
+          actorId: user.id,
+          action: "booking.rescheduled",
+          entityType: "booking",
+          entityId: id,
+          metadata: {
+            fromStartsAt: booking.startsAt.toISOString(),
+            toStartsAt: startsAt.toISOString(),
+          },
+        },
+      });
       await tx.outboxEvent.create({
         data: {
           aggregateType: "booking",
@@ -378,16 +428,26 @@ export class BookingsService {
           payload: { bookingId: id, startsAt: startsAt.toISOString(), endsAt: endsAt.toISOString() },
         },
       });
-      await tx.notification.create({
-        data: {
-          userId: booking.customerId,
+      let recipientId = booking.customerId;
+      let body = `A tua reserva foi reagendada para ${luandaDate(startsAt)} às ${luandaClock(startsAt)}.`;
+      if (user.id === booking.customerId) {
+        const provider = booking.providerId
+          ? await tx.provider.findUnique({ where: { id: booking.providerId }, select: { userId: true } })
+          : null;
+        recipientId = provider?.userId ?? "";
+        body = `O cliente reagendou a reserva para ${luandaDate(startsAt)} às ${luandaClock(startsAt)}.`;
+      }
+      if (recipientId) {
+        await this.notifications.notify(tx, {
+          userId: recipientId,
+          actorId: user.id,
           type: "booking_rescheduled",
           title: "Reserva reagendada",
-          body: `A tua reserva foi reagendada para ${luandaDate(startsAt)} às ${luandaClock(startsAt)}.`,
+          body,
           data: { bookingId: id },
-          deliveries: { create: [{ channel: "database" }] },
-        },
-      });
+          dedupeKey: `booking_rescheduled:${id}:${startsAt.toISOString()}:${recipientId}`,
+        });
+      }
       return result;
     });
     return this.serialize(updated);
@@ -410,15 +470,23 @@ export class BookingsService {
       await tx.bookingStatusHistory.create({
         data: { bookingId: id, fromStatus: booking.status, toStatus: "completed" },
       });
-      await tx.notification.create({
+      await tx.auditLog.create({
         data: {
-          userId: booking.customerId,
-          type: "booking_completed",
-          title: "Serviço concluído",
-          body: "Já podes avaliar o teu serviço.",
-          data: { bookingId: id },
-          deliveries: { create: [{ channel: "database" }] },
+          actorId: user.id,
+          action: "booking.completed",
+          entityType: "booking",
+          entityId: id,
+          metadata: { fromStatus: booking.status, toStatus: "completed" },
         },
+      });
+      await this.notifications.notify(tx, {
+        userId: booking.customerId,
+        actorId: user.id,
+        type: "booking_completed",
+        title: "Serviço concluído",
+        body: "Já podes avaliar o teu serviço.",
+        data: { bookingId: id },
+        dedupeKey: `booking_completed:${id}:${booking.customerId}`,
       });
       return result;
     });
@@ -434,6 +502,7 @@ export class BookingsService {
       priceKz: unknown;
       travelKz: unknown;
       startTime: string | null;
+      durationMinutes?: number;
       request: {
         customerId: string;
         title: string;
@@ -457,6 +526,10 @@ export class BookingsService {
       platformFeeKz: 0,
     });
 
+    const durationMinutes = proposal.durationMinutes ?? 60;
+    if (!Number.isInteger(durationMinutes) || durationMinutes < 15 || durationMinutes > 480) {
+      throw Errors.validation("A duração da proposta tem de estar entre 15 e 480 minutos.");
+    }
     const startsAt = proposal.startTime
       ? combineLuandaDateTime(
           new Date(proposal.request.desiredDate.getTime() + 60 * 60 * 1000).toISOString().slice(0, 10),
@@ -466,11 +539,18 @@ export class BookingsService {
           new Date(proposal.request.desiredDate.getTime() + 60 * 60 * 1000).toISOString().slice(0, 10),
           "09:00",
         );
-    const endsAt = new Date(startsAt.getTime() + 60 * 60 * 1000);
+    const endsAt = new Date(startsAt.getTime() + durationMinutes * 60_000);
     if (startsAt <= new Date()) throw Errors.timeInPast();
 
     return this.prisma.$transaction(async (tx) => {
       await expirePendingHolds(tx);
+      // Claim the proposal inside the transaction so two concurrent acceptances
+      // cannot both create a booking for the same request.
+      const claimed = await tx.proposal.updateMany({
+        where: { id: proposal.id, status: "pending" },
+        data: { status: "accepted" },
+      });
+      if (claimed.count === 0) throw Errors.proposalClosed();
       const provider = await assertBookingAvailability(tx, {
         providerId: proposal.providerId,
         startsAt,
@@ -497,17 +577,32 @@ export class BookingsService {
           totalKz: quote.totalKz,
           providerPayoutKz: quote.providerPayoutKz,
           items: {
-            create: [{ name: proposal.request.title, priceKz: Number(proposal.priceKz), durationMinutes: 60 }],
+            create: [
+              {
+                name: proposal.request.title,
+                priceKz: Number(proposal.priceKz),
+                durationMinutes,
+              },
+            ],
           },
           history: { create: [{ toStatus: "confirmed", note: "Proposta aceite." }] },
         },
       });
 
-      await tx.proposal.update({ where: { id: proposal.id }, data: { bookingId: created.id, status: "accepted" } });
+      await tx.proposal.update({ where: { id: proposal.id }, data: { bookingId: created.id } });
       await tx.serviceRequest.update({ where: { id: proposal.requestId }, data: { status: "closed" } });
       await tx.proposal.updateMany({
         where: { requestId: proposal.requestId, id: { not: proposal.id }, status: "pending" },
         data: { status: "closed" },
+      });
+      await tx.auditLog.create({
+        data: {
+          actorId: customerId,
+          action: "booking.created_from_proposal",
+          entityType: "booking",
+          entityId: created.id,
+          metadata: { proposalId: proposal.id, requestId: proposal.requestId },
+        },
       });
       await tx.outboxEvent.create({
         data: {
@@ -517,15 +612,14 @@ export class BookingsService {
           payload: { bookingId: created.id, proposalId: proposal.id },
         },
       });
-      await tx.notification.create({
-        data: {
-          userId: provider.userId,
-          type: "proposal_accepted",
-          title: "Proposta aceite",
-          body: `${proposal.request.title} foi contratado.`,
-          data: { bookingId: created.id },
-          deliveries: { create: [{ channel: "database" }] },
-        },
+      await this.notifications.notify(tx, {
+        userId: provider.userId,
+        actorId: customerId,
+        type: "proposal_accepted",
+        title: "Proposta aceite",
+        body: `${proposal.request.title} foi contratado.`,
+        data: { bookingId: created.id },
+        dedupeKey: `proposal_accepted:${created.id}:${provider.userId}`,
       });
 
       return this.serialize(created);

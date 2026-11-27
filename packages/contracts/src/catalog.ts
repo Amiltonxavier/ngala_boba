@@ -17,6 +17,17 @@ export const createCategorySchema = z.object({
   icon: z.string().optional(),
 });
 
+export const updateCategorySchema = z
+  .object({
+    name: z.string().min(2).max(80).optional(),
+    slug: z.string().min(2).max(80).regex(/^[a-z0-9-]+$/).optional(),
+    parentId: idSchema.nullable().optional(),
+    icon: z.string().max(80).nullable().optional(),
+    isActive: z.boolean().optional(),
+  })
+  .strict();
+export type UpdateCategoryInput = z.infer<typeof updateCategorySchema>;
+
 export const addonSchema = z.object({
   name: z.string().min(2).max(80),
   priceKz: moneySchema,

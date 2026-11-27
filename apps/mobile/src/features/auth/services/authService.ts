@@ -12,7 +12,13 @@ export const authService = {
     await useSessionStore.getState().setSession(session);
     return session;
   },
-  me: () => request<{ id: string; fullName: string; email: string; phone: string | null; role: string; isVerified: boolean; city: string | null; neighborhood: string | null; providerId: string | null; createdAt: string }>("/auth/me"),
+  me: () => request<{ id: string; fullName: string; email: string; phone: string | null; role: Session["user"]["role"]; isVerified: boolean; city: string | null; neighborhood: string | null; providerId: string | null; createdAt: string }>("/auth/me"),
+  refreshSession: async () => {
+    const profile = await authService.me();
+    const { id, fullName, email, role, isVerified } = profile;
+    await useSessionStore.getState().updateUser({ id, fullName, email, role, isVerified });
+    return profile;
+  },
   updateProfile: (input: { fullName?: string; phone?: string; city?: string; neighborhood?: string; avatarUrl?: string }) => request("/auth/me", { method: "PATCH", body: input }),
   signOut: async () => {
     try { await request("/auth/logout", { method: "POST" }); }

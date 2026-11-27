@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { BookingsService } from "../src/modules/bookings/bookings.service";
 import { AvailabilityService } from "../src/modules/availability/availability.service";
+import { NotificationsService } from "../src/modules/notifications/notifications.service";
 
 function providerRow(overrides: Record<string, unknown> = {}) {
   return {
@@ -108,8 +109,9 @@ function buildPrisma() {
       create: vi.fn(async () => ({ id: "event-1" })),
     },
     notification: { create: vi.fn(async () => ({ id: "notification-1" })) },
+    auditLog: { create: vi.fn(async () => ({ id: "audit-1" })) },
     geoLocation: { findFirst: vi.fn<() => Promise<unknown>>(async () => null) },
-    proposal: { update: vi.fn(async () => ({ id: "proposal-1" })), updateMany: vi.fn(async () => ({ count: 0 })) },
+    proposal: { update: vi.fn(async () => ({ id: "proposal-1" })), updateMany: vi.fn(async () => ({ count: 1 })) },
     serviceRequest: { update: vi.fn(async () => ({ id: "request-1" })) },
   };
 
@@ -121,7 +123,10 @@ function buildPrisma() {
 
 function buildService() {
   const prisma = buildPrisma();
-  return { service: new BookingsService(prisma as never), prisma };
+  return {
+    service: new BookingsService(prisma as never, new NotificationsService(prisma as never)),
+    prisma,
+  };
 }
 
 describe("BookingsService direct booking availability", () => {
@@ -281,15 +286,45 @@ describe("BookingsService accepted proposal availability", () => {
         }),
       }),
     );
+    expect(prisma.proposal.updateMany).toHaveBeenCalledWith({
+      where: { id: "proposal-1", status: "pending" },
+      data: { status: "accepted" },
+    });
     expect(prisma.proposal.update).toHaveBeenCalledWith({
       where: { id: "proposal-1" },
-      data: { bookingId: "booking-new", status: "accepted" },
+      data: { bookingId: "booking-new" },
     });
     expect(prisma.serviceRequest.update).toHaveBeenCalledWith({
       where: { id: "request-1" },
       data: { status: "closed" },
     });
     expect(created).toMatchObject({ id: "booking-new", status: "confirmed" });
+  });
+
+  it("uses the proposal duration for the booking window", async () => {
+    const { service, prisma } = buildService();
+
+    await service.createFromProposal({ ...proposal, durationMinutes: 90 }, "customer-1");
+
+    expect(prisma.booking.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          startsAt: new Date("2026-12-02T09:00:00.000Z"),
+          endsAt: new Date("2026-12-02T10:30:00.000Z"),
+        }),
+      }),
+    );
+  });
+
+  it("refuses a proposal claimed by another acceptance", async () => {
+    const { service, prisma } = buildService();
+    prisma.proposal.updateMany.mockResolvedValue({ count: 0 });
+
+    await expect(service.createFromProposal(proposal, "customer-1")).rejects.toMatchObject({
+      code: "PROPOSAL_CLOSED",
+      status: 409,
+    });
+    expect(prisma.booking.create).not.toHaveBeenCalled();
   });
 
   it("rejects a request outside the service area with 422", async () => {
@@ -341,6 +376,14 @@ describe("BookingsService lifecycle", () => {
         userId: "customer-1",
         type: "booking_confirmed",
         data: { bookingId: "booking-1" },
+      }),
+    });
+    expect(prisma.auditLog.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        actorId: "user-provider",
+        action: "booking.confirmed",
+        entityType: "booking",
+        entityId: "booking-1",
       }),
     });
     expect(updated).toMatchObject({ status: "confirmed" });
@@ -398,6 +441,12 @@ describe("BookingsService lifecycle", () => {
     expect(prisma.notification.create).toHaveBeenCalledWith({
       data: expect.objectContaining({ type: "booking_rejected", userId: "customer-1" }),
     });
+    expect(prisma.auditLog.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        action: "booking.rejected",
+        metadata: expect.objectContaining({ reason: "Agenda cheia nesse dia." }),
+      }),
+    });
     expect(updated).toMatchObject({ status: "cancelled" });
   });
 
@@ -435,6 +484,9 @@ describe("BookingsService lifecycle", () => {
     expect(prisma.notification.create).toHaveBeenCalledWith({
       data: expect.objectContaining({ type: "booking_completed" }),
     });
+    expect(prisma.auditLog.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ action: "booking.completed", entityId: "booking-1" }),
+    });
   });
 
   it("only cancels pending or confirmed bookings and records history", async () => {
@@ -454,7 +506,18 @@ describe("BookingsService lifecycle", () => {
       data: expect.objectContaining({ fromStatus: "pending", toStatus: "cancelled", note: "Imprevisto." }),
     });
     expect(prisma.notification.create).toHaveBeenCalledWith({
-      data: expect.objectContaining({ type: "booking_cancelled" }),
+      data: expect.objectContaining({
+        type: "booking_cancelled",
+        userId: "user-provider",
+        dedupeKey: "booking_cancelled:booking-1:user-provider",
+      }),
+    });
+    expect(prisma.auditLog.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        actorId: "customer-1",
+        action: "booking.cancelled",
+        metadata: expect.objectContaining({ reason: "Imprevisto." }),
+      }),
     });
   });
 
@@ -479,7 +542,17 @@ describe("BookingsService lifecycle", () => {
       },
     });
     expect(prisma.notification.create).toHaveBeenCalledWith({
-      data: expect.objectContaining({ type: "booking_rescheduled", userId: "customer-1" }),
+      data: expect.objectContaining({
+        type: "booking_rescheduled",
+        userId: "user-provider",
+        dedupeKey: expect.stringContaining("booking_rescheduled:booking-1:"),
+      }),
+    });
+    expect(prisma.auditLog.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        action: "booking.rescheduled",
+        metadata: { fromStartsAt: "2026-12-02T08:00:00.000Z", toStartsAt: "2026-12-02T09:00:00.000Z" },
+      }),
     });
   });
 

@@ -23,7 +23,12 @@ const providerListInclude = {
   portfolio: { orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: 4 },
   locations: { orderBy: [{ label: "asc" }, { id: "asc" }] },
   services: {
-    where: { isActive: true, modalities: { has: "salon" }, organizationId: null },
+    where: {
+      isActive: true,
+      modalities: { has: "salon" },
+      organizationId: null,
+      category: { isActive: true },
+    },
     include: { addons: true },
   },
   _count: { select: { reviews: true } },
@@ -225,7 +230,15 @@ export class ProvidersService {
         categories: { include: { category: true } },
         portfolio: { orderBy: [{ createdAt: "desc" }, { id: "desc" }] },
         locations: { orderBy: [{ label: "asc" }, { id: "asc" }] },
-        services: { where: { isActive: true, modalities: { has: "salon" }, organizationId: null }, include: { addons: true } },
+        services: {
+          where: {
+            isActive: true,
+            modalities: { has: "salon" },
+            organizationId: null,
+            category: { isActive: true },
+          },
+          include: { addons: true },
+        },
         reviews: { orderBy: { createdAt: "desc" }, take: 20 },
       },
     });

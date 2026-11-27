@@ -392,6 +392,7 @@ model Proposal {
   message    String        @db.Text
   validUntil DateTime      @db.Timestamptz(3)
   startTime  String?       @db.VarChar(5)
+  durationMinutes Int      @default(60)
   status     String        @default("pending") @db.VarChar(40)
   createdAt  DateTime      @default(now()) @db.Timestamptz(3)
 }
@@ -457,6 +458,7 @@ model Review {
 
 model Notification {
   id          String                 @id @default(uuid()) @db.Uuid
+  dedupeKey   String?                @unique @db.VarChar(200)
   userId      String                 @db.Uuid
   user        User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
   type        String                 @db.VarChar(60)
@@ -484,6 +486,8 @@ model SupportTicket {
   subject   String   @db.VarChar(160)
   description String @db.Text
   status    String   @default("open") @db.VarChar(40)
+  resolutionNote String? @db.VarChar(500)
+  resolvedAt DateTime? @db.Timestamptz(3)
   createdAt DateTime @default(now()) @db.Timestamptz(3)
 }
 

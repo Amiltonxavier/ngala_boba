@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { router } from "expo-router";
 import {
   AppBar,
@@ -8,8 +9,23 @@ import {
   Title,
 } from "../../../shared/components/design";
 import { routeFor } from "../../../shared/constants/design/routes";
+import { useAuthActions } from "../../auth/hooks/useAuth";
 
 export default function ClientDefinicoes() {
+  const { signOut } = useAuthActions();
+  const [signingOut, setSigningOut] = useState(false);
+
+  const handleSignOut = async () => {
+    if (signingOut) return;
+    setSigningOut(true);
+    try {
+      await signOut();
+    } finally {
+      setSigningOut(false);
+      router.replace(routeFor("C01"));
+    }
+  };
+
   return (
     <DesignScreen>
       <AppBar title="Definições" back onBack={() => router.push(routeFor("C29"))} />
@@ -23,9 +39,10 @@ export default function ClientDefinicoes() {
         <RowLink title="Eliminar conta" subtitle="Pedir a eliminação dos teus dados" />
 
         <PrimaryButton
-          label="Terminar sessão"
+          label={signingOut ? "A terminar sessão…" : "Terminar sessão"}
           className="mt-4"
-          onPress={() => router.push(routeFor("C03"))}
+          disabled={signingOut}
+          onPress={handleSignOut}
         />
       </Page>
     </DesignScreen>

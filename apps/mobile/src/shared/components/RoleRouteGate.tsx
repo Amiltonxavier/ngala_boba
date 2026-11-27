@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { useSessionStore } from "../../store/sessionStore";
 import { colors } from "../../theme/tokens";
+import { homeRouteFor, routeFor } from "../constants/design/routes";
 
 type RouteRole = "customer" | "provider" | "admin";
 
@@ -27,8 +28,17 @@ export function RoleRouteGate({
 
   if (publicScreens.includes(screen)) return children;
 
-  if (!accessToken || user?.role !== role || !user.isVerified) {
-    return <Redirect href="/client/c03" />;
+  if (!accessToken || !user) {
+    return <Redirect href={routeFor("C01")} />;
+  }
+
+  if (user.role !== role) {
+    const home = homeRouteFor(user.role);
+    return <Redirect href={String(home) === pathname ? routeFor("C01") : home} />;
+  }
+
+  if (!user.isVerified) {
+    return <Redirect href={user.role === "provider" ? routeFor("P01") : routeFor("C03")} />;
   }
 
   return children;

@@ -77,6 +77,7 @@ export class CatalogService {
       providerId: { not: null },
       organizationId: null,
       modalities: { has: "salon" },
+      category: { isActive: true },
       provider: {
         isVerified: true,
         user: { isVerified: true },
@@ -127,6 +128,7 @@ export class CatalogService {
       Prisma.sql`s."providerId" IS NOT NULL`,
       Prisma.sql`s."organizationId" IS NULL`,
       Prisma.sql`'salon' = ANY(s.modalities)`,
+      Prisma.sql`EXISTS (SELECT 1 FROM "Category" c WHERE c.id = s."categoryId" AND c."isActive" = true)`,
       Prisma.sql`p."isVerified" = true`,
       Prisma.sql`u."isVerified" = true`,
     ];
@@ -215,6 +217,7 @@ export class CatalogService {
         providerId: { not: null },
         organizationId: null,
         modalities: { has: "salon" },
+        category: { isActive: true },
         provider: { isVerified: true, user: { isVerified: true } },
       },
       include: {

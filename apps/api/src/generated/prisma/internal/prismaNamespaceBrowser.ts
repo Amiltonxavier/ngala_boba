@@ -473,6 +473,7 @@ export const ProposalScalarFieldEnum = {
   message: 'message',
   validUntil: 'validUntil',
   startTime: 'startTime',
+  durationMinutes: 'durationMinutes',
   status: 'status',
   createdAt: 'createdAt'
 } as const
@@ -546,6 +547,7 @@ export type ReviewScalarFieldEnum = (typeof ReviewScalarFieldEnum)[keyof typeof 
 
 export const NotificationScalarFieldEnum = {
   id: 'id',
+  dedupeKey: 'dedupeKey',
   userId: 'userId',
   type: 'type',
   title: 'title',
@@ -575,6 +577,8 @@ export const SupportTicketScalarFieldEnum = {
   subject: 'subject',
   description: 'description',
   status: 'status',
+  resolutionNote: 'resolutionNote',
+  resolvedAt: 'resolvedAt',
   createdAt: 'createdAt'
 } as const
 

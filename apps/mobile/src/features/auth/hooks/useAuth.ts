@@ -14,5 +14,6 @@ export function useAuthActions() {
   const requestOtp = useMutation({ mutationFn: (input: RequestOtpInput) => authService.requestOtp(input) });
   const verifyOtp = useMutation({ mutationFn: (input: VerifyOtpInput) => authService.verifyOtp(input), onSuccess: () => queryClient.invalidateQueries({ queryKey: ["auth"] }) });
   const signOut = async () => { await authService.signOut(); queryClient.clear(); };
-  return { register, requestOtp, verifyOtp, signOut };
+  const refreshSession = async () => { await authService.refreshSession(); await queryClient.invalidateQueries({ queryKey: ["auth"] }); };
+  return { register, requestOtp, verifyOtp, signOut, refreshSession };
 }

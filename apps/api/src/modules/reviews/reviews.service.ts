@@ -4,10 +4,14 @@ import { PrismaService } from "../../prisma/prisma.service";
 import { Errors } from "../../common/errors";
 import { AuthUser } from "../../common/auth.guard";
 import { findPage, PaginationQuery } from "../../common/pagination";
+import { NotificationsService } from "../notifications/notifications.service";
 
 @Injectable()
 export class ReviewsService {
-  constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
+  constructor(
+    @Inject(PrismaService) private readonly prisma: PrismaService,
+    @Inject(NotificationsService) private readonly notifications: NotificationsService,
+  ) {}
 
   async create(user: AuthUser, input: CreateReviewInput) {
     const booking = await this.prisma.booking.findUnique({ where: { id: input.bookingId } });
@@ -36,15 +40,15 @@ export class ReviewsService {
           metadata: { bookingId: booking.id, rating: input.rating },
         },
       });
-      await tx.notification.create({
-        data: {
-          userId: (await tx.provider.findUniqueOrThrow({ where: { id: booking.providerId! } })).userId,
-          type: "review_received",
-          title: "Nova avaliação",
-          body: `Recebeste uma avaliação de ${input.rating} estrelas.`,
-          data: { reviewId: created.id },
-          deliveries: { create: [{ channel: "database" }] },
-        },
+      const provider = await tx.provider.findUniqueOrThrow({ where: { id: booking.providerId! } });
+      await this.notifications.notify(tx, {
+        userId: provider.userId,
+        actorId: user.id,
+        type: "review_received",
+        title: "Nova avaliação",
+        body: `Recebeste uma avaliação de ${input.rating} estrelas.`,
+        data: { reviewId: created.id },
+        dedupeKey: `review_received:${created.id}:${provider.userId}`,
       });
       return created;
     });

@@ -27,24 +27,34 @@ const removeStoredSession = async () => {
 
 type SessionState = {
   accessToken: string | null;
+  expiresAt: string | null;
   user: Session["user"] | null;
   isReady: boolean;
   setSession: (session: Session) => Promise<void>;
+  updateUser: (user: Session["user"]) => Promise<void>;
   clearSession: () => Promise<void>;
   initialize: () => Promise<void>;
 };
 
-export const useSessionStore = create<SessionState>((set) => ({
+export const useSessionStore = create<SessionState>((set, get) => ({
   accessToken: null,
+  expiresAt: null,
   user: null,
   isReady: false,
   setSession: async (session) => {
     await writeStoredSession(JSON.stringify(session));
-    set({ accessToken: session.accessToken, user: session.user, isReady: true });
+    set({ accessToken: session.accessToken, expiresAt: session.expiresAt, user: session.user, isReady: true });
+  },
+  updateUser: async (user) => {
+    const { accessToken, expiresAt } = get();
+    if (accessToken && expiresAt) {
+      await writeStoredSession(JSON.stringify({ accessToken, expiresAt, user }));
+    }
+    set({ user });
   },
   clearSession: async () => {
     await removeStoredSession();
-    set({ accessToken: null, user: null, isReady: true });
+    set({ accessToken: null, expiresAt: null, user: null, isReady: true });
   },
   initialize: async () => {
     try {
@@ -52,7 +62,7 @@ export const useSessionStore = create<SessionState>((set) => ({
       if (stored) {
         const session = JSON.parse(stored) as Session;
         if (session.accessToken && new Date(session.expiresAt).getTime() > Date.now()) {
-          set({ accessToken: session.accessToken, user: session.user, isReady: true });
+          set({ accessToken: session.accessToken, expiresAt: session.expiresAt, user: session.user, isReady: true });
           return;
         }
       }

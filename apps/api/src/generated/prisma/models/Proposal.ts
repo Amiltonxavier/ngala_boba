@@ -29,11 +29,13 @@ export type AggregateProposal = {
 export type ProposalAvgAggregateOutputType = {
   priceKz: runtime.Decimal | null
   travelKz: runtime.Decimal | null
+  durationMinutes: number | null
 }
 
 export type ProposalSumAggregateOutputType = {
   priceKz: runtime.Decimal | null
   travelKz: runtime.Decimal | null
+  durationMinutes: number | null
 }
 
 export type ProposalMinAggregateOutputType = {
@@ -46,6 +48,7 @@ export type ProposalMinAggregateOutputType = {
   message: string | null
   validUntil: Date | null
   startTime: string | null
+  durationMinutes: number | null
   status: string | null
   createdAt: Date | null
 }
@@ -60,6 +63,7 @@ export type ProposalMaxAggregateOutputType = {
   message: string | null
   validUntil: Date | null
   startTime: string | null
+  durationMinutes: number | null
   status: string | null
   createdAt: Date | null
 }
@@ -74,6 +78,7 @@ export type ProposalCountAggregateOutputType = {
   message: number
   validUntil: number
   startTime: number
+  durationMinutes: number
   status: number
   createdAt: number
   _all: number
@@ -83,11 +88,13 @@ export type ProposalCountAggregateOutputType = {
 export type ProposalAvgAggregateInputType = {
   priceKz?: true
   travelKz?: true
+  durationMinutes?: true
 }
 
 export type ProposalSumAggregateInputType = {
   priceKz?: true
   travelKz?: true
+  durationMinutes?: true
 }
 
 export type ProposalMinAggregateInputType = {
@@ -100,6 +107,7 @@ export type ProposalMinAggregateInputType = {
   message?: true
   validUntil?: true
   startTime?: true
+  durationMinutes?: true
   status?: true
   createdAt?: true
 }
@@ -114,6 +122,7 @@ export type ProposalMaxAggregateInputType = {
   message?: true
   validUntil?: true
   startTime?: true
+  durationMinutes?: true
   status?: true
   createdAt?: true
 }
@@ -128,6 +137,7 @@ export type ProposalCountAggregateInputType = {
   message?: true
   validUntil?: true
   startTime?: true
+  durationMinutes?: true
   status?: true
   createdAt?: true
   _all?: true
@@ -229,6 +239,7 @@ export type ProposalGroupByOutputType = {
   message: string
   validUntil: Date
   startTime: string | null
+  durationMinutes: number
   status: string
   createdAt: Date
   _count: ProposalCountAggregateOutputType | null
@@ -266,6 +277,7 @@ export type ProposalWhereInput = {
   message?: Prisma.StringFilter<"Proposal"> | string
   validUntil?: Prisma.DateTimeFilter<"Proposal"> | Date | string
   startTime?: Prisma.StringNullableFilter<"Proposal"> | string | null
+  durationMinutes?: Prisma.IntFilter<"Proposal"> | number
   status?: Prisma.StringFilter<"Proposal"> | string
   createdAt?: Prisma.DateTimeFilter<"Proposal"> | Date | string
   request?: Prisma.XOR<Prisma.ServiceRequestScalarRelationFilter, Prisma.ServiceRequestWhereInput>
@@ -283,6 +295,7 @@ export type ProposalOrderByWithRelationInput = {
   message?: Prisma.SortOrder
   validUntil?: Prisma.SortOrder
   startTime?: Prisma.SortOrderInput | Prisma.SortOrder
+  durationMinutes?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   request?: Prisma.ServiceRequestOrderByWithRelationInput
@@ -303,6 +316,7 @@ export type ProposalWhereUniqueInput = Prisma.AtLeast<{
   message?: Prisma.StringFilter<"Proposal"> | string
   validUntil?: Prisma.DateTimeFilter<"Proposal"> | Date | string
   startTime?: Prisma.StringNullableFilter<"Proposal"> | string | null
+  durationMinutes?: Prisma.IntFilter<"Proposal"> | number
   status?: Prisma.StringFilter<"Proposal"> | string
   createdAt?: Prisma.DateTimeFilter<"Proposal"> | Date | string
   request?: Prisma.XOR<Prisma.ServiceRequestScalarRelationFilter, Prisma.ServiceRequestWhereInput>
@@ -320,6 +334,7 @@ export type ProposalOrderByWithAggregationInput = {
   message?: Prisma.SortOrder
   validUntil?: Prisma.SortOrder
   startTime?: Prisma.SortOrderInput | Prisma.SortOrder
+  durationMinutes?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.ProposalCountOrderByAggregateInput
@@ -342,6 +357,7 @@ export type ProposalScalarWhereWithAggregatesInput = {
   message?: Prisma.StringWithAggregatesFilter<"Proposal"> | string
   validUntil?: Prisma.DateTimeWithAggregatesFilter<"Proposal"> | Date | string
   startTime?: Prisma.StringNullableWithAggregatesFilter<"Proposal"> | string | null
+  durationMinutes?: Prisma.IntWithAggregatesFilter<"Proposal"> | number
   status?: Prisma.StringWithAggregatesFilter<"Proposal"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Proposal"> | Date | string
 }
@@ -353,6 +369,7 @@ export type ProposalCreateInput = {
   message: string
   validUntil: Date | string
   startTime?: string | null
+  durationMinutes?: number
   status?: string
   createdAt?: Date | string
   request: Prisma.ServiceRequestCreateNestedOneWithoutProposalsInput
@@ -370,6 +387,7 @@ export type ProposalUncheckedCreateInput = {
   message: string
   validUntil: Date | string
   startTime?: string | null
+  durationMinutes?: number
   status?: string
   createdAt?: Date | string
 }
@@ -381,6 +399,7 @@ export type ProposalUpdateInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   validUntil?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   startTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   request?: Prisma.ServiceRequestUpdateOneRequiredWithoutProposalsNestedInput
@@ -398,6 +417,7 @@ export type ProposalUncheckedUpdateInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   validUntil?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   startTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -412,6 +432,7 @@ export type ProposalCreateManyInput = {
   message: string
   validUntil: Date | string
   startTime?: string | null
+  durationMinutes?: number
   status?: string
   createdAt?: Date | string
 }
@@ -423,6 +444,7 @@ export type ProposalUpdateManyMutationInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   validUntil?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   startTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -437,6 +459,7 @@ export type ProposalUncheckedUpdateManyInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   validUntil?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   startTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -466,6 +489,7 @@ export type ProposalCountOrderByAggregateInput = {
   message?: Prisma.SortOrder
   validUntil?: Prisma.SortOrder
   startTime?: Prisma.SortOrder
+  durationMinutes?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -473,6 +497,7 @@ export type ProposalCountOrderByAggregateInput = {
 export type ProposalAvgOrderByAggregateInput = {
   priceKz?: Prisma.SortOrder
   travelKz?: Prisma.SortOrder
+  durationMinutes?: Prisma.SortOrder
 }
 
 export type ProposalMaxOrderByAggregateInput = {
@@ -485,6 +510,7 @@ export type ProposalMaxOrderByAggregateInput = {
   message?: Prisma.SortOrder
   validUntil?: Prisma.SortOrder
   startTime?: Prisma.SortOrder
+  durationMinutes?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -499,6 +525,7 @@ export type ProposalMinOrderByAggregateInput = {
   message?: Prisma.SortOrder
   validUntil?: Prisma.SortOrder
   startTime?: Prisma.SortOrder
+  durationMinutes?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -506,6 +533,7 @@ export type ProposalMinOrderByAggregateInput = {
 export type ProposalSumOrderByAggregateInput = {
   priceKz?: Prisma.SortOrder
   travelKz?: Prisma.SortOrder
+  durationMinutes?: Prisma.SortOrder
 }
 
 export type ProposalCreateNestedManyWithoutProviderInput = {
@@ -631,6 +659,7 @@ export type ProposalCreateWithoutProviderInput = {
   message: string
   validUntil: Date | string
   startTime?: string | null
+  durationMinutes?: number
   status?: string
   createdAt?: Date | string
   request: Prisma.ServiceRequestCreateNestedOneWithoutProposalsInput
@@ -646,6 +675,7 @@ export type ProposalUncheckedCreateWithoutProviderInput = {
   message: string
   validUntil: Date | string
   startTime?: string | null
+  durationMinutes?: number
   status?: string
   createdAt?: Date | string
 }
@@ -689,6 +719,7 @@ export type ProposalScalarWhereInput = {
   message?: Prisma.StringFilter<"Proposal"> | string
   validUntil?: Prisma.DateTimeFilter<"Proposal"> | Date | string
   startTime?: Prisma.StringNullableFilter<"Proposal"> | string | null
+  durationMinutes?: Prisma.IntFilter<"Proposal"> | number
   status?: Prisma.StringFilter<"Proposal"> | string
   createdAt?: Prisma.DateTimeFilter<"Proposal"> | Date | string
 }
@@ -700,6 +731,7 @@ export type ProposalCreateWithoutBookingInput = {
   message: string
   validUntil: Date | string
   startTime?: string | null
+  durationMinutes?: number
   status?: string
   createdAt?: Date | string
   request: Prisma.ServiceRequestCreateNestedOneWithoutProposalsInput
@@ -715,6 +747,7 @@ export type ProposalUncheckedCreateWithoutBookingInput = {
   message: string
   validUntil: Date | string
   startTime?: string | null
+  durationMinutes?: number
   status?: string
   createdAt?: Date | string
 }
@@ -742,6 +775,7 @@ export type ProposalUpdateWithoutBookingInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   validUntil?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   startTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   request?: Prisma.ServiceRequestUpdateOneRequiredWithoutProposalsNestedInput
@@ -757,6 +791,7 @@ export type ProposalUncheckedUpdateWithoutBookingInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   validUntil?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   startTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -768,6 +803,7 @@ export type ProposalCreateWithoutRequestInput = {
   message: string
   validUntil: Date | string
   startTime?: string | null
+  durationMinutes?: number
   status?: string
   createdAt?: Date | string
   provider: Prisma.ProviderCreateNestedOneWithoutProposalsInput
@@ -783,6 +819,7 @@ export type ProposalUncheckedCreateWithoutRequestInput = {
   message: string
   validUntil: Date | string
   startTime?: string | null
+  durationMinutes?: number
   status?: string
   createdAt?: Date | string
 }
@@ -822,6 +859,7 @@ export type ProposalCreateManyProviderInput = {
   message: string
   validUntil: Date | string
   startTime?: string | null
+  durationMinutes?: number
   status?: string
   createdAt?: Date | string
 }
@@ -833,6 +871,7 @@ export type ProposalUpdateWithoutProviderInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   validUntil?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   startTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   request?: Prisma.ServiceRequestUpdateOneRequiredWithoutProposalsNestedInput
@@ -848,6 +887,7 @@ export type ProposalUncheckedUpdateWithoutProviderInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   validUntil?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   startTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -861,6 +901,7 @@ export type ProposalUncheckedUpdateManyWithoutProviderInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   validUntil?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   startTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -874,6 +915,7 @@ export type ProposalCreateManyRequestInput = {
   message: string
   validUntil: Date | string
   startTime?: string | null
+  durationMinutes?: number
   status?: string
   createdAt?: Date | string
 }
@@ -885,6 +927,7 @@ export type ProposalUpdateWithoutRequestInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   validUntil?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   startTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   provider?: Prisma.ProviderUpdateOneRequiredWithoutProposalsNestedInput
@@ -900,6 +943,7 @@ export type ProposalUncheckedUpdateWithoutRequestInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   validUntil?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   startTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -913,6 +957,7 @@ export type ProposalUncheckedUpdateManyWithoutRequestInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   validUntil?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   startTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -929,6 +974,7 @@ export type ProposalSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   message?: boolean
   validUntil?: boolean
   startTime?: boolean
+  durationMinutes?: boolean
   status?: boolean
   createdAt?: boolean
   request?: boolean | Prisma.ServiceRequestDefaultArgs<ExtArgs>
@@ -946,6 +992,7 @@ export type ProposalSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   message?: boolean
   validUntil?: boolean
   startTime?: boolean
+  durationMinutes?: boolean
   status?: boolean
   createdAt?: boolean
   request?: boolean | Prisma.ServiceRequestDefaultArgs<ExtArgs>
@@ -963,6 +1010,7 @@ export type ProposalSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   message?: boolean
   validUntil?: boolean
   startTime?: boolean
+  durationMinutes?: boolean
   status?: boolean
   createdAt?: boolean
   request?: boolean | Prisma.ServiceRequestDefaultArgs<ExtArgs>
@@ -980,11 +1028,12 @@ export type ProposalSelectScalar = {
   message?: boolean
   validUntil?: boolean
   startTime?: boolean
+  durationMinutes?: boolean
   status?: boolean
   createdAt?: boolean
 }
 
-export type ProposalOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "requestId" | "providerId" | "bookingId" | "priceKz" | "travelKz" | "message" | "validUntil" | "startTime" | "status" | "createdAt", ExtArgs["result"]["proposal"]>
+export type ProposalOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "requestId" | "providerId" | "bookingId" | "priceKz" | "travelKz" | "message" | "validUntil" | "startTime" | "durationMinutes" | "status" | "createdAt", ExtArgs["result"]["proposal"]>
 export type ProposalInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   request?: boolean | Prisma.ServiceRequestDefaultArgs<ExtArgs>
   provider?: boolean | Prisma.ProviderDefaultArgs<ExtArgs>
@@ -1018,6 +1067,7 @@ export type $ProposalPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     message: string
     validUntil: Date
     startTime: string | null
+    durationMinutes: number
     status: string
     createdAt: Date
   }, ExtArgs["result"]["proposal"]>
@@ -1455,6 +1505,7 @@ export interface ProposalFieldRefs {
   readonly message: Prisma.FieldRef<"Proposal", 'String'>
   readonly validUntil: Prisma.FieldRef<"Proposal", 'DateTime'>
   readonly startTime: Prisma.FieldRef<"Proposal", 'String'>
+  readonly durationMinutes: Prisma.FieldRef<"Proposal", 'Int'>
   readonly status: Prisma.FieldRef<"Proposal", 'String'>
   readonly createdAt: Prisma.FieldRef<"Proposal", 'DateTime'>
 }

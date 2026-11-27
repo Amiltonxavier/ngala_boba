@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { designCodes, routeFor } from "./routes";
+import { designCodes, homeRouteFor, routeFor } from "./routes";
+
+describe("homeRouteFor", () => {
+  it("sends each role to its own area and the visitor to the welcome screen", () => {
+    expect(homeRouteFor("customer")).toBe("/client/c07");
+    expect(homeRouteFor("provider")).toBe("/professional/p06");
+    expect(homeRouteFor("admin")).toBe("/admin/a01");
+    expect(homeRouteFor(null)).toBe("/client/c01");
+    expect(homeRouteFor(undefined)).toBe("/client/c01");
+  });
+});
 
 describe("routeFor", () => {
   it("maps MVP screens to their public route", () => {

@@ -1,5 +1,5 @@
 import { Injectable, Inject } from "@nestjs/common";
-import { createHash, createHmac, randomInt, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomInt, randomUUID, timingSafeEqual } from "node:crypto";
 import jwt, { type SignOptions } from "jsonwebtoken";
 import { RegisterInput, RequestOtpInput, Session, VerifyOtpInput } from "@ngala/contracts";
 import { PrismaService } from "../../prisma/prisma.service";
@@ -40,20 +40,30 @@ export class IdentityService {
     const now = new Date();
     const requestIpHash = createHmac("sha256", env.JWT_SECRET).update(ipAddress || "unknown").digest("hex");
     const windowStart = new Date(now.getTime() - 60 * 60_000);
-    const [emailRequests, ipRequests] = await Promise.all([
-      this.prisma.verificationCode.count({ where: { email: input.email, createdAt: { gte: windowStart } } }),
-      this.prisma.verificationCode.count({ where: { requestIpHash, createdAt: { gte: windowStart } } }),
-    ]);
-    if (emailRequests >= 3 || ipRequests >= 10) throw Errors.rateLimited();
     const code = String(randomInt(100000, 1000000));
     const expiresAt = new Date(now.getTime() + env.OTP_TTL_MINUTES * 60_000);
 
-    await this.prisma.$transaction([
-      this.prisma.verificationCode.updateMany({
+    // Counting and inserting must be atomic per e-mail/IP, otherwise two
+    // concurrent requests both observe a count below the limit and both pass.
+    // The two advisory locks are always taken in the same order to avoid
+    // deadlocks between requests from the same address for different e-mails.
+    await this.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`otp:email:${input.email}`}, 0))`;
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`otp:ip:${requestIpHash}`}, 0))`;
+
+      const emailRequests = await tx.verificationCode.count({
+        where: { email: input.email, createdAt: { gte: windowStart } },
+      });
+      const ipRequests = await tx.verificationCode.count({
+        where: { requestIpHash, createdAt: { gte: windowStart } },
+      });
+      if (emailRequests >= 3 || ipRequests >= 10) throw Errors.rateLimited();
+
+      await tx.verificationCode.updateMany({
         where: { email: input.email, consumedAt: null },
         data: { consumedAt: new Date() },
-      }),
-      this.prisma.verificationCode.create({
+      });
+      await tx.verificationCode.create({
         data: {
           email: input.email,
           codeHash: hashValue(code),
@@ -61,8 +71,8 @@ export class IdentityService {
           requestIpHash,
           ...(!user ? { consumedAt: now } : {}),
         },
-      }),
-    ]);
+      });
+    });
 
     if (user) await this.mail.sendOtp(input.email, code);
     return { sentTo: input.email, expiresAt, ...(isDevOtp && user ? { devCode: code } : {}) };
@@ -151,7 +161,8 @@ export class IdentityService {
 
   private async createSession(userId: string): Promise<Session> {
     const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
-    const token = jwt.sign({ sub: userId }, env.JWT_SECRET, {
+    // A unique jti keeps two sessions created in the same second distinct.
+    const token = jwt.sign({ sub: userId, jti: randomUUID() }, env.JWT_SECRET, {
       expiresIn: env.JWT_EXPIRES_IN as SignOptions["expiresIn"],
     });
     const decoded = jwt.decode(token) as { exp: number };

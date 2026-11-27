@@ -6,7 +6,7 @@ import { useApiQuery } from "../../../shared/hooks/useApiQuery";
 import { ErrorMessage } from "../../../shared/ui";
 import { routeFor } from "../../../shared/constants/design/routes";
 
-type RequestWithProposals = { title: string; desiredDate: string; proposals: Array<{ id: string; priceKz: number; startTime?: string | null; note?: string | null; provider: { displayName: string; isVerified: boolean; reviews: Array<{ rating: number }> } }> };
+type RequestWithProposals = { title: string; desiredDate: string; proposals: Array<{ id: string; priceKz: number; startTime?: string | null; message?: string | null; provider: { displayName: string; isVerified: boolean; reviews: Array<{ rating: number }> } }> };
 
 export default function ClientCompararPropostas() {
   const { requestId } = useLocalSearchParams<{ requestId?: string }>();
@@ -26,7 +26,7 @@ export default function ClientCompararPropostas() {
           <Text className="text-[17px] font-bold text-ink">{proposal.provider.displayName}{proposal.provider.isVerified ? " · Verificado" : ""}</Text>
           <Text className="mt-2 text-[13px] text-muted">{rating === null ? "Ainda sem avaliações" : `★ ${rating.toLocaleString("pt-AO")}`} · {proposal.startTime ?? "Horário a combinar"}</Text>
           <Text className="mt-2 text-[18px] font-bold text-primary">{Number(proposal.priceKz).toLocaleString("pt-AO")} Kz</Text>
-          {proposal.note ? <Text className="mt-2 text-[13px] text-muted">{proposal.note}</Text> : null}
+          {proposal.message ? <Text className="mt-2 text-[13px] text-muted">{proposal.message}</Text> : null}
         </Card></View>;
       })}
     </Page>

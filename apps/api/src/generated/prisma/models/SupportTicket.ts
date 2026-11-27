@@ -30,6 +30,8 @@ export type SupportTicketMinAggregateOutputType = {
   subject: string | null
   description: string | null
   status: string | null
+  resolutionNote: string | null
+  resolvedAt: Date | null
   createdAt: Date | null
 }
 
@@ -39,6 +41,8 @@ export type SupportTicketMaxAggregateOutputType = {
   subject: string | null
   description: string | null
   status: string | null
+  resolutionNote: string | null
+  resolvedAt: Date | null
   createdAt: Date | null
 }
 
@@ -48,6 +52,8 @@ export type SupportTicketCountAggregateOutputType = {
   subject: number
   description: number
   status: number
+  resolutionNote: number
+  resolvedAt: number
   createdAt: number
   _all: number
 }
@@ -59,6 +65,8 @@ export type SupportTicketMinAggregateInputType = {
   subject?: true
   description?: true
   status?: true
+  resolutionNote?: true
+  resolvedAt?: true
   createdAt?: true
 }
 
@@ -68,6 +76,8 @@ export type SupportTicketMaxAggregateInputType = {
   subject?: true
   description?: true
   status?: true
+  resolutionNote?: true
+  resolvedAt?: true
   createdAt?: true
 }
 
@@ -77,6 +87,8 @@ export type SupportTicketCountAggregateInputType = {
   subject?: true
   description?: true
   status?: true
+  resolutionNote?: true
+  resolvedAt?: true
   createdAt?: true
   _all?: true
 }
@@ -159,6 +171,8 @@ export type SupportTicketGroupByOutputType = {
   subject: string
   description: string
   status: string
+  resolutionNote: string | null
+  resolvedAt: Date | null
   createdAt: Date
   _count: SupportTicketCountAggregateOutputType | null
   _min: SupportTicketMinAggregateOutputType | null
@@ -189,6 +203,8 @@ export type SupportTicketWhereInput = {
   subject?: Prisma.StringFilter<"SupportTicket"> | string
   description?: Prisma.StringFilter<"SupportTicket"> | string
   status?: Prisma.StringFilter<"SupportTicket"> | string
+  resolutionNote?: Prisma.StringNullableFilter<"SupportTicket"> | string | null
+  resolvedAt?: Prisma.DateTimeNullableFilter<"SupportTicket"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"SupportTicket"> | Date | string
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
@@ -199,6 +215,8 @@ export type SupportTicketOrderByWithRelationInput = {
   subject?: Prisma.SortOrder
   description?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  resolutionNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  resolvedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
 }
@@ -212,6 +230,8 @@ export type SupportTicketWhereUniqueInput = Prisma.AtLeast<{
   subject?: Prisma.StringFilter<"SupportTicket"> | string
   description?: Prisma.StringFilter<"SupportTicket"> | string
   status?: Prisma.StringFilter<"SupportTicket"> | string
+  resolutionNote?: Prisma.StringNullableFilter<"SupportTicket"> | string | null
+  resolvedAt?: Prisma.DateTimeNullableFilter<"SupportTicket"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"SupportTicket"> | Date | string
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id">
@@ -222,6 +242,8 @@ export type SupportTicketOrderByWithAggregationInput = {
   subject?: Prisma.SortOrder
   description?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  resolutionNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  resolvedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.SupportTicketCountOrderByAggregateInput
   _max?: Prisma.SupportTicketMaxOrderByAggregateInput
@@ -237,6 +259,8 @@ export type SupportTicketScalarWhereWithAggregatesInput = {
   subject?: Prisma.StringWithAggregatesFilter<"SupportTicket"> | string
   description?: Prisma.StringWithAggregatesFilter<"SupportTicket"> | string
   status?: Prisma.StringWithAggregatesFilter<"SupportTicket"> | string
+  resolutionNote?: Prisma.StringNullableWithAggregatesFilter<"SupportTicket"> | string | null
+  resolvedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"SupportTicket"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"SupportTicket"> | Date | string
 }
 
@@ -245,6 +269,8 @@ export type SupportTicketCreateInput = {
   subject: string
   description: string
   status?: string
+  resolutionNote?: string | null
+  resolvedAt?: Date | string | null
   createdAt?: Date | string
   user?: Prisma.UserCreateNestedOneWithoutTicketsInput
 }
@@ -255,6 +281,8 @@ export type SupportTicketUncheckedCreateInput = {
   subject: string
   description: string
   status?: string
+  resolutionNote?: string | null
+  resolvedAt?: Date | string | null
   createdAt?: Date | string
 }
 
@@ -263,6 +291,8 @@ export type SupportTicketUpdateInput = {
   subject?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  resolutionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneWithoutTicketsNestedInput
 }
@@ -273,6 +303,8 @@ export type SupportTicketUncheckedUpdateInput = {
   subject?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  resolutionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -282,6 +314,8 @@ export type SupportTicketCreateManyInput = {
   subject: string
   description: string
   status?: string
+  resolutionNote?: string | null
+  resolvedAt?: Date | string | null
   createdAt?: Date | string
 }
 
@@ -290,6 +324,8 @@ export type SupportTicketUpdateManyMutationInput = {
   subject?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  resolutionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -299,6 +335,8 @@ export type SupportTicketUncheckedUpdateManyInput = {
   subject?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  resolutionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -318,6 +356,8 @@ export type SupportTicketCountOrderByAggregateInput = {
   subject?: Prisma.SortOrder
   description?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  resolutionNote?: Prisma.SortOrder
+  resolvedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -327,6 +367,8 @@ export type SupportTicketMaxOrderByAggregateInput = {
   subject?: Prisma.SortOrder
   description?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  resolutionNote?: Prisma.SortOrder
+  resolvedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -336,6 +378,8 @@ export type SupportTicketMinOrderByAggregateInput = {
   subject?: Prisma.SortOrder
   description?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  resolutionNote?: Prisma.SortOrder
+  resolvedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -386,6 +430,8 @@ export type SupportTicketCreateWithoutUserInput = {
   subject: string
   description: string
   status?: string
+  resolutionNote?: string | null
+  resolvedAt?: Date | string | null
   createdAt?: Date | string
 }
 
@@ -394,6 +440,8 @@ export type SupportTicketUncheckedCreateWithoutUserInput = {
   subject: string
   description: string
   status?: string
+  resolutionNote?: string | null
+  resolvedAt?: Date | string | null
   createdAt?: Date | string
 }
 
@@ -432,6 +480,8 @@ export type SupportTicketScalarWhereInput = {
   subject?: Prisma.StringFilter<"SupportTicket"> | string
   description?: Prisma.StringFilter<"SupportTicket"> | string
   status?: Prisma.StringFilter<"SupportTicket"> | string
+  resolutionNote?: Prisma.StringNullableFilter<"SupportTicket"> | string | null
+  resolvedAt?: Prisma.DateTimeNullableFilter<"SupportTicket"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"SupportTicket"> | Date | string
 }
 
@@ -440,6 +490,8 @@ export type SupportTicketCreateManyUserInput = {
   subject: string
   description: string
   status?: string
+  resolutionNote?: string | null
+  resolvedAt?: Date | string | null
   createdAt?: Date | string
 }
 
@@ -448,6 +500,8 @@ export type SupportTicketUpdateWithoutUserInput = {
   subject?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  resolutionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -456,6 +510,8 @@ export type SupportTicketUncheckedUpdateWithoutUserInput = {
   subject?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  resolutionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -464,6 +520,8 @@ export type SupportTicketUncheckedUpdateManyWithoutUserInput = {
   subject?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  resolutionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -475,6 +533,8 @@ export type SupportTicketSelect<ExtArgs extends runtime.Types.Extensions.Interna
   subject?: boolean
   description?: boolean
   status?: boolean
+  resolutionNote?: boolean
+  resolvedAt?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.SupportTicket$userArgs<ExtArgs>
 }, ExtArgs["result"]["supportTicket"]>
@@ -485,6 +545,8 @@ export type SupportTicketSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   subject?: boolean
   description?: boolean
   status?: boolean
+  resolutionNote?: boolean
+  resolvedAt?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.SupportTicket$userArgs<ExtArgs>
 }, ExtArgs["result"]["supportTicket"]>
@@ -495,6 +557,8 @@ export type SupportTicketSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   subject?: boolean
   description?: boolean
   status?: boolean
+  resolutionNote?: boolean
+  resolvedAt?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.SupportTicket$userArgs<ExtArgs>
 }, ExtArgs["result"]["supportTicket"]>
@@ -505,10 +569,12 @@ export type SupportTicketSelectScalar = {
   subject?: boolean
   description?: boolean
   status?: boolean
+  resolutionNote?: boolean
+  resolvedAt?: boolean
   createdAt?: boolean
 }
 
-export type SupportTicketOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "subject" | "description" | "status" | "createdAt", ExtArgs["result"]["supportTicket"]>
+export type SupportTicketOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "subject" | "description" | "status" | "resolutionNote" | "resolvedAt" | "createdAt", ExtArgs["result"]["supportTicket"]>
 export type SupportTicketInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.SupportTicket$userArgs<ExtArgs>
 }
@@ -530,6 +596,8 @@ export type $SupportTicketPayload<ExtArgs extends runtime.Types.Extensions.Inter
     subject: string
     description: string
     status: string
+    resolutionNote: string | null
+    resolvedAt: Date | null
     createdAt: Date
   }, ExtArgs["result"]["supportTicket"]>
   composites: {}
@@ -960,6 +1028,8 @@ export interface SupportTicketFieldRefs {
   readonly subject: Prisma.FieldRef<"SupportTicket", 'String'>
   readonly description: Prisma.FieldRef<"SupportTicket", 'String'>
   readonly status: Prisma.FieldRef<"SupportTicket", 'String'>
+  readonly resolutionNote: Prisma.FieldRef<"SupportTicket", 'String'>
+  readonly resolvedAt: Prisma.FieldRef<"SupportTicket", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"SupportTicket", 'DateTime'>
 }
     

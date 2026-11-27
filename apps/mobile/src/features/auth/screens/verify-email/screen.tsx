@@ -4,9 +4,10 @@ import { router, useLocalSearchParams } from "expo-router";
 import { AppBar, Banner, DesignScreen, Page, SecondaryButton, Title } from "../../../../shared/components/design";
 import { Button, ErrorMessage, FormStack } from "../../../../shared/ui";
 import { OtpCodeField } from "../../components/OtpCodeField";
-import { routeFor } from "../../../../shared/constants/design/routes";
+import { homeRouteFor, routeFor } from "../../../../shared/constants/design/routes";
 import { authService } from "../../services/authService";
 import { useAuthFlowStore } from "../../store/authFlowStore";
+import { useSessionStore } from "../../../../store/sessionStore";
 import { OTP_LENGTH } from "../../constants";
 
 export default function VerifyEmailScreen() {
@@ -35,7 +36,8 @@ export default function VerifyEmailScreen() {
       await authService.verifyOtp({ email, code });
       setCode("");
       useAuthFlowStore.getState().clearChallenge();
-      router.replace(routeFor("C06"));
+      const role = useSessionStore.getState().user?.role;
+      router.replace(role === "customer" || !role ? routeFor("C06") : homeRouteFor(role));
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Não foi possível confirmar o código.");
     } finally {

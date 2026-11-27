@@ -122,13 +122,19 @@ export const Errors = {
   reviewAlreadyExists: () =>
     new AppError("REVIEW_ALREADY_EXISTS", "Esta reserva já foi avaliada.", HttpStatus.CONFLICT),
   paymentNotPending: () =>
-    new AppError("PAYMENT_NOT_PENDING", "Esta reserva já foi paga ou cancelada.", HttpStatus.CONFLICT),
+    new AppError("PAYMENT_NOT_PENDING", "Este pagamento já não está pendente.", HttpStatus.CONFLICT),
   paymentAlreadyExists: () =>
     new AppError("PAYMENT_ALREADY_EXISTS", "Já existe um pagamento para esta reserva.", HttpStatus.CONFLICT),
-  paymentMethodRequired: () =>
+  paymentBookingClosed: () =>
     new AppError(
-      "PAYMENT_METHOD_REQUIRED",
-      "É necessário o número associado ao Multicaixa Express.",
+      "PAYMENT_BOOKING_CLOSED",
+      "Esta reserva já não aceita registo de pagamento.",
+      HttpStatus.CONFLICT,
+    ),
+  paymentAmountMismatch: () =>
+    new AppError(
+      "PAYMENT_AMOUNT_MISMATCH",
+      "O valor indicado não corresponde ao valor acordado da reserva.",
       HttpStatus.BAD_REQUEST,
     ),
   rateLimited: () =>

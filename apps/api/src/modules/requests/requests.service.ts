@@ -1,64 +1,135 @@
 import { Injectable, Inject } from "@nestjs/common";
 import { CreateProposalInput, CreateServiceRequestInput } from "@ngala/contracts";
-import { distanceKm } from "@ngala/shared";
 import { PrismaService } from "../../prisma/prisma.service";
 import { Errors } from "../../common/errors";
 import { AuthUser } from "../../common/auth.guard";
 import { findPage, PaginationQuery } from "../../common/pagination";
+import {
+  findAreaCoordinates,
+  isAvailableOnDate,
+  isCoveredByProvider,
+  providerDistanceToAreaKm,
+} from "../../common/booking-availability";
 import { BookingsService } from "../bookings/bookings.service";
+import { NotificationsService } from "../notifications/notifications.service";
+
+const proposalInclude = {
+  provider: {
+    select: {
+      id: true,
+      displayName: true,
+      isVerified: true,
+      photoUrl: true,
+      reviews: { select: { rating: true } },
+    },
+  },
+} as const;
+
+type ProposalRow = {
+  priceKz: unknown;
+  travelKz: unknown;
+  [key: string]: unknown;
+};
+
+function serializeProposal<T extends ProposalRow>(proposal: T) {
+  return { ...proposal, priceKz: Number(proposal.priceKz), travelKz: Number(proposal.travelKz) };
+}
 
 @Injectable()
 export class RequestsService {
   constructor(
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(BookingsService) private readonly bookings: BookingsService,
+    @Inject(NotificationsService) private readonly notifications: NotificationsService,
   ) {}
 
   async create(user: AuthUser, input: CreateServiceRequestInput) {
     const request = await this.prisma.serviceRequest.create({
       data: { ...input, desiredDate: new Date(input.desiredDate), customerId: user.id },
     });
-    await this.match(request.id, input.categoryId);
+    await this.match(request, user);
     return this.get(user, request.id);
   }
 
-  /** Deterministic score: category + proximity + modality + reputation. No IA. */
-  private async match(requestId: string, categoryId: string) {
-    const providers = await this.prisma.provider.findMany({
-      where: { isVerified: true, categories: { some: { categoryId } }, user: { isVerified: true } },
-      include: { reviews: { select: { rating: true } } },
-    });
-    const candidates = providers
-      .map((provider) => {
-        const km = distanceKm(
-          -8.839,
-          13.236,
-          Number(provider.latitude),
-          Number(provider.longitude),
-        );
-        if (km > provider.serviceRadiusKm) return null;
-        const rating = provider.reviews.length
-          ? provider.reviews.reduce((sum, review) => sum + review.rating, 0) / provider.reviews.length
-          : 3;
-        return {
-          providerId: provider.id,
-          score: Math.round(40 + 30 * (1 - km / provider.serviceRadiusKm) + 20 * (rating / 5) + 10),
-        };
-      })
-      .filter((candidate): candidate is { providerId: string; score: number } => candidate !== null)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 20);
+  /**
+   * Deterministic score: service area + reputation. A professional is a
+   * candidate only when it is approved, offers the request category, covers the
+   * client city/neighbourhood through its address or a `ProviderLocation`, and
+   * works on the desired date. No fixed Luanda coordinates and no IA.
+   */
+  private async match(
+    request: {
+      id: string;
+      title: string;
+      categoryId: string;
+      city: string;
+      neighborhood: string;
+      desiredDate: Date;
+    },
+    customer: AuthUser,
+  ) {
+    const date = request.desiredDate.toISOString().slice(0, 10);
+    const [area, providers] = await Promise.all([
+      findAreaCoordinates(this.prisma, request.neighborhood),
+      this.prisma.provider.findMany({
+        where: {
+          isVerified: true,
+          user: { isVerified: true },
+          modalities: { has: "salon" },
+          categories: { some: { categoryId: request.categoryId } },
+        },
+        include: {
+          locations: true,
+          reviews: { select: { rating: true } },
+        },
+      }),
+    ]);
 
-    if (candidates.length === 0) return;
-    await this.prisma.$transaction(
-      candidates.map((candidate) =>
-        this.prisma.matchCandidate.upsert({
-          where: { requestId_providerId: { requestId, providerId: candidate.providerId } },
-          create: { requestId, ...candidate },
+    const candidates: { providerId: string; score: number }[] = [];
+    for (const provider of providers) {
+      if (!isCoveredByProvider(provider, request, area, { requireEvidence: true })) continue;
+      if (!(await isAvailableOnDate(this.prisma, provider.id, date))) continue;
+
+      const km = area ? providerDistanceToAreaKm(provider, area) : 0;
+      const proximity =
+        provider.serviceRadiusKm > 0
+          ? Math.max(0, 1 - km / provider.serviceRadiusKm)
+          : 0;
+      const rating = provider.reviews.length
+        ? provider.reviews.reduce((sum, review) => sum + review.rating, 0) / provider.reviews.length
+        : 3;
+      candidates.push({
+        providerId: provider.id,
+        score: Math.round(40 + 30 * proximity + 20 * (rating / 5) + 10),
+      });
+    }
+
+    const selected = candidates
+      .sort((a, b) => b.score - a.score || a.providerId.localeCompare(b.providerId))
+      .slice(0, 20);
+    if (selected.length === 0) return;
+
+    const usersByProvider = new Map(providers.map((provider) => [provider.id, provider.userId]));
+    await this.prisma.$transaction(async (tx) => {
+      for (const candidate of selected) {
+        await tx.matchCandidate.upsert({
+          where: { requestId_providerId: { requestId: request.id, providerId: candidate.providerId } },
+          create: { requestId: request.id, ...candidate },
           update: { score: candidate.score },
-        }),
-      ),
-    );
+        });
+        const userId = usersByProvider.get(candidate.providerId);
+        if (!userId) continue;
+        await this.notifications.notify(tx, {
+          userId,
+          actorId: customer.id,
+          type: "request_published",
+          title: "Novo pedido",
+          body: `${customer.fullName} publicou ${request.title} em ${request.neighborhood}.`,
+          data: { requestId: request.id },
+          dedupeKey: `request_published:${request.id}:${userId}`,
+        });
+      }
+    });
   }
 
   async listMine(user: AuthUser, pagination: PaginationQuery) {
@@ -93,23 +164,23 @@ export class RequestsService {
     );
   }
 
+  /** Lazily closes proposals whose validity elapsed, like the booking holds. */
+  private async expireProposals(filter: { providerId?: string; requestId?: string }) {
+    await this.prisma.proposal.updateMany({
+      where: { ...filter, status: "pending", validUntil: { lt: new Date() } },
+      data: { status: "expired" },
+    });
+  }
+
   async get(user: AuthUser, id: string) {
+    await this.expireProposals({ requestId: id });
     const request = await this.prisma.serviceRequest.findUnique({
       where: { id },
       include: {
         category: { select: { id: true, name: true, slug: true } },
         customer: { select: { fullName: true } },
         proposals: {
-          include: {
-            provider: {
-              select: {
-                id: true,
-                displayName: true,
-                isVerified: true,
-                reviews: { select: { rating: true } },
-              },
-            },
-          },
+          include: proposalInclude,
           orderBy: { createdAt: "desc" },
         },
       },
@@ -127,9 +198,81 @@ export class RequestsService {
     return {
       ...request,
       desiredDate: request.desiredDate.toISOString().slice(0, 10),
-      proposals: isOwner || user.role === "admin" ? request.proposals : [],
+      proposals:
+        isOwner || user.role === "admin"
+          ? request.proposals.map((proposal) => serializeProposal(proposal))
+          : [],
       proposalCount: request.proposals.length,
     };
+  }
+
+  /** Proposals sent by the authenticated professional, with their current state. */
+  async listProposals(user: AuthUser, pagination: PaginationQuery) {
+    const provider = await this.prisma.provider.findUnique({ where: { userId: user.id } });
+    if (!provider) throw Errors.forbidden();
+    await this.expireProposals({ providerId: provider.id });
+
+    const where = { providerId: provider.id };
+    const page = await findPage(
+      pagination,
+      (args) =>
+        this.prisma.proposal.findMany({
+          where,
+          include: {
+            request: {
+              select: {
+                id: true,
+                title: true,
+                status: true,
+                desiredDate: true,
+                city: true,
+                neighborhood: true,
+                categoryId: true,
+              },
+            },
+          },
+          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+          ...args,
+        }),
+      () => this.prisma.proposal.count({ where }),
+    );
+    return { items: page.items.map((proposal) => serializeProposal(proposal)), meta: page.meta };
+  }
+
+  /**
+   * Proposals of one request: the owning customer and admins see every proposal;
+   * a professional sees only its own, and any other user is refused.
+   */
+  async listRequestProposals(user: AuthUser, requestId: string, pagination: PaginationQuery) {
+    const request = await this.prisma.serviceRequest.findUnique({
+      where: { id: requestId },
+      select: { id: true, customerId: true },
+    });
+    if (!request) throw Errors.notFound("Pedido");
+
+    const isOwner = request.customerId === user.id;
+    const isAdmin = user.role === "admin";
+    let providerId: string | undefined;
+    if (!isOwner && !isAdmin) {
+      const provider = await this.prisma.provider.findUnique({ where: { userId: user.id } });
+      if (!provider) throw Errors.forbidden();
+      providerId = provider.id;
+    }
+    await this.expireProposals({ requestId });
+
+    const where = { requestId, ...(providerId ? { providerId } : {}) };
+    const page = await findPage(
+      pagination,
+      (args) =>
+        this.prisma.proposal.findMany({
+          where,
+          include: proposalInclude,
+          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+          ...args,
+        }),
+      () => this.prisma.proposal.count({ where }),
+    );
+    return { items: page.items.map((proposal) => serializeProposal(proposal)), meta: page.meta };
   }
 
   async createProposal(user: AuthUser, requestId: string, input: CreateProposalInput) {
@@ -147,21 +290,29 @@ export class RequestsService {
 
     const proposal = await this.prisma.$transaction(async (tx) => {
       const created = await tx.proposal.create({
-        data: { ...input, travelKz: 0, requestId, providerId: provider.id },
-      });
-      await tx.notification.create({
         data: {
-          userId: request.customerId,
-          type: "proposal_received",
-          title: "Nova proposta",
-          body: `${provider.displayName} enviou uma proposta para ${request.title}.`,
-          data: { proposalId: created.id, requestId },
-          deliveries: { create: [{ channel: "database" }] },
+          priceKz: input.priceKz,
+          message: input.message,
+          validUntil: new Date(input.validUntil),
+          startTime: input.startTime,
+          durationMinutes: input.durationMinutes ?? 60,
+          travelKz: 0,
+          requestId,
+          providerId: provider.id,
         },
+      });
+      await this.notifications.notify(tx, {
+        userId: request.customerId,
+        actorId: user.id,
+        type: "proposal_received",
+        title: "Nova proposta",
+        body: `${provider.displayName} enviou uma proposta para ${request.title}.`,
+        data: { proposalId: created.id, requestId },
+        dedupeKey: `proposal_received:${created.id}:${request.customerId}`,
       });
       return created;
     });
-    return { ...proposal, priceKz: Number(proposal.priceKz), travelKz: Number(proposal.travelKz) };
+    return serializeProposal(proposal);
   }
 
   async acceptProposal(user: AuthUser, proposalId: string) {
@@ -174,8 +325,12 @@ export class RequestsService {
     });
     if (!proposal) throw Errors.notFound("Proposta");
     if (proposal.request.customerId !== user.id) throw Errors.forbidden();
+    if (proposal.status === "pending" && proposal.validUntil < new Date()) {
+      await this.prisma.proposal.update({ where: { id: proposalId }, data: { status: "expired" } });
+      throw Errors.proposalExpired();
+    }
     if (proposal.status !== "pending") throw Errors.proposalClosed();
-    if (proposal.validUntil < new Date()) throw Errors.proposalExpired();
+    if (proposal.request.status !== "open") throw Errors.proposalClosed();
 
     return this.bookings.createFromProposal(
       {
@@ -185,6 +340,7 @@ export class RequestsService {
         priceKz: proposal.priceKz,
         travelKz: proposal.travelKz,
         startTime: proposal.startTime,
+        durationMinutes: proposal.durationMinutes,
         request: proposal.request,
       },
       user.id,
@@ -194,11 +350,31 @@ export class RequestsService {
   async rejectProposal(user: AuthUser, proposalId: string) {
     const proposal = await this.prisma.proposal.findUnique({
       where: { id: proposalId },
-      include: { request: true },
+      include: { request: true, provider: { select: { userId: true } } },
     });
     if (!proposal) throw Errors.notFound("Proposta");
     if (proposal.request.customerId !== user.id) throw Errors.forbidden();
+    if (proposal.status === "pending" && proposal.validUntil < new Date()) {
+      await this.prisma.proposal.update({ where: { id: proposalId }, data: { status: "expired" } });
+      throw Errors.proposalExpired();
+    }
     if (proposal.status !== "pending") throw Errors.proposalClosed();
-    return this.prisma.proposal.update({ where: { id: proposalId }, data: { status: "rejected" } });
+    const rejected = await this.prisma.$transaction(async (tx) => {
+      const updated = await tx.proposal.update({
+        where: { id: proposalId },
+        data: { status: "rejected" },
+      });
+      await this.notifications.notify(tx, {
+        userId: proposal.provider.userId,
+        actorId: user.id,
+        type: "proposal_rejected",
+        title: "Proposta não escolhida",
+        body: `A tua proposta para ${proposal.request.title} não foi escolhida.`,
+        data: { proposalId, requestId: proposal.requestId },
+        dedupeKey: `proposal_rejected:${proposalId}:${proposal.provider.userId}`,
+      });
+      return updated;
+    });
+    return serializeProposal(rejected);
   }
 }

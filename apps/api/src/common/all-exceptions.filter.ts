@@ -5,6 +5,7 @@ import { errorEnvelope } from "@ngala/contracts";
 import { AppError, Errors } from "./errors";
 import { env } from "../config/env";
 import { Prisma } from "../generated/prisma/client";
+import { captureServerError, ensureRequestId, routeOf } from "./observability";
 
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
@@ -13,8 +14,10 @@ export class AllExceptionsFilter implements ExceptionFilter {
   catch(exception: unknown, host: ArgumentsHost): void {
     const response = host.switchToHttp().getResponse<Response>();
     const request = host.switchToHttp().getRequest<Request>();
+    const requestId = ensureRequestId(request, response);
 
     if (exception instanceof AppError) {
+      this.logClientError(request, requestId, exception.getStatus(), exception.code);
       response.status(exception.getStatus()).json(
         errorEnvelope(exception.code, exception.message, exception.details),
       );
@@ -22,6 +25,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
     }
 
     if (exception instanceof ZodError) {
+      this.logClientError(request, requestId, HttpStatus.BAD_REQUEST, "VALIDATION_ERROR");
       response.status(400).json(
         errorEnvelope(
           "VALIDATION_ERROR",
@@ -35,6 +39,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
     if (exception instanceof Prisma.PrismaClientKnownRequestError) {
       const mapped = mapPrismaError(exception);
       if (mapped) {
+        this.logClientError(request, requestId, mapped.status, mapped.code);
         response.status(mapped.status).json(errorEnvelope(mapped.code, mapped.message));
         return;
       }
@@ -49,6 +54,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
           multerCode === "LIMIT_FILE_SIZE"
             ? Errors.fileTooLarge(env.STORAGE_MAX_BYTES)
             : Errors.invalidFileUpload();
+        this.logClientError(request, requestId, mapped.getStatus(), mapped.code);
         response
           .status(mapped.getStatus())
           .json(errorEnvelope(mapped.code, mapped.message, mapped.details));
@@ -56,17 +62,28 @@ export class AllExceptionsFilter implements ExceptionFilter {
       }
 
       const status = exception.getStatus();
-      response.status(status).json(
-        errorEnvelope(
-          status === HttpStatus.NOT_FOUND ? "NOT_FOUND" : "HTTP_ERROR",
-          exception.message,
-        ),
-      );
+      const code = status === HttpStatus.NOT_FOUND ? "NOT_FOUND" : "HTTP_ERROR";
+      this.logClientError(request, requestId, status, code);
+      response.status(status).json(errorEnvelope(code, exception.message));
       return;
     }
 
-    this.logger.error(`${request.method} ${request.url} failed`, exception as Error);
+    const route = routeOf(request);
+    const method = request.method ?? "unknown";
+    const userId = request.authUser?.id;
+    this.logger.error(
+      `${method} ${route} -> 500 INTERNAL_ERROR requestId=${requestId}${userId ? ` userId=${userId}` : ""}`,
+      exception instanceof Error ? exception.stack : undefined,
+    );
+    captureServerError(exception, { requestId, method, route, userId });
     response.status(500).json(errorEnvelope("INTERNAL_ERROR", "Ocorreu um erro inesperado."));
+  }
+
+  /** Business/HTTP errors stay in the 4xx bucket and never reach error monitoring. */
+  private logClientError(request: Request, requestId: string, status: number, code: string): void {
+    this.logger.warn(
+      `${request.method ?? "unknown"} ${routeOf(request)} -> ${status} ${code} requestId=${requestId}`,
+    );
   }
 }
 

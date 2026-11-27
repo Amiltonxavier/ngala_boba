@@ -17,7 +17,7 @@ export default function ClientDataHorario() {
   const validDate = datePattern.test(date) && !Number.isNaN(Date.parse(`${date}T00:00:00Z`));
   const service = useApiQuery(["services", serviceId], () => catalogApi.service(serviceId!), { enabled: Boolean(serviceId) });
   const slots = useApiQuery(["availability", providerId, serviceId, date], () => availabilityApi.slots({ providerId: providerId!, serviceId: serviceId!, date }), { enabled: Boolean(providerId && serviceId && validDate) });
-  const slotList = useMemo(() => Array.isArray(slots.data) ? slots.data as string[] : [], [slots.data]);
+  const slotList = useMemo(() => Array.isArray(slots.data) ? slots.data.filter((slot) => slot.available).map((slot) => slot.start) : [], [slots.data]);
 
   useEffect(() => { setSelectedTime(null); }, [date, providerId, serviceId]);
 
