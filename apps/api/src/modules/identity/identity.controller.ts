@@ -3,25 +3,18 @@ import type { Request } from "express";
 import {
   registerSchema,
   requestOtpSchema,
+  updateProfileSchema,
   verifyOtpSchema,
   RegisterInput,
   RequestOtpInput,
+  UpdateProfileInput,
   VerifyOtpInput,
 } from "@ngala/contracts";
-import { z } from "zod";
 import { AllowUnverified, Protected } from "../../common/roles.decorator";
 import { AuthUser } from "../../common/auth.guard";
 import { CurrentUser } from "../../common/current-user.decorator";
 import { ZodValidationPipe } from "../../common/zod-validation.pipe";
 import { IdentityService } from "./identity.service";
-
-const updateProfileSchema = z.object({
-  fullName: z.string().min(2).max(120).optional(),
-  phone: z.string().min(9).max(20).optional(),
-  city: z.string().min(2).max(80).optional(),
-  neighborhood: z.string().min(2).max(80).optional(),
-  avatarUrl: z.url().optional(),
-});
 
 @Controller("auth")
 export class IdentityController {
@@ -54,7 +47,7 @@ export class IdentityController {
   @AllowUnverified()
   updateProfile(
     @CurrentUser() user: AuthUser,
-    @Body(new ZodValidationPipe(updateProfileSchema)) body: z.infer<typeof updateProfileSchema>,
+    @Body(new ZodValidationPipe(updateProfileSchema)) body: UpdateProfileInput,
   ) {
     return this.identity.updateProfile(user.id, body);
   }

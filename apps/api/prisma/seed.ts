@@ -1,4 +1,6 @@
 import "dotenv/config";
+// Seed de catálogo (produção) vs. dados de demonstração (desenvolvimento).
+// Ver docs/runbook-pilot.md antes de executar num ambiente alvo.
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
 
@@ -114,7 +116,7 @@ const GEO = [
   { type: "municipality", name: "Kilamba Kiaxi", latitude: -8.86, longitude: 13.27 },
 ];
 
-async function main(): Promise<void> {
+async function seedCatalog(): Promise<void> {
   for (const category of CATEGORIES) {
     const parent = await prisma.category.upsert({
       where: { slug: category.slug },
@@ -154,7 +156,9 @@ async function main(): Promise<void> {
       update: {},
     });
   }
+}
 
+async function seedDemo(): Promise<void> {
   const admin = await prisma.user.upsert({
     where: { email: "admin@ngalaboba.ao" },
     create: { email: "admin@ngalaboba.ao", fullName: "Administração Ngala boba", role: "admin", isVerified: true },
@@ -242,9 +246,30 @@ async function main(): Promise<void> {
     create: { email: "cliente@exemplo.ao", fullName: "Joana Silva", role: "customer", isVerified: true },
     update: {},
   });
+}
 
-  console.warn("Seed concluído: categorias do MVP, geografia, admin e dados de demonstração.");
-  console.warn("Contas de demonstração: admin@ngalaboba.ao, ana@exemplo.ao, cliente@exemplo.ao (usar OTP com DEV_OTP=true).");
+/**
+ * Demo accounts and example catalog are for development and tests only.
+ * They are skipped in production unless SEED_DEMO=true is set explicitly.
+ */
+function demoSeedEnabled(): boolean {
+  if (process.env.SEED_DEMO === "true") return true;
+  if (process.env.SEED_DEMO === "false") return false;
+  return process.env.NODE_ENV !== "production";
+}
+
+async function main(): Promise<void> {
+  await seedCatalog();
+  console.warn("Seed de catálogo concluído: categorias do MVP e geografia.");
+
+  if (!demoSeedEnabled()) {
+    console.warn("Dados de demonstração ignorados (SEED_DEMO=false ou NODE_ENV=production).");
+    return;
+  }
+
+  await seedDemo();
+  console.warn("Dados de demonstração criados: admin@ngalaboba.ao, ana@exemplo.ao e cliente@exemplo.ao.");
+  console.warn("Estas contas não podem existir num ambiente de piloto ou produção; ver docs/runbook-pilot.md.");
 }
 
 main()

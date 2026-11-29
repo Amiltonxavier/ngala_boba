@@ -37,6 +37,12 @@ export function FormStack({ children, className = "" }: { children: React.ReactN
   return <View className={`gap-4 ${className}`}>{children}</View>;
 }
 
-export function ErrorMessage({ message }: { message?: string | null }) {
-  return message ? <Text accessibilityRole="alert" className="text-[13px] leading-5 text-error">{message}</Text> : null;
+export function ErrorMessage({ message, onRetry, retryLabel = "Tentar novamente" }: { message?: string | null; onRetry?: () => void; retryLabel?: string }) {
+  if (!message) return null;
+  return <View className="gap-1">
+    <Text accessibilityRole="alert" className="text-[13px] leading-5 text-error">{message}</Text>
+    {onRetry ? <Pressable accessibilityRole="button" onPress={onRetry} className="self-start py-2 web:hover:opacity-80 active:opacity-70">
+      <Text className="text-[13px] font-semibold text-primary underline">{retryLabel}</Text>
+    </Pressable> : null}
+  </View>;
 }

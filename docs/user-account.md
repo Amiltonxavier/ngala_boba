@@ -1,0 +1,1 @@
+Contas de demonstração: admin@ngalaboba.ao, ana@exemplo.ao, cliente@exemplo.ao (usar OTP com DEV_OTP=true).

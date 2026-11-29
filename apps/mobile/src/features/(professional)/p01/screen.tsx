@@ -9,8 +9,34 @@ import {
   Title,
 } from "../../../shared/components/design";
 import { routeFor } from "../../../shared/constants/design/routes";
+import { useSessionStore } from "../../../store/sessionStore";
+
+const PROVIDER_INTENT = "provider";
 
 export default function ProfessionalBemVindo() {
+  const accessToken = useSessionStore((state) => state.accessToken);
+  const user = useSessionStore((state) => state.user);
+
+  const continueOnboarding = () => {
+    if (!accessToken || !user) {
+      router.push({ pathname: String(routeFor("C04")), params: { next: PROVIDER_INTENT } });
+      return;
+    }
+    if (user.role !== "provider") {
+      router.push(routeFor("P02"));
+      return;
+    }
+    router.push(user.providerIsVerified ? routeFor("P06") : routeFor("P04"));
+  };
+
+  const signIn = () => {
+    if (!accessToken || !user) {
+      router.push({ pathname: String(routeFor("C03")), params: { next: PROVIDER_INTENT } });
+      return;
+    }
+    router.push(user.role === "provider" && user.providerIsVerified ? routeFor("P06") : routeFor("P04"));
+  };
+
   return (
     <DesignScreen>
       <Page className="pt-16">
@@ -31,13 +57,9 @@ export default function ProfessionalBemVindo() {
         <PrimaryButton
           label="Criar perfil profissional"
           className="mt-10"
-          onPress={() => router.push(routeFor("P02"))}
+          onPress={continueOnboarding}
         />
-        <SecondaryButton
-          label="Já tenho perfil"
-          className="mt-3"
-          onPress={() => router.push(routeFor("P06"))}
-        />
+        <SecondaryButton label="Já tenho perfil" className="mt-3" onPress={signIn} />
       </Page>
     </DesignScreen>
   );

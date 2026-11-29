@@ -12,7 +12,8 @@ function withoutSchema(url: string): string {
 
 /**
  * Prepares a dedicated PostgreSQL database for the integration suite:
- * drops the public schema, applies the Prisma schema and runs the seed.
+ * drops the public schema, applies the versioned migrations (so PostGIS
+ * geography columns/triggers exist, as in production) and runs the seed.
  * Refuses to touch a database that does not look like a test database.
  */
 export default async function setup(): Promise<void> {
@@ -42,7 +43,7 @@ export default async function setup(): Promise<void> {
   }
 
   const commandEnv = { ...process.env, DATABASE_URL: url };
-  execFileSync("pnpm", ["exec", "prisma", "db", "push", "--accept-data-loss"], {
+  execFileSync("pnpm", ["exec", "prisma", "migrate", "deploy"], {
     cwd: apiRoot,
     env: commandEnv,
     stdio: "inherit",

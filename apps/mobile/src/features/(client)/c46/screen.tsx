@@ -4,21 +4,27 @@ import { AppBar, Banner, Card, DesignScreen, Page, PrimaryButton, Title } from "
 import { bookingsApi } from "../../../services";
 import { useApiQuery } from "../../../shared/hooks/useApiQuery";
 import { ErrorMessage } from "../../../shared/ui";
+import { errorMessage } from "../../../shared/utils/errors";
+import { bookingModalityLabel, bookingStatusLabel } from "../../../shared/utils/bookings";
 import { routeFor } from "../../../shared/constants/design/routes";
 
 export default function ClientConfirmarContratacao() {
   const { bookingId } = useLocalSearchParams<{ bookingId?: string }>();
   const booking = useApiQuery(["booking", bookingId], () => bookingsApi.get(bookingId!), { enabled: Boolean(bookingId) });
-  const data = booking.data as { reference?: string; status?: string; serviceName?: string; providerName?: string; date?: string; startTime?: string; quote?: { totalKz?: number } } | undefined;
+  const data = booking.data;
   return <DesignScreen>
     <AppBar title="Contratação criada" back onBack={() => router.replace(routeFor("C22"))} />
     <Page>
       {booking.isLoading ? <ActivityIndicator className="mt-5" /> : null}
-      <ErrorMessage message={booking.error instanceof Error ? booking.error.message : (!bookingId ? "A reserva não foi identificada." : null)} />
+      <ErrorMessage message={booking.error ? errorMessage(booking.error, "Não foi possível carregar a reserva.") : (!bookingId ? "A reserva não foi identificada." : null)} onRetry={() => void booking.refetch()} />
       {data ? <>
-        <Banner>{data.status === "confirmed" ? "Contratação confirmada" : "Pedido enviado · Aguarda confirmação do profissional"}</Banner>
-        <Title className="mt-4">{data.serviceName}</Title>
-        <Text className="mt-3 text-[15px] text-muted">{data.providerName} · {data.date} · {data.startTime}</Text>
+        <Banner>
+          {data.status === "pending"
+            ? "Pedido enviado · Aguarda confirmação do profissional"
+            : `${bookingStatusLabel(data.status)} · ${data.reference}`}
+        </Banner>
+        <Title className="mt-4">{data.serviceName === "Serviço sob demanda" ? "Serviço contratado" : data.serviceName}</Title>
+        <Text className="mt-3 text-[15px] text-muted">{data.providerName} · {bookingModalityLabel(data.modality)} · {data.date} · {data.startTime}</Text>
         <View className="mt-5"><Card>
           <View className="flex-row justify-between py-1"><Text className="text-[14px] text-muted">Valor do serviço</Text><Text className="text-[15px] font-bold text-ink">{(data.quote?.totalKz ?? 0).toLocaleString("pt-AO")} Kz</Text></View>
           <View className="flex-row justify-between py-1"><Text className="text-[14px] text-muted">Referência</Text><Text className="text-[15px] font-bold text-ink">{data.reference}</Text></View>

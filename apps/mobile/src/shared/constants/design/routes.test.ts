@@ -14,8 +14,11 @@ describe("homeRouteFor", () => {
 describe("routeFor", () => {
   it("maps MVP screens to their public route", () => {
     expect(routeFor("C01")).toBe("/client/c01");
+    expect(routeFor("C33")).toBe("/client/c33");
     expect(routeFor("P15")).toBe("/professional/p15");
+    expect(routeFor("P24")).toBe("/professional/p24");
     expect(routeFor("A14")).toBe("/admin/a14");
+    expect(routeFor("A16")).toBe("/admin/a16");
   });
 
   it("keeps every client, professional and admin design code as a reference", () => {
@@ -28,8 +31,7 @@ describe("routeFor", () => {
   it("rejects routes outside the MVP allowlist", () => {
     expect(() => routeFor("C12")).toThrow(/não está disponível no MVP/);
     expect(() => routeFor("C47")).toThrow(/não está disponível no MVP/);
-    expect(() => routeFor("P24")).toThrow(/não está disponível no MVP/);
-    expect(() => routeFor("A16")).toThrow(/não está disponível no MVP/);
+    expect(() => routeFor("A10")).toThrow(/não está disponível no MVP/);
   });
 
   it("rejects unknown codes, including retired business screens", () => {

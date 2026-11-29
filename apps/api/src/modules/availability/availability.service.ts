@@ -160,12 +160,51 @@ export class AvailabilityService {
 
   async getSlots(providerId: string, serviceId: string, date: string) {
     const parsedDate = dateSchema.parse(date);
+    const service = await this.prisma.service.findUnique({ where: { id: serviceId } });
+    if (
+      !service ||
+      !service.isActive ||
+      service.providerId !== providerId ||
+      service.organizationId ||
+      !service.modalities.includes("salon")
+    ) {
+      throw Errors.notFound("Serviço");
+    }
+    return this.buildSlots(providerId, parsedDate, service.durationMinutes);
+  }
+
+  /**
+   * Slots for rescheduling an existing booking. The grid uses the duration
+   * recorded on the booking, so proposal bookings without `serviceId` work,
+   * and the booking being moved is excluded from its own conflicts.
+   */
+  async getSlotsForBooking(userId: string, role: string, bookingId: string, date: string) {
+    const parsedDate = dateSchema.parse(date);
+    const booking = await this.prisma.booking.findUnique({
+      where: { id: bookingId },
+      include: { provider: { select: { userId: true } } },
+    });
+    if (!booking) throw Errors.notFound("Reserva");
+    const canManage =
+      role === "admin" || booking.customerId === userId || booking.provider?.userId === userId;
+    if (!canManage) throw Errors.forbidden();
+    if (!booking.providerId) throw Errors.bookingNotReschedulable();
+
+    const durationMinutes = Math.round((booking.endsAt.getTime() - booking.startsAt.getTime()) / 60_000);
+    return this.buildSlots(booking.providerId, parsedDate, durationMinutes, booking.id);
+  }
+
+  private async buildSlots(
+    providerId: string,
+    parsedDate: string,
+    durationMinutes: number,
+    excludeBookingId?: string,
+  ) {
     const dayOfWeek = new Date(`${parsedDate}T12:00:00Z`).getUTCDay();
     const now = new Date();
     await expirePendingHolds(this.prisma, now);
 
-    const [service, schedules, exceptions, bookings, blocks] = await Promise.all([
-      this.prisma.service.findUnique({ where: { id: serviceId } }),
+    const [schedules, exceptions, bookings, blocks] = await Promise.all([
       this.prisma.schedule.findMany({ where: { providerId, dayOfWeek, isActive: true } }),
       this.prisma.scheduleException.findUnique({
         where: { providerId_date: { providerId, date: new Date(`${parsedDate}T00:00:00Z`) } },
@@ -173,6 +212,7 @@ export class AvailabilityService {
       this.prisma.booking.findMany({
         where: {
           providerId,
+          ...(excludeBookingId ? { id: { not: excludeBookingId } } : {}),
           startsAt: { lt: combineLuandaDateTime(parsedDate, "23:59") },
           endsAt: { gt: combineLuandaDateTime(parsedDate, "00:00") },
           OR: [
@@ -191,15 +231,6 @@ export class AvailabilityService {
         select: { startsAt: true, endsAt: true },
       }),
     ]);
-    if (
-      !service ||
-      !service.isActive ||
-      service.providerId !== providerId ||
-      service.organizationId ||
-      !service.modalities.includes("salon")
-    ) {
-      throw Errors.notFound("Serviço");
-    }
     const provider = await this.prisma.provider.findUnique({
       where: { id: providerId },
       include: { user: { select: { isVerified: true } } },
@@ -224,7 +255,7 @@ export class AvailabilityService {
       generateSlots({
         windowStart: timeSchema.parse(window.startTime),
         windowEnd: timeSchema.parse(window.endTime),
-        durationMinutes: service.durationMinutes,
+        durationMinutes,
         booked,
       }),
     );

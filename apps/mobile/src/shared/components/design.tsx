@@ -263,18 +263,27 @@ export function RowLink({
   right?: React.ReactNode;
   className?: string;
 }) {
+  const content = (
+    <>
+      <View className="flex-1 pr-3">
+        <Text className="text-[16px] font-semibold text-ink">{title}</Text>
+        {subtitle ? <Text className="mt-1 text-[13px] text-muted">{subtitle}</Text> : null}
+      </View>
+      {right ?? (onPress ? <Text className="text-[24px] leading-[24px] text-muted">›</Text> : null)}
+    </>
+  );
+  const rowClassName = `mb-3 flex-row items-center rounded-[20px] bg-surface p-4 ${onPress ? "web:hover:bg-soft active:bg-soft" : ""} ${className}`;
+
+  if (!onPress) return <View className={rowClassName}>{content}</View>;
+
   return (
     <Pressable
       accessibilityRole="button"
       style={({ pressed }) => ({ opacity: pressed ? 0.88 : 1, transform: [{ scale: pressed ? 0.99 : 1 }] })}
       onPress={onPress}
-      className={`mb-3 flex-row items-center rounded-[20px] bg-surface p-4 web:hover:bg-soft active:bg-soft ${className}`}
+      className={rowClassName}
     >
-      <View className="flex-1 pr-3">
-        <Text className="text-[16px] font-semibold text-ink">{title}</Text>
-        {subtitle ? <Text className="mt-1 text-[13px] text-muted">{subtitle}</Text> : null}
-      </View>
-      {right ?? <Text className="text-[24px] leading-[24px] text-muted">›</Text>}
+      {content}
     </Pressable>
   );
 }
@@ -296,20 +305,35 @@ export function PersonRow({
 }) {
   const [imageSource, setImageSource] = React.useState(image ? { uri: image } : photoProfessionalImage);
   React.useEffect(() => setImageSource(image ? { uri: image } : photoProfessionalImage), [image]);
-  return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      style={({ pressed }) => ({ opacity: pressed ? 0.88 : 1, transform: [{ scale: pressed ? 0.99 : 1 }] })}
-      className="mb-3 flex-row rounded-[20px] bg-surface p-4 web:hover:bg-soft active:bg-soft"
-    >
-      <Image source={imageSource} onError={() => setImageSource(photoProfessionalImage)} className="h-[84px] w-[76px] rounded-[12px]" resizeMode="cover" />
+  const content = (
+    <>
+      <Image
+        source={imageSource}
+        onError={() => setImageSource(photoProfessionalImage)}
+        style={{ width: 76, height: 84, flexShrink: 0, borderRadius: 12 }}
+        resizeMode="cover"
+      />
       <View className="ml-3 flex-1 justify-center">
         <Text className="text-[17px] font-bold text-ink">{name}</Text>
         <Text className="mt-1 text-[13px] text-muted">{meta}</Text>
         {rating ? <Text className="mt-1 text-[13px] font-medium text-primary">{rating}</Text> : null}
         {note ? <Text className="mt-1 text-[15px] text-ink">{note}</Text> : null}
       </View>
+      {onPress ? <Text className="ml-2 text-[24px] leading-[24px] text-muted">›</Text> : null}
+    </>
+  );
+  const rowClassName = "mb-3 flex-row items-center rounded-[20px] bg-surface p-4";
+
+  if (!onPress) return <View className={rowClassName}>{content}</View>;
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => ({ opacity: pressed ? 0.88 : 1, transform: [{ scale: pressed ? 0.99 : 1 }] })}
+      className={`${rowClassName} web:hover:bg-soft active:bg-soft`}
+    >
+      {content}
     </Pressable>
   );
 }
@@ -383,7 +407,19 @@ export function SuccessMark() {
   );
 }
 
-export function Avatar({ name, size = 56 }: { name: string; size?: number }) {
+export function Avatar({ name, size = 56, uri }: { name: string; size?: number; uri?: string | null }) {
+  const [failed, setFailed] = React.useState(false);
+  React.useEffect(() => setFailed(false), [uri]);
+  if (uri && !failed) {
+    return (
+      <Image
+        source={{ uri }}
+        accessibilityLabel={`Fotografia de ${name}`}
+        onError={() => setFailed(true)}
+        style={{ width: size, height: size, borderRadius: size / 2 }}
+      />
+    );
+  }
   return (
     <View
       className="items-center justify-center rounded-full bg-soft"
@@ -411,24 +447,43 @@ const tabSets = {
     { code: "A01", icon: "home", label: "Resumo" },
     { code: "A06", icon: "shield", label: "Verificações" },
     { code: "A02", icon: "grid", label: "Gestão" },
+    { code: "A11", icon: "sliders", label: "Relatórios" },
   ]
 } as const;
 
-export function TabBar({ active }: { active: string }) {
+export function TabBar({
+  active,
+  badges,
+}: {
+  active: string;
+  /** Optional unread counts per tab code; zero/absent hides the badge. */
+  badges?: Record<string, number>;
+}) {
   const items = tabSets[active[0].toUpperCase() as keyof typeof tabSets];
   return (
     <View className="h-[74px] flex-row items-center border-t border-line bg-surface px-2">
       {items.map((item) => {
         const selected = item.code === active;
+        const badge = badges?.[item.code] ?? 0;
         return (
           <Pressable
             key={item.code}
             accessibilityRole="tab"
             accessibilityState={{ selected }}
+            accessibilityLabel={badge > 0 ? `${item.label}, ${badge} não lidas` : item.label}
             onPress={() => router.replace(routeFor(item.code))}
             className="flex-1 items-center justify-center py-2"
           >
-            <Icon name={item.icon} tint={selected ? "#255C4D" : "#63716C"} />
+            <View className="relative">
+              <Icon name={item.icon} tint={selected ? "#255C4D" : "#63716C"} />
+              {badge > 0 ? (
+                <View className="absolute -right-2 -top-1 min-w-[16px] items-center justify-center rounded-full bg-error px-1">
+                  <Text className="text-[9px] font-bold text-surface">
+                    {badge > 9 ? "9+" : badge}
+                  </Text>
+                </View>
+              ) : null}
+            </View>
             <Text className={`mt-1 text-[10px] ${selected ? "font-semibold text-primary" : "text-muted"}`}>
               {item.label}
             </Text>

@@ -1,28 +1,63 @@
-import { ActivityIndicator, View } from "react-native";
-import { router, useLocalSearchParams } from "expo-router";
+import { ActivityIndicator, Text, View } from "react-native";
+import { router } from "expo-router";
 import { AppBar, DesignScreen, Page, RowLink, TabBar, Title } from "../../../shared/components/design";
+import { ErrorMessage } from "../../../shared/ui";
+import { errorMessage } from "../../../shared/utils/errors";
+import { routeFor } from "../../../shared/constants/design/routes";
 import { catalogApi } from "../../../services";
 import { useApiQuery } from "../../../shared/hooks/useApiQuery";
-import { ErrorMessage } from "../../../shared/ui";
-import { routeFor } from "../../../shared/constants/design/routes";
+import { useLocationStore } from "../store/locationStore";
+import { useDiscoveryStore } from "../store/discoveryStore";
 
 export default function ClientCategorias() {
-  const params = useLocalSearchParams<{ q?: string; city?: string; neighborhood?: string; when?: string }>();
   const categories = useApiQuery(["catalog", "categories"], catalogApi.categories);
-  const goToResults = (categoryId?: string) => router.push({
-    pathname: String(routeFor("C10")),
-    params: { q: params.q ?? "", categoryId: categoryId ?? "", city: params.city ?? "", neighborhood: params.neighborhood ?? "", when: params.when ?? "" },
-  });
-  return <DesignScreen tabBar={<TabBar active="C07" />}>
-    <AppBar title="Categorias" back onBack={() => router.push(routeFor("C08"))} />
-    <Page>
-      <Title>Escolhe o teu cuidado.</Title>
-      {categories.isLoading ? <ActivityIndicator className="mt-5" /> : null}
-      <ErrorMessage message={categories.error instanceof Error ? categories.error.message : null} />
-      <View className="mt-4">
-        {categories.data?.map((category) => <RowLink key={category.id} title={category.name} subtitle="Ver profissionais e serviços" onPress={() => goToResults(category.id)} />)}
-      </View>
-      <RowLink title="Ver todos os resultados" subtitle={params.q || "Todos os serviços"} onPress={() => goToResults()} />
-    </Page>
-  </DesignScreen>;
+  const filters = useDiscoveryStore((state) => state.filters);
+  const applyFilters = useDiscoveryStore((state) => state.applyFilters);
+  const savedCity = useLocationStore((state) => state.city);
+  const savedNeighborhood = useLocationStore((state) => state.neighborhood);
+
+  const goToResults = (categoryId = "") => {
+    applyFilters({
+      ...filters,
+      categoryId,
+      city: filters.city || savedCity,
+      neighborhood: filters.neighborhood || savedNeighborhood,
+    });
+    router.push(routeFor("C10"));
+  };
+
+  const where = filters.neighborhood ? `${filters.neighborhood}, ${filters.city}` : filters.city;
+
+  return (
+    <DesignScreen tabBar={<TabBar active="C07" />}>
+      <AppBar title="Categorias" back onBack={() => router.push(routeFor("C08"))} />
+      <Page>
+        <Title>Escolhe o teu cuidado.</Title>
+        <Text className="mt-2 text-[15px] text-muted">
+          {filters.q ? `Pesquisa: “${filters.q}”` : "Todas as categorias"}
+          {where ? ` · ${where}` : ""}
+        </Text>
+        {categories.isLoading ? <ActivityIndicator className="mt-5" /> : null}
+        <ErrorMessage
+          message={categories.error ? errorMessage(categories.error, "Não foi possível carregar as categorias.") : null}
+          onRetry={() => void categories.refetch()}
+        />
+        <View className="mt-4">
+          {categories.data?.map((category) => (
+            <RowLink
+              key={category.id}
+              title={category.name}
+              subtitle="Ver profissionais e serviços"
+              onPress={() => goToResults(category.id)}
+            />
+          ))}
+        </View>
+        <RowLink
+          title="Ver todos os resultados"
+          subtitle={filters.q || where || "Todas as categorias"}
+          onPress={() => goToResults()}
+        />
+      </Page>
+    </DesignScreen>
+  );
 }

@@ -384,6 +384,26 @@ export class ProvidersService {
     return this.getById(id, true);
   }
 
+  /** Owner/admin view of the catalogue, including paused services. */
+  async listServices(userId: string, role: string, providerId: string) {
+    const provider = await this.prisma.provider.findUnique({ where: { id: providerId } });
+    if (!provider) throw Errors.notFound("Profissional");
+    if (role !== "admin" && provider.userId !== userId) throw Errors.forbidden();
+
+    const services = await this.prisma.service.findMany({
+      where: { providerId, organizationId: null },
+      include: { addons: true, category: { select: { id: true, name: true, slug: true } } },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    });
+    return services.map((service) => ({
+      ...service,
+      modalities: ["salon"],
+      priceKz: Number(service.priceKz),
+      travelFeeKz: 0,
+      addons: service.addons.map((addon) => ({ ...addon, priceKz: Number(addon.priceKz) })),
+    }));
+  }
+
   async listPortfolio(providerId: string, pagination: PaginationQuery) {
     await this.getPublicProvider(providerId);
     return findPage(

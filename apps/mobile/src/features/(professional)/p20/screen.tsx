@@ -1,5 +1,6 @@
+import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
-import { Text, View } from "react-native";
+import { ActivityIndicator, Text, View } from "react-native";
 import {
   AppBar,
   Avatar,
@@ -8,50 +9,103 @@ import {
   DesignScreen,
   Page,
   RowLink,
-  TabBar,
   Title,
 } from "../../../shared/components/design";
+import { NotificationTabBar } from "../../../shared/components/NotificationTabBar";
+import { ErrorMessage } from "../../../shared/ui";
 import { routeFor } from "../../../shared/constants/design/routes";
+import { notificationsApi, providersApi } from "../../../services";
+import { useCurrentUser } from "../../auth/hooks/useAuth";
+import { useApiQuery } from "../../../shared/hooks/useApiQuery";
+import { errorMessage } from "../../../shared/utils/errors";
+import { unreadCountLabel } from "../../../shared/utils/notifications";
 
 export default function ProfessionalPerfilProfissional() {
+  const me = useCurrentUser();
+  const unread = useApiQuery(["notifications", "unread"], notificationsApi.unreadCount);
+  const providerId = me.data?.providerId ?? null;
+  const profile = useQuery({
+    queryKey: ["provider", "profile", providerId],
+    queryFn: () => providersApi.get(providerId as string),
+    enabled: Boolean(providerId),
+  });
+
+  const provider = profile.data;
+  const categories = provider?.categories.map((item) => item.category.name).join(" · ");
+
   return (
-    <DesignScreen tabBar={<TabBar active="P20" />}>
+    <DesignScreen tabBar={<NotificationTabBar active="P20" />}>
       <AppBar title="Perfil profissional" />
       <Page>
-        <View className="flex-row items-center">
-          <Avatar name="Ana" size={64} />
-          <View className="ml-4 flex-1">
-            <Title>Ana Manuel</Title>
-            <Body className="mt-1 text-muted">Cabelo natural e tranças · Talatona</Body>
-          </View>
-        </View>
+        {me.isLoading || profile.isLoading ? <ActivityIndicator /> : null}
 
-        <Banner className="mt-4">✓ Identidade verificada · Perfil activo</Banner>
+        {!providerId && !me.isLoading ? (
+          <ErrorMessage
+            message="Ainda não existe perfil profissional nesta conta."
+            onRetry={() => void me.refetch()}
+          />
+        ) : null}
 
-        <RowLink
-          className="mt-4"
-          title="Editar apresentação"
-          subtitle="Dados, especialidades e zona"
-          onPress={() => router.push(routeFor("P02"))}
-        />
-        <RowLink
-          title="Serviços e preços"
-          subtitle="Gerir o teu catálogo"
-          onPress={() => router.push(routeFor("P06"))}
-        />
-        <RowLink
-          title="Portefólio"
-          subtitle="Fotografias do teu trabalho"
-          onPress={() => router.push(routeFor("P08"))}
-        />
-        <RowLink
-          title="Verificação e documentos"
-          subtitle="Documentos protegidos"
-          onPress={() => router.push(routeFor("P03"))}
-        />
-        <Text className="mt-2 text-[12px] leading-[18px] text-muted">
-          O teu perfil é mostrado aos clientes tal como o completaste.
-        </Text>
+        {profile.error ? (
+          <ErrorMessage
+            message={errorMessage(profile.error, "Não foi possível carregar o teu perfil.")}
+            onRetry={() => void profile.refetch()}
+          />
+        ) : null}
+
+        {provider ? (
+          <>
+            <View className="flex-row items-center">
+              <Avatar name={provider.displayName} size={64} uri={provider.photoUrl} />
+              <View className="ml-4 flex-1">
+                <Title>{provider.displayName}</Title>
+                <Body className="mt-1 text-muted">
+                  {[categories, provider.neighborhood].filter(Boolean).join(" · ")}
+                </Body>
+              </View>
+            </View>
+
+            <Banner className="mt-4">
+              ✓ Identidade verificada · Perfil activo em {provider.neighborhood}
+            </Banner>
+
+            <Text className="mt-4 text-[14px] leading-[21px] text-ink">{provider.bio}</Text>
+
+            <RowLink
+              className="mt-4"
+              title="Notificações"
+              subtitle={
+                unread.data === undefined
+                  ? "Reservas, propostas e verificação"
+                  : unreadCountLabel(unread.data)
+              }
+              onPress={() => router.push({ pathname: "/professional/notifications" })}
+            />
+            <RowLink
+              title="Editar apresentação e foto"
+              subtitle="Dados, especialidades e zona"
+              onPress={() => router.push({ pathname: String(routeFor("P02")), params: { providerId: provider.id } })}
+            />
+            <RowLink
+              title="Serviços e preços"
+              subtitle={`${provider.services.length} ${provider.services.length === 1 ? "serviço activo" : "serviços activos"}`}
+              onPress={() => router.push(routeFor("P06"))}
+            />
+            <RowLink
+              title="Portefólio"
+              subtitle={`${provider.portfolio.length} ${provider.portfolio.length === 1 ? "fotografia" : "fotografias"}`}
+              onPress={() => router.push(routeFor("P08"))}
+            />
+            <RowLink
+              title="Verificação e documentos"
+              subtitle="Documentos protegidos"
+              onPress={() => router.push(routeFor("P03"))}
+            />
+            <Text className="mt-2 text-[12px] leading-[18px] text-muted">
+              O teu perfil é mostrado aos clientes tal como o completaste.
+            </Text>
+          </>
+        ) : null}
       </Page>
     </DesignScreen>
   );

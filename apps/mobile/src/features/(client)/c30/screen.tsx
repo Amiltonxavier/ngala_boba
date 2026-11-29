@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Text } from "react-native";
 import { router } from "expo-router";
 import {
   AppBar,
@@ -10,9 +11,11 @@ import {
 } from "../../../shared/components/design";
 import { routeFor } from "../../../shared/constants/design/routes";
 import { useAuthActions } from "../../auth/hooks/useAuth";
+import { useSessionStore } from "../../../store/sessionStore";
 
 export default function ClientDefinicoes() {
   const { signOut } = useAuthActions();
+  const email = useSessionStore((state) => state.user?.email);
   const [signingOut, setSigningOut] = useState(false);
 
   const handleSignOut = async () => {
@@ -32,11 +35,15 @@ export default function ClientDefinicoes() {
       <Page>
         <Title>À tua medida.</Title>
 
-        <RowLink title="Notificações de reservas" subtitle="Activadas · E-mail e aplicação" />
-        <RowLink title="Novas propostas" subtitle="Activadas · Aplicação" />
-        <RowLink title="Idioma" subtitle="Português · Angola" />
-        <RowLink title="Termos de utilização" subtitle="Consultar condições" />
-        <RowLink title="Eliminar conta" subtitle="Pedir a eliminação dos teus dados" />
+        <RowLink
+          title="Notificações"
+          subtitle="Reservas, propostas e pagamentos"
+          onPress={() => router.push(routeFor("C28"))}
+        />
+
+        {email ? (
+          <Text className="mt-1 text-[13px] leading-[18px] text-muted">Sessão iniciada como {email}.</Text>
+        ) : null}
 
         <PrimaryButton
           label={signingOut ? "A terminar sessão…" : "Terminar sessão"}

@@ -21,7 +21,7 @@ export default function ClientCancelarReserva() {
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Não foi possível cancelar a reserva."); }
     finally { setLoading(false); }
   };
-  const data = booking.data as { serviceName?: string; date?: string; startTime?: string; quote?: { totalKz?: number } } | undefined;
+  const data = booking.data;
   return <DesignScreen>
     <AppBar title="Cancelar reserva" back onBack={() => router.back()} />
     <Page>

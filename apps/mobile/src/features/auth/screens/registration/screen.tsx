@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Text } from "react-native";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { AppBar, DesignScreen, Page, Title } from "../../../../shared/components/design";
 import { Button, ErrorMessage, FormStack, Input } from "../../../../shared/ui";
 import { routeFor } from "../../../../shared/constants/design/routes";
@@ -10,6 +10,8 @@ import { useAuthFlowStore } from "../../store/authFlowStore";
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function ClientRegistrationScreen() {
+  const params = useLocalSearchParams<{ next?: string }>();
+  const next = typeof params.next === "string" ? params.next : undefined;
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -38,7 +40,7 @@ export default function ClientRegistrationScreen() {
       setEmail("");
       setPhone("");
       useAuthFlowStore.getState().setChallenge(normalizedEmail, response.devCode);
-      router.replace({ pathname: "/client/feedback", params: { variant: "account-created" } });
+      router.replace({ pathname: "/client/feedback", params: { variant: "account-created", ...(next ? { next } : {}) } });
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Não foi possível criar a conta.");
     } finally {

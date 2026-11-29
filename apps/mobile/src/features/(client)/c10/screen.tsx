@@ -1,32 +1,95 @@
 import { ActivityIndicator, Text, View } from "react-native";
-import { router, useLocalSearchParams } from "expo-router";
-import { AppBar, Banner, DesignScreen, Page, PersonRow, TabBar, Title } from "../../../shared/components/design";
-import { providersApi } from "../../../services";
-import { useApiQuery } from "../../../shared/hooks/useApiQuery";
+import { router } from "expo-router";
+import {
+  AppBar,
+  Banner,
+  DesignScreen,
+  Page,
+  PersonRow,
+  RowLink,
+  SecondaryButton,
+  TabBar,
+  Title,
+} from "../../../shared/components/design";
 import { ErrorMessage } from "../../../shared/ui";
+import { errorMessage } from "../../../shared/utils/errors";
+import { activeFilterCount, providerFiltersFor } from "../../../shared/utils/discovery";
 import { routeFor } from "../../../shared/constants/design/routes";
+import { providersApi } from "../../../services";
+import { usePaginatedQuery } from "../../../shared/hooks/usePaginatedQuery";
+import { useDiscoveryStore } from "../store/discoveryStore";
 
 export default function ClientResultados() {
-  const params = useLocalSearchParams<{ q?: string; categoryId?: string }>();
-  const providers = useApiQuery(["providers", "search", params.q, params.categoryId], () => providersApi.list({ q: params.q || undefined, categoryId: params.categoryId || undefined }));
-  const results = providers.data ?? [];
-  return <DesignScreen tabBar={<TabBar active="C07" />}>
-    <AppBar title="Resultados" back />
-    <Page>
-      <Title>{params.q ? `Resultados para ${params.q}` : "Profissionais disponíveis"}</Title>
-      <Text className="mt-2 text-[15px] text-muted">{providers.isLoading ? "A procurar…" : `${results.length} profissionais encontrados`}</Text>
-      {providers.isLoading ? <ActivityIndicator className="mt-4" /> : null}
-      <ErrorMessage message={providers.error instanceof Error ? providers.error.message : null} />
-      {!providers.isLoading && !providers.error && results.length === 0 ? <Banner>Não encontrámos profissionais para esta pesquisa. Altera os filtros ou tenta outra palavra.</Banner> : null}
-      {results.map((provider) => <PersonRow
-        key={provider.id}
-        name={provider.displayName}
-        meta={`${provider.categories.map((entry) => entry.category.name).join(" · ")} · ${provider.neighborhood}, ${provider.city}`}
-        rating={provider.rating === null ? "Ainda sem avaliações" : `★ ${provider.rating.toLocaleString("pt-AO")} (${provider.reviewCount})${provider.isVerified ? " · Verificado" : ""}`}
-        note={provider.services[0] ? `Desde ${provider.services[0].priceKz.toLocaleString("pt-AO")} Kz` : undefined}
-        image={provider.photoUrl}
-        onPress={() => router.push({ pathname: String(routeFor("C11")), params: { providerId: provider.id } })}
-      />)}
-    </Page>
-  </DesignScreen>;
+  const filters = useDiscoveryStore((state) => state.filters);
+  const resetFilters = useDiscoveryStore((state) => state.resetFilters);
+  const query = providerFiltersFor(filters);
+  const providers = usePaginatedQuery(["providers", "search", query], (page) =>
+    providersApi.list({ ...query, ...page }),
+  );
+  const active = activeFilterCount(filters);
+  const where = [filters.neighborhood, filters.city].filter(Boolean).join(", ");
+  const areaSummary = [where, filters.radiusKm !== null ? `${filters.radiusKm} km` : null].filter(Boolean).join(" · ");
+
+  return (
+    <DesignScreen tabBar={<TabBar active="C07" />}>
+      <AppBar title="Resultados" back />
+      <Page>
+        <Title>{filters.q ? `Resultados para “${filters.q}”` : "Profissionais disponíveis"}</Title>
+        <Text className="mt-2 text-[15px] text-muted">
+          {providers.isLoading ? "A procurar…" : `${providers.total} ${providers.total === 1 ? "profissional encontrado" : "profissionais encontrados"}`}
+          {areaSummary ? ` · ${areaSummary}` : ""}
+        </Text>
+
+        <View className="mt-5">
+          <RowLink
+            title="Filtros"
+            subtitle={active ? `${active} ${active === 1 ? "activo" : "activos"}` : "Categoria, zona e raio"}
+            onPress={() => router.push(routeFor("C33"))}
+          />
+        </View>
+
+        {providers.isLoading ? <ActivityIndicator className="mt-4" /> : null}
+        <ErrorMessage
+          message={providers.error ? errorMessage(providers.error, "Não foi possível carregar os profissionais.") : null}
+          onRetry={() => void providers.refetch()}
+        />
+        {!providers.isLoading && !providers.error && providers.items.length === 0 ? (
+          <Banner>
+            Não encontrámos profissionais para esta pesquisa. Ajusta os filtros ou tenta outra palavra.
+          </Banner>
+        ) : null}
+        {active > 0 && !providers.isLoading && !providers.error && providers.items.length === 0 ? (
+          <SecondaryButton className="mt-4" label="Limpar filtros" onPress={resetFilters} />
+        ) : null}
+        {providers.items.map((provider) => (
+          <PersonRow
+            key={provider.id}
+            name={provider.displayName}
+            meta={`${provider.categories.map((entry) => entry.category.name).join(" · ")} · ${provider.neighborhood}, ${provider.city}`}
+            rating={
+              provider.rating === null
+                ? "Ainda sem avaliações"
+                : `★ ${provider.rating.toLocaleString("pt-AO")} (${provider.reviewCount})${provider.isVerified ? " · Verificado" : ""}`
+            }
+            note={provider.minPriceKz !== null ? `Desde ${provider.minPriceKz.toLocaleString("pt-AO")} Kz` : undefined}
+            image={provider.photoUrl}
+            onPress={() => router.push({ pathname: String(routeFor("C11")), params: { providerId: provider.id } })}
+          />
+        ))}
+        {providers.hasMore ? (
+          <SecondaryButton
+            label={providers.isFetchingNextPage ? "A carregar…" : "Carregar mais"}
+            className="mt-2"
+            disabled={providers.isFetchingNextPage}
+            onPress={providers.loadMore}
+          />
+        ) : null}
+        {!providers.isLoading && !providers.hasMore && providers.items.length > 0 ? (
+          <View className="mt-4">
+            <Banner>Mostrámos todos os profissionais disponíveis para esta pesquisa.</Banner>
+          </View>
+        ) : null}
+      </Page>
+    </DesignScreen>
+  );
 }

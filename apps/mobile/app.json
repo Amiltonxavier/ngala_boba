@@ -9,6 +9,12 @@
     "plugins": [
       "expo-router",
       "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "A Ngala boba usa as tuas fotografias para o perfil, portefólio e documentos de verificação."
+        }
+      ],
       "expo-font",
       [
         "expo-splash-screen",

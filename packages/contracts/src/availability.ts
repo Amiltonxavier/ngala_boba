@@ -1,6 +1,17 @@
 import { z } from "zod";
 import { dateSchema, idSchema, timeSchema } from "./common";
 
+/**
+ * One slot of the availability grid. The API returns objects, not plain
+ * strings, so consumers must check `available` before offering `start`.
+ */
+export const availabilitySlotSchema = z.object({
+  start: timeSchema,
+  end: timeSchema,
+  available: z.boolean(),
+});
+export type AvailabilitySlot = z.infer<typeof availabilitySlotSchema>;
+
 export const weeklyScheduleInputSchema = z.object({
   providerId: idSchema,
   dayOfWeek: z.number().int().min(0).max(6),

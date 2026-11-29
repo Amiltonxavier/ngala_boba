@@ -1,5 +1,11 @@
 import { Body, Controller, Get, Param, Post, Query, Inject } from "@nestjs/common";
-import { createProposalSchema, createServiceRequestSchema, CreateProposalInput, CreateServiceRequestInput } from "@ngala/contracts";
+import {
+  createProposalSchema,
+  createServiceRequestSchema,
+  serviceRequestStatusSchema,
+  CreateProposalInput,
+  CreateServiceRequestInput,
+} from "@ngala/contracts";
 import { z } from "zod";
 import { Protected } from "../../common/roles.decorator";
 import { AuthUser } from "../../common/auth.guard";
@@ -8,6 +14,10 @@ import { ZodValidationPipe } from "../../common/zod-validation.pipe";
 import { paginationQuerySchema } from "../../common/pagination";
 import { UuidPipe } from "../../common/uuid.pipe";
 import { RequestsService } from "./requests.service";
+
+const listMineQuerySchema = paginationQuerySchema.extend({
+  status: serviceRequestStatusSchema.optional(),
+});
 
 @Controller()
 export class RequestsController {
@@ -26,7 +36,7 @@ export class RequestsController {
   @Protected("customer")
   mine(
     @CurrentUser() user: AuthUser,
-    @Query(new ZodValidationPipe(paginationQuerySchema)) query: z.infer<typeof paginationQuerySchema>,
+    @Query(new ZodValidationPipe(listMineQuerySchema)) query: z.infer<typeof listMineQuerySchema>,
   ) {
     return this.requests.listMine(user, query);
   }

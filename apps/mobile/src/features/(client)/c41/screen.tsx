@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
-import { Text } from "react-native";
+import { Text, View } from "react-native";
 import { router } from "expo-router";
-import { AppBar, DesignScreen, Page, SecondaryButton, Title } from "../../../shared/components/design";
+import { useQueryClient } from "@tanstack/react-query";
+import { AppBar, Avatar, DesignScreen, Page, SecondaryButton, Title } from "../../../shared/components/design";
 import { Button, ErrorMessage, FormStack, Input } from "../../../shared/ui";
+import { errorMessage } from "../../../shared/utils/errors";
 import { authService } from "../../auth/services/authService";
 import { useApiQuery } from "../../../shared/hooks/useApiQuery";
 import { useSessionStore } from "../../../store/sessionStore";
@@ -10,6 +12,8 @@ import { routeFor } from "../../../shared/constants/design/routes";
 
 export default function ClientEditarPerfil() {
   const token = useSessionStore((state) => state.accessToken);
+  const sessionUser = useSessionStore((state) => state.user);
+  const queryClient = useQueryClient();
   const profile = useApiQuery(["auth", "me"], authService.me, { enabled: Boolean(token) });
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
@@ -28,15 +32,26 @@ export default function ClientEditarPerfil() {
 
   const save = async () => {
     if (!token) { setError("Inicia sessão para editar o teu perfil."); return; }
-    if (fullName.trim().length < 2) { setError("Introduz o teu nome completo."); return; }
+    const name = fullName.trim();
+    const contact = phone.trim();
+    if (name.length < 2) { setError("Introduz o teu nome completo."); return; }
+    if (contact && contact.length < 9) { setError("Introduz um número de telemóvel válido."); return; }
     setSaving(true); setError(null);
     try {
-      await authService.updateProfile({ fullName: fullName.trim(), ...(phone.trim() ? { phone: phone.trim() } : {}), ...(city.trim() ? { city: city.trim() } : {}), ...(neighborhood.trim() ? { neighborhood: neighborhood.trim() } : {}) });
-      setFullName(""); setPhone(""); setCity(""); setNeighborhood("");
-      await profile.refetch();
+      const updated = await authService.updateProfile({
+        fullName: name,
+        phone: contact || null,
+        city: city.trim() || null,
+        neighborhood: neighborhood.trim() || null,
+      });
+      queryClient.setQueryData(["auth", "me"], updated);
+      const currentUser = useSessionStore.getState().user;
+      if (currentUser) {
+        await useSessionStore.getState().updateUser({ ...currentUser, fullName: updated.fullName });
+      }
       router.replace(routeFor("C29"));
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Não foi possível guardar as alterações.");
+      setError(errorMessage(cause, "Não foi possível guardar as alterações."));
     } finally { setSaving(false); }
   };
 
@@ -45,13 +60,22 @@ export default function ClientEditarPerfil() {
     <Page>
       <Title>Os teus dados.</Title>
       {profile.isLoading ? <Text className="mt-4 text-[13px] text-muted">A carregar o perfil…</Text> : null}
-      <Text className="mt-4 text-[13px] text-muted">E-mail · {profile.data?.email ?? ""}</Text>
+      <View className="mt-5 flex-row items-center">
+        <Avatar name={profile.data?.fullName ?? sessionUser?.fullName ?? "?"} size={56} uri={profile.data?.avatarUrl ?? null} />
+        <Text className="ml-4 flex-1 text-[13px] leading-[18px] text-muted">
+          {profile.data?.avatarUrl
+            ? "A tua fotografia de perfil está associada a esta conta."
+            : "A tua conta ainda não tem fotografia de perfil."}
+        </Text>
+      </View>
+      <Text className="mt-4 text-[13px] text-muted">E-mail · {profile.data?.email ?? sessionUser?.email ?? ""}</Text>
       <FormStack className="mt-5">
         <Input label="Nome completo" value={fullName} onChangeText={(value) => { setFullName(value); setError(null); }} placeholder="O teu nome" autoCapitalize="words" autoComplete="name" />
         <Input label="Telemóvel" value={phone} onChangeText={(value) => { setPhone(value); setError(null); }} placeholder="+244 900 000 000" keyboardType="phone-pad" autoComplete="tel" />
         <Input label="Cidade" value={city} onChangeText={(value) => { setCity(value); setError(null); }} placeholder="Luanda" autoCapitalize="words" />
         <Input label="Bairro ou zona" value={neighborhood} onChangeText={(value) => { setNeighborhood(value); setError(null); }} placeholder="Talatona" autoCapitalize="words" />
-        <ErrorMessage message={error ?? (profile.error instanceof Error ? profile.error.message : null)} />
+        <Text className="text-[12px] leading-[16px] text-muted">Deixar um campo vazio remove esse dado do perfil.</Text>
+        <ErrorMessage message={error ?? (profile.error ? errorMessage(profile.error, "Não foi possível carregar o perfil.") : null)} onRetry={() => void profile.refetch()} />
         <Button title="Guardar alterações" onPress={save} loading={saving} disabled={!token || fullName.trim().length < 2} />
       </FormStack>
       <SecondaryButton label="Descartar alterações" className="mt-4" onPress={() => router.replace(routeFor("C29"))} disabled={saving} />

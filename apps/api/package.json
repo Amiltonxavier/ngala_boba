@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/main.ts",
-    "start": "node dist/main.js",
+    "start": "tsx dist/src/main.js",
     "build": "tsc -p tsconfig.build.json",
     "lint": "eslint src prisma test",
     "typecheck": "tsc -p tsconfig.json --noEmit",
@@ -13,7 +13,8 @@
     "db:dev": "node scripts/dev-db.mjs",
     "db:generate": "prisma generate",
     "db:push": "prisma db push && prisma generate",
-    "db:seed": "tsx prisma/seed.ts"
+    "db:seed": "tsx prisma/seed.ts",
+    "admin:grant": "tsx prisma/grant-admin.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1178.0",

@@ -132,17 +132,18 @@ export class RequestsService {
     });
   }
 
-  async listMine(user: AuthUser, pagination: PaginationQuery) {
+  async listMine(user: AuthUser, query: PaginationQuery & { status?: "open" | "closed" }) {
+    const where = { customerId: user.id, ...(query.status ? { status: query.status } : {}) };
     return findPage(
-      pagination,
+      query,
       (args) =>
         this.prisma.serviceRequest.findMany({
-          where: { customerId: user.id },
+          where,
           include: { category: { select: { name: true } }, _count: { select: { proposals: true } } },
           orderBy: [{ createdAt: "desc" }, { id: "desc" }],
           ...args,
         }),
-      () => this.prisma.serviceRequest.count({ where: { customerId: user.id } }),
+      () => this.prisma.serviceRequest.count({ where }),
     );
   }
 

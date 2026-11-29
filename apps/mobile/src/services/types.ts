@@ -1,0 +1,444 @@
+import type { AvailabilitySlot, BookingStatus, Session } from "@ngala/contracts";
+
+/**
+ * Response shapes returned by the API serializers. They mirror what the mobile
+ * screens consume; the API stays the source of truth for the values.
+ */
+
+export type { AvailabilitySlot };
+
+/** Response of `GET /auth/me`: the persisted profile of the signed-in user. */
+export interface CurrentUser {
+  id: string;
+  fullName: string;
+  email: string;
+  phone: string | null;
+  role: Session["user"]["role"];
+  isVerified: boolean;
+  providerIsVerified: boolean;
+  city: string | null;
+  neighborhood: string | null;
+  avatarUrl: string | null;
+  providerId: string | null;
+  createdAt: string;
+}
+
+export interface BookingQuote {
+  servicePriceKz: number;
+  addonTotalKz: number;
+  totalKz: number;
+}
+
+export interface BookingCore {
+  id: string;
+  reference: string;
+  status: BookingStatus;
+  date: string;
+  startTime: string;
+  endTime: string;
+  startsAt: string;
+  endsAt: string;
+  modality: "salon";
+  quote: BookingQuote;
+  freeCancellationAt: string;
+  createdAt: string;
+}
+
+export interface BookingSummary extends BookingCore {
+  serviceName: string;
+  providerName: string;
+  /** Client name, so the professional agenda and detail can identify the booking. */
+  customerName?: string;
+}
+
+export interface BookingPayment {
+  id: string;
+  method: string;
+  status: string;
+  amountKz: number;
+  reference: string;
+  paidAt: string | null;
+}
+
+/** Response of `POST /payments`: an operational record, never a gateway charge. */
+export interface PaymentRecord extends BookingPayment {
+  bookingId: string;
+  createdAt: string;
+}
+
+export interface BookingItem {
+  id: string;
+  name: string;
+  priceKz: number;
+  durationMinutes: number;
+  isAddon: boolean;
+}
+
+export interface BookingHistoryEntry {
+  id: string;
+  fromStatus: BookingStatus | null;
+  toStatus: BookingStatus;
+  note: string | null;
+  createdAt: string;
+}
+
+export interface BookingReview {
+  id: string;
+  rating: number;
+  comment: string;
+}
+
+export interface BookingContact {
+  name: string;
+  contactName?: string;
+  email: string | null;
+  phone: string | null;
+}
+
+export interface BookingDetail extends BookingSummary {
+  serviceId: string | null;
+  providerId: string | null;
+  customerName: string;
+  description: string;
+  payment: BookingPayment | null;
+  review: BookingReview | null;
+  items: BookingItem[];
+  history: BookingHistoryEntry[];
+  /** Present only for an admin session; null for the customer and professional. */
+  contacts: { customer: BookingContact; provider: BookingContact | null } | null;
+}
+
+export interface BookingListFilters {
+  status?: BookingStatus;
+  view?: "upcoming" | "history";
+  /** One Luanda calendar day (`YYYY-MM-DD`), used by the professional agenda. */
+  date?: string;
+}
+
+export interface ProviderCategory {
+  category: { id: string; name: string; slug?: string };
+}
+
+export interface ProviderPortfolioItem {
+  id: string;
+  imageUrl: string;
+  caption: string;
+}
+
+export interface ProviderLocation {
+  id: string;
+  label: string;
+  latitude?: number | string;
+  longitude?: number | string;
+}
+
+export interface WeeklySchedule {
+  id: string;
+  providerId: string;
+  dayOfWeek: number;
+  startTime: string;
+  endTime: string;
+  isActive?: boolean;
+}
+
+export interface ScheduleException {
+  id: string;
+  providerId: string;
+  date: string;
+  isWorking: boolean;
+  startTime: string | null;
+  endTime: string | null;
+}
+
+export interface TimeBlock {
+  id: string;
+  providerId: string;
+  startsAt: string;
+  endsAt: string;
+  reason: string | null;
+}
+
+export interface ServiceAddon {
+  id: string;
+  name: string;
+  priceKz: number;
+  durationMinutes: number;
+}
+
+export interface ProviderService {
+  id: string;
+  name: string;
+  description: string;
+  priceKz: number;
+  travelFeeKz: number;
+  durationMinutes: number;
+  modalities: string[];
+  addons: ServiceAddon[];
+  /** Present on the owner's catalogue; public listings only return active services. */
+  isActive?: boolean;
+  categoryId?: string;
+  category?: { id: string; name: string; slug?: string };
+}
+
+export interface ProviderReview {
+  id: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+  customer?: { fullName: string };
+}
+
+export interface ProviderSummary {
+  id: string;
+  displayName: string;
+  bio: string;
+  city: string;
+  neighborhood: string;
+  serviceRadiusKm?: number;
+  isVerified: boolean;
+  photoUrl: string | null;
+  rating: number | null;
+  reviewCount: number;
+  minPriceKz: number | null;
+  distanceFromUserKm?: number | null;
+  categories: ProviderCategory[];
+  services: ProviderService[];
+  portfolio: ProviderPortfolioItem[];
+  locations: ProviderLocation[];
+}
+
+export interface ProviderDetail extends ProviderSummary {
+  slug: string;
+  reviews: ProviderReview[];
+}
+
+export type ProviderVerificationStatus = "pending" | "approved" | "rejected";
+export type ProviderDocumentType = "id" | "passport" | "professional_license";
+
+export interface ProviderVerification {
+  id: string;
+  providerId: string;
+  documentType: ProviderDocumentType;
+  documentUrl: string;
+  status: ProviderVerificationStatus;
+  rejectionReason: string | null;
+  reviewedAt: string | null;
+  createdAt: string;
+}
+
+export interface UploadedFile {
+  id: string;
+  url: string;
+  mimeType: string;
+  sizeBytes: number;
+}
+
+export interface ProviderFilters {
+  q?: string;
+  categoryId?: string;
+  city?: string;
+  neighborhood?: string;
+  modality?: "salon";
+  latitude?: number;
+  longitude?: number;
+  radiusKm?: number;
+}
+
+export interface ServiceSummary {
+  id: string;
+  name: string;
+  description: string;
+  priceKz: number;
+  travelFeeKz: number;
+  durationMinutes: number;
+  modalities: string[];
+  providerId: string;
+  category: { id: string; name: string; slug: string };
+  provider: {
+    id: string;
+    displayName: string;
+    isVerified: boolean;
+    slug?: string;
+    photoUrl: string | null;
+    city?: string;
+    neighborhood?: string;
+    portfolio?: ProviderPortfolioItem[];
+  };
+  addons: ServiceAddon[];
+}
+
+export type ProposalStatus = "pending" | "accepted" | "rejected" | "expired" | "closed";
+
+export interface Proposal {
+  id: string;
+  requestId: string;
+  providerId: string;
+  priceKz: number;
+  travelKz: number;
+  message: string;
+  startTime: string | null;
+  durationMinutes: number;
+  status: ProposalStatus;
+  validUntil: string;
+  createdAt: string;
+  /** Present on the sent-proposals list; absent on the create response. */
+  request?: {
+    id: string;
+    title: string;
+    status: "open" | "closed";
+    desiredDate: string;
+    city: string;
+    neighborhood: string;
+    categoryId: string;
+  };
+  provider: {
+    id: string;
+    displayName: string;
+    isVerified: boolean;
+    photoUrl: string | null;
+    reviews: Array<{ rating: number }>;
+  };
+}
+
+export interface ServiceRequestSummary {
+  id: string;
+  title: string;
+  description: string;
+  desiredDate: string;
+  city: string;
+  neighborhood: string;
+  modality: "salon";
+  status: "open" | "closed";
+  category: { id?: string; name: string; slug?: string };
+  createdAt?: string;
+  _count: { proposals: number };
+}
+
+export interface ServiceRequestDetail extends ServiceRequestSummary {
+  customer?: { fullName: string };
+  proposals: Proposal[];
+  proposalCount: number;
+}
+
+export interface NotificationItem {
+  id: string;
+  type: string;
+  title: string;
+  body: string;
+  isRead: boolean;
+  createdAt: string;
+  data?: {
+    bookingId?: string;
+    requestId?: string;
+    proposalId?: string;
+    verificationId?: string;
+    providerId?: string;
+  } | null;
+}
+
+export interface AdminOverview {
+  users: number;
+  providers: number;
+  bookings: number;
+  requests: number;
+  averageRating: number;
+  verifiedProviders: number;
+  pendingVerifications: number;
+}
+
+export interface AdminUser {
+  id: string;
+  fullName: string;
+  email: string;
+  role: "customer" | "provider" | "admin";
+  isVerified: boolean;
+  createdAt: string;
+  provider: { id: string; displayName: string; isVerified: boolean } | null;
+}
+
+/** Admin view of a verification process, including the provider identity. */
+export interface AdminVerification {
+  id: string;
+  providerId: string;
+  documentType: ProviderDocumentType;
+  documentUrl: string;
+  status: ProviderVerificationStatus;
+  rejectionReason: string | null;
+  reviewedAt: string | null;
+  createdAt: string;
+  provider: { id: string; displayName: string; email: string; fullName?: string };
+}
+
+export interface AdminCategory {
+  id: string;
+  name: string;
+  slug: string;
+  parentId: string | null;
+  icon: string | null;
+  isActive: boolean;
+  _count: { services: number };
+}
+
+export interface AdminServiceRow {
+  id: string;
+  name: string;
+  priceKz: number | string;
+  durationMinutes: number;
+  isActive: boolean;
+  category: { id: string; name: string };
+  provider: { id: string; displayName: string } | null;
+}
+
+export interface AdminBookingRow {
+  id: string;
+  reference: string;
+  status: BookingStatus;
+  startsAt: string;
+  totalKz: number | string;
+  customer: { fullName: string } | null;
+  provider: { displayName: string } | null;
+}
+
+export interface AdminRequestRow {
+  id: string;
+  title: string;
+  status: "open" | "closed";
+  desiredDate: string;
+  city: string;
+  neighborhood: string;
+  createdAt: string;
+  proposalCount: number;
+  category: { id: string; name: string };
+  customer: { fullName: string };
+}
+
+export interface AdminTicket {
+  id: string;
+  subject: string;
+  description: string;
+  status: "open" | "in_review" | "resolved" | "rejected";
+  resolutionNote: string | null;
+  resolvedAt: string | null;
+  createdAt: string;
+  user: { fullName: string; email: string } | null;
+}
+
+export interface AdminReport {
+  bookingsByStatus: Array<{ status: string; count: number }>;
+  completedBookings: number;
+  agreedValueKz: number;
+  paidValueKz: number;
+  providers: { approved: number; pendingVerification: number };
+  requests: { total: number; open: number };
+  proposals: { total: number; accepted: number };
+}
+
+export interface GeographyLocation {
+  id: string;
+  name: string;
+  type: string;
+  parentId: string | null;
+  /** Prisma `Decimal` is serialised as a string; clients coerce it. */
+  latitude?: number | string | null;
+  longitude?: number | string | null;
+}

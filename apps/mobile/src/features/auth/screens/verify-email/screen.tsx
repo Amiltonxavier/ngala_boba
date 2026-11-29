@@ -11,7 +11,7 @@ import { useSessionStore } from "../../../../store/sessionStore";
 import { OTP_LENGTH } from "../../constants";
 
 export default function VerifyEmailScreen() {
-  const params = useLocalSearchParams<{ email?: string }>();
+  const params = useLocalSearchParams<{ email?: string; next?: string }>();
   const storedEmail = useAuthFlowStore((state) => state.pendingEmail);
   const email = typeof params.email === "string" ? params.email : storedEmail;
   const devCode = useAuthFlowStore((state) => state.devCode);
@@ -36,6 +36,10 @@ export default function VerifyEmailScreen() {
       await authService.verifyOtp({ email, code });
       setCode("");
       useAuthFlowStore.getState().clearChallenge();
+      if (params.next === "provider") {
+        router.replace(routeFor("P02"));
+        return;
+      }
       const role = useSessionStore.getState().user?.role;
       router.replace(role === "customer" || !role ? routeFor("C06") : homeRouteFor(role));
     } catch (cause) {

@@ -5,10 +5,12 @@ coverage/
 .expo/
 .env
 .env.local
+.env.pilot
 *.log
 generated/prisma/
 infra/docker/pgdata/
 .DS_Store
 .freebuff/
+.turbo/
 uploads/
 backups/

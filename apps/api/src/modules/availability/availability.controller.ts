@@ -21,6 +21,7 @@ import { AvailabilityService } from "./availability.service";
 
 const schedulesQuerySchema = z.object({ providerId: z.uuid() });
 const legacySlotsQuerySchema = z.object({ serviceId: z.uuid(), date: dateSchema });
+const bookingSlotsQuerySchema = z.object({ date: dateSchema });
 
 @Controller("availability")
 export class AvailabilityController {
@@ -117,6 +118,16 @@ export class AvailabilityController {
   @Get("slots")
   slots(@Query(new ZodValidationPipe(availabilityQuerySchema)) query: z.infer<typeof availabilityQuerySchema>) {
     return this.availability.getSlots(query.providerId, query.serviceId, query.date);
+  }
+
+  @Get("bookings/:bookingId/slots")
+  @Protected("customer", "provider", "admin")
+  slotsForBooking(
+    @CurrentUser() user: AuthUser,
+    @Param("bookingId", UuidPipe) bookingId: string,
+    @Query(new ZodValidationPipe(bookingSlotsQuerySchema)) query: z.infer<typeof bookingSlotsQuerySchema>,
+  ) {
+    return this.availability.getSlotsForBooking(user.id, user.role, bookingId, query.date);
   }
 
   @Get(":providerId/availability")

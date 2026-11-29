@@ -11,7 +11,8 @@ services:
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
-      - postgres-data:/var/lib/postgresql/data
+      # Postgres 18+ keeps the cluster in a versioned subdirectory of this path.
+      - postgres-data:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-kubika} -d ${POSTGRES_DB:-kubika}"]
       interval: 10s
@@ -58,6 +59,11 @@ services:
       # Never inherit the local DEV_OTP=true: it returns login codes in API responses.
       DEV_OTP: "false"
       JWT_SECRET: ${JWT_SECRET:?Set a strong JWT_SECRET in .env before deploying}
+      # Never create demo accounts in a deployed environment; the catalog seed still runs.
+      SEED_DEMO: ${SEED_DEMO:-false}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-pilot}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USER: ${SMTP_USER:-}

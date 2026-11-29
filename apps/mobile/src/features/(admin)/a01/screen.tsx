@@ -15,6 +15,8 @@ import { adminApi } from "../../../services";
 import { useApiQuery } from "../../../shared/hooks/useApiQuery";
 import { ErrorMessage } from "../../../shared/ui";
 import { useSessionStore } from "../../../store/sessionStore";
+import { errorMessage } from "../../../shared/utils/errors";
+import { pendingVerificationsLabel } from "../../../shared/utils/admin";
 
 export default function AdminOperacoes() {
   const token = useSessionStore((state) => state.accessToken);
@@ -23,6 +25,7 @@ export default function AdminOperacoes() {
     ["Utilizadores", overview.data.users.toLocaleString("pt-AO")],
     ["Profissionais", overview.data.providers.toLocaleString("pt-AO")],
     ["Reservas", overview.data.bookings.toLocaleString("pt-AO")],
+    ["Pedidos", overview.data.requests.toLocaleString("pt-AO")],
   ] : [];
   return (
     <DesignScreen tabBar={<TabBar active="A01" />}>
@@ -32,7 +35,14 @@ export default function AdminOperacoes() {
         <Body className="mt-4 text-muted">{new Date().toLocaleDateString("pt-AO", { day: "numeric", month: "short", year: "numeric" })} · Luanda</Body>
 
         {overview.isLoading ? <ActivityIndicator className="mt-4" /> : null}
-        <ErrorMessage message={overview.error instanceof Error ? overview.error.message : null} />
+        {overview.error ? (
+          <View className="mt-4">
+            <ErrorMessage
+              message={errorMessage(overview.error, "Não foi possível carregar os indicadores.")}
+              onRetry={() => void overview.refetch()}
+            />
+          </View>
+        ) : null}
         {!token ? <Body className="mt-4 text-muted">Inicia sessão como administrador para carregar os indicadores.</Body> : null}
 
         <View className="mt-4 rounded-[16px] bg-surface p-4">
@@ -47,12 +57,16 @@ export default function AdminOperacoes() {
         <View className="mt-4">
           <RowLink
             title="Rever verificações"
-            subtitle="12 perfis aguardam análise"
+            subtitle={
+              overview.data
+                ? pendingVerificationsLabel(overview.data.pendingVerifications)
+                : "Fila de aprovação de profissionais"
+            }
             onPress={() => router.push(routeFor("A06"))}
           />
           <RowLink
             title="Gestão da plataforma"
-            subtitle="Pessoas, espaços e serviços"
+            subtitle="Pessoas e profissionais"
             onPress={() => router.push(routeFor("A02"))}
           />
         </View>

@@ -7,6 +7,8 @@ import { useApiQuery } from "../../../shared/hooks/useApiQuery";
 import { ErrorMessage } from "../../../shared/ui";
 import { useSessionStore } from "../../../store/sessionStore";
 import { routeFor } from "../../../shared/constants/design/routes";
+import { ApiError } from "../../../shared/utils/envelope";
+import { errorMessage } from "../../../shared/utils/errors";
 
 export default function ClientResumoReserva() {
   const { serviceId, providerId, date, startTime } = useLocalSearchParams<{ serviceId?: string; providerId?: string; date?: string; startTime?: string }>();
@@ -25,10 +27,16 @@ export default function ClientResumoReserva() {
     setLoading(true);
     setError(null);
     try {
-      const booking = await bookingsApi.create({ serviceId: serviceId!, providerId: providerId!, date: date!, startTime: startTime!, modality: "salon", addonIds: [] }, idempotencyKey) as { id: string };
+      const booking = await bookingsApi.create({ serviceId: serviceId!, providerId: providerId!, date: date!, startTime: startTime!, modality: "salon", addonIds: [] }, idempotencyKey);
       router.replace({ pathname: String(routeFor("C18")), params: { bookingId: booking.id } });
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Não foi possível criar a reserva.");
+      if (cause instanceof ApiError && cause.code === "BOOKING_SLOT_UNAVAILABLE") {
+        setError("Este horário já não está disponível. Volta atrás e escolhe outro horário.");
+      } else if (cause instanceof ApiError && cause.code === "IDEMPOTENCY_CONFLICT") {
+        setError("Esta tentativa de reserva já foi usada com outros dados. Recarrega e tenta novamente.");
+      } else {
+        setError(errorMessage(cause, "Não foi possível criar a reserva."));
+      }
     } finally {
       setLoading(false);
     }
@@ -40,12 +48,12 @@ export default function ClientResumoReserva() {
       <Eyebrow>RESERVA · PASSO 2 DE 2</Eyebrow>
       <Title className="mt-4">Está tudo certo?</Title>
       {service.isLoading ? <ActivityIndicator className="mt-4" /> : null}
-      <ErrorMessage message={service.error instanceof Error ? service.error.message : null} />
+      <ErrorMessage message={service.error instanceof Error ? service.error.message : null} onRetry={() => void service.refetch()} />
       {service.data ? <>
         <View className="mt-5"><Card>
           <Text className="text-[17px] font-bold text-ink">{service.data.name}</Text>
           <Text className="mt-2 text-[13px] text-muted">{service.data.provider.displayName} · No estabelecimento</Text>
-          <Text className="mt-2 text-[18px] font-bold text-primary">{date} · {startTime}</Text>
+          <Text className="mt-2 text-[18px] font-bold text-primary">{date} · {startTime} · {service.data.durationMinutes} min</Text>
         </Card></View>
         <Card className="mt-3">
           <View className="flex-row justify-between py-1"><Text className="text-[14px] text-muted">Serviço</Text><Text className="text-[15px] font-bold text-ink">{service.data.priceKz.toLocaleString("pt-AO")} Kz</Text></View>

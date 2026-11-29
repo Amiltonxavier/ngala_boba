@@ -3,6 +3,7 @@ import { Request } from "express";
 import {
   bookingStatusSchema,
   createBookingSchema,
+  dateSchema,
   cancelBookingSchema,
   rescheduleBookingSchema,
   CreateBookingInput,
@@ -20,6 +21,7 @@ import { BookingsService } from "./bookings.service";
 const listQuery = paginationQuerySchema.extend({
   status: bookingStatusSchema.optional(),
   view: z.enum(["upcoming", "history"]).optional(),
+  date: dateSchema.optional(),
 });
 
 @Controller("bookings")
@@ -39,8 +41,8 @@ export class BookingsController {
   @Get()
   @Protected("customer", "provider", "admin")
   list(@CurrentUser() user: AuthUser, @Query(new ZodValidationPipe(listQuery)) query: z.infer<typeof listQuery>) {
-    const { status, view, ...pagination } = query;
-    return this.bookings.list(user, { status, view }, pagination);
+    const { status, view, date, ...pagination } = query;
+    return this.bookings.list(user, { status, view, date }, pagination);
   }
 
   @Get(":id")

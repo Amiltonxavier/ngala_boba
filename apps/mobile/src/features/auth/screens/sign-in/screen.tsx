@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { AppBar, Banner, DesignScreen, Page, SecondaryButton, Title } from "../../../../shared/components/design";
 import { Button, FormStack, Input } from "../../../../shared/ui";
 import { routeFor } from "../../../../shared/constants/design/routes";
@@ -9,6 +9,8 @@ import { useAuthFlowStore } from "../../store/authFlowStore";
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function ClientSignInScreen() {
+  const params = useLocalSearchParams<{ next?: string }>();
+  const next = typeof params.next === "string" ? params.next : undefined;
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -26,7 +28,7 @@ export default function ClientSignInScreen() {
       const response = await authService.requestOtp({ email: normalizedEmail });
       useAuthFlowStore.getState().setChallenge(normalizedEmail, response.devCode);
       setEmail("");
-      router.push({ pathname: String(routeFor("C05")), params: { email: normalizedEmail } });
+      router.push({ pathname: String(routeFor("C05")), params: { email: normalizedEmail, ...(next ? { next } : {}) } });
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Não foi possível pedir o código.");
     } finally {
@@ -43,7 +45,11 @@ export default function ClientSignInScreen() {
         <Button title="Receber código" onPress={submit} loading={loading} />
       </FormStack>
       <Banner className="mt-5">Não partilhes o código de acesso com ninguém.</Banner>
-      <SecondaryButton label="Criar uma conta" className="mt-4" onPress={() => router.push(routeFor("C04"))} />
+      <SecondaryButton
+        label="Criar uma conta"
+        className="mt-4"
+        onPress={() => router.push({ pathname: String(routeFor("C04")), params: next ? { next } : {} })}
+      />
     </Page>
   </DesignScreen>;
 }

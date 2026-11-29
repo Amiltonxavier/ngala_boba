@@ -1,15 +1,16 @@
 import { useState } from "react";
 import { Text, View } from "react-native";
 import { router } from "expo-router";
-import { AppBar, Banner, Card, DesignScreen, Eyebrow, Page, PrimaryButton, SecondaryButton, Title } from "../../../shared/components/design";
+import { AppBar, Banner, Body, Card, DesignScreen, Eyebrow, Page, PrimaryButton, SecondaryButton, Title } from "../../../shared/components/design";
 import { requestsApi } from "../../../services";
 import { ErrorMessage } from "../../../shared/ui";
-import { useRequestDraftStore } from "../requests/store/requestDraftStore";
+import { isRequestDraftComplete, useRequestDraftStore } from "../requests/store/requestDraftStore";
 import { useSessionStore } from "../../../store/sessionStore";
 import { routeFor } from "../../../shared/constants/design/routes";
 
 export default function ClientReverEPublicar() {
   const draft = useRequestDraftStore();
+  const hasDraft = isRequestDraftComplete(draft);
   const token = useSessionStore((state) => state.accessToken);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -33,6 +34,21 @@ export default function ClientReverEPublicar() {
     } finally { setLoading(false); }
   };
 
+  if (!hasDraft) {
+    return <DesignScreen>
+      <AppBar title="Rever e publicar" back onBack={() => router.replace(routeFor("C19"))} />
+      <Page>
+        <Eyebrow>PEDIDO DE PROPOSTAS</Eyebrow>
+        <Title className="mt-4">Ainda não tens um pedido.</Title>
+        <Body className="mt-3 text-muted">
+          Começa pelo passo 1 para escolher a categoria, descrever o serviço e indicar onde e quando precisas.
+        </Body>
+        <PrimaryButton label="Criar pedido" className="mt-5" onPress={() => router.replace(routeFor("C19"))} />
+        <SecondaryButton label="Ver os meus pedidos" className="mt-3" onPress={() => router.replace(routeFor("C22"))} />
+      </Page>
+    </DesignScreen>;
+  }
+
   return <DesignScreen>
     <AppBar title="Rever e publicar" back onBack={() => router.push(routeFor("C20"))} />
     <Page>
@@ -46,7 +62,7 @@ export default function ClientReverEPublicar() {
           <Text className="mt-2 text-[13px] font-medium text-primary">No estabelecimento</Text>
         </Card>
       </View>
-      <Banner className="mt-3">Os profissionais vêem a zona e os detalhes do serviço, mas não a tua morada exacta.</Banner>
+      <Banner className="mt-3">Os profissionais vêem a zona e os detalhes do serviço. A aplicação não pede a tua morada.</Banner>
       <ErrorMessage message={error} />
       <PrimaryButton label="Publicar pedido gratuito" className="mt-4" onPress={submit} disabled={loading || !draft.categoryId} />
       <SecondaryButton label="Editar detalhes" className="mt-4" onPress={() => router.push(routeFor("C19"))} disabled={loading} />

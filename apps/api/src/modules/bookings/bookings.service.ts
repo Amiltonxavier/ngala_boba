@@ -249,13 +249,15 @@ export class BookingsService {
 
   async list(
     user: AuthUser,
-    filters: { status?: string; view?: "upcoming" | "history" },
+    filters: { status?: string; view?: "upcoming" | "history"; date?: string },
     pagination: PaginationQuery,
   ) {
     await expirePendingHolds(this.prisma);
     const provider = user.role === "provider"
       ? await this.prisma.provider.findUnique({ where: { userId: user.id }, select: { id: true } })
       : null;
+    // A `date` filter addresses the professional agenda: one Luanda day, oldest first.
+    const dayStart = filters.date ? combineLuandaDateTime(filters.date, "00:00") : null;
     const where = {
       ...(user.role === "admin" ? {} : user.role === "provider"
         ? { providerId: provider?.id ?? "00000000-0000-0000-0000-000000000000" }
@@ -267,9 +269,12 @@ export class BookingsService {
           : filters.view === "history"
             ? { status: { in: ["completed", "cancelled", "expired"] } }
             : {}),
+      ...(dayStart
+        ? { startsAt: { gte: dayStart, lt: new Date(dayStart.getTime() + 24 * 3_600_000) } }
+        : {}),
     };
     const orderBy =
-      filters.view === "upcoming"
+      filters.view === "upcoming" || (filters.date && filters.view !== "history")
         ? [{ startsAt: "asc" as const }, { id: "asc" as const }]
         : [{ startsAt: "desc" as const }, { id: "desc" as const }];
     const page = await findPage(
@@ -277,7 +282,11 @@ export class BookingsService {
       (args) =>
         this.prisma.booking.findMany({
           where,
-          include: { service: { select: { name: true } }, provider: { select: { displayName: true } } },
+          include: {
+            service: { select: { name: true } },
+            provider: { select: { displayName: true } },
+            customer: { select: { fullName: true } },
+          },
           orderBy,
           ...args,
         }),
@@ -289,6 +298,7 @@ export class BookingsService {
         ...this.serialize(booking),
         serviceName: booking.service?.name ?? "Serviço sob demanda",
         providerName: booking.provider?.displayName ?? "Estabelecimento",
+        customerName: booking.customer?.fullName ?? "Cliente",
         freeCancellationAt: this.freeCancellationAt(booking.startsAt),
       })),
     };
@@ -300,7 +310,8 @@ export class BookingsService {
       where: { id },
       include: {
         service: { select: { name: true, description: true } },
-        provider: { select: { displayName: true, user: { select: { fullName: true } } } },
+        provider: { select: { displayName: true, user: { select: { fullName: true, email: true, phone: true } } } },
+        customer: { select: { fullName: true, email: true, phone: true } },
         items: true,
         payment: true,
         history: { orderBy: { createdAt: "desc" } },
@@ -317,10 +328,31 @@ export class BookingsService {
       serviceName: booking.service?.name ?? "Serviço sob demanda",
       description: booking.service?.description ?? "",
       providerName: booking.provider?.displayName ?? "Estabelecimento",
+      customerName: booking.customer?.fullName ?? "Cliente",
       payment: booking.payment ? { ...booking.payment, amountKz: Number(booking.payment.amountKz) } : null,
       review: booking.review,
       items: booking.items.map((item) => ({ ...item, priceKz: Number(item.priceKz) })),
       history: booking.history,
+      // Contact details are operational data for the admin only; the customer and
+      // the professional keep the existing booking representation.
+      contacts:
+        user.role === "admin"
+          ? {
+              customer: {
+                name: booking.customer?.fullName ?? "Cliente",
+                email: booking.customer?.email ?? null,
+                phone: booking.customer?.phone ?? null,
+              },
+              provider: booking.provider
+                ? {
+                    name: booking.provider.displayName,
+                    contactName: booking.provider.user.fullName,
+                    email: booking.provider.user.email ?? null,
+                    phone: booking.provider.user.phone ?? null,
+                  }
+                : null,
+            }
+          : null,
     };
   }
 

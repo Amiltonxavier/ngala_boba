@@ -69,6 +69,14 @@ const customer = {
   isVerified: true,
 };
 
+const admin = {
+  id: "admin-1",
+  email: "admin@ngalaboba.ao",
+  fullName: "Administração",
+  role: "admin",
+  isVerified: true,
+};
+
 const input = {
   serviceId: "service-1",
   date: "2026-12-02",
@@ -581,12 +589,41 @@ describe("BookingsService lifecycle", () => {
     );
   });
 
+  it("filters a single Luanda day for the agenda and names the customer", async () => {
+    const { service, prisma } = buildService();
+    prisma.booking.findMany.mockResolvedValue([
+      {
+        ...bookingRow(),
+        service: { name: "Tranças box braids" },
+        provider: { displayName: "Ana Manuel" },
+        customer: { fullName: "Joana Silva" },
+      },
+    ]);
+
+    const page = await service.list(customer, { date: "2026-12-02" }, { limit: 20 });
+
+    expect(prisma.booking.findMany).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        where: {
+          customerId: "customer-1",
+          startsAt: {
+            gte: new Date("2026-12-01T23:00:00.000Z"),
+            lt: new Date("2026-12-02T23:00:00.000Z"),
+          },
+        },
+        orderBy: [{ startsAt: "asc" }, { id: "asc" }],
+      }),
+    );
+    expect(page.items[0]).toMatchObject({ customerName: "Joana Silva", serviceName: "Tranças box braids" });
+  });
+
   it("includes payment, review and history in the booking detail", async () => {
     const { service, prisma } = buildService();
     prisma.booking.findUnique.mockResolvedValue({
       ...bookingRow(),
       service: { name: "Tranças box braids", description: "Tranças com finalização." },
       provider: { displayName: "Ana Manuel", user: { fullName: "Ana Manuel" } },
+      customer: { fullName: "Joana Silva" },
       items: [{ id: "item-1", name: "Tranças", priceKz: 18000, durationMinutes: 60, isAddon: false }],
       history: [{ id: "history-1", toStatus: "confirmed" }],
       review: { id: "review-1", rating: 5, comment: "Excelente." },
@@ -598,9 +635,40 @@ describe("BookingsService lifecycle", () => {
     expect(detail).toMatchObject({
       serviceId: "service-1",
       providerId: "provider-1",
+      customerName: "Joana Silva",
       payment: { method: "cash", status: "paid", amountKz: 18000 },
       review: { id: "review-1", rating: 5 },
       history: [{ id: "history-1", toStatus: "confirmed" }],
+      contacts: null,
+    });
+  });
+
+  it("exposes customer and provider contacts only to an admin", async () => {
+    const { service, prisma } = buildService();
+    prisma.booking.findUnique.mockResolvedValue({
+      ...bookingRow(),
+      service: { name: "Tranças box braids", description: "Tranças com finalização." },
+      provider: {
+        displayName: "Ana Manuel",
+        user: { fullName: "Ana Manuel", email: "ana@exemplo.ao", phone: "+244923000000" },
+      },
+      customer: { fullName: "Joana Silva", email: "cliente@exemplo.ao", phone: "+244912000000" },
+      items: [],
+      history: [],
+      review: null,
+      payment: null,
+    });
+
+    const detail = await service.get(admin, "booking-1");
+
+    expect(detail.contacts).toEqual({
+      customer: { name: "Joana Silva", email: "cliente@exemplo.ao", phone: "+244912000000" },
+      provider: {
+        name: "Ana Manuel",
+        contactName: "Ana Manuel",
+        email: "ana@exemplo.ao",
+        phone: "+244923000000",
+      },
     });
   });
 });

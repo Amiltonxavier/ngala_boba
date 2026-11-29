@@ -16,7 +16,7 @@ export default function ClientDetalhesServico() {
     <Page>
       <Image source={photoServiceImage} className="h-[200px] w-full rounded-[18px]" resizeMode="cover" />
       {service.isLoading ? <ActivityIndicator className="mt-4" /> : null}
-      <ErrorMessage message={service.error instanceof Error ? service.error.message : null} />
+      <ErrorMessage message={service.error instanceof Error ? service.error.message : null} onRetry={() => void service.refetch()} />
       {!item ? <Banner className="mt-4">Não foi possível carregar os detalhes deste serviço.</Banner> : <>
         <Title className="mt-5">{item.name}</Title>
         <Text className="mt-3 text-[15px] text-muted">Com {item.provider.displayName}</Text>

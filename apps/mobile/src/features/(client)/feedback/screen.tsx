@@ -7,11 +7,15 @@ import { useAuthFlowStore } from "../../auth/store/authFlowStore";
 const variants: FeedbackVariant[] = ["account-created", "booking-confirmed", "support-request-sent", "request-published", "success"];
 
 export default function ClientFeedbackScreen() {
-  const params = useLocalSearchParams<{ variant?: string }>();
+  const params = useLocalSearchParams<{ variant?: string; next?: string }>();
   const variant = variants.includes(params.variant as FeedbackVariant) ? params.variant as FeedbackVariant : "success";
+  const next = typeof params.next === "string" ? params.next : undefined;
+  const nextParams = next ? { next } : {};
   const goToPrimary = () => {
     if (variant === "account-created") {
-      router.replace(useAuthFlowStore.getState().pendingEmail ? routeFor("C05") : routeFor("C03"));
+      router.replace(useAuthFlowStore.getState().pendingEmail
+        ? { pathname: String(routeFor("C05")), params: nextParams }
+        : { pathname: String(routeFor("C03")), params: nextParams });
     } else if (variant === "booking-confirmed") {
       router.replace(routeFor("C26"));
     } else if (variant === "support-request-sent") {
@@ -25,7 +29,7 @@ export default function ClientFeedbackScreen() {
   const goToSecondary = () => {
     if (variant === "account-created") {
       useAuthFlowStore.getState().clearChallenge();
-      router.replace(routeFor("C03"));
+      router.replace({ pathname: String(routeFor("C03")), params: nextParams });
     } else if (variant === "booking-confirmed") {
       router.replace(routeFor("C25"));
     } else {

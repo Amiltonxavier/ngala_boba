@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import { router } from "expo-router";
 import { AppBar, Banner, DesignScreen, Eyebrow, Page, PrimaryButton, Title, Chip } from "../../../shared/components/design";
 import { Input, ErrorMessage, FormStack } from "../../../shared/ui";
 import { useRequestDraftStore } from "../requests/store/requestDraftStore";
+import { useLocationStore } from "../store/locationStore";
 import { routeFor } from "../../../shared/constants/design/routes";
 import type { Modality } from "@ngala/contracts";
 
@@ -15,7 +16,18 @@ const isValidDate = (value: string) => isoDate.test(value) && !Number.isNaN(new 
 
 export default function ClientPreferenciasDoPedido() {
   const draft = useRequestDraftStore();
+  const savedCity = useLocationStore((state) => state.city);
+  const savedNeighborhood = useLocationStore((state) => state.neighborhood);
   const [error, setError] = useState<string | null>(null);
+
+  // Start from the saved location instead of asking for it twice.
+  useEffect(() => {
+    draft.update({
+      ...(draft.city.trim() ? {} : { city: savedCity }),
+      ...(draft.neighborhood.trim() ? {} : { neighborhood: savedNeighborhood }),
+    });
+    // Only seeds the still-empty fields on mount; later edits stay untouched.
+  }, []);
   const canContinue = draft.city.trim().length >= 2 && draft.neighborhood.trim().length >= 2 && isValidDate(draft.desiredDate);
 
   const continueToReview = () => {
@@ -43,7 +55,7 @@ export default function ClientPreferenciasDoPedido() {
         <Input label="Bairro ou zona" value={draft.neighborhood} onChangeText={(neighborhood) => { draft.update({ neighborhood }); setError(null); }} placeholder="Talatona" autoCapitalize="words" error={error && draft.neighborhood.trim().length < 2 ? error : null} />
         <Input label="Data preferida" value={draft.desiredDate} onChangeText={(desiredDate) => { draft.update({ desiredDate }); setError(null); }} placeholder="AAAA-MM-DD" keyboardType="default" error={error && !isValidDate(draft.desiredDate) ? error : null} />
         <ErrorMessage message={error} />
-        <Banner>A morada exacta só é partilhada com o profissional contratado, após confirmação.</Banner>
+        <Banner>Os profissionais vêem a zona e a data do pedido. A aplicação não pede a tua morada.</Banner>
         <PrimaryButton label="Rever pedido" onPress={continueToReview} />
       </FormStack>
     </Page>

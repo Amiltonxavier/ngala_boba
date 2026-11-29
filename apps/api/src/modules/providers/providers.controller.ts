@@ -61,6 +61,15 @@ export class ProvidersController {
     return this.providers.submitVerification(user.id, id, body);
   }
 
+  @Get(":id/services")
+  @Protected("provider", "admin")
+  listServices(
+    @CurrentUser() user: AuthUser,
+    @Param("id", UuidPipe) id: string,
+  ) {
+    return this.providers.listServices(user.id, user.role, id);
+  }
+
   @Get(":id/portfolio")
   listPortfolio(
     @Param("id", UuidPipe) id: string,

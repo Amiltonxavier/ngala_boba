@@ -1,7 +1,7 @@
 import { Injectable, Inject } from "@nestjs/common";
 import { createHash, createHmac, randomInt, randomUUID, timingSafeEqual } from "node:crypto";
 import jwt, { type SignOptions } from "jsonwebtoken";
-import { RegisterInput, RequestOtpInput, Session, VerifyOtpInput } from "@ngala/contracts";
+import { RegisterInput, RequestOtpInput, Session, UpdateProfileInput, VerifyOtpInput } from "@ngala/contracts";
 import { PrismaService } from "../../prisma/prisma.service";
 import { env, isDevOtp } from "../../config/env";
 import { Errors } from "../../common/errors";
@@ -124,43 +124,41 @@ export class IdentityService {
       phone: user.phone,
       role: user.role,
       isVerified: user.isVerified,
+      providerIsVerified: user.provider?.isVerified ?? false,
       city: user.profile?.city ?? null,
       neighborhood: user.profile?.neighborhood ?? null,
+      avatarUrl: user.profile?.avatarUrl ?? null,
       providerId: user.provider?.id ?? null,
       createdAt: user.createdAt,
     };
   }
 
-  async updateProfile(
-    userId: string,
-    input: { fullName?: string; phone?: string; city?: string; neighborhood?: string; avatarUrl?: string },
-  ) {
+  async updateProfile(userId: string, input: UpdateProfileInput) {
+    const profileData = {
+      ...(input.city !== undefined ? { city: input.city } : {}),
+      ...(input.neighborhood !== undefined ? { neighborhood: input.neighborhood } : {}),
+      ...(input.avatarUrl !== undefined ? { avatarUrl: input.avatarUrl } : {}),
+    };
     await this.prisma.user.update({
       where: { id: userId },
       data: {
-        ...(input.fullName ? { fullName: input.fullName } : {}),
-        ...(input.phone ? { phone: input.phone } : {}),
+        ...(input.fullName !== undefined ? { fullName: input.fullName } : {}),
+        ...(input.phone !== undefined ? { phone: input.phone } : {}),
       },
     });
     await this.prisma.userProfile.upsert({
       where: { userId },
-      create: {
-        userId,
-        ...(input.city ? { city: input.city } : {}),
-        ...(input.neighborhood ? { neighborhood: input.neighborhood } : {}),
-        ...(input.avatarUrl ? { avatarUrl: input.avatarUrl } : {}),
-      },
-      update: {
-        ...(input.city ? { city: input.city } : {}),
-        ...(input.neighborhood ? { neighborhood: input.neighborhood } : {}),
-        ...(input.avatarUrl ? { avatarUrl: input.avatarUrl } : {}),
-      },
+      create: { userId, ...profileData },
+      update: profileData,
     });
     return this.me(userId);
   }
 
   private async createSession(userId: string): Promise<Session> {
-    const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    const user = await this.prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      include: { provider: { select: { isVerified: true } } },
+    });
     // A unique jti keeps two sessions created in the same second distinct.
     const token = jwt.sign({ sub: userId, jti: randomUUID() }, env.JWT_SECRET, {
       expiresIn: env.JWT_EXPIRES_IN as SignOptions["expiresIn"],
@@ -181,6 +179,7 @@ export class IdentityService {
         email: user.email,
         role: user.role as Session["user"]["role"],
         isVerified: user.isVerified,
+        providerIsVerified: user.provider?.isVerified ?? false,
       },
     };
   }

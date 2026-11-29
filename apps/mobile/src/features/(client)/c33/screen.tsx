@@ -1,52 +1,140 @@
+import { useState } from "react";
 import { Text, View } from "react-native";
 import { router } from "expo-router";
 import {
   AppBar,
   Banner,
-  DesignField,
+  Chip,
   DesignScreen,
   Page,
   PrimaryButton,
   SecondaryButton,
-  Segmented,
   Title,
 } from "../../../shared/components/design";
+import { ErrorMessage, FormStack, Input } from "../../../shared/ui";
+import { catalogApi, geographyApi } from "../../../services";
+import { useApiQuery } from "../../../shared/hooks/useApiQuery";
+import { errorMessage } from "../../../shared/utils/errors";
+import { areaCoordinates } from "../../../shared/utils/discovery";
 import { routeFor } from "../../../shared/constants/design/routes";
+import { useLocationStore } from "../store/locationStore";
+import { useDiscoveryStore } from "../store/discoveryStore";
+
+const RADIUS_OPTIONS: Array<{ label: string; value: number | null }> = [
+  { label: "Sem raio", value: null },
+  { label: "5 km", value: 5 },
+  { label: "10 km", value: 10 },
+  { label: "25 km", value: 25 },
+  { label: "50 km", value: 50 },
+];
 
 export default function ClientFiltros() {
+  const filters = useDiscoveryStore((state) => state.filters);
+  const applyFilters = useDiscoveryStore((state) => state.applyFilters);
+  const resetFilters = useDiscoveryStore((state) => state.resetFilters);
+  const savedCity = useLocationStore((state) => state.city);
+  const savedNeighborhood = useLocationStore((state) => state.neighborhood);
+  const categories = useApiQuery(["catalog", "categories"], catalogApi.categories);
+  const geography = useApiQuery(["geography"], () => geographyApi.list());
+  const [categoryId, setCategoryId] = useState(filters.categoryId);
+  const [city, setCity] = useState(filters.city || savedCity);
+  const [neighborhood, setNeighborhood] = useState(filters.neighborhood || savedNeighborhood);
+  const [radiusKm, setRadiusKm] = useState<number | null>(filters.radiusKm);
+
+  const coordinates = areaCoordinates(geography.data, city, neighborhood);
+  const radiusWithoutArea = radiusKm !== null && !geography.isLoading && coordinates === null;
+
+  const backToResults = () => {
+    if (router.canGoBack()) router.back();
+    else router.replace(routeFor("C10"));
+  };
+
+  const apply = () => {
+    const coords = radiusKm !== null ? areaCoordinates(geography.data, city, neighborhood) : null;
+    applyFilters({
+      q: filters.q,
+      categoryId,
+      city: city.trim(),
+      neighborhood: neighborhood.trim(),
+      radiusKm,
+      latitude: coords?.latitude ?? null,
+      longitude: coords?.longitude ?? null,
+    });
+    backToResults();
+  };
+
+  const clear = () => {
+    resetFilters();
+    backToResults();
+  };
+
   return (
     <DesignScreen>
-      <AppBar title="Filtros" back onBack={() => router.push(routeFor("C10"))} />
+      <AppBar title="Filtros" back onBack={() => router.back()} />
       <Page>
         <Title>Encontra o teu ideal.</Title>
 
-        <DesignField className="mt-5" label="Zona" value="Talatona, Luanda" />
-        <DesignField className="mt-5" label="Preço máximo" value="25.000 Kz" />
-
-        <Text className="mt-5 text-[17px] font-bold text-ink">Tipo de atendimento</Text>
-        <View className="mt-5">
-          <Segmented items={["Todos", "Salão", "Domicílio"]} active="Todos" />
+        <Text className="mt-5 text-[17px] font-bold text-ink">Categoria</Text>
+        {categories.isLoading ? <Text className="mt-3 text-[13px] text-muted">A carregar categorias…</Text> : null}
+        <ErrorMessage
+          message={categories.error ? errorMessage(categories.error, "Não foi possível carregar as categorias.") : null}
+          onRetry={() => void categories.refetch()}
+        />
+        <View className="mt-3 flex-row flex-wrap gap-2">
+          <Chip label="Todas" active={!categoryId} onPress={() => setCategoryId("")} />
+          {categories.data?.map((category) => (
+            <Chip
+              key={category.id}
+              label={category.name}
+              active={category.id === categoryId}
+              onPress={() => setCategoryId(category.id)}
+            />
+          ))}
         </View>
 
-        <Text className="mt-5 text-[17px] font-bold text-ink">Avaliação mínima</Text>
-        <View className="mt-5">
-          <Segmented items={["Todas", "4+ estrelas"]} active="Todas" />
+        <FormStack className="mt-6">
+          <Input label="Cidade" value={city} onChangeText={setCity} placeholder="Luanda" autoCapitalize="words" />
+          <Input
+            label="Bairro ou zona"
+            value={neighborhood}
+            onChangeText={setNeighborhood}
+            placeholder="Talatona"
+            autoCapitalize="words"
+          />
+        </FormStack>
+
+        <Text className="mt-6 text-[17px] font-bold text-ink">Raio de procura</Text>
+        <View className="mt-3 flex-row flex-wrap gap-2">
+          {RADIUS_OPTIONS.map((option) => (
+            <Chip
+              key={option.label}
+              label={option.label}
+              active={option.value === radiusKm}
+              onPress={() => setRadiusKm(option.value)}
+            />
+          ))}
         </View>
+        {radiusWithoutArea ? (
+          <Text className="mt-2 text-[12px] leading-[16px] text-muted">
+            Esta zona ainda não tem coordenadas conhecidas, por isso o raio não será aplicado.
+          </Text>
+        ) : null}
+        {radiusKm !== null && geography.error ? (
+          <ErrorMessage
+            message={errorMessage(geography.error, "Não foi possível verificar as coordenadas desta zona.")}
+            onRetry={() => void geography.refetch()}
+          />
+        ) : null}
 
-        <Banner className="mt-5">✓ Apenas profissionais verificados</Banner>
-
-        <DesignField className="mt-5" label="Ordenar por" value="Mais relevantes" />
+        <Banner className="mt-5">Todos os profissionais apresentados são verificados e atendem no estabelecimento.</Banner>
 
         <PrimaryButton
           className="mt-5"
-          label="Mostrar 12 resultados"
-          onPress={() => router.push(routeFor("C10"))}
+          label="Aplicar filtros"
+          onPress={apply}
+          disabled={radiusKm !== null && geography.isLoading}
         />
-        <SecondaryButton
-          className="mt-5"
-          label="Limpar filtros"
-          onPress={() => router.push(routeFor("C08"))}
-        />
+        <SecondaryButton className="mt-4" label="Limpar filtros" onPress={clear} />
       </Page>
     </DesignScreen>
   );

@@ -1,0 +1,67 @@
+import { describe, expect, it } from "vitest";
+import type { GeographyLocation } from "../../services/types";
+import {
+  activeFilterCount,
+  areaCoordinates,
+  emptyDiscoveryFilters,
+  hasRadius,
+  providerFiltersFor,
+} from "./discovery";
+
+const places: GeographyLocation[] = [
+  { id: "1", name: "Luanda", type: "province", parentId: null, latitude: "-8.839", longitude: "13.236" },
+  { id: "2", name: "Talatona", type: "municipality", parentId: "1", latitude: -8.86, longitude: 13.16 },
+  { id: "3", name: "Belas", type: "municipality", parentId: "1", latitude: null, longitude: null },
+];
+
+describe("providerFiltersFor", () => {
+  it("omits empty filters", () => {
+    expect(providerFiltersFor(emptyDiscoveryFilters)).toEqual({});
+  });
+
+  it("keeps text, category and area filters", () => {
+    expect(
+      providerFiltersFor({ ...emptyDiscoveryFilters, q: " tranças ", categoryId: "cat-1", city: "Luanda", neighborhood: "Talatona" }),
+    ).toEqual({ q: "tranças", categoryId: "cat-1", city: "Luanda", neighborhood: "Talatona" });
+  });
+
+  it("only sends the radius with coordinates", () => {
+    expect(providerFiltersFor({ ...emptyDiscoveryFilters, radiusKm: 10 })).toEqual({});
+    expect(
+      providerFiltersFor({ ...emptyDiscoveryFilters, radiusKm: 10, latitude: -8.86, longitude: 13.16 }),
+    ).toEqual({ radiusKm: 10, latitude: -8.86, longitude: 13.16 });
+  });
+});
+
+describe("hasRadius", () => {
+  it("requires a radius and finite coordinates", () => {
+    expect(hasRadius({ ...emptyDiscoveryFilters, radiusKm: 10 })).toBe(false);
+    expect(hasRadius({ ...emptyDiscoveryFilters, radiusKm: 10, latitude: Number.NaN, longitude: 13.16 })).toBe(false);
+    expect(hasRadius({ ...emptyDiscoveryFilters, radiusKm: 10, latitude: -8.86, longitude: 13.16 })).toBe(true);
+  });
+});
+
+describe("activeFilterCount", () => {
+  it("counts category, area and radius but not the search text", () => {
+    expect(activeFilterCount(emptyDiscoveryFilters)).toBe(0);
+    expect(
+      activeFilterCount({ ...emptyDiscoveryFilters, q: "unhas", categoryId: "c", city: "Luanda", neighborhood: "Talatona", radiusKm: 25 }),
+    ).toBe(4);
+  });
+});
+
+describe("areaCoordinates", () => {
+  it("prefers the neighbourhood and coerces decimal strings", () => {
+    expect(areaCoordinates(places, "Luanda", "Talatona")).toEqual({ latitude: -8.86, longitude: 13.16 });
+  });
+
+  it("falls back to the city", () => {
+    expect(areaCoordinates(places, "Luanda", "Zona desconhecida")).toEqual({ latitude: -8.839, longitude: 13.236 });
+  });
+
+  it("returns null when no place with coordinates matches", () => {
+    expect(areaCoordinates(places, "Belas", "Belas")).toBeNull();
+    expect(areaCoordinates(undefined, "Luanda", "Talatona")).toBeNull();
+    expect(areaCoordinates(places, "", "")).toBeNull();
+  });
+});

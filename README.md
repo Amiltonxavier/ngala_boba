@@ -30,6 +30,16 @@ A app mobile usa `EXPO_PUBLIC_API_URL` (por omissão
 com acesso ao host local; para dispositivo físico, configurar o IP da máquina
 na rede local. A consola web administrativa não está presente neste checkout.
 
+Definir a variável em `apps/mobile/.env` (ver `apps/mobile/.env.example`) ou no
+ambiente antes de arrancar o Expo. O valor tem de ser uma URL absoluta HTTP(S)
+que termine em `/api/v1`; não colocar segredos em variáveis `EXPO_PUBLIC_*`,
+porque são incluídas no bundle do cliente.
+
+As listas da API devolvem os itens em `data` e a paginação em
+`meta: { nextCursor, total }`. No mobile, `requestPage` preserva o `meta` e
+`usePaginatedQuery` acumula as páginas (`items`, `total`, `hasMore`,
+`loadMore`); `nextCursor: null` marca a última página.
+
 `DEV_OTP=true` devolve o código OTP na resposta e imprime-o no terminal para
 permitir testar o fluxo sem servidor SMTP. Em produção, configurar SMTP e
 colocar `DEV_OTP=false`.
@@ -56,8 +66,34 @@ docker compose --env-file .env -f infra/docker/docker-compose.yml up -d --build
 ```
 
 O entrypoint da API aplica `prisma migrate deploy` e corre o seed automaticamente.
-Para arrancar só a base de dados e o Redis, usar `bash infra/scripts/db-up.sh`.
+O seed de produção cria apenas as categorias do MVP e a geografia; as contas de
+demonstração só são criadas fora de produção ou com `SEED_DEMO=true` explícito.
+Para arrancar só a base de dados e o Redis, usar `bash infra/scripts/db-up.sh`; o
+Postgres fica publicado em `127.0.0.1:${POSTGRES_PORT}` (55432 no exemplo), a
+mesma porta usada por `DATABASE_URL` no `.env`.
 O `DEV_OTP` local nunca é herdado pelo contentor; em produção configurar SMTP.
+
+## Piloto
+
+O ambiente de piloto tem template próprio (`.env.pilot.example`) e um runbook
+completo em `docs/runbook-pilot.md`. Antes de arrancar:
+
+```bash
+cp .env.pilot.example .env
+bash infra/scripts/pilot-preflight.sh .env
+```
+
+O preflight recusa `DEV_OTP` activo, `SEED_DEMO=true`, JWT fraco, falta de SMTP,
+`SENTRY_DSN` vazio e armazenamento não-S3. O primeiro administrador é promovido
+depois de se registar por OTP:
+
+```bash
+ADMIN_EMAIL=operacao@<dominio> pnpm --filter api admin:grant
+```
+
+O comando não cria contas e fica registado em `AuditLog` (`admin.granted`).
+Nunca executar `SEED_DEMO=true` no piloto: criaria `admin@ngalaboba.ao`,
+`ana@exemplo.ao` e `cliente@exemplo.ao`.
 
 ## Verificação
 

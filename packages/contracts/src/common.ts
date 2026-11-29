@@ -11,6 +11,18 @@ export const paginationQuerySchema = z.object({
   cursor: z.string().optional(),
 });
 
+/** Pagination state carried in the response envelope `meta` for every list endpoint. */
+export const pageMetaSchema = z.object({
+  nextCursor: z.uuid().nullable(),
+  total: z.number().int().nonnegative(),
+});
+export type PageMeta = z.infer<typeof pageMetaSchema>;
+
+export interface Paginated<T> {
+  items: T[];
+  meta: PageMeta;
+}
+
 export const roleSchema = z.enum(["customer", "provider", "organization_admin", "admin"]);
 export type Role = z.infer<typeof roleSchema>;
 

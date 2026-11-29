@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Param, Patch, Post, Query, Inject } from "@nestjs/common";
 import { z } from "zod";
-import { updateCategorySchema, serviceRequestStatusSchema } from "@ngala/contracts";
+import { updateCategorySchema, createCategorySchema, serviceRequestStatusSchema, bookingStatusSchema } from "@ngala/contracts";
 import { Protected } from "../../common/roles.decorator";
 import { AuthUser } from "../../common/auth.guard";
 import { CurrentUser } from "../../common/current-user.decorator";
@@ -16,6 +16,19 @@ import {
 
 const requestsQuery = paginationQuerySchema.extend({ status: serviceRequestStatusSchema.optional() });
 
+const usersQuery = paginationQuerySchema.extend({
+  q: z.string().trim().min(1).max(120).optional(),
+  role: z.enum(["customer", "provider", "admin"]).optional(),
+});
+
+const servicesQuery = paginationQuerySchema.extend({
+  q: z.string().trim().min(1).max(120).optional(),
+  categoryId: z.uuid().optional(),
+  status: z.enum(["active", "inactive", "all"]).optional(),
+});
+
+const bookingsQuery = paginationQuerySchema.extend({ status: bookingStatusSchema.optional() });
+
 @Controller("admin")
 @Protected("admin")
 export class AdminController {
@@ -27,8 +40,9 @@ export class AdminController {
   }
 
   @Get("users")
-  users(@Query(new ZodValidationPipe(paginationQuerySchema)) query: z.infer<typeof paginationQuerySchema>) {
-    return this.admin.users(query);
+  users(@Query(new ZodValidationPipe(usersQuery)) query: z.infer<typeof usersQuery>) {
+    const { q, role, ...pagination } = query;
+    return this.admin.users({ q, role }, pagination);
   }
 
   @Patch("users/:id/role")
@@ -45,6 +59,11 @@ export class AdminController {
     return this.admin.pendingVerifications(query);
   }
 
+  @Get("verifications/:id")
+  verification(@Param("id", UuidPipe) id: string) {
+    return this.admin.verification(id);
+  }
+
   @Post("verifications/:id/review")
   review(
     @CurrentUser() actor: AuthUser,
@@ -55,14 +74,34 @@ export class AdminController {
   }
 
   @Get("bookings")
-  bookings(@Query(new ZodValidationPipe(paginationQuerySchema)) query: z.infer<typeof paginationQuerySchema>) {
-    return this.admin.bookings(query);
+  bookings(@Query(new ZodValidationPipe(bookingsQuery)) query: z.infer<typeof bookingsQuery>) {
+    const { status, ...pagination } = query;
+    return this.admin.bookings({ status }, pagination);
   }
 
   @Get("requests")
   requests(@Query(new ZodValidationPipe(requestsQuery)) query: z.infer<typeof requestsQuery>) {
     const { status, ...pagination } = query;
     return this.admin.requests({ status }, pagination);
+  }
+
+  @Get("categories")
+  categories(@Query(new ZodValidationPipe(paginationQuerySchema)) query: z.infer<typeof paginationQuerySchema>) {
+    return this.admin.categories(query);
+  }
+
+  @Post("categories")
+  createCategory(
+    @CurrentUser() actor: AuthUser,
+    @Body(new ZodValidationPipe(createCategorySchema)) body: z.infer<typeof createCategorySchema>,
+  ) {
+    return this.admin.createCategory(actor, body);
+  }
+
+  @Get("services")
+  services(@Query(new ZodValidationPipe(servicesQuery)) query: z.infer<typeof servicesQuery>) {
+    const { q, categoryId, status, ...pagination } = query;
+    return this.admin.services({ q, categoryId, status }, pagination);
   }
 
   @Patch("categories/:id")

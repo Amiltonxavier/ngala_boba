@@ -379,3 +379,28 @@ describe("RequestsService proposals", () => {
     expect(rejected).toMatchObject({ id: "proposal-1", status: "rejected" });
   });
 });
+
+describe("RequestsService listMine", () => {
+  it("filters the customer list by request status", async () => {
+    const { service, prisma } = buildService();
+
+    await service.listMine(customer as never, { limit: 20, status: "closed" });
+
+    expect(prisma.serviceRequest.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { customerId: "customer-1", status: "closed" } }),
+    );
+    expect(prisma.serviceRequest.count).toHaveBeenCalledWith({
+      where: { customerId: "customer-1", status: "closed" },
+    });
+  });
+
+  it("lists every customer request when no status is given", async () => {
+    const { service, prisma } = buildService();
+
+    await service.listMine(customer as never, { limit: 20 });
+
+    expect(prisma.serviceRequest.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { customerId: "customer-1" } }),
+    );
+  });
+});

@@ -267,7 +267,13 @@ export class CatalogService {
       },
       include: { addons: true },
     });
-    return { ...service, modalities: ["salon"], priceKz: Number(service.priceKz), travelFeeKz: 0 };
+    return {
+      ...service,
+      modalities: ["salon"],
+      priceKz: Number(service.priceKz),
+      travelFeeKz: 0,
+      addons: service.addons.map((addon) => ({ ...addon, priceKz: Number(addon.priceKz) })),
+    };
   }
 
   async updateService(userId: string, id: string, input: Partial<CreateServiceInput>) {
@@ -282,15 +288,34 @@ export class CatalogService {
       data: {
         ...(input.name ? { name: input.name } : {}),
         ...(input.description ? { description: input.description } : {}),
+        ...(input.categoryId ? { categoryId: input.categoryId } : {}),
         ...(input.priceKz !== undefined ? { priceKz: input.priceKz } : {}),
         ...(input.durationMinutes !== undefined ? { durationMinutes: input.durationMinutes } : {}),
         ...(input.modalities ? { modalities: input.modalities } : {}),
         travelFeeKz: 0,
         ...(input.isActive !== undefined ? { isActive: input.isActive } : {}),
+        ...(input.addons
+          ? {
+              addons: {
+                deleteMany: {},
+                create: input.addons.map((addon) => ({
+                  name: addon.name,
+                  priceKz: addon.priceKz,
+                  durationMinutes: addon.durationMinutes,
+                })),
+              },
+            }
+          : {}),
       },
       include: { addons: true },
     });
-    return { ...updated, modalities: ["salon"], priceKz: Number(updated.priceKz), travelFeeKz: 0 };
+    return {
+      ...updated,
+      modalities: ["salon"],
+      priceKz: Number(updated.priceKz),
+      travelFeeKz: 0,
+      addons: updated.addons.map((addon) => ({ ...addon, priceKz: Number(addon.priceKz) })),
+    };
   }
 
   slugify(value: string): string {

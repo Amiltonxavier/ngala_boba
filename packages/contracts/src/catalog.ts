@@ -15,7 +15,9 @@ export const createCategorySchema = z.object({
   slug: z.string().min(2).max(80).regex(/^[a-z0-9-]+$/),
   parentId: idSchema.optional(),
   icon: z.string().optional(),
+  isActive: z.boolean().optional(),
 });
+export type CreateCategoryInput = z.infer<typeof createCategorySchema>;
 
 export const updateCategorySchema = z
   .object({

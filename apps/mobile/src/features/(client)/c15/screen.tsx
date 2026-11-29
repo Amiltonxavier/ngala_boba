@@ -5,6 +5,8 @@ import { AppBar, Banner, DesignScreen, Eyebrow, Page, PrimaryButton, Title } fro
 import { Input, ErrorMessage } from "../../../shared/ui";
 import { availabilityApi, catalogApi } from "../../../services";
 import { useApiQuery } from "../../../shared/hooks/useApiQuery";
+import { errorMessage } from "../../../shared/utils/errors";
+import { availableSlotStarts } from "../../../shared/utils/slots";
 import { routeFor } from "../../../shared/constants/design/routes";
 
 const datePattern = /^\d{4}-\d{2}-\d{2}$/;
@@ -17,22 +19,25 @@ export default function ClientDataHorario() {
   const validDate = datePattern.test(date) && !Number.isNaN(Date.parse(`${date}T00:00:00Z`));
   const service = useApiQuery(["services", serviceId], () => catalogApi.service(serviceId!), { enabled: Boolean(serviceId) });
   const slots = useApiQuery(["availability", providerId, serviceId, date], () => availabilityApi.slots({ providerId: providerId!, serviceId: serviceId!, date }), { enabled: Boolean(providerId && serviceId && validDate) });
-  const slotList = useMemo(() => Array.isArray(slots.data) ? slots.data.filter((slot) => slot.available).map((slot) => slot.start) : [], [slots.data]);
+  const slotList = useMemo(() => availableSlotStarts(slots.data), [slots.data]);
 
   useEffect(() => { setSelectedTime(null); }, [date, providerId, serviceId]);
 
   return <DesignScreen>
     <AppBar title="Data e horário" back onBack={() => router.back()} />
     <Page>
-      <Eyebrow>RESERVA · PASSO 1 DE 3</Eyebrow>
+      <Eyebrow>RESERVA · PASSO 1 DE 2</Eyebrow>
       <Title className="mt-4">Quando te dá jeito?</Title>
       {service.isLoading ? <ActivityIndicator className="mt-4" /> : null}
-      <ErrorMessage message={service.error instanceof Error ? service.error.message : null} />
-      <Text className="mt-3 text-[15px] text-muted">{service.data?.name ?? "Serviço seleccionado"}{service.data ? ` · ${service.data.durationMinutes} min` : ""}</Text>
+      <ErrorMessage message={service.error ? errorMessage(service.error, "Não foi possível carregar o serviço.") : null} onRetry={() => void service.refetch()} />
+      <Text className="mt-3 text-[15px] text-muted">
+        {service.data?.name ?? "Serviço seleccionado"}
+        {service.data ? ` · ${service.data.durationMinutes} min · No estabelecimento` : ""}
+      </Text>
       <Input className="mt-5" label="Data" value={date} onChangeText={setDate} placeholder="AAAA-MM-DD" />
       <ErrorMessage message={!validDate ? "Indica uma data válida no formato AAAA-MM-DD." : null} />
       {slots.isLoading ? <ActivityIndicator className="mt-5" /> : null}
-      <ErrorMessage message={slots.error instanceof Error ? slots.error.message : null} />
+      <ErrorMessage message={slots.error ? errorMessage(slots.error, "Não foi possível carregar os horários.") : null} onRetry={() => void slots.refetch()} />
       {!slots.isLoading && !slots.error && slotList.length === 0 ? <Banner className="mt-4">Não existem horários disponíveis nesta data. Escolhe outro dia.</Banner> : null}
       <View className="mt-4 flex-row flex-wrap gap-2">
         {slotList.map((time) => <Pressable key={time} accessibilityRole="button" accessibilityState={{ selected: selectedTime === time }} onPress={() => setSelectedTime(time)} className={`rounded-[12px] px-4 py-3 ${selectedTime === time ? "bg-primary" : "bg-soft"}`}>

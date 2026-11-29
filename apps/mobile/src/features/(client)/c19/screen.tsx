@@ -33,14 +33,14 @@ export default function ClientPublicarUmPedido() {
       <View className="mt-6 gap-3">
         <Text className="text-[13px] font-medium text-ink">Categoria</Text>
         {categories.isLoading ? <ActivityIndicator /> : null}
-        <ErrorMessage message={categories.error instanceof Error ? categories.error.message : null} />
+        <ErrorMessage message={categories.error instanceof Error ? categories.error.message : null} onRetry={() => void categories.refetch()} />
         <View className="flex-row flex-wrap gap-2">
           {categories.data?.map((category) => <Chip key={category.id} label={category.name} active={draft.categoryId === category.id} onPress={() => { draft.update({ categoryId: category.id, categoryName: category.name }); setError(null); }} />)}
         </View>
       </View>
 
       <FormStack className="mt-5">
-        <Input label="Título do pedido" value={draft.title} onChangeText={(title) => { draft.update({ title }); setError(null); }} placeholder="Ex.: tranças ao domicílio" autoCapitalize="sentences" />
+        <Input label="Título do pedido" value={draft.title} onChangeText={(title) => { draft.update({ title }); setError(null); }} placeholder="Ex.: tranças para um evento" autoCapitalize="sentences" />
         <Input label="Descreve o serviço" value={draft.description} onChangeText={(description) => { draft.update({ description }); setError(null); }} placeholder="Inclui os detalhes que ajudam a preparar uma proposta" autoCapitalize="sentences" />
         <ErrorMessage message={error} />
         <PrimaryButton label="Continuar" className="mt-1" onPress={continueToPreferences} />

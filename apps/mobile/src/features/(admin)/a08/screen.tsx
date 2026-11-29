@@ -1,11 +1,11 @@
-import { Text } from "react-native";
+import { useState } from "react";
 import { router } from "expo-router";
-import { View } from "react-native";
+import { ActivityIndicator, Text, View } from "react-native";
 import {
   AppBar,
   Banner,
+  Body,
   Card,
-  DesignField,
   DesignScreen,
   Page,
   RowLink,
@@ -13,39 +13,150 @@ import {
   TabBar,
   Title,
 } from "../../../shared/components/design";
+import { ErrorMessage } from "../../../shared/ui";
 import { routeFor } from "../../../shared/constants/design/routes";
+import { adminApi, type AdminBookingRow, type AdminRequestRow } from "../../../services";
+import { usePaginatedQuery } from "../../../shared/hooks/usePaginatedQuery";
+import { errorMessage } from "../../../shared/utils/errors";
+import { bookingStatusLabel } from "../../../shared/utils/bookings";
+import { formatKz } from "../../../shared/utils/services";
+
+const MODES = ["Reservas", "Pedidos"] as const;
+const BOOKING_FILTERS = ["Confirmadas", "Concluídas", "Canceladas"] as const;
+const BOOKING_STATUS = { Confirmadas: "confirmed", Concluídas: "completed", Canceladas: "cancelled" } as const;
+const REQUEST_FILTERS = ["Em aberto", "Concluídos"] as const;
+
+const dateLabel = (value: string) =>
+  new Date(value).toLocaleString("pt-AO", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
 
 export default function AdminReservasDaPlataforma() {
+  const [mode, setMode] = useState<(typeof MODES)[number]>("Reservas");
+  const [bookingFilter, setBookingFilter] = useState<(typeof BOOKING_FILTERS)[number]>("Confirmadas");
+  const [requestFilter, setRequestFilter] = useState<(typeof REQUEST_FILTERS)[number]>("Em aberto");
+
+  const bookings = usePaginatedQuery<AdminBookingRow>(
+    ["admin", "bookings", bookingFilter],
+    ({ limit, cursor }) => adminApi.bookings({ limit, cursor, status: BOOKING_STATUS[bookingFilter] }),
+    { enabled: mode === "Reservas" },
+  );
+  const requests = usePaginatedQuery<AdminRequestRow>(
+    ["admin", "requests", requestFilter],
+    ({ limit, cursor }) => adminApi.requests({ limit, cursor, status: requestFilter === "Em aberto" ? "open" : "closed" }),
+    { enabled: mode === "Pedidos" },
+  );
+
   return (
     <DesignScreen tabBar={<TabBar active="A02" />}>
-      <AppBar title="Reservas da plataforma" back onBack={() => router.push(routeFor("A02"))} />
+      <AppBar title="Reservas e pedidos" back onBack={() => router.push(routeFor("A02"))} />
       <Page>
         <Title>Cada serviço acompanhado.</Title>
 
-        <DesignField className="mt-4" label="Pesquisar referência" placeholder="NB-2048" />
         <View className="mt-4">
-          <Segmented items={["Confirmadas", "Concluídas", "Canceladas"]} active="Confirmadas" />
+          <Segmented items={[...MODES]} active={mode} onChange={(value) => setMode(value as (typeof MODES)[number])} />
         </View>
 
-        <View className="mt-4">
-          <Card onPress={() => router.push(routeFor("A06"))}>
-            <Text className="text-[13px] font-semibold text-primary">NB-2048 · Tranças</Text>
-            <Text className="mt-2 text-[15px] text-ink">Joana → Ana Manuel · 21 nov · 10:00</Text>
-            <Text className="mt-2 text-[15px] font-bold text-primary">Pago · 19.000 Kz</Text>
-          </Card>
-          <Card onPress={() => router.push(routeFor("A06"))}>
-            <Text className="text-[13px] font-semibold text-primary">NB-2051 · Ao domicílio</Text>
-            <Text className="mt-2 text-[15px] text-ink">Joana → Ana · 23 nov · 23.000 Kz</Text>
-          </Card>
-        </View>
+        {mode === "Reservas" ? (
+          <>
+            <View className="mt-3">
+              <Segmented
+                items={[...BOOKING_FILTERS]}
+                active={bookingFilter}
+                onChange={(value) => setBookingFilter(value as (typeof BOOKING_FILTERS)[number])}
+              />
+            </View>
+            {bookings.isLoading ? <ActivityIndicator className="mt-5" /> : null}
+            {bookings.error ? (
+              <View className="mt-4">
+                <ErrorMessage
+                  message={errorMessage(bookings.error, "Não foi possível carregar as reservas.")}
+                  onRetry={() => void bookings.refetch()}
+                />
+              </View>
+            ) : null}
+            {!bookings.isLoading && !bookings.error && bookings.items.length === 0 ? (
+              <Body className="mt-4 text-muted">Sem reservas neste estado.</Body>
+            ) : null}
+            <View className="mt-4">
+              {bookings.items.map((booking) => (
+                <Card
+                  key={booking.id}
+                  onPress={() => router.push({ pathname: "/admin/booking" as string, params: { id: booking.id } })}
+                >
+                  <View className="flex-row items-start justify-between">
+                    <Text className="flex-1 pr-3 text-[13px] font-semibold text-primary">
+                      {booking.reference} · {bookingStatusLabel(booking.status)}
+                    </Text>
+                    <Text className="text-[24px] leading-[24px] text-muted">›</Text>
+                  </View>
+                  <Text className="mt-2 text-[15px] text-ink">
+                    {booking.customer?.fullName ?? "Cliente"} → {booking.provider?.displayName ?? "Profissional"}
+                  </Text>
+                  <Text className="mt-1 text-[13px] text-muted">{dateLabel(booking.startsAt)}</Text>
+                  <Text className="mt-2 text-[15px] font-bold text-primary">{formatKz(Number(booking.totalKz))}</Text>
+                </Card>
+              ))}
+            </View>
+            {bookings.hasMore ? (
+              <RowLink
+                title={bookings.isFetchingNextPage ? "A carregar…" : "Ver mais reservas"}
+                subtitle={`${bookings.total} registos`}
+                onPress={bookings.loadMore}
+              />
+            ) : null}
+          </>
+        ) : (
+          <>
+            <View className="mt-3">
+              <Segmented
+                items={[...REQUEST_FILTERS]}
+                active={requestFilter}
+                onChange={(value) => setRequestFilter(value as (typeof REQUEST_FILTERS)[number])}
+              />
+            </View>
+            {requests.isLoading ? <ActivityIndicator className="mt-5" /> : null}
+            {requests.error ? (
+              <View className="mt-4">
+                <ErrorMessage
+                  message={errorMessage(requests.error, "Não foi possível carregar os pedidos.")}
+                  onRetry={() => void requests.refetch()}
+                />
+              </View>
+            ) : null}
+            {!requests.isLoading && !requests.error && requests.items.length === 0 ? (
+              <Body className="mt-4 text-muted">Sem pedidos neste estado.</Body>
+            ) : null}
+            <View className="mt-4">
+              {requests.items.map((request) => (
+                <RowLink
+                  key={request.id}
+                  title={request.title}
+                  subtitle={`${request.customer.fullName} · ${request.category.name} · ${request.city}, ${request.neighborhood} · ${request.desiredDate}`}
+                  right={
+                    <Text className="text-[12px] font-semibold text-primary">
+                      {request.proposalCount} propostas · {request.status === "open" ? "Em aberto" : "Concluído"}
+                    </Text>
+                  }
+                  onPress={() => router.push({ pathname: "/admin/request" as string, params: { id: request.id } })}
+                />
+              ))}
+            </View>
+            {requests.hasMore ? (
+              <RowLink
+                title={requests.isFetchingNextPage ? "A carregar…" : "Ver mais pedidos"}
+                subtitle={`${requests.total} registos`}
+                onPress={requests.loadMore}
+              />
+            ) : null}
+          </>
+        )}
 
         <Banner>
-          A morada do cliente não é exibida nesta listagem operacional.
+          A morada exacta do cliente não é exibida nesta listagem operacional.
         </Banner>
 
         <RowLink
           title="Verificações"
-          subtitle="12 processos pendentes"
+          subtitle="Processos pendentes de análise"
           onPress={() => router.push(routeFor("A06"))}
         />
       </Page>

@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { router } from "expo-router";
-import { View } from "react-native";
+import { ActivityIndicator, Text, View } from "react-native";
 import {
   AppBar,
+  Body,
   DesignScreen,
   Page,
   RowLink,
@@ -9,46 +11,81 @@ import {
   TabBar,
   Title,
 } from "../../../shared/components/design";
+import { ErrorMessage } from "../../../shared/ui";
 import { routeFor } from "../../../shared/constants/design/routes";
+import { adminApi, type AdminTicket } from "../../../services";
+import { usePaginatedQuery } from "../../../shared/hooks/usePaginatedQuery";
+import { errorMessage } from "../../../shared/utils/errors";
+import { ticketStatusLabel } from "../../../shared/utils/admin";
+
+const FILTERS = ["Abertas", "Resolvidas", "Todas"] as const;
+const STATUS = { Abertas: "open", Resolvidas: "resolved", Todas: undefined } as const;
+
+const createdLabel = (value: string) =>
+  new Date(value).toLocaleString("pt-AO", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 export default function AdminModeracaoEDenuncias() {
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]>("Abertas");
+  const tickets = usePaginatedQuery<AdminTicket>(
+    ["admin", "tickets", filter],
+    ({ limit, cursor }) => adminApi.tickets({ limit, cursor, status: STATUS[filter] }),
+  );
+
   return (
-    <DesignScreen tabBar={<TabBar active="A06" />}>
-      <AppBar title="Moderação e denúncias" />
+    <DesignScreen tabBar={<TabBar active="A02" />}>
+      <AppBar title="Moderação e denúncias" back onBack={() => router.push(routeFor("A02"))} />
       <Page>
         <Title>Uma comunidade segura.</Title>
+        <Body className="mt-2 text-muted">Denúncias enviadas por clientes e profissionais.</Body>
 
         <View className="mt-4">
-          <Segmented items={["Em análise", "Resolvidas"]} active="Em análise" />
+          <Segmented items={[...FILTERS]} active={filter} onChange={(value) => setFilter(value as (typeof FILTERS)[number])} />
         </View>
+
+        {tickets.isLoading ? <ActivityIndicator className="mt-5" /> : null}
+        {tickets.error ? (
+          <View className="mt-4">
+            <ErrorMessage
+              message={errorMessage(tickets.error, "Não foi possível carregar as denúncias.")}
+              onRetry={() => void tickets.refetch()}
+            />
+          </View>
+        ) : null}
+        {!tickets.isLoading && !tickets.error && tickets.items.length === 0 ? (
+          <Body className="mt-4 text-muted">Sem denúncias neste filtro.</Body>
+        ) : null}
 
         <View className="mt-4">
-          <RowLink
-            title="DN-082 · Pedido de pagamento externo"
-            subtitle="Mensagem denunciada · Prioridade alta"
-            onPress={() => router.push(routeFor("A12"))}
-          />
-          <RowLink
-            title="DN-081 · Conteúdo inadequado"
-            subtitle="Imagem de portefólio · Prioridade média"
-            onPress={() => router.push(routeFor("A12"))}
-          />
-          <RowLink
-            title="DN-080 · Informação incorrecta"
-            subtitle="Preço de serviço · Prioridade normal"
-            onPress={() => router.push(routeFor("A12"))}
-          />
+          {tickets.items.map((ticket) => (
+            <RowLink
+              key={ticket.id}
+              title={ticket.subject}
+              subtitle={`${ticket.user?.fullName ?? "Utilizador"} · ${createdLabel(ticket.createdAt)}`}
+              right={<Text className="text-[12px] font-semibold text-primary">{ticketStatusLabel(ticket.status)}</Text>}
+              onPress={() =>
+                router.push({ pathname: routeFor("A12") as string, params: { id: ticket.id } })
+              }
+            />
+          ))}
         </View>
 
+        {tickets.hasMore ? (
+          <RowLink
+            title={tickets.isFetchingNextPage ? "A carregar…" : "Ver mais denúncias"}
+            subtitle={`${tickets.total} registos`}
+            onPress={tickets.loadMore}
+          />
+        ) : null}
+
+        <RowLink
+          title="Relatórios operacionais"
+          subtitle="Denúncias, reservas e comunidade"
+          onPress={() => router.push(routeFor("A11"))}
+        />
         <RowLink
           title="Gestão de utilizadores"
           subtitle="Perfis envolvidos nas denúncias"
           onPress={() => router.push(routeFor("A02"))}
-        />
-        <RowLink
-          title="Relatórios de moderação"
-          subtitle="Casos abertos e resolvidos"
-          onPress={() => router.push(routeFor("A11"))}
         />
       </Page>
     </DesignScreen>

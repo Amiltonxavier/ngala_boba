@@ -18,6 +18,8 @@ module.exports = {
         warm: "#F5E5D5",
         success: "#246247",
         danger: "#AF3535",
+        // Alias used by inputs, alerts and destructive actions.
+        error: "#AF3535",
       },
       fontFamily: {
         sans: ["DM Sans-Regular"],

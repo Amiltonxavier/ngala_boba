@@ -60,3 +60,4 @@ export const submitVerificationSchema = z.object({
   documentType: z.enum(["id", "passport", "professional_license"]),
   documentUrl: z.url(),
 });
+export type SubmitVerificationInput = z.infer<typeof submitVerificationSchema>;

@@ -1,10 +1,12 @@
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
-import { Text, View } from "react-native";
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { Image } from "expo-image";
 import {
   AppBar,
   Banner,
   Body,
-  Card,
   DesignScreen,
   Page,
   PrimaryButton,
@@ -12,9 +14,31 @@ import {
   SecondaryButton,
   Title,
 } from "../../../shared/components/design";
+import { ErrorMessage } from "../../../shared/ui";
 import { routeFor } from "../../../shared/constants/design/routes";
+import { providersApi } from "../../../services";
+import { useCurrentUser } from "../../auth/hooks/useAuth";
+import { errorMessage } from "../../../shared/utils/errors";
 
 export default function ProfessionalOMeuPortfolio() {
+  const queryClient = useQueryClient();
+  const me = useCurrentUser();
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
+  const providerId = me.data?.providerId ?? null;
+  const portfolio = useQuery({
+    queryKey: ["provider", "portfolio", providerId],
+    queryFn: () => providersApi.portfolio(providerId as string, { limit: 100 }),
+    enabled: Boolean(providerId),
+  });
+  const remove = useMutation({
+    mutationFn: (itemId: string) => providersApi.removePortfolioItem(providerId as string, itemId),
+    onSuccess: () => {
+      setConfirmingId(null);
+      void queryClient.invalidateQueries({ queryKey: ["provider", "portfolio", providerId] });
+      void queryClient.invalidateQueries({ queryKey: ["provider", "profile", providerId] });
+    },
+  });
+
   return (
     <DesignScreen>
       <AppBar title="O meu portefólio" back onBack={() => router.push(routeFor("P20"))} />
@@ -22,15 +46,92 @@ export default function ProfessionalOMeuPortfolio() {
         <Title>Deixa o trabalho falar.</Title>
         <Body className="mt-3 text-muted">Usa apenas imagens tuas e com consentimento.</Body>
 
-        <View className="mt-4">
-          <Card onPress={() => router.push(routeFor("P20"))}>
-            <Text className="text-[17px] font-bold text-ink">Tranças box braids</Text>
-            <Text className="mt-2 text-[13px] text-muted">Publicado · Cabelo natural</Text>
-          </Card>
+        {me.isLoading || portfolio.isLoading ? <ActivityIndicator className="mt-6" /> : null}
+
+        {!providerId && !me.isLoading ? (
+          <ErrorMessage message="Ainda não existe perfil profissional nesta conta." />
+        ) : null}
+
+        {portfolio.error ? (
+          <ErrorMessage
+            message={errorMessage(portfolio.error, "Não foi possível carregar o portefólio.")}
+            onRetry={() => void portfolio.refetch()}
+          />
+        ) : null}
+
+        {remove.error ? (
+          <ErrorMessage message={errorMessage(remove.error, "Não foi possível remover a fotografia.")} />
+        ) : null}
+
+        {portfolio.data?.items.length === 0 ? (
+          <View className="mt-6 rounded-[16px] bg-soft p-4">
+            <Text className="text-[14px] font-semibold text-primary">Ainda não há fotografias.</Text>
+            <Text className="mt-1 text-[13px] leading-[18px] text-primary">
+              Publica o teu trabalho para ganhares confiança.
+            </Text>
+          </View>
+        ) : null}
+
+        <View className="mt-4 gap-3">
+          {portfolio.data?.items.map((item) => (
+            <View key={item.id} className="overflow-hidden rounded-[18px] bg-surface">
+              <Image source={{ uri: item.imageUrl }} style={{ width: "100%", height: 180 }} contentFit="cover" />
+              <View className="p-4">
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => router.push({ pathname: String(routeFor("P21")), params: { itemId: item.id } })}
+                  className="web:hover:opacity-90 active:opacity-80"
+                >
+                  <Text className="text-[16px] font-semibold text-ink">{item.caption}</Text>
+                  <Text className="mt-1 text-[12px] text-primary">Editar legenda</Text>
+                </Pressable>
+                {confirmingId === item.id ? (
+                  <View className="mt-3 rounded-[12px] bg-warm p-3">
+                    <Text className="text-[13px] leading-[18px] text-ink">
+                      Remover esta fotografia do portefólio? Não pode ser desfeito.
+                    </Text>
+                    <View className="mt-2 flex-row gap-2">
+                      <Pressable
+                        accessibilityRole="button"
+                        disabled={remove.isPending}
+                        onPress={() => remove.mutate(item.id)}
+                        className="rounded-full bg-error px-4 py-2 active:opacity-80"
+                      >
+                        <Text className="text-[12px] font-semibold text-white">
+                          {remove.isPending ? "A remover…" : "Confirmar remoção"}
+                        </Text>
+                      </Pressable>
+                      <Pressable
+                        accessibilityRole="button"
+                        disabled={remove.isPending}
+                        onPress={() => setConfirmingId(null)}
+                        className="rounded-full bg-surface px-4 py-2 active:opacity-80"
+                      >
+                        <Text className="text-[12px] font-semibold text-ink">Cancelar</Text>
+                      </Pressable>
+                    </View>
+                  </View>
+                ) : (
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => setConfirmingId(item.id)}
+                    className="mt-3 self-start rounded-full bg-soft px-4 py-2 web:hover:bg-primary-light active:bg-primary-light"
+                  >
+                    <Text className="text-[12px] font-semibold text-error">Remover fotografia</Text>
+                  </Pressable>
+                )}
+              </View>
+            </View>
+          ))}
         </View>
 
-        <Banner>As fotografias ficam visíveis apenas no teu perfil profissional.</Banner>
+        <Banner className="mt-4">As fotografias ficam visíveis apenas no teu perfil profissional.</Banner>
 
+        <PrimaryButton
+          label="Adicionar fotografia"
+          className="mt-4"
+          onPress={() => router.push(routeFor("P21"))}
+        />
         <SecondaryButton
           label="Voltar ao perfil"
           className="mt-3"

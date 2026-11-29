@@ -45,6 +45,26 @@ function buildAdmin() {
       count: vi.fn(async () => 1),
     },
     category: {
+      findMany: vi.fn(async () => [
+        {
+          id: "category-1",
+          name: "Cabeleireiro",
+          slug: "cabeleireiro",
+          parentId: null,
+          icon: null,
+          isActive: true,
+          _count: { services: 2 },
+        },
+      ]),
+      count: vi.fn(async () => 1),
+      create: vi.fn(async ({ data }: { data: Record<string, unknown> }) => ({
+        id: "category-2",
+        parentId: null,
+        icon: null,
+        isActive: true,
+        ...data,
+        _count: { services: 0 },
+      })),
       findUnique: vi.fn<() => Promise<unknown>>(async () => ({ id: "category-1", isActive: true })),
       update: vi.fn(async ({ data }: { data: Record<string, unknown> }) => ({
         id: "category-1",
@@ -58,6 +78,18 @@ function buildAdmin() {
       updateMany: vi.fn(async () => ({ count: 2 })),
     },
     service: {
+      findMany: vi.fn(async () => [
+        {
+          id: "service-1",
+          name: "Tranças box braids",
+          priceKz: 18000,
+          durationMinutes: 120,
+          isActive: true,
+          category: { id: "category-1", name: "Cabeleireiro" },
+          provider: { id: "provider-1", displayName: "Ana Manuel" },
+        },
+      ]),
+      count: vi.fn(async () => 1),
       findUnique: vi.fn<() => Promise<unknown>>(async () => ({
         id: "service-1",
         name: "Tranças box braids",
@@ -74,6 +106,17 @@ function buildAdmin() {
     auditLog: { create: vi.fn(async () => ({ id: "audit-1" })) },
     notification: { create: vi.fn(async () => ({ id: "notification-1" })) },
     booking: {
+      findMany: vi.fn(async () => [
+        {
+          id: "booking-1",
+          reference: "NB-2048",
+          status: "confirmed",
+          startsAt: new Date("2026-12-01T09:00:00.000Z"),
+          totalKz: 18000,
+          customer: { fullName: "Joana Silva", email: "cliente@exemplo.ao" },
+          provider: { displayName: "Ana Manuel" },
+        },
+      ]),
       groupBy: vi.fn(async () => [
         { status: "confirmed", _count: { _all: 2 } },
         { status: "completed", _count: { _all: 1 } },
@@ -85,7 +128,38 @@ function buildAdmin() {
     },
     payment: { aggregate: vi.fn(async () => ({ _sum: { amountKz: 18000 } })) },
     provider: { count: vi.fn(async () => 3) },
-    providerVerification: { count: vi.fn(async () => 1) },
+    providerVerification: {
+      count: vi.fn(async () => 1),
+      findUnique: vi.fn<() => Promise<unknown>>(async () => ({
+        id: "verification-1",
+        providerId: "provider-1",
+        documentType: "id",
+        documentUrl: "http://files/doc.png",
+        status: "pending",
+        rejectionReason: null,
+        reviewedAt: null,
+        createdAt: new Date("2026-11-27T09:00:00.000Z"),
+        provider: {
+          id: "provider-1",
+          displayName: "Carla Domingos",
+          user: { email: "carla@exemplo.ao", fullName: "Carla Domingos" },
+        },
+      })),
+    },
+    user: {
+      findMany: vi.fn<(args: { where?: unknown }) => Promise<unknown>>(async () => [
+        {
+          id: "customer-1",
+          fullName: "Joana Silva",
+          email: "cliente@exemplo.ao",
+          role: "customer",
+          isVerified: true,
+          createdAt: new Date("2026-11-20T09:00:00.000Z"),
+          provider: null,
+        },
+      ]),
+      count: vi.fn(async () => 1),
+    },
     proposal: { count: vi.fn(async () => 4) },
   };
 
@@ -149,6 +223,69 @@ describe("AdminService T13 operations", () => {
     expect(updated).toMatchObject({ id: "category-1", isActive: false });
   });
 
+  it("lists admin categories with service counts and creates one with audit", async () => {
+    const prisma = buildAdmin();
+    const service = new AdminService(prisma as never, new NotificationsService(prisma as never));
+
+    const page = await service.categories({ limit: 20 });
+    expect(prisma.category.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ include: { _count: { select: { services: true } } } }),
+    );
+    expect(page.items[0]).toMatchObject({ name: "Cabeleireiro", _count: { services: 2 } });
+
+    const created = await service.createCategory(admin, {
+      name: "Maquilhagem",
+      slug: "maquilhagem",
+      isActive: false,
+    });
+    expect(prisma.category.create).toHaveBeenCalledWith({
+      data: { name: "Maquilhagem", slug: "maquilhagem", parentId: undefined, icon: undefined, isActive: false },
+      include: { _count: { select: { services: true } } },
+    });
+    expect(prisma.auditLog.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ action: "category.created", entityType: "category", entityId: "category-2" }),
+    });
+    expect(created).toMatchObject({ id: "category-2", isActive: false });
+  });
+
+  it("lists services for moderation with status and text filters", async () => {
+    const prisma = buildAdmin();
+    const service = new AdminService(prisma as never, new NotificationsService(prisma as never));
+
+    const page = await service.services({ status: "active", q: "tranças", categoryId: "category-1" }, { limit: 20 });
+
+    expect(prisma.service.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          isActive: true,
+          categoryId: "category-1",
+          OR: [
+            { name: { contains: "tranças", mode: "insensitive" } },
+            { provider: { displayName: { contains: "tranças", mode: "insensitive" } } },
+          ],
+        },
+        include: {
+          category: { select: { id: true, name: true } },
+          provider: { select: { id: true, displayName: true } },
+        },
+      }),
+    );
+    expect(page.items[0]).toMatchObject({ id: "service-1", provider: { displayName: "Ana Manuel" } });
+  });
+
+  it("filters admin bookings by status", async () => {
+    const prisma = buildAdmin();
+    const service = new AdminService(prisma as never, new NotificationsService(prisma as never));
+
+    const page = await service.bookings({ status: "confirmed" }, { limit: 20 });
+
+    expect(prisma.booking.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { status: "confirmed" } }),
+    );
+    expect(prisma.booking.count).toHaveBeenCalledWith({ where: { status: "confirmed" } });
+    expect(page.items[0]).toMatchObject({ reference: "NB-2048", status: "confirmed" });
+  });
+
   it("moderates a service and audits the new state", async () => {
     const prisma = buildAdmin();
     const service = new AdminService(prisma as never, new NotificationsService(prisma as never));
@@ -167,6 +304,41 @@ describe("AdminService T13 operations", () => {
       }),
     });
     expect(updated).toMatchObject({ id: "service-1", isActive: false, priceKz: 18000 });
+  });
+
+  it("searches users by name/e-mail and filters by role", async () => {
+    const prisma = buildAdmin();
+    const service = new AdminService(prisma as never, new NotificationsService(prisma as never));
+
+    const page = await service.users({ q: "joana", role: "customer" }, { limit: 20 });
+
+    const where = {
+      role: "customer",
+      OR: [
+        { fullName: { contains: "joana", mode: "insensitive" } },
+        { email: { contains: "joana", mode: "insensitive" } },
+      ],
+    };
+    expect(prisma.user.findMany).toHaveBeenLastCalledWith(expect.objectContaining({ where }));
+    expect(prisma.user.count).toHaveBeenCalledWith({ where });
+    expect(page.items[0]).toMatchObject({ fullName: "Joana Silva", role: "customer" });
+    expect(page.meta).toEqual({ nextCursor: null, total: 1 });
+  });
+
+  it("loads a verification with the provider identity for the decision screen", async () => {
+    const prisma = buildAdmin();
+    const service = new AdminService(prisma as never, new NotificationsService(prisma as never));
+
+    const detail = await service.verification("verification-1");
+
+    expect(detail).toMatchObject({
+      id: "verification-1",
+      status: "pending",
+      provider: { id: "provider-1", displayName: "Carla Domingos", email: "carla@exemplo.ao" },
+    });
+
+    prisma.providerVerification.findUnique.mockResolvedValue(null);
+    await expect(service.verification("missing")).rejects.toMatchObject({ code: "NOT_FOUND", status: 404 });
   });
 
   it("returns an operations report with numeric agreed and paid values", async () => {

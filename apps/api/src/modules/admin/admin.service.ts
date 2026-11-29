@@ -3,7 +3,7 @@ import { z } from "zod";
 import { PrismaService } from "../../prisma/prisma.service";
 import { Errors } from "../../common/errors";
 import { AuthUser } from "../../common/auth.guard";
-import { UpdateCategoryInput } from "@ngala/contracts";
+import { CreateCategoryInput, UpdateCategoryInput } from "@ngala/contracts";
 import { NotificationsService } from "../notifications/notifications.service";
 import { findPage, PaginationQuery } from "../../common/pagination";
 
@@ -32,12 +32,13 @@ export class AdminService {
   ) {}
 
   async overview() {
-    const [users, providers, bookings, requests, reviews] = await Promise.all([
+    const [users, providers, bookings, requests, reviews, pendingVerifications] = await Promise.all([
       this.prisma.user.count(),
       this.prisma.provider.count(),
       this.prisma.booking.count(),
       this.prisma.serviceRequest.count(),
       this.prisma.review.aggregate({ _avg: { rating: true } }),
+      this.prisma.providerVerification.count({ where: { status: "pending" } }),
     ]);
     return {
       users,
@@ -46,14 +47,27 @@ export class AdminService {
       requests,
       averageRating: Number((reviews._avg.rating ?? 0).toFixed(1)),
       verifiedProviders: await this.prisma.provider.count({ where: { isVerified: true } }),
+      pendingVerifications,
     };
   }
 
-  users(pagination: PaginationQuery) {
+  users(filters: { q?: string; role?: string }, pagination: PaginationQuery) {
+    const where = {
+      ...(filters.role ? { role: filters.role } : {}),
+      ...(filters.q
+        ? {
+            OR: [
+              { fullName: { contains: filters.q, mode: "insensitive" as const } },
+              { email: { contains: filters.q, mode: "insensitive" as const } },
+            ],
+          }
+        : {}),
+    };
     return findPage(
       pagination,
       (args) =>
         this.prisma.user.findMany({
+          where,
           select: {
             id: true,
             fullName: true,
@@ -66,8 +80,25 @@ export class AdminService {
           orderBy: [{ createdAt: "desc" }, { id: "desc" }],
           ...args,
         }),
-      () => this.prisma.user.count(),
+      () => this.prisma.user.count({ where }),
     );
+  }
+
+  async verification(id: string) {
+    const verification = await this.prisma.providerVerification.findUnique({
+      where: { id },
+      include: {
+        provider: {
+          select: { id: true, displayName: true, user: { select: { email: true, fullName: true } } },
+        },
+      },
+    });
+    if (!verification) throw Errors.notFound("Verificação");
+    const { provider, ...rest } = verification;
+    return {
+      ...rest,
+      provider: { id: provider.id, displayName: provider.displayName, email: provider.user.email, fullName: provider.user.fullName },
+    };
   }
 
   async updateRole(actor: AuthUser, userId: string, role: string) {
@@ -100,7 +131,13 @@ export class AdminService {
           ...args,
         }),
       () => this.prisma.providerVerification.count({ where: { status: "pending" } }),
-    );
+    ).then((page) => ({
+      items: page.items.map(({ provider, ...verification }) => ({
+        ...verification,
+        provider: { id: provider.id, displayName: provider.displayName, email: provider.user.email },
+      })),
+      meta: page.meta,
+    }));
   }
 
   async reviewVerification(actor: AuthUser, id: string, status: string, note?: string) {
@@ -149,6 +186,77 @@ export class AdminService {
       });
     });
     return { id, status, rejectionReason };
+  }
+
+  categories(pagination: PaginationQuery) {
+    return findPage(
+      pagination,
+      (args) =>
+        this.prisma.category.findMany({
+          include: { _count: { select: { services: true } } },
+          orderBy: [{ name: "asc" }, { id: "asc" }],
+          ...args,
+        }),
+      () => this.prisma.category.count(),
+    );
+  }
+
+  async createCategory(actor: AuthUser, input: CreateCategoryInput) {
+    return this.prisma.$transaction(async (tx) => {
+      const category = await tx.category.create({
+        data: {
+          name: input.name,
+          slug: input.slug,
+          parentId: input.parentId,
+          icon: input.icon,
+          isActive: input.isActive ?? true,
+        },
+        include: { _count: { select: { services: true } } },
+      });
+      await tx.auditLog.create({
+        data: {
+          actorId: actor.id,
+          action: "category.created",
+          entityType: "category",
+          entityId: category.id,
+          metadata: { name: category.name, slug: category.slug, isActive: category.isActive },
+        },
+      });
+      return category;
+    });
+  }
+
+  services(
+    filters: { q?: string; categoryId?: string; status?: "active" | "inactive" | "all" },
+    pagination: PaginationQuery,
+  ) {
+    const where = {
+      ...(filters.status === "active" ? { isActive: true } : {}),
+      ...(filters.status === "inactive" ? { isActive: false } : {}),
+      ...(filters.categoryId ? { categoryId: filters.categoryId } : {}),
+      ...(filters.q
+        ? {
+            OR: [
+              { name: { contains: filters.q, mode: "insensitive" as const } },
+              { provider: { displayName: { contains: filters.q, mode: "insensitive" as const } } },
+            ],
+          }
+        : {}),
+    };
+    return findPage(
+      pagination,
+      (args) =>
+        this.prisma.service.findMany({
+          where,
+          include: {
+            category: { select: { id: true, name: true } },
+            provider: { select: { id: true, displayName: true } },
+          },
+          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+          ...args,
+        }),
+      () => this.prisma.service.count({ where }),
+    );
   }
 
   requests(filters: { status?: string }, pagination: PaginationQuery) {
@@ -276,11 +384,13 @@ export class AdminService {
     };
   }
 
-  bookings(pagination: PaginationQuery) {
+  bookings(filters: { status?: string }, pagination: PaginationQuery) {
+    const where = filters.status ? { status: filters.status } : {};
     return findPage(
       pagination,
       (args) =>
         this.prisma.booking.findMany({
+          where,
           include: {
             customer: { select: { fullName: true, email: true } },
             provider: { select: { displayName: true } },
@@ -288,7 +398,7 @@ export class AdminService {
           orderBy: [{ createdAt: "desc" }, { id: "desc" }],
           ...args,
         }),
-      () => this.prisma.booking.count(),
+      () => this.prisma.booking.count({ where }),
     );
   }
 

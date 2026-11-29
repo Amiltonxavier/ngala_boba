@@ -37,8 +37,12 @@ export function RoleRouteGate({
     return <Redirect href={String(home) === pathname ? routeFor("C01") : home} />;
   }
 
-  if (!user.isVerified) {
-    return <Redirect href={user.role === "provider" ? routeFor("P01") : routeFor("C03")} />;
+  if (user.role === "provider" && !user.providerIsVerified) {
+    return <Redirect href={routeFor("P01")} />;
+  }
+
+  if (user.role !== "provider" && !user.isVerified) {
+    return <Redirect href={routeFor("C03")} />;
   }
 
   return children;
