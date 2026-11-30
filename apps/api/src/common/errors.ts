@@ -155,6 +155,13 @@ export const Errors = {
     ),
   invalidFileUpload: () =>
     new AppError("INVALID_FILE_UPLOAD", "O envio do ficheiro não é válido.", HttpStatus.BAD_REQUEST),
+  imageMetadataMissing: () =>
+    new AppError(
+      "IMAGE_METADATA_MISSING",
+      "As imagens de referência têm de ser enviadas com os metadados removidos.",
+      HttpStatus.BAD_REQUEST,
+      [{ field: "imageUrls", message: "Reenvia a imagem como referência do pedido." }],
+    ),
   fileNotOwned: () =>
     new AppError("FILE_NOT_OWNED", "Este ficheiro não te pertence.", HttpStatus.FORBIDDEN),
   invalidFileUrl: () =>
@@ -181,6 +188,12 @@ export const Errors = {
     new AppError("EMAIL_ALREADY_REGISTERED", "Já existe uma conta com este e-mail.", HttpStatus.CONFLICT),
   notFound: (entity: string) =>
     new AppError("NOT_FOUND", `${entity} não encontrado.`, HttpStatus.NOT_FOUND),
+  geographyUnavailable: () =>
+    new AppError(
+      "GEOGRAPHY_UNAVAILABLE",
+      "Ainda não há zonas conhecidas perto desta localização.",
+      HttpStatus.NOT_FOUND,
+    ),
   forbidden: () =>
     new AppError("FORBIDDEN", "Não tens permissão para realizar esta operação.", HttpStatus.FORBIDDEN),
   slotUnavailable: () =>
@@ -200,6 +213,24 @@ export const Errors = {
       "REVIEW_NOT_ELIGIBLE",
       "Só podes avaliar serviços concluídos através da plataforma.",
       HttpStatus.BAD_REQUEST,
+    ),
+  shareLimitReached: () =>
+    new AppError(
+      "SHARE_LINK_LIMIT_REACHED",
+      "Criaste demasiados links de partilha. Tenta novamente mais tarde.",
+      HttpStatus.TOO_MANY_REQUESTS,
+    ),
+  shareTargetUnavailable: () =>
+    new AppError(
+      "SHARE_TARGET_UNAVAILABLE",
+      "Este perfil ainda não está visível publicamente.",
+      HttpStatus.CONFLICT,
+    ),
+  shareUnavailable: () =>
+    new AppError(
+      "SHARE_LINK_UNAVAILABLE",
+      "Este link de partilha expirou ou foi revogado.",
+      HttpStatus.GONE,
     ),
   idempotencyConflict: () =>
     new AppError(

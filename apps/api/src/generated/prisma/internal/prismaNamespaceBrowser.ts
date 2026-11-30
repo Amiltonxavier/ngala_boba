@@ -77,6 +77,7 @@ export const ModelName = {
   BookingItem: 'BookingItem',
   BookingStatusHistory: 'BookingStatusHistory',
   ServiceRequest: 'ServiceRequest',
+  ServiceRequestImage: 'ServiceRequestImage',
   MatchCandidate: 'MatchCandidate',
   Proposal: 'Proposal',
   PaymentMethod: 'PaymentMethod',
@@ -87,6 +88,7 @@ export const ModelName = {
   Notification: 'Notification',
   NotificationDelivery: 'NotificationDelivery',
   SupportTicket: 'SupportTicket',
+  ShareLink: 'ShareLink',
   AuditLog: 'AuditLog',
   OutboxEvent: 'OutboxEvent',
   ProcessedEvent: 'ProcessedEvent',
@@ -452,6 +454,17 @@ export const ServiceRequestScalarFieldEnum = {
 export type ServiceRequestScalarFieldEnum = (typeof ServiceRequestScalarFieldEnum)[keyof typeof ServiceRequestScalarFieldEnum]
 
 
+export const ServiceRequestImageScalarFieldEnum = {
+  id: 'id',
+  requestId: 'requestId',
+  fileId: 'fileId',
+  position: 'position',
+  createdAt: 'createdAt'
+} as const
+
+export type ServiceRequestImageScalarFieldEnum = (typeof ServiceRequestImageScalarFieldEnum)[keyof typeof ServiceRequestImageScalarFieldEnum]
+
+
 export const MatchCandidateScalarFieldEnum = {
   id: 'id',
   requestId: 'requestId',
@@ -585,6 +598,20 @@ export const SupportTicketScalarFieldEnum = {
 export type SupportTicketScalarFieldEnum = (typeof SupportTicketScalarFieldEnum)[keyof typeof SupportTicketScalarFieldEnum]
 
 
+export const ShareLinkScalarFieldEnum = {
+  id: 'id',
+  ownerId: 'ownerId',
+  kind: 'kind',
+  targetId: 'targetId',
+  tokenHash: 'tokenHash',
+  expiresAt: 'expiresAt',
+  revokedAt: 'revokedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type ShareLinkScalarFieldEnum = (typeof ShareLinkScalarFieldEnum)[keyof typeof ShareLinkScalarFieldEnum]
+
+
 export const AuditLogScalarFieldEnum = {
   id: 'id',
   actorId: 'actorId',
@@ -639,6 +666,7 @@ export const FileScalarFieldEnum = {
   mimeType: 'mimeType',
   sizeBytes: 'sizeBytes',
   uploadedBy: 'uploadedBy',
+  metadataStripped: 'metadataStripped',
   createdAt: 'createdAt'
 } as const
 

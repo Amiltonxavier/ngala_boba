@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
+import { Image } from "expo-image";
 import { router } from "expo-router";
 import { AppBar, Banner, Body, Card, DesignScreen, Eyebrow, Page, PrimaryButton, SecondaryButton, Title } from "../../../shared/components/design";
 import { requestsApi } from "../../../services";
@@ -26,6 +27,7 @@ export default function ClientReverEPublicar() {
         desiredDate: draft.desiredDate,
         city: draft.city.trim(),
         neighborhood: draft.neighborhood.trim(),
+        ...(draft.images.length ? { imageUrls: draft.images } : {}),
       });
       draft.reset();
       router.replace(routeFor("C22"));
@@ -61,6 +63,13 @@ export default function ClientReverEPublicar() {
           <Text className="mt-3 text-[15px] leading-[21px] text-ink">{draft.description}</Text>
           <Text className="mt-2 text-[13px] font-medium text-primary">No estabelecimento</Text>
         </Card>
+        {draft.images.length ? (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12 }}>
+            {draft.images.map((url) => (
+              <Image key={url} source={{ uri: url }} style={{ width: 120, height: 120, borderRadius: 14 }} contentFit="cover" />
+            ))}
+          </ScrollView>
+        ) : null}
       </View>
       <Banner className="mt-3">Os profissionais vêem a zona e os detalhes do serviço. A aplicação não pede a tua morada.</Banner>
       <ErrorMessage message={error} />

@@ -10,6 +10,8 @@ export type RequestDraft = {
   city: string;
   neighborhood: string;
   desiredDate: string;
+  /** URLs returned by the metadata-stripping request upload. */
+  images: string[];
 };
 
 type RequestDraftStore = RequestDraft & {
@@ -26,6 +28,7 @@ const emptyDraft: RequestDraft = {
   city: "",
   neighborhood: "",
   desiredDate: "",
+  images: [],
 };
 
 /** A draft is publishable once every step has valid, minimally complete values. */

@@ -54,6 +54,22 @@ O profissional deve conseguir:
 9. Confirmar a conclusão dos serviços.
 10. Consultar o histórico e receber notificações relacionadas com a sua actividade.
 
+### 3.3. Usabilidade e melhorias incluídas nesta entrega
+
+As seguintes melhorias passam a fazer parte do escopo e são executadas nas tarefas T36–T46 de `docs/task.md`:
+
+1. Terminar sessão disponível para cliente, profissional e administrador, com revogação real da sessão.
+2. Número de telefone obrigatório no registo e no perfil, validado e normalizado para o formato de Angola (`+2449XXXXXXXX`).
+3. Partilhar no WhatsApp o perfil de um profissional e um pedido, através de links opacos que expõem apenas dados públicos.
+4. Anexar imagens de referência a um pedido, visíveis para o cliente e para os profissionais elegíveis.
+5. Obter a localização automaticamente quando o utilizador permitir, guardar a escolha e não voltar a apresentar o ecrã de localização a cada login; voltar a pedir apenas no ponto de uso (pesquisa, pedido ou proposta).
+6. Mapa estático na aplicação com marcação do local acordado do serviço, com alternativa em texto quando não há coordenadas.
+7. Recurso de áudio como anexo de pedido e/ou apresentação do profissional, com reprodução na aplicação. O uso exacto de “serviço audomício” ainda precisa de decisão de produto; nenhum código é escrito antes dessa decisão.
+8. Base de dados PostgreSQL + PostGIS executada em Docker, com migrations, seed e credenciais de teste documentadas em `docs/user-account.md`.
+9. Seed coerente com dados suficientes para testar os fluxos e estados da aplicação, sem dados de demonstração em produção.
+
+Regras destas melhorias: localização e partilha dependem de consentimento e podem ser revogadas; ficheiros e áudio pertencem ao utilizador que os enviou; o mapa não é rastreamento em tempo real; links de partilha expiram e podem ser revogados.
+
 ## 4. Categorias iniciais
 
 O catálogo inicial deve concentrar-se nas seguintes categorias:
@@ -136,13 +152,21 @@ A entrega deve assegurar:
 - Notificações relativas aos pedidos e reservas.
 - Registo e monitorização de erros e operações críticas.
 - Backups e capacidade de recuperação dos dados.
+- Sessão terminável em todos os perfis, com revogação no servidor e limpeza no dispositivo.
+- Validação do telefone no formato de Angola e normalização para `+2449XXXXXXXX`.
+- Consentimento de localização com escolha guardada, revogação e alternativa manual.
+- Partilha controlada de perfis e pedidos, com links opacos, expiração e revogação.
+- Upload e validação de imagens de referência e de áudio, com dono e visibilidade definidos.
+- Mapa estático do local acordado, acessível também em texto.
+- Base de dados em Docker com PostGIS e seed de teste documentado.
 
 ## 9. Fora do âmbito do MVP
 
 Os seguintes elementos não fazem parte desta entrega:
 
 - Pesquisa visual com inteligência artificial.
-- Rastreamento em tempo real.
+- Rastreamento em tempo real (o mapa do MVP é estático e mostra apenas o local acordado).
+- Feed social, seguidores ou partilha pública com identidade do utilizador; a partilha permitida é apenas de perfil/pedido por link opaco.
 - Programa avançado de recompensas e fidelização.
 - Marketplace de produtos.
 - Planos e assinaturas complexos.
@@ -176,6 +200,14 @@ O MVP considera-se entregue quando:
 - [ ] A plataforma disponibiliza relatórios operacionais básicos.
 - [ ] Os acessos estão protegidos por autenticação e permissões adequadas.
 - [ ] Os fluxos críticos tratam erros e evitam reservas duplicadas.
+- [ ] Cliente, profissional e administrador conseguem terminar sessão e a sessão antiga deixa de funcionar.
+- [ ] O registo exige telefone válido de Angola e o perfil mostra o número normalizado.
+- [ ] Um perfil e um pedido podem ser partilhados no WhatsApp sem revelar contactos ou localização exacta.
+- [ ] Um pedido pode incluir imagem de referência e essa imagem é visível para o profissional elegível.
+- [ ] A localização é obtida com consentimento, não é pedida a cada login e pode ser revogada.
+- [ ] A reserva e a proposta aceite mostram o local acordado num mapa estático e em texto.
+- [ ] O recurso de áudio acordado pode ser enviado e reproduzido.
+- [ ] A base arranca em Docker com PostGIS, migrations e seed, e as contas de teste estão em `docs/user-account.md`.
 
 ---
 

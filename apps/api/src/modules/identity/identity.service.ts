@@ -1,7 +1,14 @@
 import { Injectable, Inject } from "@nestjs/common";
 import { createHash, createHmac, randomInt, randomUUID, timingSafeEqual } from "node:crypto";
 import jwt, { type SignOptions } from "jsonwebtoken";
-import { RegisterInput, RequestOtpInput, Session, UpdateProfileInput, VerifyOtpInput } from "@ngala/contracts";
+import {
+  normalizeAngolaPhone,
+  RegisterInput,
+  RequestOtpInput,
+  Session,
+  UpdateProfileInput,
+  VerifyOtpInput,
+} from "@ngala/contracts";
 import { PrismaService } from "../../prisma/prisma.service";
 import { env, isDevOtp } from "../../config/env";
 import { Errors } from "../../common/errors";
@@ -121,7 +128,8 @@ export class IdentityService {
       id: user.id,
       fullName: user.fullName,
       email: user.email,
-      phone: user.phone,
+      // Rows created before T37 may hold a raw number; expose the canonical form.
+      phone: user.phone ? (normalizeAngolaPhone(user.phone) ?? user.phone) : null,
       role: user.role,
       isVerified: user.isVerified,
       providerIsVerified: user.provider?.isVerified ?? false,
@@ -157,7 +165,10 @@ export class IdentityService {
   private async createSession(userId: string): Promise<Session> {
     const user = await this.prisma.user.findUniqueOrThrow({
       where: { id: userId },
-      include: { provider: { select: { isVerified: true } } },
+      include: {
+        provider: { select: { isVerified: true } },
+        profile: { select: { city: true, neighborhood: true } },
+      },
     });
     // A unique jti keeps two sessions created in the same second distinct.
     const token = jwt.sign({ sub: userId, jti: randomUUID() }, env.JWT_SECRET, {
@@ -180,6 +191,8 @@ export class IdentityService {
         role: user.role as Session["user"]["role"],
         isVerified: user.isVerified,
         providerIsVerified: user.provider?.isVerified ?? false,
+        city: user.profile?.city ?? null,
+        neighborhood: user.profile?.neighborhood ?? null,
       },
     };
   }

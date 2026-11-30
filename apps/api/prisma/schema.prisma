@@ -11,7 +11,7 @@ model User {
   id            String               @id @default(uuid()) @db.Uuid
   email         String               @unique @db.VarChar(255)
   fullName      String               @db.VarChar(120)
-  phone         String?              @db.VarChar(20)
+  phone         String?              @unique @db.VarChar(20)
   role          String               @default("customer") @db.VarChar(40)
   isVerified    Boolean              @default(false)
   createdAt     DateTime             @default(now()) @db.Timestamptz(3)
@@ -27,6 +27,7 @@ model User {
   reviews       Review[]
   tickets       SupportTicket[]
   auditLogs     AuditLog[]
+  shareLinks    ShareLink[]
 }
 
 model UserProfile {
@@ -365,6 +366,20 @@ model ServiceRequest {
   createdAt    DateTime        @default(now()) @db.Timestamptz(3)
   proposals    Proposal[]
   candidates   MatchCandidate[]
+  images       ServiceRequestImage[]
+}
+
+model ServiceRequestImage {
+  id        String         @id @default(uuid()) @db.Uuid
+  requestId String         @db.Uuid
+  request   ServiceRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  fileId    String         @db.Uuid
+  file      File           @relation(fields: [fileId], references: [id])
+  position  Int            @default(0)
+  createdAt DateTime       @default(now()) @db.Timestamptz(3)
+
+  @@unique([requestId, fileId])
+  @@index([requestId, position])
 }
 
 model MatchCandidate {
@@ -491,6 +506,22 @@ model SupportTicket {
   createdAt DateTime @default(now()) @db.Timestamptz(3)
 }
 
+/// Opaque, revocable, expiring link that exposes only public profile/request fields.
+model ShareLink {
+  id        String    @id @default(uuid()) @db.Uuid
+  ownerId   String    @db.Uuid
+  owner     User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  kind      String    @db.VarChar(20)
+  targetId  String    @db.Uuid
+  tokenHash String    @unique @db.VarChar(64)
+  expiresAt DateTime  @db.Timestamptz(3)
+  revokedAt DateTime? @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([ownerId, kind, targetId])
+  @@index([kind, targetId])
+}
+
 model AuditLog {
   id         String   @id @default(uuid()) @db.Uuid
   actorId    String?  @db.Uuid
@@ -534,5 +565,8 @@ model File {
   mimeType   String   @db.VarChar(120)
   sizeBytes  Int
   uploadedBy String?  @db.Uuid
+  /** Set when EXIF/XMP metadata was stripped before storage (request references). */
+  metadataStripped Boolean @default(false)
   createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  requestImages ServiceRequestImage[]
 }

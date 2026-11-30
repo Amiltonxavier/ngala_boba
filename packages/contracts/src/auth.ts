@@ -1,10 +1,10 @@
 import { z } from "zod";
-import { emailSchema, idSchema, roleSchema } from "./common";
+import { emailSchema, idSchema, phoneSchema, roleSchema } from "./common";
 
 export const registerSchema = z.object({
   fullName: z.string().min(2).max(120),
   email: emailSchema,
-  phone: z.string().min(9).max(20).optional(),
+  phone: phoneSchema,
 }).strict();
 export type RegisterInput = z.infer<typeof registerSchema>;
 
@@ -17,10 +17,13 @@ export const verifyOtpSchema = z.object({
 });
 export type VerifyOtpInput = z.infer<typeof verifyOtpSchema>;
 
-/** Editable profile fields. `null` clears an optional value. */
+/**
+ * Editable profile fields. `null` clears an optional value; `phone` is required
+ * for every account, so it can only be replaced with another valid number.
+ */
 export const updateProfileSchema = z.object({
   fullName: z.string().min(2).max(120).optional(),
-  phone: z.union([z.string().min(9).max(20), z.null()]).optional(),
+  phone: phoneSchema.optional(),
   city: z.union([z.string().min(2).max(80), z.null()]).optional(),
   neighborhood: z.union([z.string().min(2).max(80), z.null()]).optional(),
   avatarUrl: z.union([z.url(), z.null()]).optional(),
@@ -38,6 +41,9 @@ export const sessionSchema = z.object({
     isVerified: z.boolean(),
     /** `Provider.isVerified`: identity approved by the admin, not the email OTP. */
     providerIsVerified: z.boolean(),
+    /** Saved discovery location, so a new login does not ask for it again. */
+    city: z.string().nullable(),
+    neighborhood: z.string().nullable(),
   }),
 });
 export type Session = z.infer<typeof sessionSchema>;

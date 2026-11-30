@@ -3,6 +3,7 @@ import { Platform } from "react-native";
 import type { Session } from "@ngala/contracts";
 import * as SecureStore from "expo-secure-store";
 import { SESSION_STORAGE_KEY } from "../core/constants";
+import { useLocationStore } from "../features/(client)/store/locationStore";
 
 const readStoredSession = async () => {
   if (Platform.OS === "web") return globalThis.localStorage?.getItem(SESSION_STORAGE_KEY) ?? null;
@@ -44,6 +45,7 @@ export const useSessionStore = create<SessionState>((set, get) => ({
   setSession: async (session) => {
     await writeStoredSession(JSON.stringify(session));
     set({ accessToken: session.accessToken, expiresAt: session.expiresAt, user: session.user, isReady: true });
+    useLocationStore.getState().hydrate(session.user.city, session.user.neighborhood);
   },
   updateUser: async (user) => {
     const { accessToken, expiresAt } = get();
@@ -51,10 +53,12 @@ export const useSessionStore = create<SessionState>((set, get) => ({
       await writeStoredSession(JSON.stringify({ accessToken, expiresAt, user }));
     }
     set({ user });
+    useLocationStore.getState().hydrate(user.city, user.neighborhood);
   },
   clearSession: async () => {
     await removeStoredSession();
     set({ accessToken: null, expiresAt: null, user: null, isReady: true });
+    useLocationStore.getState().reset();
   },
   initialize: async () => {
     try {
@@ -63,6 +67,7 @@ export const useSessionStore = create<SessionState>((set, get) => ({
         const session = JSON.parse(stored) as Session;
         if (session.accessToken && new Date(session.expiresAt).getTime() > Date.now()) {
           set({ accessToken: session.accessToken, expiresAt: session.expiresAt, user: session.user, isReady: true });
+          useLocationStore.getState().hydrate(session.user.city, session.user.neighborhood);
           return;
         }
       }

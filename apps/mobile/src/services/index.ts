@@ -2,6 +2,7 @@ import type {
   BookingStatus,
   Category,
   CreateBookingInput,
+  CreateShareLinkInput,
   CreatePaymentInput,
   CreateProposalInput,
   CreateProviderInput,
@@ -29,6 +30,7 @@ import type {
   BookingListFilters,
   BookingSummary,
   GeographyLocation,
+  GeographyMatch,
   NotificationItem,
   PaymentRecord,
   ProviderDetail,
@@ -40,12 +42,15 @@ import type {
   ProviderSummary,
   ProviderVerification,
   ScheduleException,
+  ShareKind,
   TimeBlock,
   WeeklySchedule,
   Proposal,
   ServiceRequestDetail,
   ServiceRequestSummary,
   ServiceSummary,
+  ShareLink,
+  CreatedShareLink,
   UploadedFile,
 } from "./types";
 
@@ -72,6 +77,10 @@ export const catalogApi = {
 export const geographyApi = {
   list: (params?: { type?: string; parentId?: string }) =>
     request<GeographyLocation[]>(`/geography${buildQuery(params)}`),
+  reverse: (latitude: number, longitude: number) =>
+    request<GeographyMatch>(
+      `/geography/reverse${buildQuery({ latitude: String(latitude), longitude: String(longitude) })}`,
+    ),
   get: (id: string) => request<GeographyLocation>(`/geography/${encodeURIComponent(id)}`),
 };
 
@@ -108,8 +117,8 @@ export const providersApi = {
 
 /** Single-file multipart upload; the API decides the storage key and URL. */
 export const filesApi = {
-  upload: (file: UploadableFile) =>
-    request<UploadedFile>("/files", { method: "POST", body: buildUploadForm(file) }),
+  upload: (file: UploadableFile, options?: { purpose?: "request_reference" }) =>
+    request<UploadedFile>(`/files${pageQuery(options)}`, { method: "POST", body: buildUploadForm(file) }),
 };
 
 export const availabilityApi = {
@@ -203,6 +212,15 @@ export const reviewsApi = {
   create: (input: CreateReviewInput) => request("/reviews", { method: "POST", body: input }),
   listForProvider: (id: string, params?: PageParams) =>
     requestPage<ProviderReview>(`/providers/${encodeURIComponent(id)}/reviews${pageQuery(params)}`),
+};
+
+export const sharesApi = {
+  create: (input: CreateShareLinkInput) =>
+    request<CreatedShareLink>("/shares", { method: "POST", body: input }),
+  list: (kind: ShareKind, targetId: string) =>
+    request<ShareLink[]>(`/shares${buildQuery({ kind, targetId })}`),
+  revoke: (id: string) =>
+    request<{ id: string; revokedAt: string }>(`/shares/${encodeURIComponent(id)}`, { method: "DELETE" }),
 };
 
 export const notificationsApi = {

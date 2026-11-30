@@ -97,6 +97,17 @@ else
   ok "DATABASE_URL definido"
 fi
 
+PUBLIC_SHARE_BASE_URL_VALUE="$(value PUBLIC_SHARE_BASE_URL)"
+if [[ -z "$PUBLIC_SHARE_BASE_URL_VALUE" ]]; then
+  fail "PUBLIC_SHARE_BASE_URL está vazio; os links de partilha apontariam para localhost"
+elif ! [[ "$PUBLIC_SHARE_BASE_URL_VALUE" =~ ^https?:// ]]; then
+  fail "PUBLIC_SHARE_BASE_URL não é uma URL http(s)"
+elif has_placeholder "$PUBLIC_SHARE_BASE_URL_VALUE"; then
+  fail "PUBLIC_SHARE_BASE_URL ainda contém um valor de exemplo"
+else
+  ok "PUBLIC_SHARE_BASE_URL=$(value PUBLIC_SHARE_BASE_URL)"
+fi
+
 # E-mail transaccional (OTP)
 check_required SMTP_HOST || true
 if [[ "$(value SMTP_PORT)" =~ ^[0-9]+$ ]]; then

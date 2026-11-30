@@ -128,14 +128,17 @@ function buildPrisma() {
 function buildService() {
   const prisma = buildPrisma();
   const bookings = { createFromProposal: vi.fn(async () => ({ id: "booking-1", status: "confirmed" })) };
+  const files = { assertRequestImage: vi.fn(async () => ({ id: "file-1" })) };
   return {
     service: new RequestsService(
       prisma as never,
       bookings as never,
       new NotificationsService(prisma as never),
+      files as never,
     ),
     prisma,
     bookings,
+    files,
   };
 }
 

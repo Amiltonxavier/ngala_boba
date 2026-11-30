@@ -31,6 +31,8 @@ const envSchema = z
     S3_SECRET_ACCESS_KEY: z.string().default(""),
     S3_PUBLIC_BASE_URL: z.string().default(""),
     S3_FORCE_PATH_STYLE: z.enum(["true", "false"]).default("true"),
+    // Base used to build public share links. It includes the `/api/v1` prefix.
+    PUBLIC_SHARE_BASE_URL: z.string().default("http://localhost:3000/api/v1"),
   })
   .superRefine((value, ctx) => {
     if (value.STORAGE_DRIVER !== "s3") return;

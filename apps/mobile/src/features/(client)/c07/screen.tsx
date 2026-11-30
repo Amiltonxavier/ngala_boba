@@ -22,6 +22,8 @@ import { useApiQuery } from "../../../shared/hooks/useApiQuery";
 import { useSessionStore } from "../../../store/sessionStore";
 import { useLocationStore } from "../store/locationStore";
 import { useDiscoveryStore } from "../store/discoveryStore";
+import { useAutomaticLocation } from "../location/useAutomaticLocation";
+import { LocationNotice } from "../location/LocationNotice";
 
 const HOME_LIMIT = 6;
 
@@ -34,6 +36,7 @@ export default function ClientNgalaBoba() {
   const unreadCount = unread.data ?? 0;
   const city = useLocationStore((state) => state.city);
   const neighborhood = useLocationStore((state) => state.neighborhood);
+  const automaticLocation = useAutomaticLocation();
   const applyFilters = useDiscoveryStore((state) => state.applyFilters);
   const providers = useApiQuery(
     ["providers", "home", city, neighborhood],
@@ -83,6 +86,13 @@ export default function ClientNgalaBoba() {
         <Text className="text-[16px] font-bold text-primary">{neighborhood ? `${neighborhood}, ${city}` : city}</Text>
         <Title className="mt-5">Um tempo para ti.</Title>
         <Text className="mt-2 text-[15px] text-muted">Quem vai cuidar de ti hoje?</Text>
+
+        <LocationNotice
+          status={automaticLocation.status}
+          message={automaticLocation.message}
+          onRetry={() => void automaticLocation.retry()}
+          onManual={() => router.push({ pathname: String(routeFor("C06")), params: { returnTo: "C07" } })}
+        />
 
         <Pressable
           accessibilityRole="button"

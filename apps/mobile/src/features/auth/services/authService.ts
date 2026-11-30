@@ -16,14 +16,25 @@ export const authService = {
   me: () => request<CurrentUser>("/auth/me"),
   refreshSession: async () => {
     const profile = await authService.me();
-    const { id, fullName, email, role, isVerified, providerIsVerified } = profile;
-    await useSessionStore.getState().updateUser({ id, fullName, email, role, isVerified, providerIsVerified });
+    const { id, fullName, email, role, isVerified, providerIsVerified, city, neighborhood } = profile;
+    await useSessionStore.getState().updateUser({
+      id,
+      fullName,
+      email,
+      role,
+      isVerified,
+      providerIsVerified,
+      city,
+      neighborhood,
+    });
     return profile;
   },
   updateProfile: (input: UpdateProfileInput) => request<CurrentUser>("/auth/me", { method: "PATCH", body: input }),
-  signOut: async () => {
+  signOut: async (): Promise<{ revoked: boolean }> => {
+    let revoked = true;
     try { await request("/auth/logout", { method: "POST" }); }
-    catch { /* Keep local sign-out available when the API cannot be reached. */ }
+    catch { /* Keep local sign-out available when the API cannot be reached. */ revoked = false; }
     finally { await useSessionStore.getState().clearSession(); }
+    return { revoked };
   },
 };

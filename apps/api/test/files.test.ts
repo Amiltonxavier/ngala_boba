@@ -74,6 +74,29 @@ describe("FilesService", () => {
     });
   });
 
+  it("strips metadata before storing a request reference and records it", async () => {
+    const { service, prisma, storage } = build();
+    const exif = Buffer.concat([
+      Buffer.from([0xff, 0xd8]),
+      Buffer.from([0xff, 0xe1, 0x00, 0x0c]),
+      Buffer.from("Exif\0\0GPS!", "ascii"),
+      Buffer.from([0xff, 0xda, 0x00, 0x04, 0x00, 0x00, 0xff, 0xd9]),
+    ]);
+
+    await service.upload(
+      "user-a",
+      { originalname: "a.jpg", mimetype: "image/jpeg", size: exif.length, buffer: exif },
+      { stripMetadata: true },
+    );
+
+    const stored = (storage.put.mock.calls[0] as unknown as [string, Buffer, string])[1]!;
+    expect(stored.toString("latin1")).not.toContain("Exif");
+    expect(stored.toString("latin1")).not.toContain("GPS");
+    expect(prisma.file.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ metadataStripped: true, sizeBytes: stored.length }),
+    });
+  });
+
   it("removes the stored object when the database write fails", async () => {
     const { service, prisma, storage } = build();
     prisma.file.create.mockRejectedValueOnce(new Error("db down"));
@@ -100,6 +123,29 @@ describe("FilesService", () => {
     });
     await expect(service.assertOwnedUrl("user-a", "https://cdn.example/other.png")).rejects.toMatchObject({
       code: "INVALID_FILE_URL",
+    });
+  });
+
+  it("only accepts request references uploaded with metadata stripping", async () => {
+    const { service } = build();
+    const plain = await service.upload("user-a", {
+      originalname: "a.png",
+      mimetype: "image/png",
+      size: PNG.length,
+      buffer: PNG,
+    });
+    const stripped = await service.upload(
+      "user-a",
+      { originalname: "b.jpg", mimetype: "image/jpeg", size: 4, buffer: Buffer.from([0xff, 0xd8, 0xff, 0xd9]) },
+      { stripMetadata: true },
+    );
+
+    await expect(service.assertRequestImage("user-a", plain.url)).rejects.toMatchObject({
+      code: "IMAGE_METADATA_MISSING",
+      status: 400,
+    });
+    await expect(service.assertRequestImage("user-a", stripped.url)).resolves.toMatchObject({
+      metadataStripped: true,
     });
   });
 });

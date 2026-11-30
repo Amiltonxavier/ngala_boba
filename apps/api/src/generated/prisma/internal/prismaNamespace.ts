@@ -423,6 +423,7 @@ export const ModelName = {
   BookingItem: 'BookingItem',
   BookingStatusHistory: 'BookingStatusHistory',
   ServiceRequest: 'ServiceRequest',
+  ServiceRequestImage: 'ServiceRequestImage',
   MatchCandidate: 'MatchCandidate',
   Proposal: 'Proposal',
   PaymentMethod: 'PaymentMethod',
@@ -433,6 +434,7 @@ export const ModelName = {
   Notification: 'Notification',
   NotificationDelivery: 'NotificationDelivery',
   SupportTicket: 'SupportTicket',
+  ShareLink: 'ShareLink',
   AuditLog: 'AuditLog',
   OutboxEvent: 'OutboxEvent',
   ProcessedEvent: 'ProcessedEvent',
@@ -453,7 +455,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "userProfile" | "session" | "verificationCode" | "role" | "permission" | "rolePermission" | "geoLocation" | "organization" | "branch" | "organizationMember" | "provider" | "providerCategory" | "providerPortfolio" | "providerVerification" | "providerLocation" | "category" | "service" | "serviceAddon" | "schedule" | "scheduleException" | "timeBlock" | "booking" | "bookingItem" | "bookingStatusHistory" | "serviceRequest" | "matchCandidate" | "proposal" | "paymentMethod" | "payment" | "commissionRule" | "commissionRecord" | "review" | "notification" | "notificationDelivery" | "supportTicket" | "auditLog" | "outboxEvent" | "processedEvent" | "idempotencyRecord" | "file"
+    modelProps: "user" | "userProfile" | "session" | "verificationCode" | "role" | "permission" | "rolePermission" | "geoLocation" | "organization" | "branch" | "organizationMember" | "provider" | "providerCategory" | "providerPortfolio" | "providerVerification" | "providerLocation" | "category" | "service" | "serviceAddon" | "schedule" | "scheduleException" | "timeBlock" | "booking" | "bookingItem" | "bookingStatusHistory" | "serviceRequest" | "serviceRequestImage" | "matchCandidate" | "proposal" | "paymentMethod" | "payment" | "commissionRule" | "commissionRecord" | "review" | "notification" | "notificationDelivery" | "supportTicket" | "shareLink" | "auditLog" | "outboxEvent" | "processedEvent" | "idempotencyRecord" | "file"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2381,6 +2383,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ServiceRequestImage: {
+      payload: Prisma.$ServiceRequestImagePayload<ExtArgs>
+      fields: Prisma.ServiceRequestImageFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ServiceRequestImageFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServiceRequestImagePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ServiceRequestImageFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServiceRequestImagePayload>
+        }
+        findFirst: {
+          args: Prisma.ServiceRequestImageFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServiceRequestImagePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ServiceRequestImageFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServiceRequestImagePayload>
+        }
+        findMany: {
+          args: Prisma.ServiceRequestImageFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServiceRequestImagePayload>[]
+        }
+        create: {
+          args: Prisma.ServiceRequestImageCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServiceRequestImagePayload>
+        }
+        createMany: {
+          args: Prisma.ServiceRequestImageCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ServiceRequestImageCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServiceRequestImagePayload>[]
+        }
+        delete: {
+          args: Prisma.ServiceRequestImageDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServiceRequestImagePayload>
+        }
+        update: {
+          args: Prisma.ServiceRequestImageUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServiceRequestImagePayload>
+        }
+        deleteMany: {
+          args: Prisma.ServiceRequestImageDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ServiceRequestImageUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ServiceRequestImageUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServiceRequestImagePayload>[]
+        }
+        upsert: {
+          args: Prisma.ServiceRequestImageUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServiceRequestImagePayload>
+        }
+        aggregate: {
+          args: Prisma.ServiceRequestImageAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateServiceRequestImage>
+        }
+        groupBy: {
+          args: Prisma.ServiceRequestImageGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ServiceRequestImageGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ServiceRequestImageCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ServiceRequestImageCountAggregateOutputType> | number
+        }
+      }
+    }
     MatchCandidate: {
       payload: Prisma.$MatchCandidatePayload<ExtArgs>
       fields: Prisma.MatchCandidateFieldRefs
@@ -3118,6 +3194,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.SupportTicketCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.SupportTicketCountAggregateOutputType> | number
+        }
+      }
+    }
+    ShareLink: {
+      payload: Prisma.$ShareLinkPayload<ExtArgs>
+      fields: Prisma.ShareLinkFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ShareLinkFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShareLinkPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ShareLinkFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShareLinkPayload>
+        }
+        findFirst: {
+          args: Prisma.ShareLinkFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShareLinkPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ShareLinkFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShareLinkPayload>
+        }
+        findMany: {
+          args: Prisma.ShareLinkFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShareLinkPayload>[]
+        }
+        create: {
+          args: Prisma.ShareLinkCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShareLinkPayload>
+        }
+        createMany: {
+          args: Prisma.ShareLinkCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ShareLinkCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShareLinkPayload>[]
+        }
+        delete: {
+          args: Prisma.ShareLinkDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShareLinkPayload>
+        }
+        update: {
+          args: Prisma.ShareLinkUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShareLinkPayload>
+        }
+        deleteMany: {
+          args: Prisma.ShareLinkDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ShareLinkUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ShareLinkUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShareLinkPayload>[]
+        }
+        upsert: {
+          args: Prisma.ShareLinkUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ShareLinkPayload>
+        }
+        aggregate: {
+          args: Prisma.ShareLinkAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateShareLink>
+        }
+        groupBy: {
+          args: Prisma.ShareLinkGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ShareLinkGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ShareLinkCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ShareLinkCountAggregateOutputType> | number
         }
       }
     }
@@ -3872,6 +4022,17 @@ export const ServiceRequestScalarFieldEnum = {
 export type ServiceRequestScalarFieldEnum = (typeof ServiceRequestScalarFieldEnum)[keyof typeof ServiceRequestScalarFieldEnum]
 
 
+export const ServiceRequestImageScalarFieldEnum = {
+  id: 'id',
+  requestId: 'requestId',
+  fileId: 'fileId',
+  position: 'position',
+  createdAt: 'createdAt'
+} as const
+
+export type ServiceRequestImageScalarFieldEnum = (typeof ServiceRequestImageScalarFieldEnum)[keyof typeof ServiceRequestImageScalarFieldEnum]
+
+
 export const MatchCandidateScalarFieldEnum = {
   id: 'id',
   requestId: 'requestId',
@@ -4005,6 +4166,20 @@ export const SupportTicketScalarFieldEnum = {
 export type SupportTicketScalarFieldEnum = (typeof SupportTicketScalarFieldEnum)[keyof typeof SupportTicketScalarFieldEnum]
 
 
+export const ShareLinkScalarFieldEnum = {
+  id: 'id',
+  ownerId: 'ownerId',
+  kind: 'kind',
+  targetId: 'targetId',
+  tokenHash: 'tokenHash',
+  expiresAt: 'expiresAt',
+  revokedAt: 'revokedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type ShareLinkScalarFieldEnum = (typeof ShareLinkScalarFieldEnum)[keyof typeof ShareLinkScalarFieldEnum]
+
+
 export const AuditLogScalarFieldEnum = {
   id: 'id',
   actorId: 'actorId',
@@ -4059,6 +4234,7 @@ export const FileScalarFieldEnum = {
   mimeType: 'mimeType',
   sizeBytes: 'sizeBytes',
   uploadedBy: 'uploadedBy',
+  metadataStripped: 'metadataStripped',
   createdAt: 'createdAt'
 } as const
 
@@ -4386,6 +4562,7 @@ export type GlobalOmitConfig = {
   bookingItem?: Prisma.BookingItemOmit
   bookingStatusHistory?: Prisma.BookingStatusHistoryOmit
   serviceRequest?: Prisma.ServiceRequestOmit
+  serviceRequestImage?: Prisma.ServiceRequestImageOmit
   matchCandidate?: Prisma.MatchCandidateOmit
   proposal?: Prisma.ProposalOmit
   paymentMethod?: Prisma.PaymentMethodOmit
@@ -4396,6 +4573,7 @@ export type GlobalOmitConfig = {
   notification?: Prisma.NotificationOmit
   notificationDelivery?: Prisma.NotificationDeliveryOmit
   supportTicket?: Prisma.SupportTicketOmit
+  shareLink?: Prisma.ShareLinkOmit
   auditLog?: Prisma.AuditLogOmit
   outboxEvent?: Prisma.OutboxEventOmit
   processedEvent?: Prisma.ProcessedEventOmit

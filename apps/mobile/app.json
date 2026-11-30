@@ -17,6 +17,12 @@
       ],
       "expo-font",
       [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "A Ngala boba usa a tua localização para mostrar profissionais e pedidos perto de ti. A localização exacta não é partilhada."
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "resizeMode": "contain",

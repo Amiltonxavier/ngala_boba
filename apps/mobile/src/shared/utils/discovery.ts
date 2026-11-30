@@ -11,6 +11,22 @@ export type DiscoveryFilters = {
   longitude: number | null;
 };
 
+/** Keeps the active search but moves it to a newly saved location. */
+export function filtersForLocation(
+  filters: DiscoveryFilters,
+  city: string,
+  neighborhood: string,
+): DiscoveryFilters {
+  return {
+    ...filters,
+    city,
+    neighborhood,
+    radiusKm: null,
+    latitude: null,
+    longitude: null,
+  };
+}
+
 export const emptyDiscoveryFilters: DiscoveryFilters = {
   q: "",
   categoryId: "",

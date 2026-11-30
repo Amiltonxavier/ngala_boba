@@ -12,6 +12,7 @@ import {
   Title,
 } from "../../../shared/components/design";
 import { NotificationTabBar } from "../../../shared/components/NotificationTabBar";
+import { SignOutButton } from "../../../shared/components/SignOutButton";
 import { ErrorMessage } from "../../../shared/ui";
 import { routeFor } from "../../../shared/constants/design/routes";
 import { notificationsApi, providersApi } from "../../../services";
@@ -104,6 +105,8 @@ export default function ProfessionalPerfilProfissional() {
             <Text className="mt-2 text-[12px] leading-[18px] text-muted">
               O teu perfil é mostrado aos clientes tal como o completaste.
             </Text>
+
+            <SignOutButton className="mt-4" />
           </>
         ) : null}
       </Page>

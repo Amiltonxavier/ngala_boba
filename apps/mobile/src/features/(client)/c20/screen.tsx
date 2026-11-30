@@ -5,6 +5,7 @@ import { AppBar, Banner, DesignScreen, Eyebrow, Page, PrimaryButton, Title, Chip
 import { Input, ErrorMessage, FormStack } from "../../../shared/ui";
 import { useRequestDraftStore } from "../requests/store/requestDraftStore";
 import { useLocationStore } from "../store/locationStore";
+import { useAutomaticLocation } from "../location/useAutomaticLocation";
 import { routeFor } from "../../../shared/constants/design/routes";
 import type { Modality } from "@ngala/contracts";
 
@@ -19,15 +20,15 @@ export default function ClientPreferenciasDoPedido() {
   const savedCity = useLocationStore((state) => state.city);
   const savedNeighborhood = useLocationStore((state) => state.neighborhood);
   const [error, setError] = useState<string | null>(null);
+  useAutomaticLocation();
 
-  // Start from the saved location instead of asking for it twice.
+  // Start from the saved location and update it if the automatic lookup finishes.
   useEffect(() => {
     draft.update({
       ...(draft.city.trim() ? {} : { city: savedCity }),
       ...(draft.neighborhood.trim() ? {} : { neighborhood: savedNeighborhood }),
     });
-    // Only seeds the still-empty fields on mount; later edits stay untouched.
-  }, []);
+  }, [savedCity, savedNeighborhood]);
   const canContinue = draft.city.trim().length >= 2 && draft.neighborhood.trim().length >= 2 && isValidDate(draft.desiredDate);
 
   const continueToReview = () => {

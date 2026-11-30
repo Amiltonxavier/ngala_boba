@@ -12,6 +12,7 @@ import {
 } from "../../common/booking-availability";
 import { BookingsService } from "../bookings/bookings.service";
 import { NotificationsService } from "../notifications/notifications.service";
+import { FilesService } from "../files/files.service";
 
 const proposalInclude = {
   provider: {
@@ -35,17 +36,53 @@ function serializeProposal<T extends ProposalRow>(proposal: T) {
   return { ...proposal, priceKz: Number(proposal.priceKz), travelKz: Number(proposal.travelKz) };
 }
 
+const requestImagesInclude = {
+  images: {
+    orderBy: { position: "asc" as const },
+    include: { file: { select: { id: true, url: true } } },
+  },
+};
+
+/** Flattens the join table into the public `{ id, url }` list. */
+function serializeRequest<T extends { images?: Array<{ id: string; file: { url: string } }> }>(request: T) {
+  const { images = [], ...rest } = request;
+  return { ...rest, images: images.map((image) => ({ id: image.id, url: image.file.url })) };
+}
+
 @Injectable()
 export class RequestsService {
   constructor(
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(BookingsService) private readonly bookings: BookingsService,
     @Inject(NotificationsService) private readonly notifications: NotificationsService,
+    @Inject(FilesService) private readonly files: FilesService,
   ) {}
 
   async create(user: AuthUser, input: CreateServiceRequestInput) {
+    const { imageUrls = [], ...requestInput } = input;
+    if (new Set(imageUrls).size !== imageUrls.length) {
+      throw Errors.validation("A mesma imagem não pode ser anexada duas vezes.", [
+        { field: "imageUrls", message: "Remove as imagens repetidas." },
+      ]);
+    }
+    const imageFiles = [];
+    for (const url of imageUrls) {
+      imageFiles.push(await this.files.assertRequestImage(user.id, url));
+    }
+
     const request = await this.prisma.serviceRequest.create({
-      data: { ...input, desiredDate: new Date(input.desiredDate), customerId: user.id },
+      data: {
+        ...requestInput,
+        desiredDate: new Date(requestInput.desiredDate),
+        customerId: user.id,
+        ...(imageFiles.length
+          ? {
+              images: {
+                create: imageFiles.map((file, position) => ({ fileId: file.id, position })),
+              },
+            }
+          : {}),
+      },
     });
     await this.match(request, user);
     return this.get(user, request.id);
@@ -134,35 +171,49 @@ export class RequestsService {
 
   async listMine(user: AuthUser, query: PaginationQuery & { status?: "open" | "closed" }) {
     const where = { customerId: user.id, ...(query.status ? { status: query.status } : {}) };
-    return findPage(
+    const page = await findPage(
       query,
       (args) =>
         this.prisma.serviceRequest.findMany({
           where,
-          include: { category: { select: { name: true } }, _count: { select: { proposals: true } } },
+          include: {
+            category: { select: { name: true } },
+            _count: { select: { proposals: true } },
+            ...requestImagesInclude,
+          },
           orderBy: [{ createdAt: "desc" }, { id: "desc" }],
           ...args,
         }),
       () => this.prisma.serviceRequest.count({ where }),
     );
+    return { items: page.items.map(serializeRequest), meta: page.meta };
   }
 
   async listForProvider(user: AuthUser, pagination: PaginationQuery) {
     const provider = await this.prisma.provider.findUnique({ where: { userId: user.id } });
     const providerId = provider?.id ?? "00000000-0000-0000-0000-000000000000";
-    return findPage(
+    const page = await findPage(
       pagination,
       (args) =>
         this.prisma.matchCandidate.findMany({
           where: { providerId, request: { status: "open" } },
           include: {
-            request: { include: { category: { select: { name: true } } } },
+            request: {
+              include: {
+                category: { select: { name: true } },
+                ...requestImagesInclude,
+              },
+            },
           },
           orderBy: [{ score: "desc" }, { id: "asc" }],
           ...args,
         }),
       () => this.prisma.matchCandidate.count({ where: { providerId, request: { status: "open" } } }),
     );
+    return {
+      items: page.items.map((item) => ({ ...item, request: serializeRequest(item.request) })),
+      meta: page.meta,
+    };
   }
 
   /** Lazily closes proposals whose validity elapsed, like the booking holds. */
@@ -180,6 +231,7 @@ export class RequestsService {
       include: {
         category: { select: { id: true, name: true, slug: true } },
         customer: { select: { fullName: true } },
+        ...requestImagesInclude,
         proposals: {
           include: proposalInclude,
           orderBy: { createdAt: "desc" },
@@ -196,7 +248,7 @@ export class RequestsService {
       : null;
     if (!isOwner && !candidate && user.role !== "admin") throw Errors.forbidden();
 
-    return {
+    return serializeRequest({
       ...request,
       desiredDate: request.desiredDate.toISOString().slice(0, 10),
       proposals:
@@ -204,7 +256,7 @@ export class RequestsService {
           ? request.proposals.map((proposal) => serializeProposal(proposal))
           : [],
       proposalCount: request.proposals.length,
-    };
+    });
   }
 
   /** Proposals sent by the authenticated professional, with their current state. */

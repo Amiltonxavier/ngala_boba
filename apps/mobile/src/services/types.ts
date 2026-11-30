@@ -190,6 +190,8 @@ export interface ProviderReview {
 
 export interface ProviderSummary {
   id: string;
+  /** Owner account id; used to decide whether the share link can be managed. */
+  userId?: string;
   displayName: string;
   bio: string;
   city: string;
@@ -300,6 +302,11 @@ export interface Proposal {
   };
 }
 
+export interface RequestImage {
+  id: string;
+  url: string;
+}
+
 export interface ServiceRequestSummary {
   id: string;
   title: string;
@@ -311,6 +318,8 @@ export interface ServiceRequestSummary {
   status: "open" | "closed";
   category: { id?: string; name: string; slug?: string };
   createdAt?: string;
+  /** Reference photos in their upload order; empty when none were attached. */
+  images: RequestImage[];
   _count: { proposals: number };
 }
 
@@ -433,6 +442,21 @@ export interface AdminReport {
   proposals: { total: number; accepted: number };
 }
 
+export type ShareKind = "provider" | "request";
+
+/** Active share link owned by the signed-in user; the token is only returned on creation. */
+export interface ShareLink {
+  id: string;
+  kind: ShareKind;
+  targetId: string;
+  expiresAt: string;
+  createdAt: string;
+}
+
+export interface CreatedShareLink extends ShareLink {
+  url: string;
+}
+
 export interface GeographyLocation {
   id: string;
   name: string;
@@ -441,4 +465,11 @@ export interface GeographyLocation {
   /** Prisma `Decimal` is serialised as a string; clients coerce it. */
   latitude?: number | string | null;
   longitude?: number | string | null;
+}
+
+/** Nearest known area for device coordinates; exact coordinates are not returned. */
+export interface GeographyMatch {
+  city: string;
+  neighborhood: string;
+  distanceKm: number;
 }

@@ -13,6 +13,7 @@ import { AdminModule } from "./modules/admin/admin.module";
 import { FilesModule } from "./modules/files/files.module";
 import { PaymentsModule } from "./modules/payments/payments.module";
 import { SupportModule } from "./modules/support/support.module";
+import { SharesModule } from "./modules/shares/shares.module";
 
 @Module({
   imports: [
@@ -30,6 +31,7 @@ import { SupportModule } from "./modules/support/support.module";
     FilesModule,
     PaymentsModule,
     SupportModule,
+    SharesModule,
   ],
 })
 export class AppModule {}

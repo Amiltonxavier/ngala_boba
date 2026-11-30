@@ -48,6 +48,7 @@ PostgreSQL/PostGIS e o armazenamento S3-compatible definidos em
    | `STORAGE_DRIVER` | `s3` | Imagens persistem fora do contentor efémero |
    | `S3_PUBLIC_BASE_URL` | `https://...` | URLs públicas das imagens |
    | `SMTP_HOST` / `SMTP_PORT` | servidor real | Envio do código de acesso |
+   | `PUBLIC_SHARE_BASE_URL` | `https://.../api/v1` | Links de partilha abrem o domínio público, não `localhost` |
 
 4. Validar o ficheiro antes de qualquer arranque:
 

@@ -9,6 +9,8 @@ export const createServiceRequestSchema = z.object({
   desiredDate: dateSchema,
   city: z.string().min(2).max(80),
   neighborhood: z.string().min(2).max(80),
+  /** Up to three reference images previously uploaded with `purpose=request_reference`. */
+  imageUrls: z.array(z.url()).max(3, "Podes anexar no máximo 3 imagens.").optional(),
 }).strict();
 export type CreateServiceRequestInput = z.infer<typeof createServiceRequestSchema>;
 

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Text } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
+import { normalizeAngolaPhone } from "@ngala/contracts";
 import { AppBar, DesignScreen, Page, Title } from "../../../../shared/components/design";
 import { Button, ErrorMessage, FormStack, Input } from "../../../../shared/ui";
 import { routeFor } from "../../../../shared/constants/design/routes";
@@ -19,14 +20,14 @@ export default function ClientRegistrationScreen() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const normalizedEmail = email.trim().toLowerCase();
-  const valid = fullName.trim().length >= 2 && emailPattern.test(normalizedEmail) && (!phone.trim() || phone.replace(/\D/g, "").length >= 9);
 
   const submit = async () => {
-    if (!valid) {
+    const contact = normalizeAngolaPhone(phone);
+    if (fullName.trim().length < 2 || !emailPattern.test(normalizedEmail) || !contact) {
       setFieldErrors({
         ...(fullName.trim().length < 2 ? { fullName: "Introduz o teu nome completo." } : {}),
         ...(!emailPattern.test(normalizedEmail) ? { email: "Introduz um endereço de e-mail válido." } : {}),
-        ...(phone.trim() && phone.replace(/\D/g, "").length < 9 ? { phone: "Introduz um número válido ou deixa o campo vazio." } : {}),
+        ...(!contact ? { phone: "Introduz um número angolano válido: +244 9XX XXX XXX." } : {}),
       });
       setError("Confirma o nome, o e-mail e o número de telemóvel.");
       return;
@@ -35,7 +36,7 @@ export default function ClientRegistrationScreen() {
     setLoading(true);
     setError(null);
     try {
-      const response = await authService.register({ fullName: fullName.trim(), email: normalizedEmail, ...(phone.trim() ? { phone: phone.trim() } : {}) });
+      const response = await authService.register({ fullName: fullName.trim(), email: normalizedEmail, phone: contact });
       setFullName("");
       setEmail("");
       setPhone("");
@@ -56,7 +57,7 @@ export default function ClientRegistrationScreen() {
       <FormStack className="mt-6">
         <Input label="Nome completo" value={fullName} onChangeText={(value) => { setFullName(value); setError(null); setFieldErrors((current) => ({ ...current, fullName: undefined })); }} placeholder="O teu nome" autoCapitalize="words" autoComplete="name" returnKeyType="next" error={fieldErrors.fullName} />
         <Input label="E-mail" value={email} onChangeText={(value) => { setEmail(value); setError(null); setFieldErrors((current) => ({ ...current, email: undefined })); }} placeholder="nome@email.com" keyboardType="email-address" autoComplete="email" returnKeyType="next" error={fieldErrors.email} />
-        <Input label="Telemóvel · opcional" value={phone} onChangeText={(value) => { setPhone(value); setError(null); setFieldErrors((current) => ({ ...current, phone: undefined })); }} placeholder="+244 900 000 000" keyboardType="phone-pad" autoComplete="tel" returnKeyType="done" onSubmitEditing={submit} error={fieldErrors.phone} />
+        <Input label="Telemóvel" value={phone} onChangeText={(value) => { setPhone(value); setError(null); setFieldErrors((current) => ({ ...current, phone: undefined })); }} placeholder="+244 900 000 000" keyboardType="phone-pad" autoComplete="tel" returnKeyType="done" onSubmitEditing={submit} error={fieldErrors.phone} />
         <ErrorMessage message={error} />
         <Button title="Criar conta e receber código" onPress={submit} loading={loading} />
       </FormStack>

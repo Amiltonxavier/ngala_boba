@@ -7,12 +7,16 @@ import { providersApi } from "../../../services";
 import { useApiQuery } from "../../../shared/hooks/useApiQuery";
 import { ErrorMessage } from "../../../shared/ui";
 import { routeFor } from "../../../shared/constants/design/routes";
+import { ShareButton } from "../../../shared/components/ShareButton";
+import { useSessionStore } from "../../../store/sessionStore";
 
 export default function ClientAnaManuel() {
   const [imageFailed, setImageFailed] = useState(false);
   const { providerId } = useLocalSearchParams<{ providerId?: string }>();
+  const currentUserId = useSessionStore((state) => state.user?.id);
   const provider = useApiQuery(["providers", providerId], () => providersApi.get(providerId!), { enabled: Boolean(providerId) });
   const profile = provider.data;
+  const isOwner = Boolean(profile?.userId && currentUserId === profile.userId);
   return <DesignScreen>
     <AppBar title={profile?.displayName ?? "Perfil profissional"} back />
     <Page>
@@ -53,6 +57,13 @@ export default function ClientAnaManuel() {
           {!profile.services.length ? <Banner>Este profissional ainda não publicou serviços activos.</Banner> : null}
         </View>
         <SecondaryButton label="Ver avaliações" className="mt-2" onPress={() => router.push({ pathname: String(routeFor("C13")), params: { providerId: profile.id } })} />
+        <ShareButton
+          kind="provider"
+          targetId={profile.id}
+          title={profile.displayName}
+          canManage={isOwner}
+          className="mt-2"
+        />
       </> : null}
     </Page>
   </DesignScreen>;

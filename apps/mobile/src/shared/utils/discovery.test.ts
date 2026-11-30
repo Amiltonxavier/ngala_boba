@@ -3,6 +3,7 @@ import type { GeographyLocation } from "../../services/types";
 import {
   activeFilterCount,
   areaCoordinates,
+  filtersForLocation,
   emptyDiscoveryFilters,
   hasRadius,
   providerFiltersFor,
@@ -47,6 +48,26 @@ describe("activeFilterCount", () => {
     expect(
       activeFilterCount({ ...emptyDiscoveryFilters, q: "unhas", categoryId: "c", city: "Luanda", neighborhood: "Talatona", radiusKm: 25 }),
     ).toBe(4);
+  });
+});
+
+describe("filtersForLocation", () => {
+  it("moves the active filters to the new area and clears stale radius coordinates", () => {
+    expect(
+      filtersForLocation(
+        { ...emptyDiscoveryFilters, q: "tranças", categoryId: "c", radiusKm: 25, latitude: -8.8, longitude: 13.2 },
+        "Luanda",
+        "Talatona",
+      ),
+    ).toMatchObject({
+      q: "tranças",
+      categoryId: "c",
+      city: "Luanda",
+      neighborhood: "Talatona",
+      radiusKm: null,
+      latitude: null,
+      longitude: null,
+    });
   });
 });
 

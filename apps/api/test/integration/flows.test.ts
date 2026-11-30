@@ -11,6 +11,7 @@ if (testUrl) {
   process.env.DATABASE_URL = testUrl;
   process.env.DEV_OTP = "true";
   process.env.JWT_SECRET ??= "integration-test-secret-1234567890";
+  process.env.STORAGE_LOCAL_DIR ??= "/tmp/ngala-integration-uploads";
 }
 
 const describeIntegration = describe.skipIf(!testUrl);
@@ -66,6 +67,25 @@ describeIntegration("fluxos críticos da API (PostgreSQL real)", () => {
     let req = request(http).patch(`/api/v1${path}`);
     if (token) req = req.set("Authorization", `Bearer ${token}`);
     return body === undefined ? req : req.send(body as object);
+  }
+
+  async function upload(
+    path: string,
+    buffer: Buffer,
+    filename: string,
+    contentType: string,
+    token: string,
+  ) {
+    return request(http)
+      .post(`/api/v1${path}`)
+      .set("Authorization", `Bearer ${token}`)
+      .attach("file", buffer, { filename, contentType });
+  }
+
+  async function del(path: string, token?: string) {
+    let req = request(http).delete(`/api/v1${path}`);
+    if (token) req = req.set("Authorization", `Bearer ${token}`);
+    return req;
   }
 
   async function login(email: string) {
@@ -163,6 +183,47 @@ describeIntegration("fluxos críticos da API (PostgreSQL real)", () => {
       code: "000000",
     });
     expect(wrongCode.status).toBe(400);
+  });
+
+  it("exige e normaliza o telefone angolano no registo", async () => {
+    const withoutPhone = await post("/auth/register", { fullName: "Sem Telefone", email: "sem-telefone@exemplo.ao" });
+    expect(withoutPhone.status).toBe(400);
+    expect(withoutPhone.body.error.code).toBe("VALIDATION_ERROR");
+    expect(withoutPhone.body.error.details).toEqual(
+      expect.arrayContaining([expect.objectContaining({ field: "phone" })]),
+    );
+
+    for (const phone of ["123", "+258840000000", "92300011", "9230001111"]) {
+      const invalid = await post("/auth/register", {
+        fullName: "Telefone Inválido",
+        email: `invalido-${randomUUID()}@exemplo.ao`,
+        phone,
+      });
+      expect(invalid.status).toBe(400);
+      expect(invalid.body.error.details).toEqual(
+        expect.arrayContaining([expect.objectContaining({ field: "phone" })]),
+      );
+    }
+
+    const email = `telefone-${randomUUID()}@exemplo.ao`;
+    const registered = await post("/auth/register", {
+      fullName: "Telefone Válido",
+      email,
+      phone: "924 000 444",
+    });
+    expect(registered.status).toBe(201);
+
+    const session = await login(email);
+    const me = await get("/auth/me", session.accessToken);
+    expect(me.status).toBe(200);
+    expect(me.body.data.phone).toBe("+244924000444");
+
+    const duplicate = await post("/auth/register", {
+      fullName: "Telefone Repetido",
+      email: `duplicado-${randomUUID()}@exemplo.ao`,
+      phone: "+244924000444",
+    });
+    expect(duplicate.status).toBe(409);
   });
 
   it("limita pedidos OTP concorrentes por e-mail e por IP através de HTTP", async () => {
@@ -598,5 +659,210 @@ describeIntegration("fluxos críticos da API (PostgreSQL real)", () => {
     const providerProfile = await get(`/providers/${providerId}`);
     expect(providerProfile.status).toBe(200);
     expect(providerProfile.body.data.isVerified).toBe(true);
+  });
+
+  it("partilha perfil e pedido com link público revogável", async () => {
+    const profileShare = await post(
+      "/shares",
+      { kind: "provider", targetId: providerId },
+      tokens.provider,
+    );
+    expect(profileShare.status).toBe(201);
+    expect(profileShare.body.data.url).toContain("/s/");
+    const profileToken = profileShare.body.data.url.split("/s/")[1] as string;
+
+    const publicProfile = await get(`/public/shares/${profileToken}`);
+    expect(publicProfile.status).toBe(200);
+    expect(publicProfile.body.data).toMatchObject({
+      kind: "provider",
+      provider: { displayName: "Ana Manuel" },
+    });
+    const publicProfileJson = JSON.stringify(publicProfile.body.data);
+    expect(publicProfileJson).not.toContain("@exemplo.ao");
+    expect(publicProfileJson).not.toContain("+244");
+    expect(publicProfileJson).not.toContain("latitude");
+    expect(publicProfileJson).not.toContain("proposals");
+
+    const profilePage = await get(`/s/${profileToken}`);
+    expect(profilePage.status).toBe(200);
+    expect(profilePage.headers["content-type"]).toContain("text/html");
+    expect(profilePage.text).toContain("Ana Manuel");
+    expect(profilePage.text).not.toContain("@exemplo.ao");
+    expect(profilePage.text).not.toContain("+244");
+
+    const foreignRevoke = await del(`/shares/${profileShare.body.data.id}`, tokens.customer);
+    expect(foreignRevoke.status).toBe(403);
+
+    const ownerRevoked = await del(`/shares/${profileShare.body.data.id}`, tokens.provider);
+    expect(ownerRevoked.status).toBe(200);
+    const revokedJson = await get(`/public/shares/${profileToken}`);
+    expect(revokedJson.status).toBe(410);
+    expect(revokedJson.body.error.code).toBe("SHARE_LINK_UNAVAILABLE");
+    const revokedPage = await get(`/s/${profileToken}`);
+    expect(revokedPage.status).toBe(410);
+    expect(revokedPage.text).toContain("revogado ou expirou");
+
+    const requestResponse = await post(
+      "/requests",
+      {
+        categoryId,
+        title: "Pedido partilhado para uma amiga",
+        description: "Preciso de um penteado para um batizado no sábado.",
+        modality: "salon",
+        desiredDate: dateB,
+        city: "Luanda",
+        neighborhood: "Talatona",
+      },
+      tokens.customer,
+    );
+    expect(requestResponse.status).toBe(201);
+
+    const requestShare = await post(
+      "/shares",
+      { kind: "request", targetId: requestResponse.body.data.id },
+      tokens.customer,
+    );
+    expect(requestShare.status).toBe(201);
+    const requestToken = requestShare.body.data.url.split("/s/")[1] as string;
+    const publicRequest = await get(`/public/shares/${requestToken}`);
+    expect(publicRequest.status).toBe(200);
+    expect(publicRequest.body.data).toMatchObject({
+      kind: "request",
+      request: { title: "Pedido partilhado para uma amiga" },
+    });
+    expect(JSON.stringify(publicRequest.body.data)).not.toContain("Cliente");
+    expect(JSON.stringify(publicRequest.body.data)).not.toContain("proposals");
+  });
+
+  it("anexa até três imagens de referência sem EXIF e valida a propriedade", async () => {
+    const exifJpeg = Buffer.concat([
+      Buffer.from([0xff, 0xd8]),
+      Buffer.from([0xff, 0xe1, 0x00, 0x0c]),
+      Buffer.from("Exif\0\0GPS!", "ascii"),
+      Buffer.from([0xff, 0xda, 0x00, 0x04, 0x00, 0x00, 0xff, 0xd9]),
+    ]);
+
+    const uploaded = await upload(
+      "/files?purpose=request_reference",
+      exifJpeg,
+      "referencia.jpg",
+      "image/jpeg",
+      tokens.customer,
+    );
+    expect(uploaded.status).toBe(201);
+    expect(uploaded.body.data.url).toMatch(/referencia|\.jpg$/);
+    const file = await prisma.file.findUniqueOrThrow({ where: { id: uploaded.body.data.id } });
+    expect(file.metadataStripped).toBe(true);
+
+    const requestResponse = await post(
+      "/requests",
+      {
+        categoryId,
+        title: "Pedido com imagem de referência",
+        description: "Preciso de um penteado igual ao da fotografia anexada.",
+        modality: "salon",
+        desiredDate: dateB,
+        city: "Luanda",
+        neighborhood: "Talatona",
+        imageUrls: [uploaded.body.data.url],
+      },
+      tokens.customer,
+    );
+    expect(requestResponse.status).toBe(201);
+    expect(requestResponse.body.data.images).toEqual([
+      { id: expect.any(String), url: uploaded.body.data.url },
+    ]);
+    const requestId = requestResponse.body.data.id;
+
+    const detail = await get(`/requests/${requestId}`, tokens.customer);
+    expect(detail.body.data.images).toHaveLength(1);
+
+    const inbox = await get("/requests/inbox", tokens.provider);
+    const inboxItem = inbox.body.data.find(
+      (item: { request: { id: string } }) => item.request.id === requestId,
+    );
+    expect(inboxItem?.request.images).toHaveLength(1);
+    const providerDetail = await get(`/requests/${requestId}`, tokens.provider);
+    expect(providerDetail.status).toBe(200);
+    expect(providerDetail.body.data.images).toHaveLength(1);
+
+    const notOwned = await upload(
+      "/files?purpose=request_reference",
+      exifJpeg,
+      "outro.jpg",
+      "image/jpeg",
+      tokens.provider,
+    );
+    const stolen = await post(
+      "/requests",
+      {
+        categoryId,
+        title: "Pedido com imagem alheia",
+        description: "Tento usar uma imagem que não carreguei.",
+        modality: "salon",
+        desiredDate: dateB,
+        city: "Luanda",
+        neighborhood: "Talatona",
+        imageUrls: [notOwned.body.data.url],
+      },
+      tokens.customer,
+    );
+    expect(stolen.status).toBe(403);
+    expect(stolen.body.error.code).toBe("FILE_NOT_OWNED");
+
+    const tooMany = await post(
+      "/requests",
+      {
+        categoryId,
+        title: "Pedido com imagens a mais",
+        description: "Quatro imagens excedem o limite permitido.",
+        modality: "salon",
+        desiredDate: dateB,
+        city: "Luanda",
+        neighborhood: "Talatona",
+        imageUrls: [uploaded.body.data.url, uploaded.body.data.url, uploaded.body.data.url, uploaded.body.data.url],
+      },
+      tokens.customer,
+    );
+    expect(tooMany.status).toBe(400);
+    expect(tooMany.body.error.details).toEqual(
+      expect.arrayContaining([expect.objectContaining({ field: "imageUrls" })]),
+    );
+
+    const unstripped = await upload("/files", exifJpeg, "sem-strip.jpg", "image/jpeg", tokens.customer);
+    const unstrippedRequest = await post(
+      "/requests",
+      {
+        categoryId,
+        title: "Pedido com imagem não tratada",
+        description: "A imagem não passou pelo fluxo de remoção de metadados.",
+        modality: "salon",
+        desiredDate: dateB,
+        city: "Luanda",
+        neighborhood: "Talatona",
+        imageUrls: [unstripped.body.data.url],
+      },
+      tokens.customer,
+    );
+    expect(unstrippedRequest.status).toBe(400);
+    expect(unstrippedRequest.body.error.code).toBe("IMAGE_METADATA_MISSING");
+
+    const invalidType = await upload(
+      "/files?purpose=request_reference",
+      Buffer.from("not an image"),
+      "nota.txt",
+      "text/plain",
+      tokens.customer,
+    );
+    expect(invalidType.status).toBe(415);
+
+    const tooLarge = await upload(
+      "/files?purpose=request_reference",
+      Buffer.alloc(6 * 1024 * 1024, 0xff),
+      "grande.jpg",
+      "image/jpeg",
+      tokens.customer,
+    );
+    expect(tooLarge.status).toBe(413);
   });
 });

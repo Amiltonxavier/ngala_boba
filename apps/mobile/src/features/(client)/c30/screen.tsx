@@ -1,31 +1,58 @@
 import { useState } from "react";
 import { Text } from "react-native";
 import { router } from "expo-router";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   AppBar,
+  Card,
   DesignScreen,
   Page,
   PrimaryButton,
   RowLink,
+  SecondaryButton,
   Title,
 } from "../../../shared/components/design";
+import { SignOutButton } from "../../../shared/components/SignOutButton";
 import { routeFor } from "../../../shared/constants/design/routes";
-import { useAuthActions } from "../../auth/hooks/useAuth";
+import { authService } from "../../auth/services/authService";
 import { useSessionStore } from "../../../store/sessionStore";
+import { confirmAction } from "../../../shared/utils/confirm";
+import { errorMessage } from "../../../shared/utils/errors";
+import { useDiscoveryStore } from "../store/discoveryStore";
+import { hasSavedLocation, useLocationStore } from "../store/locationStore";
+import { useAutomaticLocation } from "../location/useAutomaticLocation";
 
 export default function ClientDefinicoes() {
-  const { signOut } = useAuthActions();
-  const email = useSessionStore((state) => state.user?.email);
-  const [signingOut, setSigningOut] = useState(false);
+  const queryClient = useQueryClient();
+  const city = useLocationStore((state) => state.city);
+  const neighborhood = useLocationStore((state) => state.neighborhood);
+  const source = useLocationStore((state) => state.source);
+  const saved = hasSavedLocation({ city, neighborhood, source });
+  const automatic = useAutomaticLocation({ auto: false });
+  const [removing, setRemoving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleSignOut = async () => {
-    if (signingOut) return;
-    setSigningOut(true);
+  const removeLocation = async () => {
+    if (!(await confirmAction("Remover a localização guardada? Podes defini-la novamente mais tarde."))) return;
+    setRemoving(true);
+    setError(null);
     try {
-      await signOut();
+      const updated = await authService.updateProfile({ city: null, neighborhood: null });
+      queryClient.setQueryData(["auth", "me"], updated);
+      const currentUser = useSessionStore.getState().user;
+      if (currentUser) {
+        await useSessionStore.getState().updateUser({
+          ...currentUser,
+          city: null,
+          neighborhood: null,
+        });
+      }
+      useLocationStore.getState().reset();
+      useDiscoveryStore.getState().resetFilters();
+    } catch (cause) {
+      setError(errorMessage(cause, "Não foi possível remover a localização."));
     } finally {
-      setSigningOut(false);
-      router.replace(routeFor("C01"));
+      setRemoving(false);
     }
   };
 
@@ -41,16 +68,40 @@ export default function ClientDefinicoes() {
           onPress={() => router.push(routeFor("C28"))}
         />
 
-        {email ? (
-          <Text className="mt-1 text-[13px] leading-[18px] text-muted">Sessão iniciada como {email}.</Text>
-        ) : null}
+        <Card className="mt-2">
+          <Text className="text-[15px] font-bold text-ink">Localização</Text>
+          <Text className="mt-2 text-[13px] leading-[18px] text-muted">
+            {saved
+              ? `Procuras em ${neighborhood}, ${city}. A localização não é partilhada com os profissionais.`
+              : "Ainda não há uma zona guardada. Podes usar o dispositivo ou defini-la manualmente."}
+          </Text>
+          {automatic.message ? (
+            <Text className="mt-2 text-[12px] leading-[16px] text-primary">{automatic.message}</Text>
+          ) : null}
+          {error ? <Text className="mt-2 text-[12px] leading-[16px] text-error">{error}</Text> : null}
+          <PrimaryButton
+            label={automatic.status === "loading" ? "A obter localização…" : "Usar a minha localização"}
+            className="mt-3"
+            onPress={() => void automatic.run(true)}
+            disabled={automatic.status === "loading" || removing}
+          />
+          <SecondaryButton
+            label="Definir manualmente"
+            className="mt-2"
+            onPress={() => router.push({ pathname: String(routeFor("C06")), params: { returnTo: "C30" } })}
+            disabled={removing}
+          />
+          {saved ? (
+            <SecondaryButton
+              label={removing ? "A remover…" : "Remover localização"}
+              className="mt-2"
+              onPress={() => void removeLocation()}
+              disabled={removing}
+            />
+          ) : null}
+        </Card>
 
-        <PrimaryButton
-          label={signingOut ? "A terminar sessão…" : "Terminar sessão"}
-          className="mt-4"
-          disabled={signingOut}
-          onPress={handleSignOut}
-        />
+        <SignOutButton className="mt-1" />
       </Page>
     </DesignScreen>
   );

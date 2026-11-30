@@ -2,6 +2,24 @@ import { z } from "zod";
 
 export const idSchema = z.uuid();
 export const emailSchema = z.email().max(255).transform((value) => value.toLowerCase().trim());
+
+// Angolan mobile numbers: 9 digits starting with 9, optionally prefixed by
+// +244/244. Spaces and hyphens are accepted on input and stripped.
+const angolaPhonePattern = /^(?:\+244|244)?(9\d{8})$/;
+
+/** Returns the canonical `+2449XXXXXXXX` form, or `null` when the number is not a valid Angolan mobile. */
+export function normalizeAngolaPhone(value: string): string | null {
+  const compact = value.trim().replace(/[\s-]/g, "");
+  const match = angolaPhonePattern.exec(compact);
+  return match ? `+244${match[1]}` : null;
+}
+
+export const phoneSchema = z
+  .string()
+  .transform((value) => normalizeAngolaPhone(value))
+  .refine((value): value is string => value !== null, {
+    message: "Introduz um número de telemóvel válido de Angola (+244 9XX XXX XXX).",
+  });
 export const dateSchema = z.iso.date();
 export const timeSchema = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 export const moneySchema = z.number().int().nonnegative();

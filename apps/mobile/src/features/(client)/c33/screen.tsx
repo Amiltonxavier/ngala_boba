@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import { router } from "expo-router";
 import {
@@ -19,6 +19,7 @@ import { areaCoordinates } from "../../../shared/utils/discovery";
 import { routeFor } from "../../../shared/constants/design/routes";
 import { useLocationStore } from "../store/locationStore";
 import { useDiscoveryStore } from "../store/discoveryStore";
+import { useAutomaticLocation } from "../location/useAutomaticLocation";
 
 const RADIUS_OPTIONS: Array<{ label: string; value: number | null }> = [
   { label: "Sem raio", value: null },
@@ -40,6 +41,15 @@ export default function ClientFiltros() {
   const [city, setCity] = useState(filters.city || savedCity);
   const [neighborhood, setNeighborhood] = useState(filters.neighborhood || savedNeighborhood);
   const [radiusKm, setRadiusKm] = useState<number | null>(filters.radiusKm);
+  const [locationSeeded, setLocationSeeded] = useState(false);
+  useAutomaticLocation();
+
+  useEffect(() => {
+    if (locationSeeded || filters.neighborhood || !savedNeighborhood) return;
+    setNeighborhood(savedNeighborhood);
+    if (!filters.city) setCity(savedCity);
+    setLocationSeeded(true);
+  }, [filters.city, filters.neighborhood, locationSeeded, savedCity, savedNeighborhood]);
 
   const coordinates = areaCoordinates(geography.data, city, neighborhood);
   const radiusWithoutArea = radiusKm !== null && !geography.isLoading && coordinates === null;

@@ -242,6 +242,7 @@ export type ServiceRequestWhereInput = {
   category?: Prisma.XOR<Prisma.CategoryScalarRelationFilter, Prisma.CategoryWhereInput>
   proposals?: Prisma.ProposalListRelationFilter
   candidates?: Prisma.MatchCandidateListRelationFilter
+  images?: Prisma.ServiceRequestImageListRelationFilter
 }
 
 export type ServiceRequestOrderByWithRelationInput = {
@@ -261,6 +262,7 @@ export type ServiceRequestOrderByWithRelationInput = {
   category?: Prisma.CategoryOrderByWithRelationInput
   proposals?: Prisma.ProposalOrderByRelationAggregateInput
   candidates?: Prisma.MatchCandidateOrderByRelationAggregateInput
+  images?: Prisma.ServiceRequestImageOrderByRelationAggregateInput
 }
 
 export type ServiceRequestWhereUniqueInput = Prisma.AtLeast<{
@@ -283,6 +285,7 @@ export type ServiceRequestWhereUniqueInput = Prisma.AtLeast<{
   category?: Prisma.XOR<Prisma.CategoryScalarRelationFilter, Prisma.CategoryWhereInput>
   proposals?: Prisma.ProposalListRelationFilter
   candidates?: Prisma.MatchCandidateListRelationFilter
+  images?: Prisma.ServiceRequestImageListRelationFilter
 }, "id">
 
 export type ServiceRequestOrderByWithAggregationInput = {
@@ -336,6 +339,7 @@ export type ServiceRequestCreateInput = {
   category: Prisma.CategoryCreateNestedOneWithoutRequestsInput
   proposals?: Prisma.ProposalCreateNestedManyWithoutRequestInput
   candidates?: Prisma.MatchCandidateCreateNestedManyWithoutRequestInput
+  images?: Prisma.ServiceRequestImageCreateNestedManyWithoutRequestInput
 }
 
 export type ServiceRequestUncheckedCreateInput = {
@@ -353,6 +357,7 @@ export type ServiceRequestUncheckedCreateInput = {
   createdAt?: Date | string
   proposals?: Prisma.ProposalUncheckedCreateNestedManyWithoutRequestInput
   candidates?: Prisma.MatchCandidateUncheckedCreateNestedManyWithoutRequestInput
+  images?: Prisma.ServiceRequestImageUncheckedCreateNestedManyWithoutRequestInput
 }
 
 export type ServiceRequestUpdateInput = {
@@ -370,6 +375,7 @@ export type ServiceRequestUpdateInput = {
   category?: Prisma.CategoryUpdateOneRequiredWithoutRequestsNestedInput
   proposals?: Prisma.ProposalUpdateManyWithoutRequestNestedInput
   candidates?: Prisma.MatchCandidateUpdateManyWithoutRequestNestedInput
+  images?: Prisma.ServiceRequestImageUpdateManyWithoutRequestNestedInput
 }
 
 export type ServiceRequestUncheckedUpdateInput = {
@@ -387,6 +393,7 @@ export type ServiceRequestUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   proposals?: Prisma.ProposalUncheckedUpdateManyWithoutRequestNestedInput
   candidates?: Prisma.MatchCandidateUncheckedUpdateManyWithoutRequestNestedInput
+  images?: Prisma.ServiceRequestImageUncheckedUpdateManyWithoutRequestNestedInput
 }
 
 export type ServiceRequestCreateManyInput = {
@@ -576,6 +583,20 @@ export type ServiceRequestUncheckedUpdateManyWithoutCategoryNestedInput = {
   deleteMany?: Prisma.ServiceRequestScalarWhereInput | Prisma.ServiceRequestScalarWhereInput[]
 }
 
+export type ServiceRequestCreateNestedOneWithoutImagesInput = {
+  create?: Prisma.XOR<Prisma.ServiceRequestCreateWithoutImagesInput, Prisma.ServiceRequestUncheckedCreateWithoutImagesInput>
+  connectOrCreate?: Prisma.ServiceRequestCreateOrConnectWithoutImagesInput
+  connect?: Prisma.ServiceRequestWhereUniqueInput
+}
+
+export type ServiceRequestUpdateOneRequiredWithoutImagesNestedInput = {
+  create?: Prisma.XOR<Prisma.ServiceRequestCreateWithoutImagesInput, Prisma.ServiceRequestUncheckedCreateWithoutImagesInput>
+  connectOrCreate?: Prisma.ServiceRequestCreateOrConnectWithoutImagesInput
+  upsert?: Prisma.ServiceRequestUpsertWithoutImagesInput
+  connect?: Prisma.ServiceRequestWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ServiceRequestUpdateToOneWithWhereWithoutImagesInput, Prisma.ServiceRequestUpdateWithoutImagesInput>, Prisma.ServiceRequestUncheckedUpdateWithoutImagesInput>
+}
+
 export type ServiceRequestCreateNestedOneWithoutCandidatesInput = {
   create?: Prisma.XOR<Prisma.ServiceRequestCreateWithoutCandidatesInput, Prisma.ServiceRequestUncheckedCreateWithoutCandidatesInput>
   connectOrCreate?: Prisma.ServiceRequestCreateOrConnectWithoutCandidatesInput
@@ -618,6 +639,7 @@ export type ServiceRequestCreateWithoutCustomerInput = {
   category: Prisma.CategoryCreateNestedOneWithoutRequestsInput
   proposals?: Prisma.ProposalCreateNestedManyWithoutRequestInput
   candidates?: Prisma.MatchCandidateCreateNestedManyWithoutRequestInput
+  images?: Prisma.ServiceRequestImageCreateNestedManyWithoutRequestInput
 }
 
 export type ServiceRequestUncheckedCreateWithoutCustomerInput = {
@@ -634,6 +656,7 @@ export type ServiceRequestUncheckedCreateWithoutCustomerInput = {
   createdAt?: Date | string
   proposals?: Prisma.ProposalUncheckedCreateNestedManyWithoutRequestInput
   candidates?: Prisma.MatchCandidateUncheckedCreateNestedManyWithoutRequestInput
+  images?: Prisma.ServiceRequestImageUncheckedCreateNestedManyWithoutRequestInput
 }
 
 export type ServiceRequestCreateOrConnectWithoutCustomerInput = {
@@ -694,6 +717,7 @@ export type ServiceRequestCreateWithoutCategoryInput = {
   customer: Prisma.UserCreateNestedOneWithoutRequestsInput
   proposals?: Prisma.ProposalCreateNestedManyWithoutRequestInput
   candidates?: Prisma.MatchCandidateCreateNestedManyWithoutRequestInput
+  images?: Prisma.ServiceRequestImageCreateNestedManyWithoutRequestInput
 }
 
 export type ServiceRequestUncheckedCreateWithoutCategoryInput = {
@@ -710,6 +734,7 @@ export type ServiceRequestUncheckedCreateWithoutCategoryInput = {
   createdAt?: Date | string
   proposals?: Prisma.ProposalUncheckedCreateNestedManyWithoutRequestInput
   candidates?: Prisma.MatchCandidateUncheckedCreateNestedManyWithoutRequestInput
+  images?: Prisma.ServiceRequestImageUncheckedCreateNestedManyWithoutRequestInput
 }
 
 export type ServiceRequestCreateOrConnectWithoutCategoryInput = {
@@ -738,6 +763,90 @@ export type ServiceRequestUpdateManyWithWhereWithoutCategoryInput = {
   data: Prisma.XOR<Prisma.ServiceRequestUpdateManyMutationInput, Prisma.ServiceRequestUncheckedUpdateManyWithoutCategoryInput>
 }
 
+export type ServiceRequestCreateWithoutImagesInput = {
+  id?: string
+  title: string
+  description: string
+  modality: string
+  desiredDate: Date | string
+  city: string
+  neighborhood: string
+  photoUrl?: string | null
+  status?: string
+  createdAt?: Date | string
+  customer: Prisma.UserCreateNestedOneWithoutRequestsInput
+  category: Prisma.CategoryCreateNestedOneWithoutRequestsInput
+  proposals?: Prisma.ProposalCreateNestedManyWithoutRequestInput
+  candidates?: Prisma.MatchCandidateCreateNestedManyWithoutRequestInput
+}
+
+export type ServiceRequestUncheckedCreateWithoutImagesInput = {
+  id?: string
+  customerId: string
+  categoryId: string
+  title: string
+  description: string
+  modality: string
+  desiredDate: Date | string
+  city: string
+  neighborhood: string
+  photoUrl?: string | null
+  status?: string
+  createdAt?: Date | string
+  proposals?: Prisma.ProposalUncheckedCreateNestedManyWithoutRequestInput
+  candidates?: Prisma.MatchCandidateUncheckedCreateNestedManyWithoutRequestInput
+}
+
+export type ServiceRequestCreateOrConnectWithoutImagesInput = {
+  where: Prisma.ServiceRequestWhereUniqueInput
+  create: Prisma.XOR<Prisma.ServiceRequestCreateWithoutImagesInput, Prisma.ServiceRequestUncheckedCreateWithoutImagesInput>
+}
+
+export type ServiceRequestUpsertWithoutImagesInput = {
+  update: Prisma.XOR<Prisma.ServiceRequestUpdateWithoutImagesInput, Prisma.ServiceRequestUncheckedUpdateWithoutImagesInput>
+  create: Prisma.XOR<Prisma.ServiceRequestCreateWithoutImagesInput, Prisma.ServiceRequestUncheckedCreateWithoutImagesInput>
+  where?: Prisma.ServiceRequestWhereInput
+}
+
+export type ServiceRequestUpdateToOneWithWhereWithoutImagesInput = {
+  where?: Prisma.ServiceRequestWhereInput
+  data: Prisma.XOR<Prisma.ServiceRequestUpdateWithoutImagesInput, Prisma.ServiceRequestUncheckedUpdateWithoutImagesInput>
+}
+
+export type ServiceRequestUpdateWithoutImagesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  modality?: Prisma.StringFieldUpdateOperationsInput | string
+  desiredDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  neighborhood?: Prisma.StringFieldUpdateOperationsInput | string
+  photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customer?: Prisma.UserUpdateOneRequiredWithoutRequestsNestedInput
+  category?: Prisma.CategoryUpdateOneRequiredWithoutRequestsNestedInput
+  proposals?: Prisma.ProposalUpdateManyWithoutRequestNestedInput
+  candidates?: Prisma.MatchCandidateUpdateManyWithoutRequestNestedInput
+}
+
+export type ServiceRequestUncheckedUpdateWithoutImagesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  customerId?: Prisma.StringFieldUpdateOperationsInput | string
+  categoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  modality?: Prisma.StringFieldUpdateOperationsInput | string
+  desiredDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  neighborhood?: Prisma.StringFieldUpdateOperationsInput | string
+  photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  proposals?: Prisma.ProposalUncheckedUpdateManyWithoutRequestNestedInput
+  candidates?: Prisma.MatchCandidateUncheckedUpdateManyWithoutRequestNestedInput
+}
+
 export type ServiceRequestCreateWithoutCandidatesInput = {
   id?: string
   title: string
@@ -752,6 +861,7 @@ export type ServiceRequestCreateWithoutCandidatesInput = {
   customer: Prisma.UserCreateNestedOneWithoutRequestsInput
   category: Prisma.CategoryCreateNestedOneWithoutRequestsInput
   proposals?: Prisma.ProposalCreateNestedManyWithoutRequestInput
+  images?: Prisma.ServiceRequestImageCreateNestedManyWithoutRequestInput
 }
 
 export type ServiceRequestUncheckedCreateWithoutCandidatesInput = {
@@ -768,6 +878,7 @@ export type ServiceRequestUncheckedCreateWithoutCandidatesInput = {
   status?: string
   createdAt?: Date | string
   proposals?: Prisma.ProposalUncheckedCreateNestedManyWithoutRequestInput
+  images?: Prisma.ServiceRequestImageUncheckedCreateNestedManyWithoutRequestInput
 }
 
 export type ServiceRequestCreateOrConnectWithoutCandidatesInput = {
@@ -800,6 +911,7 @@ export type ServiceRequestUpdateWithoutCandidatesInput = {
   customer?: Prisma.UserUpdateOneRequiredWithoutRequestsNestedInput
   category?: Prisma.CategoryUpdateOneRequiredWithoutRequestsNestedInput
   proposals?: Prisma.ProposalUpdateManyWithoutRequestNestedInput
+  images?: Prisma.ServiceRequestImageUpdateManyWithoutRequestNestedInput
 }
 
 export type ServiceRequestUncheckedUpdateWithoutCandidatesInput = {
@@ -816,6 +928,7 @@ export type ServiceRequestUncheckedUpdateWithoutCandidatesInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   proposals?: Prisma.ProposalUncheckedUpdateManyWithoutRequestNestedInput
+  images?: Prisma.ServiceRequestImageUncheckedUpdateManyWithoutRequestNestedInput
 }
 
 export type ServiceRequestCreateWithoutProposalsInput = {
@@ -832,6 +945,7 @@ export type ServiceRequestCreateWithoutProposalsInput = {
   customer: Prisma.UserCreateNestedOneWithoutRequestsInput
   category: Prisma.CategoryCreateNestedOneWithoutRequestsInput
   candidates?: Prisma.MatchCandidateCreateNestedManyWithoutRequestInput
+  images?: Prisma.ServiceRequestImageCreateNestedManyWithoutRequestInput
 }
 
 export type ServiceRequestUncheckedCreateWithoutProposalsInput = {
@@ -848,6 +962,7 @@ export type ServiceRequestUncheckedCreateWithoutProposalsInput = {
   status?: string
   createdAt?: Date | string
   candidates?: Prisma.MatchCandidateUncheckedCreateNestedManyWithoutRequestInput
+  images?: Prisma.ServiceRequestImageUncheckedCreateNestedManyWithoutRequestInput
 }
 
 export type ServiceRequestCreateOrConnectWithoutProposalsInput = {
@@ -880,6 +995,7 @@ export type ServiceRequestUpdateWithoutProposalsInput = {
   customer?: Prisma.UserUpdateOneRequiredWithoutRequestsNestedInput
   category?: Prisma.CategoryUpdateOneRequiredWithoutRequestsNestedInput
   candidates?: Prisma.MatchCandidateUpdateManyWithoutRequestNestedInput
+  images?: Prisma.ServiceRequestImageUpdateManyWithoutRequestNestedInput
 }
 
 export type ServiceRequestUncheckedUpdateWithoutProposalsInput = {
@@ -896,6 +1012,7 @@ export type ServiceRequestUncheckedUpdateWithoutProposalsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   candidates?: Prisma.MatchCandidateUncheckedUpdateManyWithoutRequestNestedInput
+  images?: Prisma.ServiceRequestImageUncheckedUpdateManyWithoutRequestNestedInput
 }
 
 export type ServiceRequestCreateManyCustomerInput = {
@@ -926,6 +1043,7 @@ export type ServiceRequestUpdateWithoutCustomerInput = {
   category?: Prisma.CategoryUpdateOneRequiredWithoutRequestsNestedInput
   proposals?: Prisma.ProposalUpdateManyWithoutRequestNestedInput
   candidates?: Prisma.MatchCandidateUpdateManyWithoutRequestNestedInput
+  images?: Prisma.ServiceRequestImageUpdateManyWithoutRequestNestedInput
 }
 
 export type ServiceRequestUncheckedUpdateWithoutCustomerInput = {
@@ -942,6 +1060,7 @@ export type ServiceRequestUncheckedUpdateWithoutCustomerInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   proposals?: Prisma.ProposalUncheckedUpdateManyWithoutRequestNestedInput
   candidates?: Prisma.MatchCandidateUncheckedUpdateManyWithoutRequestNestedInput
+  images?: Prisma.ServiceRequestImageUncheckedUpdateManyWithoutRequestNestedInput
 }
 
 export type ServiceRequestUncheckedUpdateManyWithoutCustomerInput = {
@@ -986,6 +1105,7 @@ export type ServiceRequestUpdateWithoutCategoryInput = {
   customer?: Prisma.UserUpdateOneRequiredWithoutRequestsNestedInput
   proposals?: Prisma.ProposalUpdateManyWithoutRequestNestedInput
   candidates?: Prisma.MatchCandidateUpdateManyWithoutRequestNestedInput
+  images?: Prisma.ServiceRequestImageUpdateManyWithoutRequestNestedInput
 }
 
 export type ServiceRequestUncheckedUpdateWithoutCategoryInput = {
@@ -1002,6 +1122,7 @@ export type ServiceRequestUncheckedUpdateWithoutCategoryInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   proposals?: Prisma.ProposalUncheckedUpdateManyWithoutRequestNestedInput
   candidates?: Prisma.MatchCandidateUncheckedUpdateManyWithoutRequestNestedInput
+  images?: Prisma.ServiceRequestImageUncheckedUpdateManyWithoutRequestNestedInput
 }
 
 export type ServiceRequestUncheckedUpdateManyWithoutCategoryInput = {
@@ -1026,11 +1147,13 @@ export type ServiceRequestUncheckedUpdateManyWithoutCategoryInput = {
 export type ServiceRequestCountOutputType = {
   proposals: number
   candidates: number
+  images: number
 }
 
 export type ServiceRequestCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   proposals?: boolean | ServiceRequestCountOutputTypeCountProposalsArgs
   candidates?: boolean | ServiceRequestCountOutputTypeCountCandidatesArgs
+  images?: boolean | ServiceRequestCountOutputTypeCountImagesArgs
 }
 
 /**
@@ -1057,6 +1180,13 @@ export type ServiceRequestCountOutputTypeCountCandidatesArgs<ExtArgs extends run
   where?: Prisma.MatchCandidateWhereInput
 }
 
+/**
+ * ServiceRequestCountOutputType without action
+ */
+export type ServiceRequestCountOutputTypeCountImagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ServiceRequestImageWhereInput
+}
+
 
 export type ServiceRequestSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1075,6 +1205,7 @@ export type ServiceRequestSelect<ExtArgs extends runtime.Types.Extensions.Intern
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
   proposals?: boolean | Prisma.ServiceRequest$proposalsArgs<ExtArgs>
   candidates?: boolean | Prisma.ServiceRequest$candidatesArgs<ExtArgs>
+  images?: boolean | Prisma.ServiceRequest$imagesArgs<ExtArgs>
   _count?: boolean | Prisma.ServiceRequestCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["serviceRequest"]>
 
@@ -1133,6 +1264,7 @@ export type ServiceRequestInclude<ExtArgs extends runtime.Types.Extensions.Inter
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
   proposals?: boolean | Prisma.ServiceRequest$proposalsArgs<ExtArgs>
   candidates?: boolean | Prisma.ServiceRequest$candidatesArgs<ExtArgs>
+  images?: boolean | Prisma.ServiceRequest$imagesArgs<ExtArgs>
   _count?: boolean | Prisma.ServiceRequestCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ServiceRequestIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1151,6 +1283,7 @@ export type $ServiceRequestPayload<ExtArgs extends runtime.Types.Extensions.Inte
     category: Prisma.$CategoryPayload<ExtArgs>
     proposals: Prisma.$ProposalPayload<ExtArgs>[]
     candidates: Prisma.$MatchCandidatePayload<ExtArgs>[]
+    images: Prisma.$ServiceRequestImagePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1563,6 +1696,7 @@ export interface Prisma__ServiceRequestClient<T, Null = never, ExtArgs extends r
   category<T extends Prisma.CategoryDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CategoryDefaultArgs<ExtArgs>>): Prisma.Prisma__CategoryClient<runtime.Types.Result.GetResult<Prisma.$CategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   proposals<T extends Prisma.ServiceRequest$proposalsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ServiceRequest$proposalsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProposalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   candidates<T extends Prisma.ServiceRequest$candidatesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ServiceRequest$candidatesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MatchCandidatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  images<T extends Prisma.ServiceRequest$imagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ServiceRequest$imagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ServiceRequestImagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2050,6 +2184,30 @@ export type ServiceRequest$candidatesArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.MatchCandidateScalarFieldEnum | Prisma.MatchCandidateScalarFieldEnum[]
+}
+
+/**
+ * ServiceRequest.images
+ */
+export type ServiceRequest$imagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ServiceRequestImage
+   */
+  select?: Prisma.ServiceRequestImageSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ServiceRequestImage
+   */
+  omit?: Prisma.ServiceRequestImageOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ServiceRequestImageInclude<ExtArgs> | null
+  where?: Prisma.ServiceRequestImageWhereInput
+  orderBy?: Prisma.ServiceRequestImageOrderByWithRelationInput | Prisma.ServiceRequestImageOrderByWithRelationInput[]
+  cursor?: Prisma.ServiceRequestImageWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ServiceRequestImageScalarFieldEnum | Prisma.ServiceRequestImageScalarFieldEnum[]
 }
 
 /**

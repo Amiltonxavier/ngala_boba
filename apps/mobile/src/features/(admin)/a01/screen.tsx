@@ -10,6 +10,7 @@ import {
   TabBar,
   Title,
 } from "../../../shared/components/design";
+import { SignOutButton } from "../../../shared/components/SignOutButton";
 import { routeFor } from "../../../shared/constants/design/routes";
 import { adminApi } from "../../../services";
 import { useApiQuery } from "../../../shared/hooks/useApiQuery";
@@ -70,6 +71,8 @@ export default function AdminOperacoes() {
             onPress={() => router.push(routeFor("A02"))}
           />
         </View>
+
+        <SignOutButton className="mt-2" />
       </Page>
     </DesignScreen>
   );

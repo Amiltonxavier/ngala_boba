@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { router } from "expo-router";
 import { ActivityIndicator, Text, View } from "react-native";
+import { Image } from "expo-image";
 import {
   AppBar,
   Banner,
@@ -100,13 +101,24 @@ export default function ProfessionalPedidosNaTuaZona() {
                   router.push({ pathname: String(routeFor("P11")), params: { id: request.id } })
                 }
               >
-                <Text className="text-[17px] font-bold text-ink">{request.title}</Text>
-                <Text className="mt-2 text-[13px] text-muted">
-                  {request.category.name} · {formatDateLabel(request.desiredDate.slice(0, 10))}
-                </Text>
-                <Text className="mt-1 text-[13px] text-muted">
-                  {request.neighborhood}, {request.city} · {bookingModalityLabel(request.modality)}
-                </Text>
+                <View className="flex-row gap-3">
+                  {request.images[0] ? (
+                    <Image
+                      source={{ uri: request.images[0].url }}
+                      style={{ width: 64, height: 64, borderRadius: 12 }}
+                      contentFit="cover"
+                    />
+                  ) : null}
+                  <View className="flex-1">
+                    <Text className="text-[17px] font-bold text-ink">{request.title}</Text>
+                    <Text className="mt-2 text-[13px] text-muted">
+                      {request.category.name} · {formatDateLabel(request.desiredDate.slice(0, 10))}
+                    </Text>
+                    <Text className="mt-1 text-[13px] text-muted">
+                      {request.neighborhood}, {request.city} · {bookingModalityLabel(request.modality)}
+                    </Text>
+                  </View>
+                </View>
                 <Text className="mt-2 text-[14px] leading-[20px] text-ink" numberOfLines={2}>
                   {request.description}
                 </Text>

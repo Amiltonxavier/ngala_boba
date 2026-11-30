@@ -3,6 +3,7 @@ import { Inject, Injectable, Logger } from "@nestjs/common";
 import { PrismaService } from "../../prisma/prisma.service";
 import { Errors } from "../../common/errors";
 import { validateImage, UploadedImage } from "./image-validation";
+import { stripImageMetadata } from "./image-sanitizer";
 import { STORAGE_DRIVER, StorageDriver } from "./storage/storage";
 
 export interface UploadedFileResponse {
@@ -27,20 +28,26 @@ export class FilesService {
     @Inject(STORAGE_DRIVER) private readonly storage: StorageDriver,
   ) {}
 
-  async upload(userId: string, file: UploadedImage | undefined): Promise<UploadedFileResponse> {
+  async upload(
+    userId: string,
+    file: UploadedImage | undefined,
+    options: { stripMetadata?: boolean } = {},
+  ): Promise<UploadedFileResponse> {
     if (!file) throw Errors.fileRequired();
     const { mimeType, extension } = validateImage(file);
+    const body = options.stripMetadata ? stripImageMetadata(file.buffer, mimeType) : file.buffer;
     const key = storageKey(extension);
 
-    const url = await this.storage.put(key, file.buffer, mimeType);
+    const url = await this.storage.put(key, body, mimeType);
     try {
       const record = await this.prisma.file.create({
         data: {
           key,
           url,
           mimeType,
-          sizeBytes: file.size,
+          sizeBytes: body.length,
           uploadedBy: userId,
+          metadataStripped: options.stripMetadata ?? false,
         },
       });
       return {
@@ -65,6 +72,13 @@ export class FilesService {
     const file = await this.prisma.file.findFirst({ where: { url } });
     if (!file) throw Errors.invalidFileUrl();
     if (file.uploadedBy !== userId) throw Errors.fileNotOwned();
+    return file;
+  }
+
+  /** Request references must have been uploaded through the metadata-stripping flow. */
+  async assertRequestImage(userId: string, url: string) {
+    const file = await this.assertOwnedUrl(userId, url);
+    if (!file.metadataStripped) throw Errors.imageMetadataMissing();
     return file;
   }
 }

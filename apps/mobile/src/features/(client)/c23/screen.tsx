@@ -13,6 +13,8 @@ import {
 import { routeFor } from "../../../shared/constants/design/routes";
 import { requestsApi } from "../../../services";
 import { useApiQuery } from "../../../shared/hooks/useApiQuery";
+import { ShareButton } from "../../../shared/components/ShareButton";
+import { RequestImages } from "../../../shared/components/RequestImages";
 
 export default function ClientCompararPropostas() {
   const { requestId } = useLocalSearchParams<{ requestId?: string }>();
@@ -41,6 +43,7 @@ export default function ClientCompararPropostas() {
             {data.title} · {data.desiredDate}
           </Text>
         ) : null}
+        {data ? <RequestImages images={data.images} className="mt-4" /> : null}
         {data?.status === "closed" ? (
           <Banner className="mt-4">Este pedido já está concluído. As propostas pendentes deixaram de estar disponíveis.</Banner>
         ) : null}
@@ -83,6 +86,9 @@ export default function ClientCompararPropostas() {
             </View>
           );
         })}
+        {data ? (
+          <ShareButton kind="request" targetId={data.id} title={data.title} canManage className="mt-4" />
+        ) : null}
       </Page>
     </DesignScreen>
   );

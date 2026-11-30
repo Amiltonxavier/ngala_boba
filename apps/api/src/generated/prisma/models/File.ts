@@ -41,6 +41,7 @@ export type FileMinAggregateOutputType = {
   mimeType: string | null
   sizeBytes: number | null
   uploadedBy: string | null
+  metadataStripped: boolean | null
   createdAt: Date | null
 }
 
@@ -51,6 +52,7 @@ export type FileMaxAggregateOutputType = {
   mimeType: string | null
   sizeBytes: number | null
   uploadedBy: string | null
+  metadataStripped: boolean | null
   createdAt: Date | null
 }
 
@@ -61,6 +63,7 @@ export type FileCountAggregateOutputType = {
   mimeType: number
   sizeBytes: number
   uploadedBy: number
+  metadataStripped: number
   createdAt: number
   _all: number
 }
@@ -81,6 +84,7 @@ export type FileMinAggregateInputType = {
   mimeType?: true
   sizeBytes?: true
   uploadedBy?: true
+  metadataStripped?: true
   createdAt?: true
 }
 
@@ -91,6 +95,7 @@ export type FileMaxAggregateInputType = {
   mimeType?: true
   sizeBytes?: true
   uploadedBy?: true
+  metadataStripped?: true
   createdAt?: true
 }
 
@@ -101,6 +106,7 @@ export type FileCountAggregateInputType = {
   mimeType?: true
   sizeBytes?: true
   uploadedBy?: true
+  metadataStripped?: true
   createdAt?: true
   _all?: true
 }
@@ -198,6 +204,7 @@ export type FileGroupByOutputType = {
   mimeType: string
   sizeBytes: number
   uploadedBy: string | null
+  metadataStripped: boolean
   createdAt: Date
   _count: FileCountAggregateOutputType | null
   _avg: FileAvgAggregateOutputType | null
@@ -231,7 +238,9 @@ export type FileWhereInput = {
   mimeType?: Prisma.StringFilter<"File"> | string
   sizeBytes?: Prisma.IntFilter<"File"> | number
   uploadedBy?: Prisma.UuidNullableFilter<"File"> | string | null
+  metadataStripped?: Prisma.BoolFilter<"File"> | boolean
   createdAt?: Prisma.DateTimeFilter<"File"> | Date | string
+  requestImages?: Prisma.ServiceRequestImageListRelationFilter
 }
 
 export type FileOrderByWithRelationInput = {
@@ -241,7 +250,9 @@ export type FileOrderByWithRelationInput = {
   mimeType?: Prisma.SortOrder
   sizeBytes?: Prisma.SortOrder
   uploadedBy?: Prisma.SortOrderInput | Prisma.SortOrder
+  metadataStripped?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  requestImages?: Prisma.ServiceRequestImageOrderByRelationAggregateInput
 }
 
 export type FileWhereUniqueInput = Prisma.AtLeast<{
@@ -254,7 +265,9 @@ export type FileWhereUniqueInput = Prisma.AtLeast<{
   mimeType?: Prisma.StringFilter<"File"> | string
   sizeBytes?: Prisma.IntFilter<"File"> | number
   uploadedBy?: Prisma.UuidNullableFilter<"File"> | string | null
+  metadataStripped?: Prisma.BoolFilter<"File"> | boolean
   createdAt?: Prisma.DateTimeFilter<"File"> | Date | string
+  requestImages?: Prisma.ServiceRequestImageListRelationFilter
 }, "id" | "key">
 
 export type FileOrderByWithAggregationInput = {
@@ -264,6 +277,7 @@ export type FileOrderByWithAggregationInput = {
   mimeType?: Prisma.SortOrder
   sizeBytes?: Prisma.SortOrder
   uploadedBy?: Prisma.SortOrderInput | Prisma.SortOrder
+  metadataStripped?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.FileCountOrderByAggregateInput
   _avg?: Prisma.FileAvgOrderByAggregateInput
@@ -282,6 +296,7 @@ export type FileScalarWhereWithAggregatesInput = {
   mimeType?: Prisma.StringWithAggregatesFilter<"File"> | string
   sizeBytes?: Prisma.IntWithAggregatesFilter<"File"> | number
   uploadedBy?: Prisma.UuidNullableWithAggregatesFilter<"File"> | string | null
+  metadataStripped?: Prisma.BoolWithAggregatesFilter<"File"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"File"> | Date | string
 }
 
@@ -292,7 +307,9 @@ export type FileCreateInput = {
   mimeType: string
   sizeBytes: number
   uploadedBy?: string | null
+  metadataStripped?: boolean
   createdAt?: Date | string
+  requestImages?: Prisma.ServiceRequestImageCreateNestedManyWithoutFileInput
 }
 
 export type FileUncheckedCreateInput = {
@@ -302,7 +319,9 @@ export type FileUncheckedCreateInput = {
   mimeType: string
   sizeBytes: number
   uploadedBy?: string | null
+  metadataStripped?: boolean
   createdAt?: Date | string
+  requestImages?: Prisma.ServiceRequestImageUncheckedCreateNestedManyWithoutFileInput
 }
 
 export type FileUpdateInput = {
@@ -312,7 +331,9 @@ export type FileUpdateInput = {
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
   sizeBytes?: Prisma.IntFieldUpdateOperationsInput | number
   uploadedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadataStripped?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  requestImages?: Prisma.ServiceRequestImageUpdateManyWithoutFileNestedInput
 }
 
 export type FileUncheckedUpdateInput = {
@@ -322,7 +343,9 @@ export type FileUncheckedUpdateInput = {
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
   sizeBytes?: Prisma.IntFieldUpdateOperationsInput | number
   uploadedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadataStripped?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  requestImages?: Prisma.ServiceRequestImageUncheckedUpdateManyWithoutFileNestedInput
 }
 
 export type FileCreateManyInput = {
@@ -332,6 +355,7 @@ export type FileCreateManyInput = {
   mimeType: string
   sizeBytes: number
   uploadedBy?: string | null
+  metadataStripped?: boolean
   createdAt?: Date | string
 }
 
@@ -342,6 +366,7 @@ export type FileUpdateManyMutationInput = {
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
   sizeBytes?: Prisma.IntFieldUpdateOperationsInput | number
   uploadedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadataStripped?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -352,7 +377,13 @@ export type FileUncheckedUpdateManyInput = {
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
   sizeBytes?: Prisma.IntFieldUpdateOperationsInput | number
   uploadedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadataStripped?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type FileScalarRelationFilter = {
+  is?: Prisma.FileWhereInput
+  isNot?: Prisma.FileWhereInput
 }
 
 export type FileCountOrderByAggregateInput = {
@@ -362,6 +393,7 @@ export type FileCountOrderByAggregateInput = {
   mimeType?: Prisma.SortOrder
   sizeBytes?: Prisma.SortOrder
   uploadedBy?: Prisma.SortOrder
+  metadataStripped?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -376,6 +408,7 @@ export type FileMaxOrderByAggregateInput = {
   mimeType?: Prisma.SortOrder
   sizeBytes?: Prisma.SortOrder
   uploadedBy?: Prisma.SortOrder
+  metadataStripped?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -386,6 +419,7 @@ export type FileMinOrderByAggregateInput = {
   mimeType?: Prisma.SortOrder
   sizeBytes?: Prisma.SortOrder
   uploadedBy?: Prisma.SortOrder
+  metadataStripped?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -393,6 +427,109 @@ export type FileSumOrderByAggregateInput = {
   sizeBytes?: Prisma.SortOrder
 }
 
+export type FileCreateNestedOneWithoutRequestImagesInput = {
+  create?: Prisma.XOR<Prisma.FileCreateWithoutRequestImagesInput, Prisma.FileUncheckedCreateWithoutRequestImagesInput>
+  connectOrCreate?: Prisma.FileCreateOrConnectWithoutRequestImagesInput
+  connect?: Prisma.FileWhereUniqueInput
+}
+
+export type FileUpdateOneRequiredWithoutRequestImagesNestedInput = {
+  create?: Prisma.XOR<Prisma.FileCreateWithoutRequestImagesInput, Prisma.FileUncheckedCreateWithoutRequestImagesInput>
+  connectOrCreate?: Prisma.FileCreateOrConnectWithoutRequestImagesInput
+  upsert?: Prisma.FileUpsertWithoutRequestImagesInput
+  connect?: Prisma.FileWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.FileUpdateToOneWithWhereWithoutRequestImagesInput, Prisma.FileUpdateWithoutRequestImagesInput>, Prisma.FileUncheckedUpdateWithoutRequestImagesInput>
+}
+
+export type FileCreateWithoutRequestImagesInput = {
+  id?: string
+  key: string
+  url: string
+  mimeType: string
+  sizeBytes: number
+  uploadedBy?: string | null
+  metadataStripped?: boolean
+  createdAt?: Date | string
+}
+
+export type FileUncheckedCreateWithoutRequestImagesInput = {
+  id?: string
+  key: string
+  url: string
+  mimeType: string
+  sizeBytes: number
+  uploadedBy?: string | null
+  metadataStripped?: boolean
+  createdAt?: Date | string
+}
+
+export type FileCreateOrConnectWithoutRequestImagesInput = {
+  where: Prisma.FileWhereUniqueInput
+  create: Prisma.XOR<Prisma.FileCreateWithoutRequestImagesInput, Prisma.FileUncheckedCreateWithoutRequestImagesInput>
+}
+
+export type FileUpsertWithoutRequestImagesInput = {
+  update: Prisma.XOR<Prisma.FileUpdateWithoutRequestImagesInput, Prisma.FileUncheckedUpdateWithoutRequestImagesInput>
+  create: Prisma.XOR<Prisma.FileCreateWithoutRequestImagesInput, Prisma.FileUncheckedCreateWithoutRequestImagesInput>
+  where?: Prisma.FileWhereInput
+}
+
+export type FileUpdateToOneWithWhereWithoutRequestImagesInput = {
+  where?: Prisma.FileWhereInput
+  data: Prisma.XOR<Prisma.FileUpdateWithoutRequestImagesInput, Prisma.FileUncheckedUpdateWithoutRequestImagesInput>
+}
+
+export type FileUpdateWithoutRequestImagesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  sizeBytes?: Prisma.IntFieldUpdateOperationsInput | number
+  uploadedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadataStripped?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type FileUncheckedUpdateWithoutRequestImagesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  sizeBytes?: Prisma.IntFieldUpdateOperationsInput | number
+  uploadedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadataStripped?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+
+/**
+ * Count Type FileCountOutputType
+ */
+
+export type FileCountOutputType = {
+  requestImages: number
+}
+
+export type FileCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  requestImages?: boolean | FileCountOutputTypeCountRequestImagesArgs
+}
+
+/**
+ * FileCountOutputType without action
+ */
+export type FileCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FileCountOutputType
+   */
+  select?: Prisma.FileCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * FileCountOutputType without action
+ */
+export type FileCountOutputTypeCountRequestImagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ServiceRequestImageWhereInput
+}
 
 
 export type FileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -402,7 +539,10 @@ export type FileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   mimeType?: boolean
   sizeBytes?: boolean
   uploadedBy?: boolean
+  metadataStripped?: boolean
   createdAt?: boolean
+  requestImages?: boolean | Prisma.File$requestImagesArgs<ExtArgs>
+  _count?: boolean | Prisma.FileCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["file"]>
 
 export type FileSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -412,6 +552,7 @@ export type FileSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   mimeType?: boolean
   sizeBytes?: boolean
   uploadedBy?: boolean
+  metadataStripped?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["file"]>
 
@@ -422,6 +563,7 @@ export type FileSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   mimeType?: boolean
   sizeBytes?: boolean
   uploadedBy?: boolean
+  metadataStripped?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["file"]>
 
@@ -432,14 +574,23 @@ export type FileSelectScalar = {
   mimeType?: boolean
   sizeBytes?: boolean
   uploadedBy?: boolean
+  metadataStripped?: boolean
   createdAt?: boolean
 }
 
-export type FileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "key" | "url" | "mimeType" | "sizeBytes" | "uploadedBy" | "createdAt", ExtArgs["result"]["file"]>
+export type FileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "key" | "url" | "mimeType" | "sizeBytes" | "uploadedBy" | "metadataStripped" | "createdAt", ExtArgs["result"]["file"]>
+export type FileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  requestImages?: boolean | Prisma.File$requestImagesArgs<ExtArgs>
+  _count?: boolean | Prisma.FileCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type FileIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type FileIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
 
 export type $FilePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "File"
-  objects: {}
+  objects: {
+    requestImages: Prisma.$ServiceRequestImagePayload<ExtArgs>[]
+  }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     key: string
@@ -447,6 +598,10 @@ export type $FilePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     mimeType: string
     sizeBytes: number
     uploadedBy: string | null
+    /**
+     * * Set when EXIF/XMP metadata was stripped before storage (request references).
+     */
+    metadataStripped: boolean
     createdAt: Date
   }, ExtArgs["result"]["file"]>
   composites: {}
@@ -842,6 +997,7 @@ readonly fields: FileFieldRefs;
  */
 export interface Prisma__FileClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  requestImages<T extends Prisma.File$requestImagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.File$requestImagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ServiceRequestImagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -877,6 +1033,7 @@ export interface FileFieldRefs {
   readonly mimeType: Prisma.FieldRef<"File", 'String'>
   readonly sizeBytes: Prisma.FieldRef<"File", 'Int'>
   readonly uploadedBy: Prisma.FieldRef<"File", 'String'>
+  readonly metadataStripped: Prisma.FieldRef<"File", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"File", 'DateTime'>
 }
     
@@ -894,6 +1051,10 @@ export type FileFindUniqueArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Omit specific fields from the File
    */
   omit?: Prisma.FileOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FileInclude<ExtArgs> | null
   /**
    * Filter, which File to fetch.
    */
@@ -913,6 +1074,10 @@ export type FileFindUniqueOrThrowArgs<ExtArgs extends runtime.Types.Extensions.I
    */
   omit?: Prisma.FileOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FileInclude<ExtArgs> | null
+  /**
    * Filter, which File to fetch.
    */
   where: Prisma.FileWhereUniqueInput
@@ -930,6 +1095,10 @@ export type FileFindFirstArgs<ExtArgs extends runtime.Types.Extensions.InternalA
    * Omit specific fields from the File
    */
   omit?: Prisma.FileOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FileInclude<ExtArgs> | null
   /**
    * Filter, which File to fetch.
    */
@@ -979,6 +1148,10 @@ export type FileFindFirstOrThrowArgs<ExtArgs extends runtime.Types.Extensions.In
    */
   omit?: Prisma.FileOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FileInclude<ExtArgs> | null
+  /**
    * Filter, which File to fetch.
    */
   where?: Prisma.FileWhereInput
@@ -1026,6 +1199,10 @@ export type FileFindManyArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
    * Omit specific fields from the File
    */
   omit?: Prisma.FileOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FileInclude<ExtArgs> | null
   /**
    * Filter, which Files to fetch.
    */
@@ -1075,6 +1252,10 @@ export type FileCreateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs
    */
   omit?: Prisma.FileOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FileInclude<ExtArgs> | null
+  /**
    * The data needed to create a File.
    */
   data: Prisma.XOR<Prisma.FileCreateInput, Prisma.FileUncheckedCreateInput>
@@ -1122,6 +1303,10 @@ export type FileUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs
    * Omit specific fields from the File
    */
   omit?: Prisma.FileOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FileInclude<ExtArgs> | null
   /**
    * The data needed to update a File.
    */
@@ -1189,6 +1374,10 @@ export type FileUpsertArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs
    */
   omit?: Prisma.FileOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FileInclude<ExtArgs> | null
+  /**
    * The filter to search for the File to update in case it exists.
    */
   where: Prisma.FileWhereUniqueInput
@@ -1215,6 +1404,10 @@ export type FileDeleteArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs
    */
   omit?: Prisma.FileOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FileInclude<ExtArgs> | null
+  /**
    * Filter which File to delete.
    */
   where: Prisma.FileWhereUniqueInput
@@ -1235,6 +1428,30 @@ export type FileDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
 }
 
 /**
+ * File.requestImages
+ */
+export type File$requestImagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ServiceRequestImage
+   */
+  select?: Prisma.ServiceRequestImageSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ServiceRequestImage
+   */
+  omit?: Prisma.ServiceRequestImageOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ServiceRequestImageInclude<ExtArgs> | null
+  where?: Prisma.ServiceRequestImageWhereInput
+  orderBy?: Prisma.ServiceRequestImageOrderByWithRelationInput | Prisma.ServiceRequestImageOrderByWithRelationInput[]
+  cursor?: Prisma.ServiceRequestImageWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ServiceRequestImageScalarFieldEnum | Prisma.ServiceRequestImageScalarFieldEnum[]
+}
+
+/**
  * File without action
  */
 export type FileDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1246,4 +1463,8 @@ export type FileDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
    * Omit specific fields from the File
    */
   omit?: Prisma.FileOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FileInclude<ExtArgs> | null
 }

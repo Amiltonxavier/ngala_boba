@@ -161,14 +161,20 @@ async function seedCatalog(): Promise<void> {
 async function seedDemo(): Promise<void> {
   const admin = await prisma.user.upsert({
     where: { email: "admin@ngalaboba.ao" },
-    create: { email: "admin@ngalaboba.ao", fullName: "Administração Ngala boba", role: "admin", isVerified: true },
-    update: { role: "admin", isVerified: true },
+    create: {
+      email: "admin@ngalaboba.ao",
+      fullName: "Administração Ngala boba",
+      role: "admin",
+      isVerified: true,
+      phone: "+244923000222",
+    },
+    update: { role: "admin", isVerified: true, phone: "+244923000222" },
   });
 
   const providerUser = await prisma.user.upsert({
     where: { email: "ana@exemplo.ao" },
     create: { email: "ana@exemplo.ao", fullName: "Ana Manuel", role: "provider", isVerified: true, phone: "+244923000111" },
-    update: {},
+    update: { phone: "+244923000111" },
   });
   const provider = await prisma.provider.upsert({
     where: { userId: providerUser.id },
@@ -243,8 +249,14 @@ async function seedDemo(): Promise<void> {
 
   await prisma.user.upsert({
     where: { email: "cliente@exemplo.ao" },
-    create: { email: "cliente@exemplo.ao", fullName: "Joana Silva", role: "customer", isVerified: true },
-    update: {},
+    create: {
+      email: "cliente@exemplo.ao",
+      fullName: "Joana Silva",
+      role: "customer",
+      isVerified: true,
+      phone: "+244923000333",
+    },
+    update: { phone: "+244923000333" },
   });
 }
 

@@ -8,6 +8,8 @@
 > Este documento é o plano de execução. Nenhuma tarefa abaixo foi implementada durante a auditoria.
 >
 > O plano contém **apenas** trabalho necessário para satisfazer o `docs/MVP.md`. Funcionalidades já correctas não geram tarefas. Funcionalidades fora do MVP são identificadas para remoção ou desactivação na T01.
+>
+> O estado de execução de T01–T35 está registado em `docs/IMPLEMENTATION-LEDGER.md`. A secção 5 contém o backlog atual de usabilidade e melhorias, com dependências e critérios próprios.
 
 ---
 
@@ -619,3 +621,173 @@ Antes de considerar o MVP entregue, confirmar:
 - [ ] Erros de negócio devolvem 4xx com código; erros internos são monitorizados.
 - [ ] Backups e restauro foram testados.
 - [ ] Funcionalidades fora do MVP foram removidas ou desactivadas.
+
+---
+
+## 5. Backlog de usabilidade e melhorias (30 de novembro de 2026)
+
+Esta secção amplia o escopo do `docs/MVP.md` com as melhorias pedidas após a auditoria. T01–T35 permanecem como histórico de entrega; as tarefas abaixo executam-se por ordem de ID e não reabrem trabalho já verificado.
+
+| Pedido | Tarefa |
+|---|---|
+| Terminar sessão em todos os perfis | T36 |
+| Telefone obrigatório no registo com formato de Angola | T37 |
+| Partilhar perfil e pedido no WhatsApp | T38 |
+| Anexar imagem de referência ao pedido | T39 |
+| Localização automática e não repetida a cada login | T40 |
+| Mapa com marcação do local do serviço | T41 |
+| Recurso de áudio no sistema | T42 |
+| Base de dados em Docker | T43 |
+| Seed coerente e credenciais documentadas | T44 |
+| Privacidade, consentimento e auditoria das melhorias | T45 |
+| Validação final das melhorias | T46 |
+
+Regras específicas desta iteração:
+
+- Nenhuma melhoria pode voltar a introduzir chat, favoritos, carteira, comissões automáticas ou estabelecimentos no MVP.
+- Toda a funcionalidade nova com dados do utilizador deve ter estado de carregamento, vazio, erro, negação de permissão e retry.
+- As contas de demonstração e as suas credenciais vivem em `docs/user-account.md`; nunca em ecrãs nem em ambientes de piloto/produção.
+- O mapa é uma visualização estática do local acordado; não é rastreamento em tempo real.
+
+#### T36 — Terminar sessão disponível nos três perfis
+
+- **Âmbito:** mobile (cliente, profissional, admin), api
+- **Descrição:** Hoje apenas `C30` (cliente) liga “Terminar sessão” a `authService.signOut`. Disponibilizar a mesma acção num ponto de definições da área profissional e da área de administração, reutilizando o hook `useAuthActions` e o componente existente, sem criar um segundo serviço de logout. Confirmar que `POST /auth/logout` revoga a sessão actual, que access/refresh tokens e cache são limpos em todos os perfis, e que uma rota protegida volta a exigir OTP depois do logout. Se um ecrã de definições não existir para um papel, acrescentar a acção ao ecrã de perfil desse papel.
+- **Critério de conclusão:**
+  - Cliente, profissional e admin encontram e executam “Terminar sessão” sem navegar para um ecrã sem rota.
+  - Depois do logout, os três perfis voltam a C01 e não consegue reentrar com a sessão antiga (401 em `/auth/me`).
+  - Falha de rede na chamada à API não impede a limpeza local da sessão, e a mensagem de erro é visível.
+  - Teste de navegação cobre os três papéis.
+- **Dependências:** T18 (já entregue; verificar comportamento actual antes de editar).
+
+#### T37 — Telefone obrigatório e validado para Angola
+
+- **Âmbito:** api, contracts, mobile, prisma/seed, docs
+- **Descrição:** Tornar `phone` obrigatório no registo e no perfil (`registerSchema`, `updateProfileSchema`) e validar o formato de Angola: após remover espaços e hífenes, aceitar `+2449XXXXXXXX`, `2449XXXXXXXX` ou `9XXXXXXXX` (9 dígitos, começando por 9) e normalizar para `+2449XXXXXXXX`. Rejeitar com `VALIDATION_ERROR` e campo `phone` os restantes formatos. Manter unicidade do número. Definir como tratam as contas já registadas sem telefone (actualização obrigatória no perfil ou no primeiro login) e documentar essa decisão. Atualizar `C41` para exigir o campo e os ecrãs de registo para o pedir; actualizar as contas semeadas em `apps/api/prisma/seed.ts` com números válidos.
+- **Critério de conclusão:**
+  - Registo sem telefone devolve 400; `+244923000111`, `244923000111` e `923000111` são aceites e persistidos como `+244923000111`.
+  - Números inválidos (ex.: `123`, `+258...`, 8 ou 10 dígitos) devolvem 400 com código de campo.
+  - Duplicado devolve 409; `GET /auth/me` devolve o número normalizado.
+  - Mobile mostra erro junto ao campo e não submete um formulário inválido.
+  - `docs/user-account.md` reflecte os números das contas de teste.
+- **Dependências:** T03, T20 (ambas entregues).
+
+#### T38 — Partilha de perfil e pedido no WhatsApp
+
+- **Âmbito:** api, mobile, web (página de destino)
+- **Descrição:** Acrescentar um botão “Partilhar no WhatsApp” no perfil público do profissional (`C11`) e no detalhe do pedido (`C22`), usando a partilha nativa com `wa.me` e um link opaco gerado pela API (`shareToken`) para perfil e para pedido. A página de destino mostra apenas campos públicos (nome, foto, categoria, serviço, zona, descrição do pedido) e um botão para abrir a app; nunca expõe telefone, e-mail, localização exacta, propostas nem dados de reserva. O token pode ser revogado pelo dono e expira; registar auditoria da criação/revogação e limitar a criação por utilizador.
+- **Critério de conclusão:**
+  - Partilhar perfil e partilhar pedido abrem o WhatsApp com texto e link válidos; o link abre uma página legível mesmo sem sessão.
+  - A página não contém dados privados; token revogado/expirado mostra estado claro.
+  - Dono revoga o link na app; outro utilizador não revoga (403).
+  - Sem WhatsApp instalado, a partilha copia o link ou usa a partilha do sistema, sem ecrã em branco.
+  - Teste de integração cobre criação, leitura pública, revogação e 403.
+- **Dependências:** T06, T11, T39 (para pedidos com imagem de referência).
+
+#### T39 — Imagem de referência anexa ao pedido
+
+- **Âmbito:** api, contracts, mobile
+- **Descrição:** Permitir anexar até 3 imagens ao publicar um pedido (`C19`–`C21`) e mostrá-las no detalhe do cliente e no inbox/detalhe do profissional (`P10`/`P11`). Reutilizar o fluxo de upload da T04 e a tabela `File`; criar a relação pedido↔ficheiro com validação de propriedade e tamanho/tipo iguais aos do portefólio. Remover metadados EXIF com localização antes de servir a imagem publicamente. A imagem é opcional e o pedido continua a publicar-se sem ela.
+- **Critério de conclusão:**
+  - Publicar pedido com 1–3 imagens devolve URLs que o cliente e o profissional elegível conseguem ver.
+  - 4 imagens, tipo inválido ou ficheiro acima do limite devolvem 4xx com campo.
+  - Outro utilizador não consegue associar um `fileId` que não possui (403).
+  - A imagem servida não contém EXIF de geolocalização.
+  - Pedido sem imagem mantém o estado vazio próprio.
+- **Dependências:** T04, T11, T23 (todas entregues).
+
+#### T40 — Localização automática, consentida e não repetida
+
+- **Âmbito:** mobile (principal), api
+- **Descrição:** Substituir a apresentação obrigatória de `C06` a cada login por um pedido único de localização: pedir permissão ao utilizador, usar `expo-location` (ou a dependência já compatível com o SDK), converter coordenadas em cidade/bairro via API e guardar a escolha na store de localização e no perfil. Só voltar a pedir localização nos pontos de uso — pesquisa (`C08`/`C33`), publicação de pedido (`C20`) e proposta do profissional — quando não há localização guardada ou quando o utilizador a altera. Permitir reverter a decisão em definições, com fallback manual para cidade/bairro quando a permissão é negada. Não pedir permissão em ecrãs que não a utilizam.
+- **Critério de conclusão:**
+  - Primeiro login: um único pedido de permissão; com consentimento, a app entra directamente em C07 sem exigir C06.
+  - Segundo login: nenhum ecrã de localização é apresentado novamente.
+  - Com permissão negada, o utilizador introduz cidade/bairro manualmente e continua a pesquisar, publicar e propor.
+  - Alterar/revogar a localização em definições actualiza filtros e pedidos futuros.
+  - Testes unitários cobrem os fluxos consentido, negado e já guardado.
+- **Dependências:** T08, T20, T21 (entregues).
+
+#### T41 — Mapa com marcação do local do serviço
+
+- **Âmbito:** mobile, api
+- **Descrição:** Adicionar um mapa estático no detalhe da reserva e no detalhe do pedido/proposta, marcando o local acordado: estabelecimento do profissional para reserva directa, ou zona acordada no pedido. Usar as coordenadas já presentes em `Provider`/`GeoLocation` e incluir endereço/cidade/bairro em texto para acessibilidade e para quando o mapa não carrega. Não mostrar coordenadas exactas do cliente antes da contratação e não introduzir actualização em tempo real. Escolher biblioteca compatível com o Expo SDK do projecto; se não houver mapa disponível num dispositivo, mostrar o endereço e um link para o mapa externo.
+- **Critério de conclusão:**
+  - A reserva e a proposta aceite mostram um mapa com um marcador no local acordado e o endereço por baixo.
+  - Sem coordenadas, o ecrã mostra a zona em texto e estado de indisponibilidade do mapa, sem quebrar o fluxo.
+  - O cliente não vê a localização exacta do profissional antes da contratação (quando aplicável) e o profissional não vê coordenadas do cliente antes da proposta ser aceite.
+  - Não existe rastreamento em tempo real nem actualização periódica de posição.
+  - Teste visual em web e dispositivo ou fallback documentado quando o dispositivo não estiver disponível.
+- **Dependências:** T40, T10, T11.
+
+#### T42 — Recurso de áudio no sistema
+
+- **Âmbito:** api, contracts, mobile
+- **Descrição:** Disponibilizar áudio como anexo em contexto de serviço: nota de voz na criação do pedido e apresentação em áudio no perfil do profissional, com reprodução simples (tocar/pausar) e sem chat. Reutilizar o armazenamento da T04, validar MIME (`audio/mpeg`, `audio/mp4`, `audio/webm`), tamanho e duração máxima, e associar o ficheiro ao dono. **Decisão pendente:** confirmar com o produto o que significa “serviço audomício” — se é nota de voz, descrição áudio do perfil/serviço ou outro uso; implementar apenas a interpretação confirmada antes de escrever código.
+- **Critério de conclusão:**
+  - Áudio gravado/enviado é reproduzível pelo cliente e pelo profissional no fluxo acordado.
+  - Tipos, tamanho ou duração inválidos devolvem 4xx e mensagem clara.
+  - Só o dono associa/substitui o seu áudio; leitura pública expõe apenas o áudio marcado como público.
+  - A decisão de âmbito está registada em `docs/MVP.md` antes da implementação.
+- **Dependências:** T04, T39; decisão de produto pendente.
+
+#### T43 — Base de dados em Docker de ponta a ponta
+
+- **Âmbito:** infra, api, docs
+- **Descrição:** Garantir que a base usada em desenvolvimento, CI e piloto sobe por `docker compose` com PostgreSQL 19 + PostGIS 3.7, volume persistente, healthcheck, migrations e seed. Publicar os comandos exatos de arranque, espera pela saúde do serviço, migração, seed e paragem no README/runbook; documentar variáveis (`POSTGRES_*`, `DATABASE_URL`, `DEV_OTP=false`, `SEED_DEMO=false`) e a diferença entre base de desenvolvimento e base de piloto. Validar o fluxo com daemon Docker real; se não estiver disponível no ambiente actual, registar explicitamente o que ficou por verificar.
+- **Critério de conclusão:**
+  - `docker compose up -d postgres` arranca a base e o healthcheck fica `healthy`.
+  - `prisma migrate deploy` aplica todas as migrations e `postgis_full_version()` responde.
+  - Seed de catálogo é idempotente; seed de demonstração só corre com `SEED_DEMO=true` fora de produção.
+  - Reiniciar o contentor preserva os dados do volume.
+  - Comandos e variáveis documentados; nenhuma credencial real no repositório.
+- **Dependências:** T02, T35 (entregues).
+
+#### T44 — Seed coerente para teste ao extremo e contas documentadas
+
+- **Âmbito:** api/prisma, docs
+- **Descrição:** Alargar o seed de demonstração com dados que cubram as cinco categorias, pelo menos um profissional aprovado por categoria em zonas diferentes de Luanda, serviços com preço/duração, portefólio, horários, e um conjunto pequeno mas coerente de pedidos, propostas, reservas em `pending`/`confirmed`/`completed`, pagamentos, avaliações, notificações e denúncias. Os dados devem permitir testar os fluxos críticos e os estados vazios sem fabricar dados directamente na UI. Manter o seed idempotente e desactivado em produção por omissão. Actualizar `docs/user-account.md` com todas as credenciais, perfis, números de telefone e o comando para as obter.
+- **Critério de conclusão:**
+  - Seed em base limpa e repetido não duplica registos; contagens conferem com o esperado.
+  - Cada um dos três perfis consegue entrar com OTP e executar as acções do respectivo papel.
+  - Existe pelo menos um caso de cada estado relevante para testar filtros e transições inválidas.
+  - Nenhuma conta de demonstração é criada com `NODE_ENV=production` e `SEED_DEMO=false`.
+  - `docs/user-account.md` contém e-mails, papéis, telefones, código OTP de desenvolvimento e aviso de que não se usam em piloto.
+- **Dependências:** T43, T37.
+
+#### T45 — Privacidade, consentimento e auditoria das melhorias
+
+- **Âmbito:** api, mobile, docs
+- **Descrição:** Tratar de forma consistente os dados sensíveis introduzidos por T37–T42: consentimento de localização com data e possibilidade de revogação, tokens de partilha com expiração/revogação, ficheiros com dono e visibilidade, e áudio com os mesmos controlos. Registar em `AuditLog` a criação/revogação de links de partilha, a alteração de telefone e a alteração de preferência de localização. Evitar expor telefone e localização exacta em respostas públicas e em logs. Documentar o comportamento no `docs/MVP.md` e no runbook de piloto.
+- **Critério de conclusão:**
+  - Respostas públicas de perfil/pedido não contêm telefone, e-mail nem coordenadas exactas.
+  - Cada acção sensível tem registo de auditoria com actor e data.
+  - Revogar consentimento de localização remove a localização guardada e volta a pedir autorização no próximo ponto de uso.
+  - Logs e monitorização não incluem telefone, áudio nem conteúdo de imagem.
+- **Dependências:** T37, T38, T39, T40, T42.
+
+#### T46 — Validação final das melhorias
+
+- **Âmbito:** api + mobile + infra
+- **Descrição:** Repetir o checklist da secção 10 do `docs/MVP.md` incluindo os novos critérios, com base Docker semeada e API real, e executar os fluxos completos dos três perfis. Verificar especialmente: logout nos três perfis, registo com telefone obrigatório, partilha, imagem de referência, localização consentida e não repetida, mapa, áudio (quando decidido), arranque Docker e credenciais do `docs/user-account.md`. Registar evidência e limitações residuais.
+- **Critério de conclusão:**
+  - Todos os critérios do MVP e da secção 5 têm evidência (HTTP, ecrã ou teste).
+  - Fluxo cliente: conta → localização → pesquisa → pedido com imagem → proposta → reserva → pagamento → conclusão → avaliação → partilha → logout.
+  - Fluxo profissional: conta → verificação → perfil com áudio/partilha → horários → pedido com imagem → proposta → reserva no mapa → logout.
+  - Fluxo admin: aprovação → catálogo → denúncia → relatório → logout.
+  - `docs/user-account.md` permite reproduzir todos os três fluxos.
+  - Limitações conhecidas (sem rastreamento em tempo real, sem push remoto) continuam documentadas.
+- **Dependências:** T36–T45.
+
+### Checklist da iteração
+
+- [ ] Os três perfis terminam sessão e a sessão antiga deixa de funcionar.
+- [ ] O telefone é obrigatório, validado para Angola e normalizado.
+- [ ] Perfil e pedido podem ser partilhados no WhatsApp sem expor dados privados.
+- [ ] O pedido aceita imagem de referência com validação e sem EXIF de localização.
+- [ ] A localização é pedida uma vez, com consentimento e fallback manual.
+- [ ] O mapa mostra o local acordado, sem rastreamento em tempo real.
+- [ ] O âmbito do áudio está decidido e documentado antes da implementação.
+- [ ] A base sobe em Docker com PostGIS, migrations e seed idempotente.
+- [ ] O seed cobre estados suficientes para teste ao extremo e as credenciais estão em `docs/user-account.md`.
+- [ ] Auditoria e privacidade cobrem telefone, localização, links e ficheiros.

@@ -7,12 +7,14 @@ import { emptyDiscoveryFilters } from "../../../shared/utils/discovery";
 import { routeFor } from "../../../shared/constants/design/routes";
 import { useLocationStore } from "../store/locationStore";
 import { useDiscoveryStore } from "../store/discoveryStore";
+import { useAutomaticLocation } from "../location/useAutomaticLocation";
 
 const POPULAR_SEARCHES = ["Tranças", "Manicure", "Maquilhagem"];
 
 export default function ClientPesquisar() {
   const city = useLocationStore((state) => state.city);
   const neighborhood = useLocationStore((state) => state.neighborhood);
+  useAutomaticLocation();
   const applyFilters = useDiscoveryStore((state) => state.applyFilters);
   const savedQuery = useDiscoveryStore((state) => state.filters.q);
   const [search, setSearch] = useState(savedQuery);

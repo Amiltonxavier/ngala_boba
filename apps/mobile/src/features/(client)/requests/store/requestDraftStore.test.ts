@@ -10,6 +10,7 @@ const complete: RequestDraft = {
   city: "Luanda",
   neighborhood: "Talatona",
   desiredDate: "2026-12-04",
+  images: [],
 };
 
 describe("isRequestDraftComplete", () => {

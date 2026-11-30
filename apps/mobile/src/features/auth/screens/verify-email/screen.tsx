@@ -41,7 +41,7 @@ export default function VerifyEmailScreen() {
         return;
       }
       const role = useSessionStore.getState().user?.role;
-      router.replace(role === "customer" || !role ? routeFor("C06") : homeRouteFor(role));
+      router.replace(role === "customer" || !role ? routeFor("C07") : homeRouteFor(role));
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Não foi possível confirmar o código.");
     } finally {
