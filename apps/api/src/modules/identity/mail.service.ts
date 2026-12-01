@@ -1,7 +1,8 @@
 import { HttpStatus, Injectable, Logger } from "@nestjs/common";
-import { createTransport } from "nodemailer";
+import { createTransport, getTestMessageUrl } from "nodemailer";
 import { env, isDevOtp } from "../../config/env";
 import { AppError } from "../../common/errors";
+import { buildAccessMail } from "./access-mail.template";
 
 @Injectable()
 export class MailService {
@@ -25,15 +26,16 @@ export class MailService {
       host: env.SMTP_HOST,
       port: env.SMTP_PORT,
       secure: env.SMTP_PORT === 465,
+      // Port 587 upgrades to TLS through STARTTLS.
+      requireTLS: env.SMTP_PORT === 587,
       auth: env.SMTP_USER ? { user: env.SMTP_USER, pass: env.SMTP_PASSWORD } : undefined,
     });
+
+    const mail = buildAccessMail(code, env.OTP_TTL_MINUTES);
     try {
-      await transport.sendMail({
-        from: env.MAIL_FROM,
-        to: email,
-        subject: "O teu código de acesso à Ngala boba",
-        text: `O teu código é ${code}. Expira em ${env.OTP_TTL_MINUTES} minutos. Não o partilhes com ninguém.`,
-      });
+      const info = await transport.sendMail({ from: env.MAIL_FROM, to: email, ...mail });
+      const previewUrl = getTestMessageUrl(info);
+      if (previewUrl) this.logger.log(`Pré-visualização do e-mail (Ethereal): ${previewUrl}`);
     } catch {
       this.logger.error("Falha ao enviar o código OTP por SMTP.");
       throw new AppError(

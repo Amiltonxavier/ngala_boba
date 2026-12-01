@@ -162,7 +162,7 @@ if [[ "${PILOT_CHECK_DATABASE:-0}" == "1" ]]; then
     warn "PILOT_CHECK_DATABASE=1 mas $PG_PSQL_BIN não está disponível"
   else
     normalized="$(node -e 'try { const u = new URL(process.argv[1]); u.searchParams.delete("schema"); process.stdout.write(u.toString()); } catch { process.stdout.write(process.argv[1]); }' "$DATABASE_URL_VALUE")"
-    if demo_count="$("$PG_PSQL_BIN" "$normalized" -At -v ON_ERROR_STOP=1 -c "select count(*) from \"User\" where email in ('admin@ngalaboba.ao','ana@exemplo.ao','cliente@exemplo.ao')" 2>/dev/null)"; then
+    if demo_count="$("$PG_PSQL_BIN" "$normalized" -At -v ON_ERROR_STOP=1 -c "select count(*) from \"User\" where email = 'admin@ngalaboba.ao' or email like '%@exemplo.ao'" 2>/dev/null)"; then
       if [[ "$demo_count" == "0" ]]; then
         ok "sem contas de demonstração na base"
       else

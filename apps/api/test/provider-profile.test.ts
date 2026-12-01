@@ -99,19 +99,28 @@ describe("ProvidersService public profile", () => {
     expect(page.items[0]).toMatchObject({
       photoUrl: "http://localhost:3000/uploads/files/2026/11/ana.png",
       portfolio: [portfolioItem],
-      locations: [location],
+      locations: [{ id: location.id, label: location.label }],
     });
+    expect(page.items[0]).not.toHaveProperty("latitude");
+    expect(page.items[0]).not.toHaveProperty("longitude");
+    expect(page.items[0]?.locations[0]).not.toHaveProperty("latitude");
+    expect(page.items[0]?.locations[0]).not.toHaveProperty("longitude");
   });
 
   it("returns the real photo and portfolio in the provider detail", async () => {
     const { service, prisma } = buildService();
     prisma.provider.findUnique.mockResolvedValue(providerRow());
 
-    await expect(service.getById("provider-1")).resolves.toMatchObject({
+    const detail = await service.getById("provider-1");
+    expect(detail).toMatchObject({
       photoUrl: "http://localhost:3000/uploads/files/2026/11/ana.png",
       portfolio: [portfolioItem],
-      locations: [location],
+      locations: [{ id: location.id, label: location.label }],
     });
+    expect(detail).not.toHaveProperty("latitude");
+    expect(detail).not.toHaveProperty("longitude");
+    expect(detail.locations[0]).not.toHaveProperty("latitude");
+    expect(detail.locations[0]).not.toHaveProperty("longitude");
   });
 
   it("keeps an unapproved professional invisible in the public detail", async () => {

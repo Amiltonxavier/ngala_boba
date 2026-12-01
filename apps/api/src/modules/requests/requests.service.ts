@@ -247,10 +247,20 @@ export class RequestsService {
         })
       : null;
     if (!isOwner && !candidate && user.role !== "admin") throw Errors.forbidden();
+    // Zone centroid only: the client's exact position is never part of a request.
+    const area = await findAreaCoordinates(this.prisma, request.neighborhood);
+    const latitude = area ? Number(area.latitude) : Number.NaN;
+    const longitude = area ? Number(area.longitude) : Number.NaN;
 
     return serializeRequest({
       ...request,
       desiredDate: request.desiredDate.toISOString().slice(0, 10),
+      location: {
+        city: request.city,
+        neighborhood: request.neighborhood,
+        latitude: Number.isFinite(latitude) ? latitude : null,
+        longitude: Number.isFinite(longitude) ? longitude : null,
+      },
       proposals:
         isOwner || user.role === "admin"
           ? request.proposals.map((proposal) => serializeProposal(proposal))

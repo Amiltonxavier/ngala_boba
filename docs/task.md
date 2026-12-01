@@ -641,6 +641,7 @@ Esta secção amplia o escopo do `docs/MVP.md` com as melhorias pedidas após a 
 | Seed coerente e credenciais documentadas | T44 |
 | Privacidade, consentimento e auditoria das melhorias | T45 |
 | Validação final das melhorias | T46 |
+| Povoar todas as tabelas do MVP com dados relacionados | T48 |
 
 Regras específicas desta iteração:
 
@@ -779,15 +780,35 @@ Regras específicas desta iteração:
   - Limitações conhecidas (sem rastreamento em tempo real, sem push remoto) continuam documentadas.
 - **Dependências:** T36–T45.
 
+#### T47 — E-mail real em desenvolvimento: Nodemailer + Ethereal e template único
+
+- **Âmbito:** api, infra, docs
+- **Descrição:** Configurar o envio real de e-mail em desenvolvimento com Nodemailer contra o SMTP de captura do Ethereal (`smtp.ethereal.email`, porta `587`, STARTTLS), com as credenciais de desenvolvimento guardadas apenas no `.env` local (`.env.example` mantém os campos vazios). Criar um único template transaccional para as credenciais de acesso (código OTP): HTML e texto alternativo, gerados a partir do mesmo módulo, com as cores de marca (`apps/mobile/src/theme/tokens.ts`), o código em destaque, aviso de expiração e nota de segurança. Registar no log a URL de pré-visualização do Ethereal quando existir. Manter `DEV_OTP=false` neste ambiente para que o envio seja efectivamente exercido; `DEV_OTP=true` continua a ser o atalho de testes automatizados, que não enviam e-mail.
+- **Critério de conclusão:**
+  - `POST /api/v1/auth/otp/request` para uma conta existente envia um e-mail aceite pelo Ethereal e o log mostra a URL de pré-visualização.
+  - O e-mail e o texto usam o mesmo template único; o código e o prazo aparecem em ambos.
+  - Porta `587` negocia STARTTLS; porta `465` continua a usar TLS directo.
+  - Credenciais SMTP não estão no repositório; `.env.example` e `docker-compose` recebem os valores por variável.
+  - Falha de SMTP devolve `EMAIL_DELIVERY_FAILED` (503) sem expor credenciais em logs.
+- **Dependências:** T37.
+
+#### T48 — Povoar completamente as tabelas do MVP
+
+- **Âmbito:** api/prisma, docs
+- **Descrição:** Alargar o seed de desenvolvimento para encher todas as tabelas usadas pelo MVP com dados realistas e ligados por IDs válidos: utilizadores dos três papéis, perfis, sessões, papéis/permissões, geografia, categorias, profissionais aprovados, serviços, extras, portefólio, verificações, zonas, horários/excepções/bloqueios, pedidos com imagens, candidatos, propostas, reservas com itens e histórico, pagamentos, avaliações, notificações, denúncias, links de partilha, ficheiros, auditoria e registos técnicos. Nenhuma tabela do MVP fica vazia; nenhuma FK fica órfã. Manter idempotência e `SEED_DEMO=false` em produção. Actualizar `docs/user-account.md`.
+- **Critério de conclusão:** contagem > 0 em cada tabela do MVP após o seed; integridade referencial verificada; executar o seed duas vezes não duplica registos; listas da API devolvem dados; nenhuma conta demo em produção.
+- **Dependências:** T43, T44, T45.
+
 ### Checklist da iteração
 
-- [ ] Os três perfis terminam sessão e a sessão antiga deixa de funcionar.
-- [ ] O telefone é obrigatório, validado para Angola e normalizado.
-- [ ] Perfil e pedido podem ser partilhados no WhatsApp sem expor dados privados.
-- [ ] O pedido aceita imagem de referência com validação e sem EXIF de localização.
-- [ ] A localização é pedida uma vez, com consentimento e fallback manual.
-- [ ] O mapa mostra o local acordado, sem rastreamento em tempo real.
-- [ ] O âmbito do áudio está decidido e documentado antes da implementação.
+- [x] Os três perfis terminam sessão e a sessão antiga deixa de funcionar.
+- [x] O telefone é obrigatório, validado para Angola e normalizado.
+- [x] Perfil e pedido podem ser partilhados no WhatsApp sem expor dados privados.
+- [x] O pedido aceita imagem de referência com validação e sem EXIF de localização.
+- [x] A localização é pedida uma vez, com consentimento e fallback manual.
+- [x] O mapa mostra o local acordado, sem rastreamento em tempo real.
+- [x] O âmbito do áudio está decidido e documentado antes da implementação (bloqueado por decisão de produto — T42).
 - [ ] A base sobe em Docker com PostGIS, migrations e seed idempotente.
-- [ ] O seed cobre estados suficientes para teste ao extremo e as credenciais estão em `docs/user-account.md`.
-- [ ] Auditoria e privacidade cobrem telefone, localização, links e ficheiros.
+- [x] O código de acesso é enviado por e-mail real em desenvolvimento (Nodemailer + Ethereal, template único — T47).
+- [x] O seed cobre estados suficientes para teste ao extremo e as credenciais estão em `docs/user-account.md`.
+- [x] Auditoria e privacidade cobrem telefone, localização, links e ficheiros.

@@ -19,6 +19,12 @@ function hashValue(value: string): string {
   return createHash("sha256").update(value).digest("hex");
 }
 
+/** Audit metadata keeps only enough of the phone to recognise the change. */
+function maskPhone(phone: string | null | undefined): string | null {
+  if (!phone) return null;
+  return phone.length <= 4 ? "***" : `${phone.slice(0, 4)}***${phone.slice(-2)}`;
+}
+
 @Injectable()
 export class IdentityService {
   constructor(
@@ -135,6 +141,8 @@ export class IdentityService {
       providerIsVerified: user.provider?.isVerified ?? false,
       city: user.profile?.city ?? null,
       neighborhood: user.profile?.neighborhood ?? null,
+      locationConsentAt: user.profile?.locationConsentAt ?? null,
+      locationSource: (user.profile?.locationSource as "device" | "manual" | null) ?? null,
       avatarUrl: user.profile?.avatarUrl ?? null,
       providerId: user.provider?.id ?? null,
       createdAt: user.createdAt,
@@ -142,23 +150,86 @@ export class IdentityService {
   }
 
   async updateProfile(userId: string, input: UpdateProfileInput) {
+    const current = await this.prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      include: { profile: true },
+    });
+    const now = new Date();
+    const previousCity = current.profile?.city ?? null;
+    const previousNeighborhood = current.profile?.neighborhood ?? null;
+    const nextCity = input.city !== undefined ? input.city : previousCity;
+    const nextNeighborhood = input.neighborhood !== undefined ? input.neighborhood : previousNeighborhood;
+    const locationInput = input.city !== undefined || input.neighborhood !== undefined;
+    // Clearing both values is an explicit revocation, not an empty selection.
+    const revokingLocation = input.city === null && input.neighborhood === null;
+    const hadLocation = Boolean(
+      previousCity || previousNeighborhood || current.profile?.locationConsentAt,
+    );
+    const locationChanged =
+      locationInput && (nextCity !== previousCity || nextNeighborhood !== previousNeighborhood);
+    const locationSource = input.locationSource ?? "manual";
+    const phoneChanged = input.phone !== undefined && input.phone !== current.phone;
+
     const profileData = {
       ...(input.city !== undefined ? { city: input.city } : {}),
       ...(input.neighborhood !== undefined ? { neighborhood: input.neighborhood } : {}),
       ...(input.avatarUrl !== undefined ? { avatarUrl: input.avatarUrl } : {}),
+      ...(revokingLocation
+        ? { locationConsentAt: null, locationSource: null, locationRevokedAt: now }
+        : locationChanged
+          ? { locationConsentAt: now, locationSource, locationRevokedAt: null }
+          : {}),
     };
-    await this.prisma.user.update({
-      where: { id: userId },
-      data: {
-        ...(input.fullName !== undefined ? { fullName: input.fullName } : {}),
-        ...(input.phone !== undefined ? { phone: input.phone } : {}),
-      },
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.user.update({
+        where: { id: userId },
+        data: {
+          ...(input.fullName !== undefined ? { fullName: input.fullName } : {}),
+          ...(input.phone !== undefined ? { phone: input.phone } : {}),
+        },
+      });
+      await tx.userProfile.upsert({
+        where: { userId },
+        create: { userId, ...profileData },
+        update: profileData,
+      });
+
+      if (phoneChanged) {
+        await tx.auditLog.create({
+          data: {
+            actorId: userId,
+            action: "profile.phone_changed",
+            entityType: "user",
+            entityId: userId,
+            metadata: { from: maskPhone(current.phone), to: maskPhone(input.phone) },
+          },
+        });
+      }
+
+      if (revokingLocation && hadLocation) {
+        await tx.auditLog.create({
+          data: {
+            actorId: userId,
+            action: "location.revoked",
+            entityType: "user_profile",
+            entityId: userId,
+            metadata: { source: current.profile?.locationSource ?? null },
+          },
+        });
+      } else if (locationChanged) {
+        await tx.auditLog.create({
+          data: {
+            actorId: userId,
+            action: "location.updated",
+            entityType: "user_profile",
+            entityId: userId,
+            metadata: { city: nextCity, neighborhood: nextNeighborhood, source: locationSource },
+          },
+        });
+      }
     });
-    await this.prisma.userProfile.upsert({
-      where: { userId },
-      create: { userId, ...profileData },
-      update: profileData,
-    });
+
     return this.me(userId);
   }
 

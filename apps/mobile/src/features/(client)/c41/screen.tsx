@@ -53,6 +53,7 @@ export default function ClientEditarPerfil() {
         phone: normalizedPhone,
         city: city.trim() || null,
         neighborhood: neighborhood.trim() || null,
+        locationSource: "manual",
       });
       queryClient.setQueryData(["auth", "me"], updated);
       const currentUser = useSessionStore.getState().user;

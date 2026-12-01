@@ -41,7 +41,7 @@ PostgreSQL/PostGIS e o armazenamento S3-compatible definidos em
    | Variável | Valor obrigatório | Efeito |
    |---|---|---|
    | `DEV_OTP` | `false` | O código OTP nunca aparece na resposta da API |
-   | `SEED_DEMO` | `false` | O seed não cria `admin@ngalaboba.ao`, `ana@exemplo.ao` nem `cliente@exemplo.ao` |
+   | `SEED_DEMO` | `false` | O seed não cria `admin@ngalaboba.ao` nem as contas `*@exemplo.ao` (cliente e cinco profissionais) |
    | `SENTRY_DSN` | DSN real | Erros 5xx enviados ao monitor |
    | `SENTRY_ENVIRONMENT` | `pilot` | Separa os eventos de produção |
    | `LOG_LEVEL` | `info` ou superior | Evita logs verbosos com dados pessoais |
@@ -215,8 +215,41 @@ bash infra/scripts/db-backup.sh
 - [ ] Push remoto continua desactivado (notificações são in-app).
 - [ ] E2E em dispositivo Android/iOS executado com a build do piloto; este gate
       não é coberto pelo CI nem por browser.
+- [ ] `GET /providers` e `GET /providers/:id` não devolvem telefone, e-mail nem
+      `latitude`/`longitude`; um link público de partilha também não.
+- [ ] `GET /admin/audit` mostra as últimas acções sensíveis com actor e data.
 
-## 11. Limitações conhecidas
+## 11. Privacidade, consentimento e auditoria
+
+Comportamento a confirmar depois de aplicar as migrations:
+
+1. **Consentimento de localização.** Guardar uma zona (`PATCH /auth/me` com
+   `city`, `neighborhood` e `locationSource`) preenche `locationConsentAt` e
+   `locationSource` e grava `location.updated`. `GET /auth/me` devolve a data; a
+   app mostra-a em `C30`.
+2. **Revogação.** `PATCH /auth/me` com `{"city":null,"neighborhood":null}`
+   apaga a zona, anula `locationConsentAt`/`locationSource`, preenche
+   `locationRevokedAt` e grava `location.revoked`. O próximo ecrã que use
+   localização volta a pedir autorização ou usa o preenchimento manual.
+3. **Telefone.** Alterar o número grava `profile.phone_changed` com valores
+   mascarados (ex.: `+244***11`); o número completo não aparece na auditoria.
+4. **Partilha.** Criar e revogar links grava `share_link.created` e
+   `share_link.revoked`; links expirados/revogados respondem 410.
+5. **Respostas públicas.** Verificar com sessão anónima que
+   `GET /public/shares/:token`, `GET /providers` e `GET /providers/:id` não
+   contêm `phone`, `email` nem coordenadas decimais. O detalhe protegido da
+   reserva é a única resposta com coordenadas do estabelecimento.
+6. **Logs.** Com `LOG_LEVEL=info`, confirmar que as linhas de 4xx/5xx têm apenas
+   método, rota, estado, código, `request_id` e id de utilizador; nenhum corpo
+   com telefone, áudio ou imagem. O Sentry não deve mostrar `request` nem
+   breadcrumbs.
+
+A consulta de auditoria não é pública: apenas `admin` acede a `GET /admin/audit`.
+Não copiar telefones completos para tickets, e-mails ou capturas de ecrã de
+suporte. O áudio continua condicionado à decisão de produto (T42) e, quando for
+implementado, segue os mesmos controlos de dono e visibilidade dos ficheiros.
+
+## 12. Limitações conhecidas
 
 - Não há alta disponibilidade, PITR nem replicação: RPO até 24 horas.
 - A API não processa pagamentos; o registo é operacional (dinheiro/Multicaixa

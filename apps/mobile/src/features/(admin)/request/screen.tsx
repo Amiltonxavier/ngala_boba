@@ -12,6 +12,7 @@ import {
   Title,
 } from "../../../shared/components/design";
 import { ErrorMessage } from "../../../shared/ui";
+import { LocationMap } from "../../../shared/components/LocationMap";
 import { routeFor } from "../../../shared/constants/design/routes";
 import { requestsApi } from "../../../services";
 import { useApiQuery } from "../../../shared/hooks/useApiQuery";
@@ -70,6 +71,8 @@ export default function AdminDetalheDoPedido() {
                 <Text className="text-[14px] font-semibold text-ink">{data.proposalCount}</Text>
               </View>
             </Card>
+
+            <LocationMap location={data.location} title="Zona do pedido" />
 
             <Text className="mt-3 text-[15px] font-semibold text-ink">Propostas recebidas</Text>
             {data.proposals.length === 0 ? (

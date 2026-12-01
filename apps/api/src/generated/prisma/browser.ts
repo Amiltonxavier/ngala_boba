@@ -6,7 +6,7 @@
 /*
  * This file should be your main import to use Prisma-related types and utilities in a browser. 
  * Use it to get access to models, enums, and input types.
- *
+ * 
  * This file does not contain a `PrismaClient` class, nor several other helpers that are intended as server-side only.
  * See `client.ts` for the standard, server-side entry point.
  *
@@ -19,187 +19,187 @@ export * as $Enums from './enums'
 export * from './enums';
 /**
  * Model User
- *
+ * 
  */
 export type User = Prisma.UserModel
 /**
  * Model UserProfile
- *
+ * 
  */
 export type UserProfile = Prisma.UserProfileModel
 /**
  * Model Session
- *
+ * 
  */
 export type Session = Prisma.SessionModel
 /**
  * Model VerificationCode
- *
+ * 
  */
 export type VerificationCode = Prisma.VerificationCodeModel
 /**
  * Model Role
- *
+ * 
  */
 export type Role = Prisma.RoleModel
 /**
  * Model Permission
- *
+ * 
  */
 export type Permission = Prisma.PermissionModel
 /**
  * Model RolePermission
- *
+ * 
  */
 export type RolePermission = Prisma.RolePermissionModel
 /**
  * Model GeoLocation
- *
+ * 
  */
 export type GeoLocation = Prisma.GeoLocationModel
 /**
  * Model Organization
- *
+ * 
  */
 export type Organization = Prisma.OrganizationModel
 /**
  * Model Branch
- *
+ * 
  */
 export type Branch = Prisma.BranchModel
 /**
  * Model OrganizationMember
- *
+ * 
  */
 export type OrganizationMember = Prisma.OrganizationMemberModel
 /**
  * Model Provider
- *
+ * 
  */
 export type Provider = Prisma.ProviderModel
 /**
  * Model ProviderCategory
- *
+ * 
  */
 export type ProviderCategory = Prisma.ProviderCategoryModel
 /**
  * Model ProviderPortfolio
- *
+ * 
  */
 export type ProviderPortfolio = Prisma.ProviderPortfolioModel
 /**
  * Model ProviderVerification
- *
+ * 
  */
 export type ProviderVerification = Prisma.ProviderVerificationModel
 /**
  * Model ProviderLocation
- *
+ * 
  */
 export type ProviderLocation = Prisma.ProviderLocationModel
 /**
  * Model Category
- *
+ * 
  */
 export type Category = Prisma.CategoryModel
 /**
  * Model Service
- *
+ * 
  */
 export type Service = Prisma.ServiceModel
 /**
  * Model ServiceAddon
- *
+ * 
  */
 export type ServiceAddon = Prisma.ServiceAddonModel
 /**
  * Model Schedule
- *
+ * 
  */
 export type Schedule = Prisma.ScheduleModel
 /**
  * Model ScheduleException
- *
+ * 
  */
 export type ScheduleException = Prisma.ScheduleExceptionModel
 /**
  * Model TimeBlock
- *
+ * 
  */
 export type TimeBlock = Prisma.TimeBlockModel
 /**
  * Model Booking
- *
+ * 
  */
 export type Booking = Prisma.BookingModel
 /**
  * Model BookingItem
- *
+ * 
  */
 export type BookingItem = Prisma.BookingItemModel
 /**
  * Model BookingStatusHistory
- *
+ * 
  */
 export type BookingStatusHistory = Prisma.BookingStatusHistoryModel
 /**
  * Model ServiceRequest
- *
+ * 
  */
 export type ServiceRequest = Prisma.ServiceRequestModel
 /**
  * Model ServiceRequestImage
- *
+ * 
  */
 export type ServiceRequestImage = Prisma.ServiceRequestImageModel
 /**
  * Model MatchCandidate
- *
+ * 
  */
 export type MatchCandidate = Prisma.MatchCandidateModel
 /**
  * Model Proposal
- *
+ * 
  */
 export type Proposal = Prisma.ProposalModel
 /**
  * Model PaymentMethod
- *
+ * 
  */
 export type PaymentMethod = Prisma.PaymentMethodModel
 /**
  * Model Payment
- *
+ * 
  */
 export type Payment = Prisma.PaymentModel
 /**
  * Model CommissionRule
- *
+ * 
  */
 export type CommissionRule = Prisma.CommissionRuleModel
 /**
  * Model CommissionRecord
- *
+ * 
  */
 export type CommissionRecord = Prisma.CommissionRecordModel
 /**
  * Model Review
- *
+ * 
  */
 export type Review = Prisma.ReviewModel
 /**
  * Model Notification
- *
+ * 
  */
 export type Notification = Prisma.NotificationModel
 /**
  * Model NotificationDelivery
- *
+ * 
  */
 export type NotificationDelivery = Prisma.NotificationDeliveryModel
 /**
  * Model SupportTicket
- *
+ * 
  */
 export type SupportTicket = Prisma.SupportTicketModel
 /**
@@ -209,26 +209,26 @@ export type SupportTicket = Prisma.SupportTicketModel
 export type ShareLink = Prisma.ShareLinkModel
 /**
  * Model AuditLog
- *
+ * 
  */
 export type AuditLog = Prisma.AuditLogModel
 /**
  * Model OutboxEvent
- *
+ * 
  */
 export type OutboxEvent = Prisma.OutboxEventModel
 /**
  * Model ProcessedEvent
- *
+ * 
  */
 export type ProcessedEvent = Prisma.ProcessedEventModel
 /**
  * Model IdempotencyRecord
- *
+ * 
  */
 export type IdempotencyRecord = Prisma.IdempotencyRecordModel
 /**
  * Model File
- *
+ * 
  */
 export type File = Prisma.FileModel

@@ -70,6 +70,16 @@ As seguintes melhorias passam a fazer parte do escopo e são executadas nas tare
 
 Regras destas melhorias: localização e partilha dependem de consentimento e podem ser revogadas; ficheiros e áudio pertencem ao utilizador que os enviou; o mapa não é rastreamento em tempo real; links de partilha expiram e podem ser revogados.
 
+### 3.4. Privacidade, consentimento e auditoria
+
+- **Localização.** Guardar uma zona de pesquisa registra `locationConsentAt`, a origem (`device` ou `manual`) e limpa qualquer revogação anterior; `GET /auth/me` devolve esses campos e `C30` mostra a data do consentimento. Revogar em `C30` (`PATCH /auth/me` com `city` e `neighborhood` nulos) apaga a zona guardada, anula o consentimento e grava `location.revoked` em `AuditLog`. Na mesma sessão a app não volta a ler a posição em silêncio; o ponto de uso seguinte volta a mostrar o pedido de autorização/fallback manual. A localização nunca é partilhada com profissionais nem enviada para respostas públicas.
+- **Partilha.** Os links são opacos, guardados só como hash, expiram (30 dias para perfil, 14 para pedido) e podem ser revogados pelo dono. Criação e revogação ficam em `AuditLog`. As páginas e o JSON públicos não contêm telefone, e-mail, coordenadas exactas, cliente, propostas nem reservas; um link revogado ou expirado responde 410.
+- **Telefone.** É obrigatório, validado e normalizado para `+2449XXXXXXXX`. Uma alteração fica em `AuditLog` (`profile.phone_changed`) com valores mascarados; o número completo só é devolvido ao próprio em `GET /auth/me` e, na reserva, a quem já tem acesso ao detalhe protegido.
+- **Ficheiros.** Cada `File` tem dono (`uploadedBy`); imagens de referência só são visíveis ao cliente dono do pedido, ao profissional candidato e à administração, e são guardadas sem EXIF/GPS. Os URLs de perfil/portefólio são públicos por desenho (imagem de apresentação). O áudio, enquanto a decisão de produto da T42 estiver pendente, não é implementado; quando existir seguirá os mesmos controlos de dono, MIME/tamanho/duração e visibilidade.
+- **Respostas públicas.** Listagens e detalhe público de profissionais expõem zona/endereço em texto e etiquetas de localização, não `latitude`/`longitude`; o pedido expõe o centro do bairro. As coordenadas exactas do estabelecimento existem apenas no detalhe protegido da reserva. A página de partilha é a superfície pública mais restrita.
+- **Logs e monitorização.** Os logs de erro e aviso incluem apenas método, rota sem query string, estado, código, `request_id` e id do utilizador; nunca corpo, telefone, áudio, conteúdo de imagem ou tokens. O Sentry recebe o mesmo contexto e descarta `request` e breadcrumbs antes do envio.
+- **Auditoria.** As acções sensíveis desta iteração ficam em `AuditLog` com actor e data: `share_link.created`, `share_link.revoked`, `profile.phone_changed`, `location.updated` e `location.revoked`, a par das acções operacionais já existentes. A administração consulta-as em `GET /admin/audit`.
+
 ## 4. Categorias iniciais
 
 O catálogo inicial deve concentrar-se nas seguintes categorias:
@@ -184,28 +194,28 @@ Os seguintes elementos não fazem parte desta entrega:
 
 O MVP considera-se entregue quando:
 
-- [ ] Um cliente consegue criar conta e gerir o seu perfil.
-- [ ] O cliente consegue consultar categorias, pesquisar serviços e aplicar filtros básicos.
-- [ ] O cliente consegue consultar perfis e portefólios de profissionais aprovados.
-- [ ] O cliente consegue solicitar uma reserva directa.
-- [ ] O cliente consegue publicar um pedido, receber propostas e seleccionar uma.
-- [ ] O cliente consegue acompanhar pedidos e reservas, consultar o histórico e receber notificações.
-- [ ] O cliente consegue avaliar um serviço concluído.
-- [ ] Um profissional consegue registar-se e submeter os dados para verificação.
-- [ ] A administração consegue aprovar ou rejeitar profissionais.
-- [ ] Um profissional aprovado consegue gerir o perfil, portefólio, serviços, preços, duração, horários e zonas de atendimento.
-- [ ] O profissional consegue receber pedidos, enviar propostas, gerir reservas e confirmar a conclusão dos serviços.
-- [ ] A administração consegue gerir categorias e serviços, consultar pedidos e reservas e tratar denúncias.
-- [ ] A plataforma consegue registar o método de pagamento, o valor acordado e a confirmação operacional do pagamento.
-- [ ] A plataforma disponibiliza relatórios operacionais básicos.
-- [ ] Os acessos estão protegidos por autenticação e permissões adequadas.
-- [ ] Os fluxos críticos tratam erros e evitam reservas duplicadas.
-- [ ] Cliente, profissional e administrador conseguem terminar sessão e a sessão antiga deixa de funcionar.
-- [ ] O registo exige telefone válido de Angola e o perfil mostra o número normalizado.
-- [ ] Um perfil e um pedido podem ser partilhados no WhatsApp sem revelar contactos ou localização exacta.
-- [ ] Um pedido pode incluir imagem de referência e essa imagem é visível para o profissional elegível.
-- [ ] A localização é obtida com consentimento, não é pedida a cada login e pode ser revogada.
-- [ ] A reserva e a proposta aceite mostram o local acordado num mapa estático e em texto.
+- [x] Um cliente consegue criar conta e gerir o seu perfil.
+- [x] O cliente consegue consultar categorias, pesquisar serviços e aplicar filtros básicos.
+- [x] O cliente consegue consultar perfis e portefólios de profissionais aprovados.
+- [x] O cliente consegue solicitar uma reserva directa.
+- [x] O cliente consegue publicar um pedido, receber propostas e seleccionar uma.
+- [x] O cliente consegue acompanhar pedidos e reservas, consultar o histórico e receber notificações.
+- [x] O cliente consegue avaliar um serviço concluído.
+- [x] Um profissional consegue registar-se e submeter os dados para verificação.
+- [x] A administração consegue aprovar ou rejeitar profissionais.
+- [x] Um profissional aprovado consegue gerir o perfil, portefólio, serviços, preços, duração, horários e zonas de atendimento.
+- [x] O profissional consegue receber pedidos, enviar propostas, gerir reservas e confirmar a conclusão dos serviços.
+- [x] A administração consegue gerir categorias e serviços, consultar pedidos e reservas e tratar denúncias.
+- [x] A plataforma consegue registar o método de pagamento, o valor acordado e a confirmação operacional do pagamento.
+- [x] A plataforma disponibiliza relatórios operacionais básicos.
+- [x] Os acessos estão protegidos por autenticação e permissões adequadas.
+- [x] Os fluxos críticos tratam erros e evitam reservas duplicadas.
+- [x] Cliente, profissional e administrador conseguem terminar sessão e a sessão antiga deixa de funcionar.
+- [x] O registo exige telefone válido de Angola e o perfil mostra o número normalizado.
+- [x] Um perfil e um pedido podem ser partilhados no WhatsApp sem revelar contactos ou localização exacta.
+- [x] Um pedido pode incluir imagem de referência e essa imagem é visível para o profissional elegível.
+- [x] A localização é obtida com consentimento, não é pedida a cada login e pode ser revogada.
+- [x] A reserva e a proposta aceite mostram o local acordado num mapa estático e em texto.
 - [ ] O recurso de áudio acordado pode ser enviado e reproduzido.
 - [ ] A base arranca em Docker com PostGIS, migrations e seed, e as contas de teste estão em `docs/user-account.md`.
 

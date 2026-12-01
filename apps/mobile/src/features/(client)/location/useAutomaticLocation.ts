@@ -60,6 +60,7 @@ export function useAutomaticLocation(options: { auto?: boolean; enabled?: boolea
       const updated = await authService.updateProfile({
         city: match.city,
         neighborhood: match.neighborhood,
+        locationSource: "device",
       });
       queryClient.setQueryData(["auth", "me"], updated);
       const currentUser = useSessionStore.getState().user;

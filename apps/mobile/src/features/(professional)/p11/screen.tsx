@@ -14,6 +14,7 @@ import {
 } from "../../../shared/components/design";
 import { ErrorMessage } from "../../../shared/ui";
 import { RequestImages } from "../../../shared/components/RequestImages";
+import { LocationMap } from "../../../shared/components/LocationMap";
 import { routeFor } from "../../../shared/constants/design/routes";
 import { requestsApi } from "../../../services";
 import { errorMessage } from "../../../shared/utils/errors";
@@ -97,6 +98,8 @@ export default function ProfessionalDetalhesDoPedido() {
             </Card>
 
             <RequestImages images={request.data.images} className="mt-1" />
+
+            <LocationMap location={request.data.location} title="Zona do pedido" />
 
             <Banner>
               O atendimento é no estabelecimento. A morada exacta é combinada depois de a proposta

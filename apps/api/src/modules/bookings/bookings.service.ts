@@ -310,7 +310,16 @@ export class BookingsService {
       where: { id },
       include: {
         service: { select: { name: true, description: true } },
-        provider: { select: { displayName: true, user: { select: { fullName: true, email: true, phone: true } } } },
+        provider: {
+          select: {
+            displayName: true,
+            city: true,
+            neighborhood: true,
+            latitude: true,
+            longitude: true,
+            user: { select: { fullName: true, email: true, phone: true } },
+          },
+        },
         customer: { select: { fullName: true, email: true, phone: true } },
         items: true,
         payment: true,
@@ -333,6 +342,9 @@ export class BookingsService {
       review: booking.review,
       items: booking.items.map((item) => ({ ...item, priceKz: Number(item.priceKz) })),
       history: booking.history,
+      // The agreed location is the professional's establishment. Coordinates are
+      // only exposed on the detail, visible to the booking parties and the admin.
+      location: providerMapLocation(booking.provider),
       // Contact details are operational data for the admin only; the customer and
       // the professional keep the existing booking representation.
       contacts:
@@ -718,4 +730,26 @@ export class BookingsService {
 
 function actorFor(user: AuthUser): AuthUser {
   return user;
+}
+
+/** Establishment of the professional, shaped for the static location map. */
+function providerMapLocation(
+  provider: {
+    displayName: string;
+    city?: string | null;
+    neighborhood?: string | null;
+    latitude?: unknown;
+    longitude?: unknown;
+  } | null,
+) {
+  if (!provider) return null;
+  const latitude = Number(provider.latitude);
+  const longitude = Number(provider.longitude);
+  return {
+    label: provider.displayName,
+    city: provider.city ?? null,
+    neighborhood: provider.neighborhood ?? null,
+    latitude: Number.isFinite(latitude) ? latitude : null,
+    longitude: Number.isFinite(longitude) ? longitude : null,
+  };
 }

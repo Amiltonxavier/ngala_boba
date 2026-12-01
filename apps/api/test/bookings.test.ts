@@ -622,7 +622,14 @@ describe("BookingsService lifecycle", () => {
     prisma.booking.findUnique.mockResolvedValue({
       ...bookingRow(),
       service: { name: "Tranças box braids", description: "Tranças com finalização." },
-      provider: { displayName: "Ana Manuel", user: { fullName: "Ana Manuel" } },
+      provider: {
+        displayName: "Ana Manuel",
+        city: "Luanda",
+        neighborhood: "Talatona",
+        latitude: "-8.860000",
+        longitude: "13.160000",
+        user: { fullName: "Ana Manuel" },
+      },
       customer: { fullName: "Joana Silva" },
       items: [{ id: "item-1", name: "Tranças", priceKz: 18000, durationMinutes: 60, isAddon: false }],
       history: [{ id: "history-1", toStatus: "confirmed" }],
@@ -639,6 +646,13 @@ describe("BookingsService lifecycle", () => {
       payment: { method: "cash", status: "paid", amountKz: 18000 },
       review: { id: "review-1", rating: 5 },
       history: [{ id: "history-1", toStatus: "confirmed" }],
+      location: {
+        label: "Ana Manuel",
+        city: "Luanda",
+        neighborhood: "Talatona",
+        latitude: -8.86,
+        longitude: 13.16,
+      },
       contacts: null,
     });
   });

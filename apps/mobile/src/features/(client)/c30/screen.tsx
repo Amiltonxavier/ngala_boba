@@ -15,9 +15,11 @@ import {
 import { SignOutButton } from "../../../shared/components/SignOutButton";
 import { routeFor } from "../../../shared/constants/design/routes";
 import { authService } from "../../auth/services/authService";
+import { useCurrentUser } from "../../auth/hooks/useAuth";
 import { useSessionStore } from "../../../store/sessionStore";
 import { confirmAction } from "../../../shared/utils/confirm";
 import { errorMessage } from "../../../shared/utils/errors";
+import { formatDateLabel } from "../../../shared/utils/availability";
 import { useDiscoveryStore } from "../store/discoveryStore";
 import { hasSavedLocation, useLocationStore } from "../store/locationStore";
 import { useAutomaticLocation } from "../location/useAutomaticLocation";
@@ -28,6 +30,8 @@ export default function ClientDefinicoes() {
   const neighborhood = useLocationStore((state) => state.neighborhood);
   const source = useLocationStore((state) => state.source);
   const saved = hasSavedLocation({ city, neighborhood, source });
+  const profile = useCurrentUser();
+  const consentAt = profile.data?.locationConsentAt ?? null;
   const automatic = useAutomaticLocation({ auto: false });
   const [removing, setRemoving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -48,6 +52,9 @@ export default function ClientDefinicoes() {
         });
       }
       useLocationStore.getState().reset();
+      // Do not silently re-acquire the position in this session; the next point
+      // of use asks again and the user can re-authorise there.
+      useLocationStore.getState().markAttempted();
       useDiscoveryStore.getState().resetFilters();
     } catch (cause) {
       setError(errorMessage(cause, "Não foi possível remover a localização."));
@@ -75,6 +82,12 @@ export default function ClientDefinicoes() {
               ? `Procuras em ${neighborhood}, ${city}. A localização não é partilhada com os profissionais.`
               : "Ainda não há uma zona guardada. Podes usar o dispositivo ou defini-la manualmente."}
           </Text>
+          {saved && consentAt ? (
+            <Text className="mt-1 text-[12px] leading-[16px] text-muted">
+              Consentimento registado em {formatDateLabel(consentAt.slice(0, 10))}. Podes revogá-lo em
+              qualquer momento.
+            </Text>
+          ) : null}
           {automatic.message ? (
             <Text className="mt-2 text-[12px] leading-[16px] text-primary">{automatic.message}</Text>
           ) : null}

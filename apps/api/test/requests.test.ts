@@ -213,6 +213,35 @@ describe("RequestsService matching", () => {
   });
 });
 
+describe("RequestsService detail", () => {
+  it("shows the zone centroid as the agreed location, never exact coordinates", async () => {
+    const { service, prisma } = buildService();
+    prisma.geoLocation.findFirst.mockResolvedValue({ latitude: -8.9, longitude: 13.18 });
+
+    const detail = await service.get(customer, "request-1");
+
+    expect(detail).toMatchObject({
+      location: {
+        city: "Luanda",
+        neighborhood: "Talatona",
+        latitude: -8.9,
+        longitude: 13.18,
+      },
+    });
+  });
+
+  it("keeps the map available as text when the zone has no coordinates", async () => {
+    const { service, prisma } = buildService();
+    prisma.geoLocation.findFirst.mockResolvedValue(null);
+
+    const detail = await service.get(customer, "request-1");
+
+    expect(detail).toMatchObject({
+      location: { city: "Luanda", neighborhood: "Talatona", latitude: null, longitude: null },
+    });
+  });
+});
+
 describe("RequestsService proposals", () => {
   it("refuses a proposal when the professional is not a match candidate", async () => {
     const { service, prisma } = buildService();

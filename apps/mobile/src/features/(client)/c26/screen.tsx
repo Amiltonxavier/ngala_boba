@@ -2,6 +2,7 @@ import { ActivityIndicator, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { AppBar, Banner, Card, DesignScreen, Page, PrimaryButton, SecondaryButton, Title } from "../../../shared/components/design";
 import { ErrorMessage } from "../../../shared/ui";
+import { LocationMap } from "../../../shared/components/LocationMap";
 import {
   bookingModalityLabel,
   bookingStatusLabel,
@@ -48,6 +49,8 @@ export default function ClientDetalhesDaReserva() {
               {data.providerName} · {bookingModalityLabel(data.modality)}
             </Text>
             {data.description ? <Text className="mt-3 text-[14px] leading-[21px] text-muted">{data.description}</Text> : null}
+
+            <LocationMap location={data.location} />
 
             <View className="mt-5">
               <Card>

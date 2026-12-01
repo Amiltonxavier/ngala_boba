@@ -9,4 +9,6 @@ if [[ ! -f "$ROOT/.env" ]]; then
   echo "Created .env from .env.example — review local values before deploying."
 fi
 
-docker compose --env-file "$ROOT/.env" -f "$COMPOSE_FILE" up -d postgres redis
+docker compose --env-file "$ROOT/.env" -f "$COMPOSE_FILE" up -d --wait postgres redis
+
+docker compose --env-file "$ROOT/.env" -f "$COMPOSE_FILE" ps postgres redis

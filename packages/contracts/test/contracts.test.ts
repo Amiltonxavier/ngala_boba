@@ -38,6 +38,14 @@ describe("updateProfileSchema", () => {
     expect(updateProfileSchema.safeParse({ phone: null }).success).toBe(false);
     expect(updateProfileSchema.safeParse({ phone: "+258840000000" }).success).toBe(false);
   });
+
+  it("only accepts known location sources", () => {
+    expect(
+      updateProfileSchema.safeParse({ city: "Luanda", neighborhood: "Talatona", locationSource: "device" })
+        .success,
+    ).toBe(true);
+    expect(updateProfileSchema.safeParse({ locationSource: "gps" }).success).toBe(false);
+  });
 });
 
 describe("normalizeAngolaPhone", () => {

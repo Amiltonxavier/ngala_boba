@@ -26,6 +26,8 @@ export const updateProfileSchema = z.object({
   phone: phoneSchema.optional(),
   city: z.union([z.string().min(2).max(80), z.null()]).optional(),
   neighborhood: z.union([z.string().min(2).max(80), z.null()]).optional(),
+  /** Where the new location came from; recorded with the consent date. */
+  locationSource: z.enum(["device", "manual"]).optional(),
   avatarUrl: z.union([z.url(), z.null()]).optional(),
 });
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;

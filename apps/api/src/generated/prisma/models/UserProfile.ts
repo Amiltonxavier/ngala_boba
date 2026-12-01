@@ -29,6 +29,9 @@ export type UserProfileMinAggregateOutputType = {
   avatarUrl: string | null
   city: string | null
   neighborhood: string | null
+  locationConsentAt: Date | null
+  locationSource: string | null
+  locationRevokedAt: Date | null
   updatedAt: Date | null
 }
 
@@ -37,6 +40,9 @@ export type UserProfileMaxAggregateOutputType = {
   avatarUrl: string | null
   city: string | null
   neighborhood: string | null
+  locationConsentAt: Date | null
+  locationSource: string | null
+  locationRevokedAt: Date | null
   updatedAt: Date | null
 }
 
@@ -45,6 +51,9 @@ export type UserProfileCountAggregateOutputType = {
   avatarUrl: number
   city: number
   neighborhood: number
+  locationConsentAt: number
+  locationSource: number
+  locationRevokedAt: number
   updatedAt: number
   _all: number
 }
@@ -55,6 +64,9 @@ export type UserProfileMinAggregateInputType = {
   avatarUrl?: true
   city?: true
   neighborhood?: true
+  locationConsentAt?: true
+  locationSource?: true
+  locationRevokedAt?: true
   updatedAt?: true
 }
 
@@ -63,6 +75,9 @@ export type UserProfileMaxAggregateInputType = {
   avatarUrl?: true
   city?: true
   neighborhood?: true
+  locationConsentAt?: true
+  locationSource?: true
+  locationRevokedAt?: true
   updatedAt?: true
 }
 
@@ -71,6 +86,9 @@ export type UserProfileCountAggregateInputType = {
   avatarUrl?: true
   city?: true
   neighborhood?: true
+  locationConsentAt?: true
+  locationSource?: true
+  locationRevokedAt?: true
   updatedAt?: true
   _all?: true
 }
@@ -152,6 +170,9 @@ export type UserProfileGroupByOutputType = {
   avatarUrl: string | null
   city: string | null
   neighborhood: string | null
+  locationConsentAt: Date | null
+  locationSource: string | null
+  locationRevokedAt: Date | null
   updatedAt: Date
   _count: UserProfileCountAggregateOutputType | null
   _min: UserProfileMinAggregateOutputType | null
@@ -181,6 +202,9 @@ export type UserProfileWhereInput = {
   avatarUrl?: Prisma.StringNullableFilter<"UserProfile"> | string | null
   city?: Prisma.StringNullableFilter<"UserProfile"> | string | null
   neighborhood?: Prisma.StringNullableFilter<"UserProfile"> | string | null
+  locationConsentAt?: Prisma.DateTimeNullableFilter<"UserProfile"> | Date | string | null
+  locationSource?: Prisma.StringNullableFilter<"UserProfile"> | string | null
+  locationRevokedAt?: Prisma.DateTimeNullableFilter<"UserProfile"> | Date | string | null
   updatedAt?: Prisma.DateTimeFilter<"UserProfile"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }
@@ -190,6 +214,9 @@ export type UserProfileOrderByWithRelationInput = {
   avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   city?: Prisma.SortOrderInput | Prisma.SortOrder
   neighborhood?: Prisma.SortOrderInput | Prisma.SortOrder
+  locationConsentAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  locationSource?: Prisma.SortOrderInput | Prisma.SortOrder
+  locationRevokedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
 }
@@ -202,6 +229,9 @@ export type UserProfileWhereUniqueInput = Prisma.AtLeast<{
   avatarUrl?: Prisma.StringNullableFilter<"UserProfile"> | string | null
   city?: Prisma.StringNullableFilter<"UserProfile"> | string | null
   neighborhood?: Prisma.StringNullableFilter<"UserProfile"> | string | null
+  locationConsentAt?: Prisma.DateTimeNullableFilter<"UserProfile"> | Date | string | null
+  locationSource?: Prisma.StringNullableFilter<"UserProfile"> | string | null
+  locationRevokedAt?: Prisma.DateTimeNullableFilter<"UserProfile"> | Date | string | null
   updatedAt?: Prisma.DateTimeFilter<"UserProfile"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }, "userId">
@@ -211,6 +241,9 @@ export type UserProfileOrderByWithAggregationInput = {
   avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   city?: Prisma.SortOrderInput | Prisma.SortOrder
   neighborhood?: Prisma.SortOrderInput | Prisma.SortOrder
+  locationConsentAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  locationSource?: Prisma.SortOrderInput | Prisma.SortOrder
+  locationRevokedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.UserProfileCountOrderByAggregateInput
   _max?: Prisma.UserProfileMaxOrderByAggregateInput
@@ -225,6 +258,9 @@ export type UserProfileScalarWhereWithAggregatesInput = {
   avatarUrl?: Prisma.StringNullableWithAggregatesFilter<"UserProfile"> | string | null
   city?: Prisma.StringNullableWithAggregatesFilter<"UserProfile"> | string | null
   neighborhood?: Prisma.StringNullableWithAggregatesFilter<"UserProfile"> | string | null
+  locationConsentAt?: Prisma.DateTimeNullableWithAggregatesFilter<"UserProfile"> | Date | string | null
+  locationSource?: Prisma.StringNullableWithAggregatesFilter<"UserProfile"> | string | null
+  locationRevokedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"UserProfile"> | Date | string | null
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"UserProfile"> | Date | string
 }
 
@@ -232,6 +268,9 @@ export type UserProfileCreateInput = {
   avatarUrl?: string | null
   city?: string | null
   neighborhood?: string | null
+  locationConsentAt?: Date | string | null
+  locationSource?: string | null
+  locationRevokedAt?: Date | string | null
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProfileInput
 }
@@ -241,6 +280,9 @@ export type UserProfileUncheckedCreateInput = {
   avatarUrl?: string | null
   city?: string | null
   neighborhood?: string | null
+  locationConsentAt?: Date | string | null
+  locationSource?: string | null
+  locationRevokedAt?: Date | string | null
   updatedAt?: Date | string
 }
 
@@ -248,6 +290,9 @@ export type UserProfileUpdateInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  locationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationRevokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProfileNestedInput
 }
@@ -257,6 +302,9 @@ export type UserProfileUncheckedUpdateInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  locationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationRevokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -265,6 +313,9 @@ export type UserProfileCreateManyInput = {
   avatarUrl?: string | null
   city?: string | null
   neighborhood?: string | null
+  locationConsentAt?: Date | string | null
+  locationSource?: string | null
+  locationRevokedAt?: Date | string | null
   updatedAt?: Date | string
 }
 
@@ -272,6 +323,9 @@ export type UserProfileUpdateManyMutationInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  locationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationRevokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -280,6 +334,9 @@ export type UserProfileUncheckedUpdateManyInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  locationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationRevokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -293,6 +350,9 @@ export type UserProfileCountOrderByAggregateInput = {
   avatarUrl?: Prisma.SortOrder
   city?: Prisma.SortOrder
   neighborhood?: Prisma.SortOrder
+  locationConsentAt?: Prisma.SortOrder
+  locationSource?: Prisma.SortOrder
+  locationRevokedAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -301,6 +361,9 @@ export type UserProfileMaxOrderByAggregateInput = {
   avatarUrl?: Prisma.SortOrder
   city?: Prisma.SortOrder
   neighborhood?: Prisma.SortOrder
+  locationConsentAt?: Prisma.SortOrder
+  locationSource?: Prisma.SortOrder
+  locationRevokedAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -309,6 +372,9 @@ export type UserProfileMinOrderByAggregateInput = {
   avatarUrl?: Prisma.SortOrder
   city?: Prisma.SortOrder
   neighborhood?: Prisma.SortOrder
+  locationConsentAt?: Prisma.SortOrder
+  locationSource?: Prisma.SortOrder
+  locationRevokedAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -344,10 +410,17 @@ export type UserProfileUncheckedUpdateOneWithoutUserNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserProfileUpdateToOneWithWhereWithoutUserInput, Prisma.UserProfileUpdateWithoutUserInput>, Prisma.UserProfileUncheckedUpdateWithoutUserInput>
 }
 
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
+}
+
 export type UserProfileCreateWithoutUserInput = {
   avatarUrl?: string | null
   city?: string | null
   neighborhood?: string | null
+  locationConsentAt?: Date | string | null
+  locationSource?: string | null
+  locationRevokedAt?: Date | string | null
   updatedAt?: Date | string
 }
 
@@ -355,6 +428,9 @@ export type UserProfileUncheckedCreateWithoutUserInput = {
   avatarUrl?: string | null
   city?: string | null
   neighborhood?: string | null
+  locationConsentAt?: Date | string | null
+  locationSource?: string | null
+  locationRevokedAt?: Date | string | null
   updatedAt?: Date | string
 }
 
@@ -378,6 +454,9 @@ export type UserProfileUpdateWithoutUserInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  locationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationRevokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -385,6 +464,9 @@ export type UserProfileUncheckedUpdateWithoutUserInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   neighborhood?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationConsentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  locationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationRevokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -395,6 +477,9 @@ export type UserProfileSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   avatarUrl?: boolean
   city?: boolean
   neighborhood?: boolean
+  locationConsentAt?: boolean
+  locationSource?: boolean
+  locationRevokedAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["userProfile"]>
@@ -404,6 +489,9 @@ export type UserProfileSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   avatarUrl?: boolean
   city?: boolean
   neighborhood?: boolean
+  locationConsentAt?: boolean
+  locationSource?: boolean
+  locationRevokedAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["userProfile"]>
@@ -413,6 +501,9 @@ export type UserProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   avatarUrl?: boolean
   city?: boolean
   neighborhood?: boolean
+  locationConsentAt?: boolean
+  locationSource?: boolean
+  locationRevokedAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["userProfile"]>
@@ -422,10 +513,13 @@ export type UserProfileSelectScalar = {
   avatarUrl?: boolean
   city?: boolean
   neighborhood?: boolean
+  locationConsentAt?: boolean
+  locationSource?: boolean
+  locationRevokedAt?: boolean
   updatedAt?: boolean
 }
 
-export type UserProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"userId" | "avatarUrl" | "city" | "neighborhood" | "updatedAt", ExtArgs["result"]["userProfile"]>
+export type UserProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"userId" | "avatarUrl" | "city" | "neighborhood" | "locationConsentAt" | "locationSource" | "locationRevokedAt" | "updatedAt", ExtArgs["result"]["userProfile"]>
 export type UserProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -446,6 +540,18 @@ export type $UserProfilePayload<ExtArgs extends runtime.Types.Extensions.Interna
     avatarUrl: string | null
     city: string | null
     neighborhood: string | null
+    /**
+     * When the user consented to storing a discovery location.
+     */
+    locationConsentAt: Date | null
+    /**
+     * `device` (automatic geolocation) or `manual` (typed city/neighbourhood).
+     */
+    locationSource: string | null
+    /**
+     * When the stored location was revoked; a new consent clears it.
+     */
+    locationRevokedAt: Date | null
     updatedAt: Date
   }, ExtArgs["result"]["userProfile"]>
   composites: {}
@@ -875,6 +981,9 @@ export interface UserProfileFieldRefs {
   readonly avatarUrl: Prisma.FieldRef<"UserProfile", 'String'>
   readonly city: Prisma.FieldRef<"UserProfile", 'String'>
   readonly neighborhood: Prisma.FieldRef<"UserProfile", 'String'>
+  readonly locationConsentAt: Prisma.FieldRef<"UserProfile", 'DateTime'>
+  readonly locationSource: Prisma.FieldRef<"UserProfile", 'String'>
+  readonly locationRevokedAt: Prisma.FieldRef<"UserProfile", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"UserProfile", 'DateTime'>
 }
     

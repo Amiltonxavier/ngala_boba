@@ -3699,6 +3699,9 @@ export const UserProfileScalarFieldEnum = {
   avatarUrl: 'avatarUrl',
   city: 'city',
   neighborhood: 'neighborhood',
+  locationConsentAt: 'locationConsentAt',
+  locationSource: 'locationSource',
+  locationRevokedAt: 'locationRevokedAt',
   updatedAt: 'updatedAt'
 } as const
 

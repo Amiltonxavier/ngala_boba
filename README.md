@@ -60,18 +60,47 @@ colocar `DEV_OTP=false`.
 ## Arranque com Docker (produção / PostGIS)
 
 ```bash
-cp .env.example .env
-# Definir um JWT_SECRET forte. O compose força DEV_OTP=false e ignora o DATABASE_URL local.
+cp .env.example .env            # base local; para piloto usar .env.pilot.example
+# Antes de expor: JWT_SECRET forte, DEV_OTP=false e SEED_DEMO=false.
+# O compose força DEV_OTP=false e ignora o DATABASE_URL local.
 docker compose --env-file .env -f infra/docker/docker-compose.yml up -d --build
 ```
 
 O entrypoint da API aplica `prisma migrate deploy` e corre o seed automaticamente.
 O seed de produção cria apenas as categorias do MVP e a geografia; as contas de
 demonstração só são criadas fora de produção ou com `SEED_DEMO=true` explícito.
-Para arrancar só a base de dados e o Redis, usar `bash infra/scripts/db-up.sh`; o
-Postgres fica publicado em `127.0.0.1:${POSTGRES_PORT}` (55432 no exemplo), a
-mesma porta usada por `DATABASE_URL` no `.env`.
 O `DEV_OTP` local nunca é herdado pelo contentor; em produção configurar SMTP.
+
+### Só a base de dados
+
+```bash
+bash infra/scripts/db-up.sh        # postgres + redis, espera pelo healthcheck
+docker compose --env-file .env -f infra/docker/docker-compose.yml ps
+
+# Migrations e seed a partir do host, na porta publicada em .env
+export DATABASE_URL="postgresql://${POSTGRES_USER:-kubika}:${POSTGRES_PASSWORD:-kubika}@127.0.0.1:${POSTGRES_PORT:-55432}/${POSTGRES_DB:-kubika}?schema=public"
+pnpm --filter api exec prisma migrate deploy
+SEED_DEMO=true pnpm --filter api db:seed   # só em desenvolvimento
+
+# Confirmar PostGIS e parar sem apagar o volume
+docker compose --env-file .env -f infra/docker/docker-compose.yml exec -T postgres \
+  sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "select postgis_full_version()"'
+docker compose --env-file .env -f infra/docker/docker-compose.yml stop postgres redis
+```
+
+`stop` mantém o volume `postgres-data`; `down` remove os contentores mas o volume
+só desaparece com `down -v`. O Postgres fica publicado em
+`127.0.0.1:${POSTGRES_PORT}` (55432 no exemplo), a mesma porta usada por
+`DATABASE_URL` no `.env`.
+
+Variáveis da base: `POSTGRES_USER`, `POSTGRES_PASSWORD` e `POSTGRES_DB` criam o
+cluster; `POSTGRES_PORT` publica-o no host; dentro da rede do compose o
+`DATABASE_URL` é substituído por `postgres:5432`. Em desenvolvimento a base é o
+Postgres embebido (`pnpm db:dev`, porta 55432) ou o contentor, com
+`DEV_OTP=true` e `SEED_DEMO=true`; no piloto é o contentor PostGIS com volume
+persistente, `DEV_OTP=false` e `SEED_DEMO=false` (`.env.pilot.example`).
+O `.dockerignore` da raiz mantém `.env`, `node_modules` e artefactos locais fora
+do contexto de build, para que segredos não entrem na imagem da API.
 
 ## Piloto
 
@@ -92,8 +121,9 @@ ADMIN_EMAIL=operacao@<dominio> pnpm --filter api admin:grant
 ```
 
 O comando não cria contas e fica registado em `AuditLog` (`admin.granted`).
-Nunca executar `SEED_DEMO=true` no piloto: criaria `admin@ngalaboba.ao`,
-`ana@exemplo.ao` e `cliente@exemplo.ao`.
+Nunca executar `SEED_DEMO=true` no piloto: criaria a conta `admin@ngalaboba.ao`,
+o cliente e os cinco profissionais `*@exemplo.ao`. A lista completa está em
+`docs/user-account.md`.
 
 ## Verificação
 

@@ -15,6 +15,7 @@ import { requestsApi } from "../../../services";
 import { useApiQuery } from "../../../shared/hooks/useApiQuery";
 import { ShareButton } from "../../../shared/components/ShareButton";
 import { RequestImages } from "../../../shared/components/RequestImages";
+import { LocationMap } from "../../../shared/components/LocationMap";
 
 export default function ClientCompararPropostas() {
   const { requestId } = useLocalSearchParams<{ requestId?: string }>();
@@ -44,6 +45,7 @@ export default function ClientCompararPropostas() {
           </Text>
         ) : null}
         {data ? <RequestImages images={data.images} className="mt-4" /> : null}
+        {data ? <LocationMap location={data.location} title="Zona do pedido" /> : null}
         {data?.status === "closed" ? (
           <Banner className="mt-4">Este pedido já está concluído. As propostas pendentes deixaram de estar disponíveis.</Banner>
         ) : null}

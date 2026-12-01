@@ -18,6 +18,9 @@ export interface CurrentUser {
   providerIsVerified: boolean;
   city: string | null;
   neighborhood: string | null;
+  /** When the discovery location was consented to; null when never/revoked. */
+  locationConsentAt: string | null;
+  locationSource: "device" | "manual" | null;
   avatarUrl: string | null;
   providerId: string | null;
   createdAt: string;
@@ -49,6 +52,15 @@ export interface BookingSummary extends BookingCore {
   providerName: string;
   /** Client name, so the professional agenda and detail can identify the booking. */
   customerName?: string;
+}
+
+/** Agreed place for the static map: establishment or request zone centroid. */
+export interface ServiceLocation {
+  label?: string | null;
+  city: string | null;
+  neighborhood: string | null;
+  latitude: number | null;
+  longitude: number | null;
 }
 
 export interface BookingPayment {
@@ -100,6 +112,8 @@ export interface BookingDetail extends BookingSummary {
   providerId: string | null;
   customerName: string;
   description: string;
+  /** Professional establishment; null when the provider has no coordinates. */
+  location: ServiceLocation | null;
   payment: BookingPayment | null;
   review: BookingReview | null;
   items: BookingItem[];
@@ -327,6 +341,8 @@ export interface ServiceRequestDetail extends ServiceRequestSummary {
   customer?: { fullName: string };
   proposals: Proposal[];
   proposalCount: number;
+  /** Centroid of the request zone; never the client's exact position. */
+  location: ServiceLocation | null;
 }
 
 export interface NotificationItem {

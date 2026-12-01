@@ -12,6 +12,7 @@ import {
   Title,
 } from "../../../shared/components/design";
 import { ErrorMessage } from "../../../shared/ui";
+import { LocationMap } from "../../../shared/components/LocationMap";
 import { routeFor } from "../../../shared/constants/design/routes";
 import { bookingsApi, type BookingContact } from "../../../services";
 import { useApiQuery } from "../../../shared/hooks/useApiQuery";
@@ -122,6 +123,8 @@ export default function AdminDetalheDaReserva() {
                 <Text className="text-[16px] font-bold text-primary">{formatKz(data.quote.totalKz)}</Text>
               </View>
             </Card>
+
+            <LocationMap location={data.location} />
 
             {data.items.length > 0 ? (
               <>

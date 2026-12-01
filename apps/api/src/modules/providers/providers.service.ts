@@ -213,7 +213,8 @@ export class ProvidersService {
       ...rest,
       photoUrl: provider.photoUrl,
       portfolio: provider.portfolio,
-      locations: provider.locations,
+      // Only labels are public; exact coordinates are served to the owner/admin.
+      locations: provider.locations.map(({ id, label }) => ({ id, label })),
       distanceFromUserKm,
       rating,
       reviewCount: provider._count.reviews,
@@ -250,8 +251,13 @@ export class ProvidersService {
         )
       : null;
 
+    // The public profile exposes the agreed zone and address text, never exact
+    // coordinates: those stay in `GET /providers/:id/locations` for the owner/admin.
+    const { user: _user, latitude: _latitude, longitude: _longitude, locations, ...safeProvider } =
+      provider;
     return {
-      ...(({ user: _user, ...safeProvider }) => safeProvider)(provider),
+      ...safeProvider,
+      locations: locations.map(({ id, label }) => ({ id, label })),
       rating,
       reviewCount: provider.reviews.length,
       minPriceKz: provider.services.length

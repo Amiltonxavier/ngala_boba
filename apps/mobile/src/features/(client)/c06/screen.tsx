@@ -34,6 +34,7 @@ export default function ClientTuaLocalizacao() {
       const saved = await authService.updateProfile({
         city: city.trim(),
         neighborhood: neighborhood.trim(),
+        locationSource: "manual",
       });
       queryClient.setQueryData(["auth", "me"], saved);
       const currentUser = useSessionStore.getState().user;

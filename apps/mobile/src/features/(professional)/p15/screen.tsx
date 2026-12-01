@@ -13,6 +13,7 @@ import {
   Title,
 } from "../../../shared/components/design";
 import { ErrorMessage } from "../../../shared/ui";
+import { LocationMap } from "../../../shared/components/LocationMap";
 import { routeFor } from "../../../shared/constants/design/routes";
 import { bookingsApi, paymentsApi, type BookingDetail } from "../../../services";
 import { errorMessage } from "../../../shared/utils/errors";
@@ -146,6 +147,8 @@ export default function ProfessionalDetalhesDaReserva() {
                 </View>
               ))}
             </View>
+
+            <LocationMap location={detail.location} />
 
             <Text className="mt-3 text-[12px] leading-[18px] text-muted">
               A conclusão do serviço fica disponível depois de a reserva estar confirmada.

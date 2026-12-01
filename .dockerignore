@@ -1,0 +1,18 @@
+# Keep secrets and local state out of the build context and the API image.
+.env
+.env.*
+*.log
+
+.git
+.gitignore
+
+**/node_modules
+**/dist
+**/.expo
+**/.next
+**/coverage
+**/.turbo
+
+uploads
+backups
+infra/docker/pgdata

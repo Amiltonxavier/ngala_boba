@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hasSavedLocation } from "../store/locationStore";
+import { hasSavedLocation, useLocationStore } from "../store/locationStore";
 import { planLocation } from "./locationPlan";
 
 describe("localização automática", () => {
@@ -36,5 +36,16 @@ describe("localização automática", () => {
 
   it("considera vazia uma localização sem bairro", () => {
     expect(hasSavedLocation({ city: "Luanda", neighborhood: "", source: null })).toBe(false);
+  });
+
+  it("depois de revogar, não volta a adquirir a localização sem autorização", () => {
+    useLocationStore.getState().setLocation("Luanda", "Talatona", "device");
+    useLocationStore.getState().reset();
+    useLocationStore.getState().markAttempted();
+
+    expect(hasSavedLocation(useLocationStore.getState())).toBe(false);
+    expect(
+      planLocation({ saved: false, attempted: useLocationStore.getState().attempted, permission: "granted" }),
+    ).toEqual({ action: "wait" });
   });
 });
