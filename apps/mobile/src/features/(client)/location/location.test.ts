@@ -39,7 +39,7 @@ describe("localização automática", () => {
   });
 
   it("depois de revogar, não volta a adquirir a localização sem autorização", () => {
-    useLocationStore.getState().setLocation("Luanda", "Talatona", "device");
+    useLocationStore.getState().setLocation("Luanda", "Talatona", "automatic");
     useLocationStore.getState().reset();
     useLocationStore.getState().markAttempted();
 

@@ -1,18 +1,7 @@
 import { useState } from "react";
 import { router } from "expo-router";
 import { ActivityIndicator, Text, View } from "react-native";
-import {
-  AppBar,
-  Banner,
-  Card,
-  DesignScreen,
-  Page,
-  RowLink,
-  SecondaryButton,
-  Segmented,
-  Title,
-} from "../../../shared/components/design";
-import { NotificationTabBar } from "../../../shared/components/NotificationTabBar";
+import { AppBar, Banner, Card, DesignScreen, Page, RowLink, SecondaryButton, Segmented, Title } from "../../../shared/components/design";
 import { ErrorMessage } from "../../../shared/ui";
 import { routeFor } from "../../../shared/constants/design/routes";
 import { bookingsApi, type BookingSummary } from "../../../services";
@@ -36,7 +25,7 @@ export default function ProfessionalAMinhaAgenda() {
   );
 
   return (
-    <DesignScreen tabBar={<NotificationTabBar active="P14" />}>
+    <DesignScreen>
       <AppBar title="A minha agenda" />
       <Page>
         <Title>Tempo bem organizado.</Title>

@@ -255,6 +255,7 @@ export class CatalogService {
         priceKz: input.priceKz,
         durationMinutes: input.durationMinutes,
         modalities: input.modalities,
+        photos: input.photos,
         travelFeeKz: 0,
         isActive: input.isActive,
         addons: {
@@ -292,6 +293,7 @@ export class CatalogService {
         ...(input.priceKz !== undefined ? { priceKz: input.priceKz } : {}),
         ...(input.durationMinutes !== undefined ? { durationMinutes: input.durationMinutes } : {}),
         ...(input.modalities ? { modalities: input.modalities } : {}),
+        ...(input.photos ? { photos: input.photos } : {}),
         travelFeeKz: 0,
         ...(input.isActive !== undefined ? { isActive: input.isActive } : {}),
         ...(input.addons

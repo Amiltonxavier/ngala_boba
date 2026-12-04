@@ -1,18 +1,7 @@
 import { useState } from "react";
 import { router } from "expo-router";
 import { ActivityIndicator, View } from "react-native";
-import {
-  AppBar,
-  Body,
-  DesignField,
-  DesignScreen,
-  Page,
-  PrimaryButton,
-  PersonRow,
-  RowLink,
-  TabBar,
-  Title,
-} from "../../../shared/components/design";
+import { AppBar, Body, DesignField, DesignScreen, Page, PrimaryButton, PersonRow, RowLink, Title } from "../../../shared/components/design";
 import { ErrorMessage } from "../../../shared/ui";
 import { routeFor } from "../../../shared/constants/design/routes";
 import { adminApi, type AdminUser } from "../../../services";
@@ -30,7 +19,7 @@ export default function AdminProfissionais() {
   );
 
   return (
-    <DesignScreen tabBar={<TabBar active="A02" />}>
+    <DesignScreen>
       <AppBar title="Profissionais" back onBack={() => router.push(routeFor("A02"))} />
       <Page>
         <Title>Talento com confiança.</Title>

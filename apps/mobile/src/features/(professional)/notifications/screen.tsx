@@ -1,17 +1,7 @@
 import { ActivityIndicator, Text, View } from "react-native";
 import { router } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
-import {
-  AppBar,
-  Banner,
-  DesignScreen,
-  Eyebrow,
-  Page,
-  RowLink,
-  SecondaryButton,
-  Title,
-} from "../../../shared/components/design";
-import { NotificationTabBar } from "../../../shared/components/NotificationTabBar";
+import { AppBar, Banner, DesignScreen, Eyebrow, Page, RowLink, SecondaryButton, Title } from "../../../shared/components/design";
 import { ErrorMessage } from "../../../shared/ui";
 import { errorMessage } from "../../../shared/utils/errors";
 import {
@@ -82,7 +72,7 @@ export default function ProfessionalNotificacoes() {
   );
 
   return (
-    <DesignScreen tabBar={<NotificationTabBar active="P20" />}>
+    <DesignScreen>
       <AppBar title="Notificações" back onBack={() => router.push(routeFor("P20"))} />
       <Page>
         <Title>Fica a par.</Title>

@@ -2,6 +2,9 @@ import React, { useState } from "react";
 import { ActivityIndicator, Pressable, Text, TextInput, View } from "react-native";
 import { colors } from "../../theme/tokens";
 
+export { SelectField } from "./SelectField";
+export type { SelectOption } from "./SelectField";
+
 export function Button({ title, onPress, disabled = false, loading = false, variant = "primary", className = "", accessibilityLabel }: {
   title: string; onPress?: () => void; disabled?: boolean; loading?: boolean; variant?: "primary" | "secondary";
   className?: string; accessibilityLabel?: string;

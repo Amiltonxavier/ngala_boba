@@ -76,6 +76,7 @@ export type ServiceCountAggregateOutputType = {
   priceKz: number
   durationMinutes: number
   modalities: number
+  photos: number
   travelFeeKz: number
   isActive: number
   createdAt: number
@@ -133,6 +134,7 @@ export type ServiceCountAggregateInputType = {
   priceKz?: true
   durationMinutes?: true
   modalities?: true
+  photos?: true
   travelFeeKz?: true
   isActive?: true
   createdAt?: true
@@ -235,6 +237,7 @@ export type ServiceGroupByOutputType = {
   priceKz: runtime.Decimal
   durationMinutes: number
   modalities: string[]
+  photos: string[]
   travelFeeKz: runtime.Decimal
   isActive: boolean
   createdAt: Date
@@ -273,6 +276,7 @@ export type ServiceWhereInput = {
   priceKz?: Prisma.DecimalFilter<"Service"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFilter<"Service"> | number
   modalities?: Prisma.StringNullableListFilter<"Service">
+  photos?: Prisma.StringNullableListFilter<"Service">
   travelFeeKz?: Prisma.DecimalFilter<"Service"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: Prisma.BoolFilter<"Service"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Service"> | Date | string
@@ -293,6 +297,7 @@ export type ServiceOrderByWithRelationInput = {
   priceKz?: Prisma.SortOrder
   durationMinutes?: Prisma.SortOrder
   modalities?: Prisma.SortOrder
+  photos?: Prisma.SortOrder
   travelFeeKz?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -316,6 +321,7 @@ export type ServiceWhereUniqueInput = Prisma.AtLeast<{
   priceKz?: Prisma.DecimalFilter<"Service"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFilter<"Service"> | number
   modalities?: Prisma.StringNullableListFilter<"Service">
+  photos?: Prisma.StringNullableListFilter<"Service">
   travelFeeKz?: Prisma.DecimalFilter<"Service"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: Prisma.BoolFilter<"Service"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Service"> | Date | string
@@ -336,6 +342,7 @@ export type ServiceOrderByWithAggregationInput = {
   priceKz?: Prisma.SortOrder
   durationMinutes?: Prisma.SortOrder
   modalities?: Prisma.SortOrder
+  photos?: Prisma.SortOrder
   travelFeeKz?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -359,6 +366,7 @@ export type ServiceScalarWhereWithAggregatesInput = {
   priceKz?: Prisma.DecimalWithAggregatesFilter<"Service"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntWithAggregatesFilter<"Service"> | number
   modalities?: Prisma.StringNullableListFilter<"Service">
+  photos?: Prisma.StringNullableListFilter<"Service">
   travelFeeKz?: Prisma.DecimalWithAggregatesFilter<"Service"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: Prisma.BoolWithAggregatesFilter<"Service"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Service"> | Date | string
@@ -371,6 +379,7 @@ export type ServiceCreateInput = {
   priceKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes: number
   modalities?: Prisma.ServiceCreatemodalitiesInput | string[]
+  photos?: Prisma.ServiceCreatephotosInput | string[]
   travelFeeKz?: runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: boolean
   createdAt?: Date | string
@@ -391,6 +400,7 @@ export type ServiceUncheckedCreateInput = {
   priceKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes: number
   modalities?: Prisma.ServiceCreatemodalitiesInput | string[]
+  photos?: Prisma.ServiceCreatephotosInput | string[]
   travelFeeKz?: runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: boolean
   createdAt?: Date | string
@@ -405,6 +415,7 @@ export type ServiceUpdateInput = {
   priceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   modalities?: Prisma.ServiceUpdatemodalitiesInput | string[]
+  photos?: Prisma.ServiceUpdatephotosInput | string[]
   travelFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -425,6 +436,7 @@ export type ServiceUncheckedUpdateInput = {
   priceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   modalities?: Prisma.ServiceUpdatemodalitiesInput | string[]
+  photos?: Prisma.ServiceUpdatephotosInput | string[]
   travelFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -442,6 +454,7 @@ export type ServiceCreateManyInput = {
   priceKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes: number
   modalities?: Prisma.ServiceCreatemodalitiesInput | string[]
+  photos?: Prisma.ServiceCreatephotosInput | string[]
   travelFeeKz?: runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: boolean
   createdAt?: Date | string
@@ -454,6 +467,7 @@ export type ServiceUpdateManyMutationInput = {
   priceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   modalities?: Prisma.ServiceUpdatemodalitiesInput | string[]
+  photos?: Prisma.ServiceUpdatephotosInput | string[]
   travelFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -469,6 +483,7 @@ export type ServiceUncheckedUpdateManyInput = {
   priceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   modalities?: Prisma.ServiceUpdatemodalitiesInput | string[]
+  photos?: Prisma.ServiceUpdatephotosInput | string[]
   travelFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -494,6 +509,7 @@ export type ServiceCountOrderByAggregateInput = {
   priceKz?: Prisma.SortOrder
   durationMinutes?: Prisma.SortOrder
   modalities?: Prisma.SortOrder
+  photos?: Prisma.SortOrder
   travelFeeKz?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -679,7 +695,16 @@ export type ServiceCreatemodalitiesInput = {
   set: string[]
 }
 
+export type ServiceCreatephotosInput = {
+  set: string[]
+}
+
 export type ServiceUpdatemodalitiesInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
+export type ServiceUpdatephotosInput = {
   set?: string[]
   push?: string | string[]
 }
@@ -721,6 +746,7 @@ export type ServiceCreateWithoutOrganizationInput = {
   priceKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes: number
   modalities?: Prisma.ServiceCreatemodalitiesInput | string[]
+  photos?: Prisma.ServiceCreatephotosInput | string[]
   travelFeeKz?: runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: boolean
   createdAt?: Date | string
@@ -739,6 +765,7 @@ export type ServiceUncheckedCreateWithoutOrganizationInput = {
   priceKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes: number
   modalities?: Prisma.ServiceCreatemodalitiesInput | string[]
+  photos?: Prisma.ServiceCreatephotosInput | string[]
   travelFeeKz?: runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: boolean
   createdAt?: Date | string
@@ -785,6 +812,7 @@ export type ServiceScalarWhereInput = {
   priceKz?: Prisma.DecimalFilter<"Service"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFilter<"Service"> | number
   modalities?: Prisma.StringNullableListFilter<"Service">
+  photos?: Prisma.StringNullableListFilter<"Service">
   travelFeeKz?: Prisma.DecimalFilter<"Service"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: Prisma.BoolFilter<"Service"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Service"> | Date | string
@@ -797,6 +825,7 @@ export type ServiceCreateWithoutProviderInput = {
   priceKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes: number
   modalities?: Prisma.ServiceCreatemodalitiesInput | string[]
+  photos?: Prisma.ServiceCreatephotosInput | string[]
   travelFeeKz?: runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: boolean
   createdAt?: Date | string
@@ -815,6 +844,7 @@ export type ServiceUncheckedCreateWithoutProviderInput = {
   priceKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes: number
   modalities?: Prisma.ServiceCreatemodalitiesInput | string[]
+  photos?: Prisma.ServiceCreatephotosInput | string[]
   travelFeeKz?: runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: boolean
   createdAt?: Date | string
@@ -855,6 +885,7 @@ export type ServiceCreateWithoutCategoryInput = {
   priceKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes: number
   modalities?: Prisma.ServiceCreatemodalitiesInput | string[]
+  photos?: Prisma.ServiceCreatephotosInput | string[]
   travelFeeKz?: runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: boolean
   createdAt?: Date | string
@@ -873,6 +904,7 @@ export type ServiceUncheckedCreateWithoutCategoryInput = {
   priceKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes: number
   modalities?: Prisma.ServiceCreatemodalitiesInput | string[]
+  photos?: Prisma.ServiceCreatephotosInput | string[]
   travelFeeKz?: runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: boolean
   createdAt?: Date | string
@@ -913,6 +945,7 @@ export type ServiceCreateWithoutAddonsInput = {
   priceKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes: number
   modalities?: Prisma.ServiceCreatemodalitiesInput | string[]
+  photos?: Prisma.ServiceCreatephotosInput | string[]
   travelFeeKz?: runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: boolean
   createdAt?: Date | string
@@ -932,6 +965,7 @@ export type ServiceUncheckedCreateWithoutAddonsInput = {
   priceKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes: number
   modalities?: Prisma.ServiceCreatemodalitiesInput | string[]
+  photos?: Prisma.ServiceCreatephotosInput | string[]
   travelFeeKz?: runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: boolean
   createdAt?: Date | string
@@ -961,6 +995,7 @@ export type ServiceUpdateWithoutAddonsInput = {
   priceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   modalities?: Prisma.ServiceUpdatemodalitiesInput | string[]
+  photos?: Prisma.ServiceUpdatephotosInput | string[]
   travelFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -980,6 +1015,7 @@ export type ServiceUncheckedUpdateWithoutAddonsInput = {
   priceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   modalities?: Prisma.ServiceUpdatemodalitiesInput | string[]
+  photos?: Prisma.ServiceUpdatephotosInput | string[]
   travelFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -993,6 +1029,7 @@ export type ServiceCreateWithoutBookingsInput = {
   priceKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes: number
   modalities?: Prisma.ServiceCreatemodalitiesInput | string[]
+  photos?: Prisma.ServiceCreatephotosInput | string[]
   travelFeeKz?: runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: boolean
   createdAt?: Date | string
@@ -1012,6 +1049,7 @@ export type ServiceUncheckedCreateWithoutBookingsInput = {
   priceKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes: number
   modalities?: Prisma.ServiceCreatemodalitiesInput | string[]
+  photos?: Prisma.ServiceCreatephotosInput | string[]
   travelFeeKz?: runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: boolean
   createdAt?: Date | string
@@ -1041,6 +1079,7 @@ export type ServiceUpdateWithoutBookingsInput = {
   priceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   modalities?: Prisma.ServiceUpdatemodalitiesInput | string[]
+  photos?: Prisma.ServiceUpdatephotosInput | string[]
   travelFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1060,6 +1099,7 @@ export type ServiceUncheckedUpdateWithoutBookingsInput = {
   priceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   modalities?: Prisma.ServiceUpdatemodalitiesInput | string[]
+  photos?: Prisma.ServiceUpdatephotosInput | string[]
   travelFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1075,6 +1115,7 @@ export type ServiceCreateManyOrganizationInput = {
   priceKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes: number
   modalities?: Prisma.ServiceCreatemodalitiesInput | string[]
+  photos?: Prisma.ServiceCreatephotosInput | string[]
   travelFeeKz?: runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: boolean
   createdAt?: Date | string
@@ -1087,6 +1128,7 @@ export type ServiceUpdateWithoutOrganizationInput = {
   priceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   modalities?: Prisma.ServiceUpdatemodalitiesInput | string[]
+  photos?: Prisma.ServiceUpdatephotosInput | string[]
   travelFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1105,6 +1147,7 @@ export type ServiceUncheckedUpdateWithoutOrganizationInput = {
   priceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   modalities?: Prisma.ServiceUpdatemodalitiesInput | string[]
+  photos?: Prisma.ServiceUpdatephotosInput | string[]
   travelFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1121,6 +1164,7 @@ export type ServiceUncheckedUpdateManyWithoutOrganizationInput = {
   priceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   modalities?: Prisma.ServiceUpdatemodalitiesInput | string[]
+  photos?: Prisma.ServiceUpdatephotosInput | string[]
   travelFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1135,6 +1179,7 @@ export type ServiceCreateManyProviderInput = {
   priceKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes: number
   modalities?: Prisma.ServiceCreatemodalitiesInput | string[]
+  photos?: Prisma.ServiceCreatephotosInput | string[]
   travelFeeKz?: runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: boolean
   createdAt?: Date | string
@@ -1147,6 +1192,7 @@ export type ServiceUpdateWithoutProviderInput = {
   priceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   modalities?: Prisma.ServiceUpdatemodalitiesInput | string[]
+  photos?: Prisma.ServiceUpdatephotosInput | string[]
   travelFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1165,6 +1211,7 @@ export type ServiceUncheckedUpdateWithoutProviderInput = {
   priceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   modalities?: Prisma.ServiceUpdatemodalitiesInput | string[]
+  photos?: Prisma.ServiceUpdatephotosInput | string[]
   travelFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1181,6 +1228,7 @@ export type ServiceUncheckedUpdateManyWithoutProviderInput = {
   priceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   modalities?: Prisma.ServiceUpdatemodalitiesInput | string[]
+  photos?: Prisma.ServiceUpdatephotosInput | string[]
   travelFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1195,6 +1243,7 @@ export type ServiceCreateManyCategoryInput = {
   priceKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes: number
   modalities?: Prisma.ServiceCreatemodalitiesInput | string[]
+  photos?: Prisma.ServiceCreatephotosInput | string[]
   travelFeeKz?: runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: boolean
   createdAt?: Date | string
@@ -1207,6 +1256,7 @@ export type ServiceUpdateWithoutCategoryInput = {
   priceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   modalities?: Prisma.ServiceUpdatemodalitiesInput | string[]
+  photos?: Prisma.ServiceUpdatephotosInput | string[]
   travelFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1225,6 +1275,7 @@ export type ServiceUncheckedUpdateWithoutCategoryInput = {
   priceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   modalities?: Prisma.ServiceUpdatemodalitiesInput | string[]
+  photos?: Prisma.ServiceUpdatephotosInput | string[]
   travelFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1241,6 +1292,7 @@ export type ServiceUncheckedUpdateManyWithoutCategoryInput = {
   priceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   modalities?: Prisma.ServiceUpdatemodalitiesInput | string[]
+  photos?: Prisma.ServiceUpdatephotosInput | string[]
   travelFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1296,6 +1348,7 @@ export type ServiceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   priceKz?: boolean
   durationMinutes?: boolean
   modalities?: boolean
+  photos?: boolean
   travelFeeKz?: boolean
   isActive?: boolean
   createdAt?: boolean
@@ -1317,6 +1370,7 @@ export type ServiceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   priceKz?: boolean
   durationMinutes?: boolean
   modalities?: boolean
+  photos?: boolean
   travelFeeKz?: boolean
   isActive?: boolean
   createdAt?: boolean
@@ -1335,6 +1389,7 @@ export type ServiceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   priceKz?: boolean
   durationMinutes?: boolean
   modalities?: boolean
+  photos?: boolean
   travelFeeKz?: boolean
   isActive?: boolean
   createdAt?: boolean
@@ -1353,12 +1408,13 @@ export type ServiceSelectScalar = {
   priceKz?: boolean
   durationMinutes?: boolean
   modalities?: boolean
+  photos?: boolean
   travelFeeKz?: boolean
   isActive?: boolean
   createdAt?: boolean
 }
 
-export type ServiceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "providerId" | "organizationId" | "categoryId" | "name" | "description" | "priceKz" | "durationMinutes" | "modalities" | "travelFeeKz" | "isActive" | "createdAt", ExtArgs["result"]["service"]>
+export type ServiceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "providerId" | "organizationId" | "categoryId" | "name" | "description" | "priceKz" | "durationMinutes" | "modalities" | "photos" | "travelFeeKz" | "isActive" | "createdAt", ExtArgs["result"]["service"]>
 export type ServiceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
   provider?: boolean | Prisma.Service$providerArgs<ExtArgs>
@@ -1397,6 +1453,7 @@ export type $ServicePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     priceKz: runtime.Decimal
     durationMinutes: number
     modalities: string[]
+    photos: string[]
     travelFeeKz: runtime.Decimal
     isActive: boolean
     createdAt: Date
@@ -1837,6 +1894,7 @@ export interface ServiceFieldRefs {
   readonly priceKz: Prisma.FieldRef<"Service", 'Decimal'>
   readonly durationMinutes: Prisma.FieldRef<"Service", 'Int'>
   readonly modalities: Prisma.FieldRef<"Service", 'String[]'>
+  readonly photos: Prisma.FieldRef<"Service", 'String[]'>
   readonly travelFeeKz: Prisma.FieldRef<"Service", 'Decimal'>
   readonly isActive: Prisma.FieldRef<"Service", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"Service", 'DateTime'>

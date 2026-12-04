@@ -1,17 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { ActivityIndicator, Text, View } from "react-native";
-import {
-  AppBar,
-  Avatar,
-  Banner,
-  Body,
-  DesignScreen,
-  Page,
-  RowLink,
-  Title,
-} from "../../../shared/components/design";
-import { NotificationTabBar } from "../../../shared/components/NotificationTabBar";
+import { AppBar, Avatar, Banner, Body, DesignScreen, Page, RowLink, Title } from "../../../shared/components/design";
 import { SignOutButton } from "../../../shared/components/SignOutButton";
 import { ErrorMessage } from "../../../shared/ui";
 import { routeFor } from "../../../shared/constants/design/routes";
@@ -35,7 +25,7 @@ export default function ProfessionalPerfilProfissional() {
   const categories = provider?.categories.map((item) => item.category.name).join(" · ");
 
   return (
-    <DesignScreen tabBar={<NotificationTabBar active="P20" />}>
+    <DesignScreen>
       <AppBar title="Perfil profissional" />
       <Page>
         {me.isLoading || profile.isLoading ? <ActivityIndicator /> : null}

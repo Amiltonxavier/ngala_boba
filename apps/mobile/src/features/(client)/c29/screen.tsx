@@ -1,16 +1,6 @@
 import { router } from "expo-router";
 import { Text, View } from "react-native";
-import {
-  AppBar,
-  Avatar,
-  Body,
-  Card,
-  DesignScreen,
-  Page,
-  RowLink,
-  TabBar,
-  Title,
-} from "../../../shared/components/design";
+import { AppBar, Avatar, Body, Card, DesignScreen, Page, RowLink, Title } from "../../../shared/components/design";
 import { ErrorMessage } from "../../../shared/ui";
 import { errorMessage } from "../../../shared/utils/errors";
 import { firstName } from "../../../shared/utils/profile";
@@ -39,7 +29,7 @@ export default function ClientOMeuPerfil() {
   const pendingProfile = hasSession && !user && profile.isLoading;
 
   return (
-    <DesignScreen tabBar={<TabBar active="C29" />}>
+    <DesignScreen>
       <AppBar title="O meu perfil" />
       <Page>
         <View className="flex-row items-center">

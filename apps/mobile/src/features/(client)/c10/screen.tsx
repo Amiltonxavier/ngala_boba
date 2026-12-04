@@ -1,16 +1,6 @@
 import { ActivityIndicator, Text, View } from "react-native";
 import { router } from "expo-router";
-import {
-  AppBar,
-  Banner,
-  DesignScreen,
-  Page,
-  PersonRow,
-  RowLink,
-  SecondaryButton,
-  TabBar,
-  Title,
-} from "../../../shared/components/design";
+import { AppBar, Banner, DesignScreen, Page, PersonRow, RowLink, SecondaryButton, Title } from "../../../shared/components/design";
 import { ErrorMessage } from "../../../shared/ui";
 import { errorMessage } from "../../../shared/utils/errors";
 import { activeFilterCount, providerFiltersFor } from "../../../shared/utils/discovery";
@@ -31,7 +21,7 @@ export default function ClientResultados() {
   const areaSummary = [where, filters.radiusKm !== null ? `${filters.radiusKm} km` : null].filter(Boolean).join(" · ");
 
   return (
-    <DesignScreen tabBar={<TabBar active="C07" />}>
+    <DesignScreen>
       <AppBar title="Resultados" back />
       <Page>
         <Title>{filters.q ? `Resultados para “${filters.q}”` : "Profissionais disponíveis"}</Title>

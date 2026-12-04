@@ -1,16 +1,6 @@
 import { router } from "expo-router";
 import { ActivityIndicator, Text, View } from "react-native";
-import {
-  AppBar,
-  Body,
-  DesignScreen,
-  Eyebrow,
-  Page,
-  RowLink,
-  Stat,
-  TabBar,
-  Title,
-} from "../../../shared/components/design";
+import { AppBar, Body, DesignScreen, Eyebrow, Page, RowLink, Stat, Title } from "../../../shared/components/design";
 import { ErrorMessage } from "../../../shared/ui";
 import { routeFor } from "../../../shared/constants/design/routes";
 import { adminApi } from "../../../services";
@@ -25,7 +15,7 @@ export default function AdminRelatorios() {
   const maxBookingCount = Math.max(1, ...(data?.bookingsByStatus.map((row) => row.count) ?? []));
 
   return (
-    <DesignScreen tabBar={<TabBar active="A11" />}>
+    <DesignScreen>
       <AppBar title="Relatórios" />
       <Page>
         <Title>Decisões com contexto.</Title>

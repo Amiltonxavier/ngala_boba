@@ -1,18 +1,7 @@
 import { useState } from "react";
 import { router } from "expo-router";
 import { ActivityIndicator, Text, View } from "react-native";
-import {
-  AppBar,
-  Body,
-  DesignField,
-  DesignScreen,
-  Page,
-  PrimaryButton,
-  RowLink,
-  Segmented,
-  TabBar,
-  Title,
-} from "../../../shared/components/design";
+import { AppBar, Body, DesignField, DesignScreen, Page, PrimaryButton, RowLink, Segmented, Title } from "../../../shared/components/design";
 import { ErrorMessage } from "../../../shared/ui";
 import { routeFor } from "../../../shared/constants/design/routes";
 import { adminApi, type AdminUser } from "../../../services";
@@ -35,7 +24,7 @@ export default function AdminUtilizadores() {
   );
 
   return (
-    <DesignScreen tabBar={<TabBar active="A02" />}>
+    <DesignScreen>
       <AppBar title="Utilizadores" />
       <Page>
         <Title>Pessoas da comunidade.</Title>

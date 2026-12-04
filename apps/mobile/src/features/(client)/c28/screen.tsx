@@ -1,17 +1,7 @@
 import { ActivityIndicator, Text, View } from "react-native";
 import { router } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
-import {
-  AppBar,
-  Banner,
-  DesignScreen,
-  Eyebrow,
-  Page,
-  RowLink,
-  SecondaryButton,
-  TabBar,
-  Title,
-} from "../../../shared/components/design";
+import { AppBar, Banner, DesignScreen, Eyebrow, Page, RowLink, SecondaryButton, Title } from "../../../shared/components/design";
 import { ErrorMessage } from "../../../shared/ui";
 import { errorMessage } from "../../../shared/utils/errors";
 import {
@@ -70,7 +60,7 @@ export default function ClientNotificacoes() {
   const earlier = notifications.items.filter((item) => notificationGroupLabel(item.createdAt) === "ANTERIORES");
 
   return (
-    <DesignScreen tabBar={<TabBar active="C07" />}>
+    <DesignScreen>
       <AppBar title="Notificações" back onBack={() => router.push(routeFor("C07"))} />
       <Page>
         <Title>Fica a par.</Title>

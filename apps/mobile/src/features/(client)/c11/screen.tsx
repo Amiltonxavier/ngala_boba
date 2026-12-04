@@ -50,6 +50,9 @@ export default function ClientAnaManuel() {
         )}
         <View className="mt-5 gap-3">
           {profile.services.map((service) => <Card key={service.id} onPress={() => router.push({ pathname: String(routeFor("C14")), params: { serviceId: service.id, providerId: profile.id } })}>
+            {service.photos[0] ? (
+              <Image source={{ uri: service.photos[0] }} className="mb-3 h-[140px] w-full rounded-[12px]" resizeMode="cover" />
+            ) : null}
             <Text className="text-[17px] font-bold text-ink">{service.name}</Text>
             <Text className="mt-1 text-[13px] text-muted">{service.durationMinutes} min · {service.modalities.join(" · ")}</Text>
             <Text className="mt-2 text-[18px] font-bold text-primary">{service.priceKz.toLocaleString("pt-AO")} Kz</Text>

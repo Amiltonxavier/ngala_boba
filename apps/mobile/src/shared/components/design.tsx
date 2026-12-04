@@ -1,6 +1,6 @@
 import React from "react";
 import { Image, Pressable, ScrollView, Text, TextInput, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { designIcons, photoProfessionalImage, type DesignIconName } from "../constants/design/icons";
 import { routeFor } from "../constants/design/routes";
@@ -25,23 +25,17 @@ export function Icon({
   );
 }
 
-export function DesignScreen({
-  children,
-  tabBar,
-}: {
-  children: React.ReactNode;
-  tabBar?: React.ReactNode;
-}) {
+export function DesignScreen({ children }: { children: React.ReactNode }) {
+  const insets = useSafeAreaInsets();
   return (
-    <SafeAreaView className="flex-1 bg-canvas" edges={["top", "bottom"]}>
+    <SafeAreaView className="flex-1 bg-canvas" edges={["top"]}>
       <ScrollView
         className="flex-1"
-        contentContainerStyle={{ paddingBottom: 24 }}
+        contentContainerStyle={{ paddingBottom: 24 + insets.bottom }}
         showsVerticalScrollIndicator={false}
       >
         {children}
       </ScrollView>
-      {tabBar}
     </SafeAreaView>
   );
 }
@@ -440,6 +434,7 @@ const tabSets = {
   P: [
     { code: "P06", icon: "home", label: "Início" },
     { code: "P14", icon: "calendar", label: "Agenda" },
+    { code: "P07", icon: "plus", label: "Adicionar", highlight: true },
     { code: "P10", icon: "grid", label: "Pedidos" },
     { code: "P20", icon: "user", label: "Perfil" },
   ],
@@ -460,33 +455,50 @@ export function TabBar({
   badges?: Record<string, number>;
 }) {
   const items = tabSets[active[0].toUpperCase() as keyof typeof tabSets];
+  const insets = useSafeAreaInsets();
   return (
-    <View className="h-[74px] flex-row items-center border-t border-line bg-surface px-2">
+    <View
+      className="flex-row items-center border-t border-line bg-surface px-2"
+      style={{ minHeight: 74 + insets.bottom, paddingBottom: insets.bottom }}
+    >
       {items.map((item) => {
+        const highlight = "highlight" in item && item.highlight;
         const selected = item.code === active;
         const badge = badges?.[item.code] ?? 0;
         return (
           <Pressable
             key={item.code}
-            accessibilityRole="tab"
-            accessibilityState={{ selected }}
-            accessibilityLabel={badge > 0 ? `${item.label}, ${badge} não lidas` : item.label}
-            onPress={() => router.replace(routeFor(item.code))}
+            accessibilityRole={highlight ? "button" : "tab"}
+            accessibilityState={highlight ? undefined : { selected }}
+            accessibilityLabel={
+              highlight ? "Adicionar serviço" : badge > 0 ? `${item.label}, ${badge} não lidas` : item.label
+            }
+            onPress={() =>
+              highlight ? router.push(routeFor(item.code)) : router.replace(routeFor(item.code))
+            }
             className="flex-1 items-center justify-center py-2"
           >
-            <View className="relative">
-              <Icon name={item.icon} tint={selected ? "#255C4D" : "#63716C"} />
-              {badge > 0 ? (
-                <View className="absolute -right-2 -top-1 min-w-[16px] items-center justify-center rounded-full bg-error px-1">
-                  <Text className="text-[9px] font-bold text-surface">
-                    {badge > 9 ? "9+" : badge}
-                  </Text>
+            {highlight ? (
+              <View className="h-[46px] w-[46px] items-center justify-center rounded-full bg-primary">
+                <Icon name="plus" size={26} tint="#FFFFFF" />
+              </View>
+            ) : (
+              <>
+                <View className="relative">
+                  <Icon name={item.icon} tint={selected ? "#255C4D" : "#63716C"} />
+                  {badge > 0 ? (
+                    <View className="absolute -right-2 -top-1 min-w-[16px] items-center justify-center rounded-full bg-error px-1">
+                      <Text className="text-[9px] font-bold text-surface">
+                        {badge > 9 ? "9+" : badge}
+                      </Text>
+                    </View>
+                  ) : null}
                 </View>
-              ) : null}
-            </View>
-            <Text className={`mt-1 text-[10px] ${selected ? "font-semibold text-primary" : "text-muted"}`}>
-              {item.label}
-            </Text>
+                <Text className={`mt-1 text-[10px] ${selected ? "font-semibold text-primary" : "text-muted"}`}>
+                  {item.label}
+                </Text>
+              </>
+            )}
           </Pressable>
         );
       })}

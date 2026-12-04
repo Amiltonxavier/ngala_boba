@@ -1,15 +1,7 @@
 import { Text, View } from "react-native";
 import { router } from "expo-router";
 import { ActivityIndicator } from "react-native";
-import {
-  AppBar,
-  Body,
-  DesignScreen,
-  Page,
-  RowLink,
-  TabBar,
-  Title,
-} from "../../../shared/components/design";
+import { AppBar, Body, DesignScreen, Page, RowLink, Title } from "../../../shared/components/design";
 import { SignOutButton } from "../../../shared/components/SignOutButton";
 import { routeFor } from "../../../shared/constants/design/routes";
 import { adminApi } from "../../../services";
@@ -29,7 +21,7 @@ export default function AdminOperacoes() {
     ["Pedidos", overview.data.requests.toLocaleString("pt-AO")],
   ] : [];
   return (
-    <DesignScreen tabBar={<TabBar active="A01" />}>
+    <DesignScreen>
       <AppBar title="Operações Ngala boba" />
       <Page>
         <Title>A plataforma, em dia.</Title>

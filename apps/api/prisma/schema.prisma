@@ -102,6 +102,8 @@ model GeoLocation {
   children  GeoLocation[] @relation("GeoHierarchy")
   latitude  Decimal?      @db.Decimal(9, 6)
   longitude Decimal?      @db.Decimal(9, 6)
+  // PostGIS column maintained by migrations/20261120000100_postgis_geography.
+  geom      Unsupported("geography(Point, 4326)")?
 
   @@unique([type, name])
 }
@@ -161,6 +163,8 @@ model Provider {
   serviceRadiusKm Int                   @default(25)
   modalities      String[]
   photoUrl        String?               @db.VarChar(500)
+  // PostGIS column maintained by migrations/20261120000100_postgis_geography.
+  geom            Unsupported("geography(Point, 4326)")?
   isVerified      Boolean               @default(false)
   createdAt       DateTime              @default(now()) @db.Timestamptz(3)
   categories      ProviderCategory[]
@@ -214,6 +218,8 @@ model ProviderLocation {
   label     String   @db.VarChar(120)
   latitude  Decimal  @db.Decimal(9, 6)
   longitude Decimal  @db.Decimal(9, 6)
+  // PostGIS column maintained by migrations/20261120000100_postgis_geography.
+  geom      Unsupported("geography(Point, 4326)")?
 }
 
 model Category {
@@ -243,6 +249,7 @@ model Service {
   priceKz        Decimal         @db.Decimal(19, 4)
   durationMinutes Int
   modalities     String[]
+  photos         String[]        @default([])
   travelFeeKz    Decimal         @default(0) @db.Decimal(19, 4)
   isActive       Boolean         @default(true)
   createdAt      DateTime        @default(now()) @db.Timestamptz(3)

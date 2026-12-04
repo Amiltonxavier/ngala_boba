@@ -1,16 +1,7 @@
 import { useState } from "react";
 import { router } from "expo-router";
 import { ActivityIndicator, Text, View } from "react-native";
-import {
-  AppBar,
-  Body,
-  DesignScreen,
-  Page,
-  RowLink,
-  Segmented,
-  TabBar,
-  Title,
-} from "../../../shared/components/design";
+import { AppBar, Body, DesignScreen, Page, RowLink, Segmented, Title } from "../../../shared/components/design";
 import { ErrorMessage } from "../../../shared/ui";
 import { routeFor } from "../../../shared/constants/design/routes";
 import { adminApi, type AdminTicket } from "../../../services";
@@ -32,7 +23,7 @@ export default function AdminModeracaoEDenuncias() {
   );
 
   return (
-    <DesignScreen tabBar={<TabBar active="A02" />}>
+    <DesignScreen>
       <AppBar title="Moderação e denúncias" back onBack={() => router.push(routeFor("A02"))} />
       <Page>
         <Title>Uma comunidade segura.</Title>

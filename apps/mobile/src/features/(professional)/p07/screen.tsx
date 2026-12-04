@@ -1,17 +1,20 @@
 import { useEffect, useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { Image } from "expo-image";
+import * as ImagePicker from "expo-image-picker";
 import {
   AppBar,
   DesignScreen,
   Page,
   PrimaryButton,
+  SecondaryButton,
   Segmented,
   Title,
 } from "../../../shared/components/design";
-import { ErrorMessage, FormStack, Input } from "../../../shared/ui";
+import { ErrorMessage, FormStack, Input, SelectField } from "../../../shared/ui";
 import { routeFor } from "../../../shared/constants/design/routes";
-import { catalogApi, providersApi } from "../../../services";
+import { catalogApi, filesApi, providersApi } from "../../../services";
 import { useCurrentUser } from "../../auth/hooks/useAuth";
 import { useQueryClient } from "@tanstack/react-query";
 import { errorMessage } from "../../../shared/utils/errors";
@@ -32,6 +35,8 @@ export default function ProfessionalEditarServico() {
   const [duration, setDuration] = useState("");
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [isActive, setIsActive] = useState(true);
+  const [photos, setPhotos] = useState<string[]>([]);
+  const [uploading, setUploading] = useState(false);
   const [addons, setAddons] = useState<Addon[]>([]);
   const [categories, setCategories] = useState<Array<{ id: string; name: string }>>([]);
   const [categoryLabel, setCategoryLabel] = useState<string | null>(null);
@@ -82,6 +87,7 @@ export default function ProfessionalEditarServico() {
         setCategoryId(service.categoryId ?? service.category?.id ?? null);
         setCategoryLabel(service.category?.name ?? null);
         setIsActive(service.isActive !== false);
+        setPhotos(service.photos ?? []);
         setAddons(
           service.addons.map((addon) => ({
             name: addon.name,
@@ -98,6 +104,40 @@ export default function ProfessionalEditarServico() {
     };
     void load();
   }, [me.isLoading, providerId, reloadKey, serviceId]);
+
+  const pickPhoto = async () => {
+    setError(null);
+    if (photos.length >= 6) {
+      setError("Podes adicionar até 6 fotografias por serviço.");
+      return;
+    }
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) {
+      setError("Precisas de autorizar o acesso às fotografias para escolher uma imagem.");
+      return;
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images"],
+      allowsEditing: true,
+      quality: 0.8,
+    });
+    if (result.canceled || !result.assets[0]) return;
+    const asset = result.assets[0];
+    setUploading(true);
+    try {
+      const uploaded = await filesApi.upload({
+        uri: asset.uri,
+        name: asset.fileName,
+        mimeType: asset.mimeType,
+        file: asset.file,
+      });
+      setPhotos((current) => [...current, uploaded.url]);
+    } catch (cause) {
+      setError(errorMessage(cause, "Não foi possível carregar a fotografia."));
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const updateAddon = (index: number, patch: Partial<Addon>) => {
     setAddons((current) => current.map((addon, position) => (position === index ? { ...addon, ...patch } : addon)));
@@ -148,6 +188,7 @@ export default function ProfessionalEditarServico() {
       priceKz,
       durationMinutes,
       modalities: ["salon" as const],
+      photos,
       addons: addonInput,
       isActive,
     };
@@ -167,6 +208,11 @@ export default function ProfessionalEditarServico() {
       setSubmitting(false);
     }
   };
+
+  const categoryOptions = categories.map((category) => ({ value: category.id, label: category.name }));
+  if (categoryId && categoryLabel && !categories.some((category) => category.id === categoryId)) {
+    categoryOptions.unshift({ value: categoryId, label: categoryLabel });
+  }
 
   return (
     <DesignScreen>
@@ -222,31 +268,47 @@ export default function ProfessionalEditarServico() {
             keyboardType="number-pad"
           />
 
+          <SelectField
+            label="Categoria"
+            value={categoryId}
+            options={categoryOptions}
+            onSelect={(value) => {
+              setCategoryId(value);
+              setCategoryLabel(categories.find((category) => category.id === value)?.name ?? null);
+              setError(null);
+            }}
+            placeholder="Escolhe a categoria"
+            searchable
+          />
+
           <View>
-            <Text className="mb-2 text-[13px] font-medium text-ink">Categoria</Text>
-            <View className="flex-row flex-wrap gap-2">
-              {categories.map((category) => {
-                const selected = category.id === categoryId;
-                return (
-                  <Pressable
-                    key={category.id}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected }}
-                    onPress={() => { setCategoryId(category.id); setCategoryLabel(category.name); setError(null); }}
-                    className={`rounded-full px-4 py-2 ${selected ? "bg-primary" : "bg-soft"}`}
-                  >
-                    <Text className={`text-[13px] font-medium ${selected ? "text-white" : "text-primary"}`}>
-                      {category.name}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-              {categoryId && !categories.some((category) => category.id === categoryId) ? (
-                <View className="rounded-full bg-primary px-4 py-2">
-                  <Text className="text-[13px] font-medium text-white">{categoryLabel ?? "Categoria actual"}</Text>
-                </View>
-              ) : null}
-            </View>
+            <Text className="mb-2 text-[13px] font-medium text-ink">Fotografias do serviço · opcional</Text>
+            {photos.length ? (
+              <View className="mb-2 flex-row flex-wrap gap-2">
+                {photos.map((photo) => (
+                  <View key={photo} className="relative">
+                    <Image source={{ uri: photo }} className="h-[88px] w-[88px] rounded-[12px]" resizeMode="cover" />
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Remover fotografia"
+                      onPress={() => setPhotos((current) => current.filter((item) => item !== photo))}
+                      className="absolute -right-1 -top-1 h-6 w-6 items-center justify-center rounded-full bg-ink"
+                    >
+                      <Text className="text-[13px] font-bold text-surface">×</Text>
+                    </Pressable>
+                  </View>
+                ))}
+              </View>
+            ) : (
+              <Text className="mb-2 text-[12px] leading-[18px] text-muted">
+                Mostra o resultado do serviço. Podes adicionar até 6 fotografias.
+              </Text>
+            )}
+            <SecondaryButton
+              label={uploading ? "A carregar…" : photos.length ? "Adicionar outra fotografia" : "Adicionar fotografia"}
+              disabled={uploading || photos.length >= 6}
+              onPress={() => void pickPhoto()}
+            />
           </View>
 
           <View>

@@ -1,19 +1,7 @@
 import { useState } from "react";
 import { router } from "expo-router";
 import { ActivityIndicator, Text, View } from "react-native";
-import {
-  AppBar,
-  Body,
-  DesignField,
-  DesignScreen,
-  Page,
-  PrimaryButton,
-  RowLink,
-  SecondaryButton,
-  Segmented,
-  TabBar,
-  Title,
-} from "../../../shared/components/design";
+import { AppBar, Body, DesignField, DesignScreen, Page, PrimaryButton, RowLink, SecondaryButton, Segmented, Title } from "../../../shared/components/design";
 import { ErrorMessage } from "../../../shared/ui";
 import { routeFor } from "../../../shared/constants/design/routes";
 import { adminApi, type AdminCategory } from "../../../services";
@@ -97,7 +85,7 @@ export default function AdminCategoriasEServicos() {
   const formError = validationError ?? (saveCategory.error ? errorMessage(saveCategory.error, "Não foi possível guardar a categoria.") : null);
 
   return (
-    <DesignScreen tabBar={<TabBar active="A02" />}>
+    <DesignScreen>
       <AppBar title="Categorias e serviços" back onBack={() => router.push(routeFor("A02"))} />
       <Page>
         <Title>Um catálogo organizado.</Title>

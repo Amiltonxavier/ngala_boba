@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ActivityIndicator, Text, View } from "react-native";
 import { router } from "expo-router";
-import { AppBar, Banner, Card, DesignScreen, Page, SecondaryButton, Segmented, TabBar, Title } from "../../../shared/components/design";
+import { AppBar, Banner, Card, DesignScreen, Page, SecondaryButton, Segmented, Title } from "../../../shared/components/design";
 import { ErrorMessage } from "../../../shared/ui";
 import { errorMessage } from "../../../shared/utils/errors";
 import { routeFor } from "../../../shared/constants/design/routes";
@@ -21,7 +21,7 @@ export default function ClientOsMeusPedidos() {
   });
 
   return (
-    <DesignScreen tabBar={<TabBar active="C22" />}>
+    <DesignScreen>
       <AppBar title="Os meus pedidos" />
       <Page>
         <Title>Propostas à tua medida.</Title>

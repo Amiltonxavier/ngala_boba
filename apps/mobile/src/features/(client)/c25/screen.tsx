@@ -1,17 +1,7 @@
 import { useState } from "react";
 import { ActivityIndicator, Text, View } from "react-native";
 import { router } from "expo-router";
-import {
-  AppBar,
-  Banner,
-  Card,
-  DesignScreen,
-  Page,
-  SecondaryButton,
-  Segmented,
-  TabBar,
-  Title,
-} from "../../../shared/components/design";
+import { AppBar, Banner, Card, DesignScreen, Page, SecondaryButton, Segmented, Title } from "../../../shared/components/design";
 import { routeFor } from "../../../shared/constants/design/routes";
 import { bookingsApi } from "../../../services";
 import { usePaginatedQuery } from "../../../shared/hooks/usePaginatedQuery";
@@ -29,7 +19,7 @@ export default function ClientAsMinhasReservas() {
   const view = viewFor(active);
   const bookings = usePaginatedQuery(["bookings", view], (page) => bookingsApi.list({ view }, page), { enabled: Boolean(token) });
   return (
-    <DesignScreen tabBar={<TabBar active="C25" />}>
+    <DesignScreen>
       <AppBar title="As minhas reservas" />
       <Page>
         <Title>Os teus próximos cuidados.</Title>

@@ -1,6 +1,6 @@
 import { ActivityIndicator, Text, View } from "react-native";
 import { router } from "expo-router";
-import { AppBar, DesignScreen, Page, RowLink, TabBar, Title } from "../../../shared/components/design";
+import { AppBar, DesignScreen, Page, RowLink, Title } from "../../../shared/components/design";
 import { ErrorMessage } from "../../../shared/ui";
 import { errorMessage } from "../../../shared/utils/errors";
 import { routeFor } from "../../../shared/constants/design/routes";
@@ -29,7 +29,7 @@ export default function ClientCategorias() {
   const where = filters.neighborhood ? `${filters.neighborhood}, ${filters.city}` : filters.city;
 
   return (
-    <DesignScreen tabBar={<TabBar active="C07" />}>
+    <DesignScreen>
       <AppBar title="Categorias" back onBack={() => router.push(routeFor("C08"))} />
       <Page>
         <Title>Escolhe o teu cuidado.</Title>

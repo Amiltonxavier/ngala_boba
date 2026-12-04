@@ -2,17 +2,7 @@ import { useState } from "react";
 import { router } from "expo-router";
 import { ActivityIndicator, Text, View } from "react-native";
 import { Image } from "expo-image";
-import {
-  AppBar,
-  Banner,
-  Card,
-  DesignScreen,
-  Page,
-  RowLink,
-  Segmented,
-  Title,
-} from "../../../shared/components/design";
-import { NotificationTabBar } from "../../../shared/components/NotificationTabBar";
+import { AppBar, Banner, Card, DesignScreen, Page, RowLink, Segmented, Title } from "../../../shared/components/design";
 import { ErrorMessage } from "../../../shared/ui";
 import { routeFor } from "../../../shared/constants/design/routes";
 import { requestsApi, type Proposal, type RequestInboxItem } from "../../../services";
@@ -44,7 +34,7 @@ export default function ProfessionalPedidosNaTuaZona() {
   const available = inbox.items.filter((item) => !proposedRequestIds.has(item.request.id));
 
   return (
-    <DesignScreen tabBar={<NotificationTabBar active="P10" />}>
+    <DesignScreen>
       <AppBar title="Pedidos na tua zona" />
       <Page>
         <Title>Novas oportunidades.</Title>

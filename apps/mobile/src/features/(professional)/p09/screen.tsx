@@ -2,19 +2,7 @@ import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
-import {
-  AppBar,
-  Banner,
-  Body,
-  Card,
-  DesignScreen,
-  Page,
-  PrimaryButton,
-  SecondaryButton,
-  Segmented,
-  Title,
-} from "../../../shared/components/design";
-import { NotificationTabBar } from "../../../shared/components/NotificationTabBar";
+import { AppBar, Banner, Body, Card, DesignScreen, Page, PrimaryButton, SecondaryButton, Segmented, Title } from "../../../shared/components/design";
 import { ErrorMessage, FormStack, Input } from "../../../shared/ui";
 import { routeFor } from "../../../shared/constants/design/routes";
 import { availabilityApi, geographyApi, providersApi } from "../../../services";
@@ -185,7 +173,7 @@ export default function ProfessionalDisponibilidade() {
   const loading = schedules.isLoading || exceptions.isLoading || blocks.isLoading || locations.isLoading;
 
   return (
-    <DesignScreen tabBar={<NotificationTabBar active="P14" />}>
+    <DesignScreen>
       <AppBar title="Disponibilidade" back onBack={() => router.push(routeFor("P14"))} />
       <Page>
         <Title>A tua agenda, as tuas regras.</Title>

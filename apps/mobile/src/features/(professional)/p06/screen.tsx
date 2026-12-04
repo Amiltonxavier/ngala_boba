@@ -1,16 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
-import {
-  AppBar,
-  Body,
-  DesignScreen,
-  Page,
-  PrimaryButton,
-  RowLink,
-  Title,
-} from "../../../shared/components/design";
-import { NotificationTabBar } from "../../../shared/components/NotificationTabBar";
+import { Image } from "expo-image";
+import { AppBar, Body, DesignScreen, Page, RowLink, Title } from "../../../shared/components/design";
 import { ErrorMessage } from "../../../shared/ui";
 import { routeFor } from "../../../shared/constants/design/routes";
 import { catalogApi, providersApi } from "../../../services";
@@ -42,7 +34,7 @@ export default function ProfessionalOsMeusServicos() {
   };
 
   return (
-    <DesignScreen tabBar={<NotificationTabBar active="P06" />}>
+    <DesignScreen>
       <AppBar title="Os meus serviços" />
       <Page>
         <Title>O teu catálogo.</Title>
@@ -81,8 +73,19 @@ export default function ProfessionalOsMeusServicos() {
             const busy = toggle.isPending && toggle.variables?.id === service.id;
             return (
               <View key={service.id} className="mb-2 rounded-[16px] bg-surface p-4">
-                <Text className="text-[16px] font-semibold text-ink">{service.name}</Text>
-                <Text className="mt-1 text-[13px] text-muted">{serviceMetaLine(service)}</Text>
+                <View className="flex-row items-center gap-3">
+                  {service.photos[0] ? (
+                    <Image
+                      source={{ uri: service.photos[0] }}
+                      className="h-14 w-14 rounded-[12px]"
+                      resizeMode="cover"
+                    />
+                  ) : null}
+                  <View className="flex-1">
+                    <Text className="text-[16px] font-semibold text-ink">{service.name}</Text>
+                    <Text className="mt-1 text-[13px] text-muted">{serviceMetaLine(service)}</Text>
+                  </View>
+                </View>
                 <View className="mt-3 flex-row gap-2">
                   <Pressable
                     accessibilityRole="button"
@@ -109,11 +112,6 @@ export default function ProfessionalOsMeusServicos() {
           })}
         </View>
 
-        <PrimaryButton
-          label="Adicionar serviço"
-          className="mt-2"
-          onPress={() => router.push(routeFor("P07"))}
-        />
         <RowLink
           className="mt-3"
           title="Gerir portefólio"

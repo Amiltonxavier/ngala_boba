@@ -3,6 +3,7 @@
 **Produto:** Ngala boba  
 **Referência funcional única:** `docs/MVP.md`  
 **Auditoria:** 26 de novembro de 2026  
+**Actualização:** 5 de dezembro de 2026 (T37–T44; T44 leva o seed a mais de 50 registos por tabela)
 **Âmbito auditado:** `apps/api`, `apps/mobile`, `packages/contracts`, `packages/shared`, `apps/api/prisma`
 
 > Este documento é o plano de execução. Nenhuma tarefa abaixo foi implementada durante a auditoria.
@@ -39,6 +40,14 @@
 | `GET /api/v1/admin/requests` | `404` |
 | `GET /api/v1/admin/tickets` | `404` |
 | Notificação ao profissional após reserva | `booking_created` criada correctamente |
+| Login mobile em dispositivo físico (Expo SDK 58.0.26) | `NETWORK_ERROR` — “Não foi possível ligar à API. Num dispositivo físico, configura EXPO_PUBLIC_API_URL com o IP local do computador e /api/v1.”; `apps/mobile/.env` usa loopback `http://localhost:3001/api/v1` |
+| Perfil do profissional (`P20`) | Sem opção “Terminar sessão”; só `C30` a tem |
+| Tab bar em dispositivo com indicador inferior | Barra deixa uma faixa da cor do canvas entre o fim da barra e o bordo do ecrã (`DesignScreen` aplica o inset inferior ao ecrã inteiro) |
+| Criar serviço (`P07`) | Sem campo de fotografias; `Service` não tem fotos (só `Provider.photoUrl` e portefólio do profissional) |
+| Categoria em `P07` | 5 categorias de topo apresentadas como chips num `flex-wrap`; não há select (as 45 subcategorias existem na base, mas `GET /categories` devolve só as de topo) |
+| Seed (`prisma/seed.ts`) | 2 utilizadores, 1 profissional, 1 serviço, 2 itens de portefólio, 6 horários; reservas, pagamentos, avaliações, pedidos, propostas, notificações e denúncias não existem |
+| Navegação entre tabs | Cada ecrã monta a sua própria `TabBar` dentro de `DesignScreen` e a tab usa `router.replace`; o layout é um `Stack` sem shell persistente, pelo que a ecrã inteira (incluindo menu) volta a montar e a carregar |
+| Menu do profissional | 4 itens (`P06`, `P14`, `P10`, `P20`); “Adicionar serviço” é um botão em `P06` |
 
 ### 1.3. Conclusão
 
@@ -604,6 +613,131 @@ As seguintes superfícies existem no código e devem ser removidas ou desactivad
 
 ---
 
+### Fase 7 — Defeitos reportados em execução
+
+#### T36 — Login em dispositivo físico falha ao ligar à API
+
+- **Âmbito:** mobile (configuração) + api (exposição na rede local)
+- **Descrição:** Num dispositivo físico com Expo SDK 58.0.26, o login mostra “Não foi possível ligar à API. Num dispositivo físico, configura EXPO_PUBLIC_API_URL com o IP local do computador e /api/v1”. Em `apps/mobile/src/core/network/httpClient.ts` essa mensagem só é construída quando o `fetch` falha e `isLoopbackApiHost(environment.apiUrl)` é verdadeiro, ou seja, quando a base em uso ainda é loopback; num telefone, `localhost`/`127.0.0.1` aponta para o próprio telefone e nunca para a máquina que corre a API. Causas confirmadas no checkout:
+  - `apps/mobile/.env` contém `EXPO_PUBLIC_API_URL="http://localhost:3001/api/v1"` — host loopback; num telefone, `localhost` aponta para o próprio telefone e nunca para o computador. A porta 3001 é a da instância local da API (escuta em `0.0.0.0:3001` e `GET /api/v1/categories` responde `200`), portanto a porta não é a causa.
+  - `apps/mobile/app.json` fixava `extra.apiUrl = "http://localhost:3000/api/v1"` e `environment.ts` usa esse valor como fallback; uma variável ausente, vazia ou não carregada ficava mascarada por um endereço loopback em vez de falhar de forma explícita.
+  - `EXPO_PUBLIC_*` é inlined pelo Metro no bundle: editar o `.env` com o Metro em execução continua a servir o bundle antigo até reiniciar com `expo start --clear`.
+  - O `.env` que o Expo lê é o da raiz do projecto Expo (`apps/mobile/.env`); o `.env` da raiz do monorepo é lido pela API, não pelo Expo, e arrancar o Expo a partir da raiz também não carrega `apps/mobile/.env`.
+  - A API já escuta em `0.0.0.0` (`apps/api/src/main.ts`), mas o telefone tem de estar na mesma rede e a firewall tem de permitir a porta da API.
+- **Critério de conclusão:**
+  - `apps/mobile/.env` aponta para `http://<IP LAN do computador>:<porta da API>/api/v1`, sem loopback.
+  - Após `expo start --clear`, um login completo (pedido de OTP e verificação) num dispositivo físico chega à API e devolve sessão; o pedido correspondente aparece no log da API.
+  - A mensagem de loopback deixa de aparecer nesse fluxo; um host inacessível passa a dar o erro genérico de rede, não a orientação sobre loopback.
+  - `apps/mobile/app.json` deixa de fixar `localhost` como fallback da API (ou o fallback passa a ser inlined apenas em desenvolvimento e rejeitado nas builds), para não gerar builds com loopback.
+  - `pnpm --filter mobile typecheck`, `lint` e `test` passam, com teste de `apiUrl` a cobrir o caso.
+- **Dependências:** T19, T35.
+
+---
+
+### Fase 8 — Pedidos de produto reportados em execução
+
+#### T37 — Terminar sessão no perfil do profissional
+
+- **Âmbito:** mobile
+- **Descrição:** `P20` (`features/(professional)/p20/screen.tsx`) não oferece forma de terminar sessão; só `C30` (`features/(client)/c30/screen.tsx`) tem “Terminar sessão”, com `useAuthActions().signOut`, estado `signingOut` e `router.replace(routeFor("C01"))`. Extrair esse bloco para um componente partilhado (`features/auth/components/SignOutButton.tsx`), reutilizá-lo em `C30` e adicioná-lo a `P20` com o mesmo comportamento: apaga a sessão local, chama `/auth/logout` e encaminha para `P01`; em caso de falha da API, a sessão local continua a ser limpa e o utilizador não fica preso na área profissional. Não criar ecrã de definições novo nem funcionalidades fora do MVP.
+- **Critério de conclusão:**
+  - `P20` mostra “Terminar sessão” no fundo do perfil, com o mesmo texto e estado de carregamento de `C30`, mesmo quando a conta ainda não tem perfil profissional.
+  - Tocar termina a sessão local, chama `/auth/logout` e abre `P01`; recarregar a app não restaura a sessão.
+  - `C30` continua a terminar sessão pelo mesmo componente partilhado.
+  - `RoleRouteGate` deixa de permitir aceder a `P06`/`P20` após o logout.
+  - `pnpm --filter mobile typecheck`, `lint` e `test` passam.
+- **Dependências:** T18, T20, T35.
+
+#### T38 — Tab bar encostada ao fundo do ecrã
+
+- **Âmbito:** mobile
+- **Descrição:** `DesignScreen` (`shared/components/design.tsx`) envolve conteúdo e tab bar num `SafeAreaView` com `edges={["top", "bottom"]}`. O inset inferior é aplicado ao ecrã inteiro, por isso a `TabBar` fica acima da zona segura e sobra uma faixa da cor do canvas (`bg-canvas` da `SafeAreaView`) entre a barra e o bordo. Passar a `SafeAreaView` a `edges={["top"]}` e aplicar o inset inferior dentro da própria `TabBar` (`useSafeAreaInsets().bottom` como `paddingBottom`, mantendo `bg-surface` e a linha superior). A barra deve continuar a medir 74 px de conteúdo e o `ScrollView` deve continuar a poder rolar até ao último elemento sem ficar tapado pela barra. Verificar em iOS com home indicator e em Android com navegação por gestos.
+- **Critério de conclusão:**
+  - Em dispositivo iOS com home indicator e em Android com barra de gestos, o fundo da tab bar toca o bordo inferior, sem faixa de outra cor.
+  - O conteúdo da tab bar não fica comprimido; ícones e etiquetas mantêm o alinhamento actual.
+  - O último elemento de uma lista longa continua alcançável com scroll.
+  - Nenhum ecrã passa a mostrar a barra por baixo do indicador de forma cortada.
+  - `pnpm --filter mobile typecheck`, `lint` e `test` passam.
+- **Dependências:** T01.
+
+#### T39 — Fotografias no serviço
+
+- **Âmbito:** api + contracts + mobile + prisma
+- **Descrição:** O `Service` (`apps/api/prisma/schema.prisma`) não tem fotografias: só `Provider.photoUrl` e `ProviderPortfolio` guardam imagens. Adicionar `photos String[] @default([])` a `Service` com migração Prisma. Em `packages/contracts/src/catalog.ts`, aceitar `photos: z.array(z.url()).max(6).default([])` em `createServiceSchema` (e, por consequência, em `updateServiceSchema`) e devolver `photos` no serviço. Em `apps/api/src/modules/catalog`, persistir e devolver `photos` em criar, actualizar, listar e obter. No mobile (`services/types.ts`), acrescentar `photos` a `ProviderService` e enviar no `P07`; adicionar selecção de fotografias com `expo-image-picker` e upload por `filesApi` (reutilizando `shared/utils/upload.ts` e o padrão de `P21`), com limite de 6, pré-visualização e remoção, tanto ao criar como ao editar. Mostrar a primeira fotografia no cartão de `P06` e a galeria no detalhe do serviço (`C14`, e no perfil público `C11`), com fallback quando não há fotos. Não reutilizar o portefólio do profissional como substituto das fotos do serviço.
+- **Critério de conclusão:**
+  - Criar um serviço com duas fotografias pela app guarda-as e devolve-as em `GET /api/v1/services/:id` e em `GET /providers/:id/services`.
+  - Editar o serviço remove uma fotografia, acrescenta outra e a alteração persiste após reload.
+  - Um serviço sem fotografias continua a renderizar o cartão e o detalhe com o fallback, sem imagem quebrada.
+  - Mais de 6 fotografias e URLs inválidos são rejeitados com 4xx em vez de 500.
+  - As fotografias aparecem no catálogo (`P06`/`C10`), no detalhe `C14` e no perfil `C11`.
+  - Migração aplicada; `pnpm --filter api typecheck`/`test` e `pnpm --filter mobile typecheck`/`lint`/`test` passam.
+- **Dependências:** T04, T06, T27, T33.
+
+#### T40 — Categoria do serviço num select
+
+- **Âmbito:** mobile
+- **Descrição:** `P07` apresenta a categoria como chips num `View` `flex-wrap` (5 categorias de topo; as 45 subcategorias existem na base, mas `GET /categories` devolve só as de topo). Criar um componente de selecção reutilizável em `shared/ui` (campo que abre uma lista/modal com pesquisa, estado seleccionado e fecho), usar as categorias de topo e substituir os chips em `P07` ao criar e ao editar. Manter o fallback do nome quando o serviço já tem categoria e limpar o erro ao escolher. O componente deve ser acessível (`accessibilityRole`, etiqueta, estado seleccionado) e não alterar o contrato da API.
+- **Critério de conclusão:**
+  - Criar e editar serviço escolhe a categoria no select; o valor persiste e aparece no cartão/perfil.
+  - As 5 categorias de topo são localizáveis por pesquisa; a categoria actual aparece como fallback quando não está na lista.
+  - O select mostra a categoria actualmente escolhida e fecha ao escolher ou cancelar.
+  - Não há chips de categoria em `P07`.
+  - `pnpm --filter mobile typecheck`, `lint` e `test` passam.
+- **Dependências:** T27, T39.
+
+#### T41 — Seed com dados reais do MVP
+
+- **Âmbito:** api + prisma
+- **Descrição:** O seed actual (`apps/api/prisma/seed.ts`) cria 5 categorias de topo e 45 subcategorias, 2 utilizadores, 1 profissional, 1 serviço, 2 itens de portefólio e 6 horários; as restantes tabelas do MVP ficam vazias. Alargar o seed com dados determinísticos e realistas de Luanda, com **mais de 20 registos por tabela usada pelo MVP**: `GeoLocation`, `User`, `UserProfile`, `Provider`, `ProviderCategory`, `ProviderPortfolio`, `ProviderVerification`, `ProviderLocation`, `Service` (com `photos`), `ServiceAddon`, `Schedule`, `ScheduleException`, `TimeBlock`, `Booking`, `BookingItem`, `BookingStatusHistory`, `ServiceRequest`, `MatchCandidate`, `Proposal`, `PaymentMethod`, `Payment`, `Review`, `Notification`, `NotificationDelivery`, `SupportTicket`, `AuditLog`, `File`, `OutboxEvent`, `ProcessedEvent` e `IdempotencyRecord`. Cobrir estados necessários à administração e aos históricos: profissionais aprovados/pendentes/rejeitados, serviços activos/pausados, reservas `pending`/`confirmed`/`completed`/`cancelled`, pagamentos `pending`/`paid`, denúncias abertas/resolvidas, notificações lidas/não lidas. Usar nomes, bairros, serviços e preços angolanos coerentes; nada de dados aleatórios irreais. O seed tem de ser idempotente (ids fixos válidos ou chaves naturais, `upsert`/`createMany({ skipDuplicates: true })`) para que correr duas vezes não duplique nem rebente com unicidade. Manter as contas de demonstração com credenciais documentadas. `Role`/`Permission` mantêm os valores fixos do sistema, não 20 linhas.
+- **Critério de conclusão:**
+  - Numa base limpa, `prisma db seed` termina com sucesso e cada tabela do MVP tem mais de 20 linhas (excepto `Role`/`Permission`, fixas).
+  - Correr o seed duas vezes mantém as contagens e não devolve erro de unicidade.
+  - `GET /api/v1/providers` devolve mais de 20 profissionais aprovados, com fotos, categorias, serviços e portefólio.
+  - `GET /api/v1/services`, reservas, pedidos, propostas, notificações e administração devolvem dados suficientes para paginar e filtrar.
+  - Todas as reservas têm pagamento/avaliação coerentes com o estado e todas as notificações apontam para entidades existentes.
+  - `pnpm --filter api typecheck`/`test` e `pnpm --filter mobile typecheck`/`test` passam.
+- **Dependências:** T02, T09, T10, T11, T12, T13, T14, T27, T39.
+
+#### T42 — Navegação estável: só o conteúdo muda
+
+- **Âmbito:** mobile
+- **Descrição:** Investigação concluída: a navegação entre tabs volta a montar o ecrã inteiro, incluindo o menu. Cada ecrã `C*`/`P*`/`A*` renderiza a sua própria `TabBar` dentro de `DesignScreen`, cada item da tab bar chama `router.replace(routeFor(...))` e os layouts de papel (`client/_layout.tsx`, `professional/_layout.tsx`, `admin/_layout.tsx`) são apenas um `Stack`, sem shell persistente. Qualquer troca de tab cria uma nova instância do ecrã, reconstrói a barra e volta a disparar os pedidos do ecrã. Introduzir uma shell persistente nos layouts de papel: `<View class="flex-1"><Stack .../><RoleTabBar/></View>`, com a barra a derivar o tab activo de `usePathname()` e a manter os badges; remover a prop `tabBar` de `DesignScreen` e as importações/instâncias de `TabBar`/`NotificationTabBar` dos ecrãs de tab. Manter a barra nos ecrãs que já a mostravam (`C07`, `C08`, `C09`, `C10`, `C28`, `C25`, `C22`, `C29`; `P06`, `P14`, `P09`, `P24`, `P10`, `P13`, `P20`, `notifications`; `A01`, `A06`, `A02`, `A03`, `A05`, `A08`, `A09`, `A11`) e escondê-la nos restantes ecrãs de detalhe, formulário e autenticação. O conteúdo continua a navegar normalmente; o menu não pode desmontar nem deslizar com o ecrã.
+- **Critério de conclusão:**
+  - Trocar entre tabs mantém a mesma instância da barra (sem flash, sem deslize do menu) e só o conteúdo é substituído.
+  - A tab activa, o badge de notificações e o item “+” mantêm o estado correcto após a troca.
+  - Ecrãs de detalhe/formulário (`P07`, `C14`, `C30`, `P02`, …) não mostram a tab bar.
+  - O botão voltar mantém o comportamento actual e não duplica barras.
+  - Nenhum ecrã do MVP deixa de ter menu quando é um ecrã raiz de tab.
+  - `pnpm --filter mobile typecheck`, `lint` e `test` passam.
+- **Dependências:** T01, T18, T19, T38.
+
+#### T43 — Item “+” central no menu do profissional
+
+- **Âmbito:** mobile
+- **Descrição:** O menu do profissional tem 4 itens (`P06` Início, `P14` Agenda, `P10` Pedidos, `P20` Perfil) e o criar serviço é um `PrimaryButton` “Adicionar serviço” no fim de `P06` (`features/(professional)/p06/screen.tsx`). Passar o menu a 5 itens com “Adicionar serviço” no centro (`P07`), com ícone `+` sobre um círculo na cor primária, maior que os restantes itens e sem estado seleccionado; acessibilidade com etiqueta “Adicionar serviço”. Remover o `PrimaryButton` “Adicionar serviço” de `P06`. Manter o estado vazio informativo e o acesso ao criar serviço apenas pelo “+” (e pelo fluxo existente de edição). A shell da T42 deve desenhar o item central sem o marcar como tab activo e sem alterar a ordem dos restantes.
+- **Critério de conclusão:**
+  - O menu do profissional mostra 5 itens, com “+” no centro, em cor primária e visualmente destacado.
+  - Tocar no “+” abre `P07`; o item não fica marcado como activo.
+  - `P06` já não tem o botão “Adicionar serviço”.
+  - Os quatro itens restantes mantêm rótulos, rotas e badge.
+  - `pnpm --filter mobile typecheck`, `lint` e `test` passam.
+- **Dependências:** T27, T42.
+
+#### T44 — Base de dados com mais de 50 registos por tabela
+
+- **Âmbito:** api + prisma
+- **Descrição:** O seed de volume (`apps/api/prisma/seed-demo-volume.ts`) fica em 20–24 registos por tabela (T41), o que não chega para paginar, filtrar e testar listas longas com realismo. Alargar o seed para **mais de 50 registos por tabela do MVP**: `GeoLocation`, `User`, `UserProfile`, `Provider`, `ProviderCategory`, `ProviderPortfolio`, `ProviderVerification`, `ProviderLocation`, `Service` (com `photos`), `ServiceAddon`, `Schedule`, `ScheduleException`, `TimeBlock`, `Booking`, `BookingItem`, `BookingStatusHistory`, `ServiceRequest`, `MatchCandidate`, `Proposal`, `PaymentMethod`, `Payment`, `Review`, `Notification`, `NotificationDelivery`, `SupportTicket`, `AuditLog`, `File`, `OutboxEvent`, `ProcessedEvent` e `IdempotencyRecord`; `Role`/`Permission` mantêm os valores fixos do sistema. Manter nomes, bairros, serviços e preços angolanos coerentes e cobrir os estados que a administração e os históricos usam: profissionais aprovados/pendentes/rejeitados, serviços activos/pausados, reservas `pending`/`confirmed`/`completed`/`cancelled`, pagamentos `pending`/`paid`, denúncias abertas/resolvidas, notificações lidas/não lidas. **Preservar os utilizadores já existentes:** o seed não pode apagar nem reescrever contas, perfis, palavras-passe, papéis ou dados criados fora do seed; usa `upsert` com ids fixos e chaves naturais (nunca `deleteMany`/`delete` de utilizadores ou do que lhes pertence), para que uma base já usada — com contas registadas pela app e o profissional existente — conserve essas contas e os seus dados intactos e receba apenas os registos de demonstração em falta. As relações mantêm-se coerentes: cada reserva tem pagamento/avaliação de acordo com o estado, cada notificação aponta para entidades existentes, cada proposta pertence a um pedido existente. O seed continua idempotente: correr duas vezes não duplica nem rebenta em unicidade.
+- **Critério de conclusão:**
+  - Numa base limpa, `prisma db seed` termina com sucesso e cada tabela do MVP tem mais de 50 linhas (excepto `Role`/`Permission`).
+  - Numa base que já tem contas registadas pela app (incluindo o profissional existente), correr o seed mantém essas contas com o mesmo id, e-mail, palavra-passe e perfil; nenhum utilizador ou dado seu é apagado ou reescrito.
+  - Correr o seed duas vezes mantém as contagens e não devolve erro de unicidade.
+  - `GET /api/v1/providers`, `/services`, reservas, pedidos, propostas, notificações e administração devolvem mais de 50 registos e paginam/filtram correctamente.
+  - Todas as reservas têm pagamento/avaliação coerentes com o estado e todas as notificações apontam para entidades existentes.
+  - `pnpm --filter api typecheck`/`test` e `pnpm --filter mobile typecheck`/`test` passam.
+- **Dependências:** T02, T09–T14, T27, T39, T41.
+
+---
+
 ## 4. Checklist de aceitação do plano
 
 Antes de considerar o MVP entregue, confirmar:
@@ -619,6 +753,13 @@ Antes de considerar o MVP entregue, confirmar:
 - [ ] Nenhum ecrã do MVP usa dados fixos de demonstração.
 - [ ] Nenhuma rota, tab bar ou navegação aponta para ecrãs removidos ou fora do MVP.
 - [ ] Erros de negócio devolvem 4xx com código; erros internos são monitorizados.
+- [ ] O login num dispositivo físico alcança a API pelo IP LAN, sem depender de base loopback.
+- [ ] O profissional termina sessão pelo perfil e volta à entrada.
+- [ ] A tab bar toca o bordo inferior em iOS e Android, sem faixa de outra cor.
+- [ ] Criar/editar serviço permite escolher fotografias e a categoria por select.
+- [ ] A base de desenvolvimento tem mais de 50 registos reais por tabela do MVP e o seed preserva os utilizadores já existentes.
+- [ ] Trocar de tab substitui só o conteúdo; o menu mantém-se montado.
+- [ ] O “+” central do menu abre a criação de serviço e `P06` não tem botão duplicado.
 - [ ] Backups e restauro foram testados.
 - [ ] Funcionalidades fora do MVP foram removidas ou desactivadas.
 

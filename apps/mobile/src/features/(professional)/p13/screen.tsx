@@ -1,18 +1,7 @@
 import { useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import { ActivityIndicator, Text, View } from "react-native";
-import {
-  AppBar,
-  Banner,
-  Card,
-  DesignScreen,
-  Page,
-  RowLink,
-  SecondaryButton,
-  Segmented,
-  Title,
-} from "../../../shared/components/design";
-import { NotificationTabBar } from "../../../shared/components/NotificationTabBar";
+import { AppBar, Banner, Card, DesignScreen, Page, RowLink, SecondaryButton, Segmented, Title } from "../../../shared/components/design";
 import { ErrorMessage } from "../../../shared/ui";
 import { routeFor } from "../../../shared/constants/design/routes";
 import { requestsApi, type Proposal } from "../../../services";
@@ -46,7 +35,7 @@ export default function ProfessionalAsMinhasPropostas() {
     : sent.items;
 
   return (
-    <DesignScreen tabBar={<NotificationTabBar active="P10" />}>
+    <DesignScreen>
       <AppBar title="As minhas propostas" back onBack={() => router.push(routeFor("P10"))} />
       <Page>
         <Title>Cada proposta, um estado.</Title>

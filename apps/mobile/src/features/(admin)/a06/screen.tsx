@@ -1,15 +1,6 @@
 import { router } from "expo-router";
 import { ActivityIndicator, Text, View } from "react-native";
-import {
-  AppBar,
-  Body,
-  Banner,
-  DesignScreen,
-  Page,
-  RowLink,
-  TabBar,
-  Title,
-} from "../../../shared/components/design";
+import { AppBar, Body, Banner, DesignScreen, Page, RowLink, Title } from "../../../shared/components/design";
 import { ErrorMessage } from "../../../shared/ui";
 import { routeFor } from "../../../shared/constants/design/routes";
 import { adminApi, type AdminVerification } from "../../../services";
@@ -24,7 +15,7 @@ export default function AdminVerificacoes() {
   );
 
   return (
-    <DesignScreen tabBar={<TabBar active="A06" />}>
+    <DesignScreen>
       <AppBar title="Verificações" />
       <Page>
         <Title>Confiança começa aqui.</Title>

@@ -1,4 +1,4 @@
-import { ActivityIndicator, Image, Text, View } from "react-native";
+import { ActivityIndicator, Image, ScrollView, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { AppBar, Banner, DesignScreen, Page, PrimaryButton, Title } from "../../../shared/components/design";
 import { photoServiceImage } from "../../../shared/constants/design/icons";
@@ -14,7 +14,24 @@ export default function ClientDetalhesServico() {
   return <DesignScreen>
     <AppBar title="Detalhes do serviço" back onBack={() => router.back()} />
     <Page>
-      <Image source={photoServiceImage} className="h-[200px] w-full rounded-[18px]" resizeMode="cover" />
+      {item?.photos.length ? (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: 12 }}
+        >
+          {item.photos.map((photo) => (
+            <Image
+              key={photo}
+              source={{ uri: photo }}
+              className="h-[200px] w-[280px] rounded-[18px]"
+              resizeMode="cover"
+            />
+          ))}
+        </ScrollView>
+      ) : (
+        <Image source={photoServiceImage} className="h-[200px] w-full rounded-[18px]" resizeMode="cover" />
+      )}
       {service.isLoading ? <ActivityIndicator className="mt-4" /> : null}
       <ErrorMessage message={service.error instanceof Error ? service.error.message : null} onRetry={() => void service.refetch()} />
       {!item ? <Banner className="mt-4">Não foi possível carregar os detalhes deste serviço.</Banner> : <>

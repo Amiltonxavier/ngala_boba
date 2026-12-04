@@ -3899,6 +3899,7 @@ export const ServiceScalarFieldEnum = {
   priceKz: 'priceKz',
   durationMinutes: 'durationMinutes',
   modalities: 'modalities',
+  photos: 'photos',
   travelFeeKz: 'travelFeeKz',
   isActive: 'isActive',
   createdAt: 'createdAt'

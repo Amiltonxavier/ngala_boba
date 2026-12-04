@@ -187,6 +187,7 @@ export interface ProviderService {
   travelFeeKz: number;
   durationMinutes: number;
   modalities: string[];
+  photos: string[];
   addons: ServiceAddon[];
   /** Present on the owner's catalogue; public listings only return active services. */
   isActive?: boolean;
@@ -268,6 +269,7 @@ export interface ServiceSummary {
   travelFeeKz: number;
   durationMinutes: number;
   modalities: string[];
+  photos: string[];
   providerId: string;
   category: { id: string; name: string; slug: string };
   provider: {

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Text, View } from "react-native";
 import { router } from "expo-router";
-import { AppBar, DesignScreen, Page, RowLink, SectionTitle, Segmented, TabBar, Title } from "../../../shared/components/design";
+import { AppBar, DesignScreen, Page, RowLink, SectionTitle, Segmented, Title } from "../../../shared/components/design";
 import { Button, FormStack, Input } from "../../../shared/ui";
 import { emptyDiscoveryFilters } from "../../../shared/utils/discovery";
 import { routeFor } from "../../../shared/constants/design/routes";
@@ -25,7 +25,7 @@ export default function ClientPesquisar() {
   };
 
   return (
-    <DesignScreen tabBar={<TabBar active="C07" />}>
+    <DesignScreen>
       <AppBar title="Pesquisar" back onBack={() => router.push(routeFor("C07"))} />
       <Page>
         <Title>O que procuras?</Title>

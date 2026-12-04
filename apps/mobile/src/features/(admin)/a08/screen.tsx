@@ -1,18 +1,7 @@
 import { useState } from "react";
 import { router } from "expo-router";
 import { ActivityIndicator, Text, View } from "react-native";
-import {
-  AppBar,
-  Banner,
-  Body,
-  Card,
-  DesignScreen,
-  Page,
-  RowLink,
-  Segmented,
-  TabBar,
-  Title,
-} from "../../../shared/components/design";
+import { AppBar, Banner, Body, Card, DesignScreen, Page, RowLink, Segmented, Title } from "../../../shared/components/design";
 import { ErrorMessage } from "../../../shared/ui";
 import { routeFor } from "../../../shared/constants/design/routes";
 import { adminApi, type AdminBookingRow, type AdminRequestRow } from "../../../services";
@@ -46,7 +35,7 @@ export default function AdminReservasDaPlataforma() {
   );
 
   return (
-    <DesignScreen tabBar={<TabBar active="A02" />}>
+    <DesignScreen>
       <AppBar title="Reservas e pedidos" back onBack={() => router.push(routeFor("A02"))} />
       <Page>
         <Title>Cada serviço acompanhado.</Title>

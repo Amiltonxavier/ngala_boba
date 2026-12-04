@@ -4,6 +4,7 @@ import "dotenv/config";
 import { createHash } from "node:crypto";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
+import { seedDemoVolume } from "./seed-demo-volume";
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL!, max: 1 }),
@@ -866,6 +867,7 @@ async function seedDemo(): Promise<void> {
 
   await ensureDemoActivity(customer.id, providers, categories, services);
   await seedFullMvp();
+  await seedDemoVolume(prisma);
 }
 
 /** Povoa as tabelas do MVP que os fluxos de demonstração não criam sozinhos. */

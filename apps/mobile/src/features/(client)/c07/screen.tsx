@@ -1,18 +1,6 @@
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 import { router } from "expo-router";
-import {
-  AppBar,
-  Banner,
-  Chip,
-  DesignScreen,
-  Icon,
-  Page,
-  PersonRow,
-  RowLink,
-  SectionTitle,
-  TabBar,
-  Title,
-} from "../../../shared/components/design";
+import { AppBar, Banner, Chip, DesignScreen, Icon, Page, PersonRow, RowLink, SectionTitle, Title } from "../../../shared/components/design";
 import { ErrorMessage } from "../../../shared/ui";
 import { errorMessage } from "../../../shared/utils/errors";
 import { emptyDiscoveryFilters } from "../../../shared/utils/discovery";
@@ -63,7 +51,7 @@ export default function ClientNgalaBoba() {
   const total = providers.data?.meta.total ?? 0;
 
   return (
-    <DesignScreen tabBar={<TabBar active="C07" />}>
+    <DesignScreen>
       <AppBar
         title="ngala boba"
         right={
