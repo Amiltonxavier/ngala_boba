@@ -98,9 +98,76 @@ export function mapTiles(
   return tiles;
 }
 
+/**
+ * Pixel position of `point` inside a viewport centred on `centre`. The centre
+ * itself lands exactly on the midpoint, so the service marker can be placed
+ * relative to the user while the map follows the live position.
+ */
+export function viewportOffset(
+  centre: Coordinates,
+  point: Coordinates,
+  width = MAP_WIDTH,
+  height = MAP_HEIGHT,
+  zoom = MAP_ZOOM,
+): { left: number; top: number } {
+  const from = worldPixel(centre, zoom);
+  const to = worldPixel(point, zoom);
+  return {
+    left: width / 2 + (to.x - from.x),
+    top: height / 2 + (to.y - from.y),
+  };
+}
+
+const EARTH_RADIUS_KM = 6371;
+
+function toRadians(degrees: number): number {
+  return (degrees * Math.PI) / 180;
+}
+
+/** Great-circle distance in kilometres. */
+export function distanceKmBetween(from: Coordinates, to: Coordinates): number {
+  const dLat = toRadians(to.latitude - from.latitude);
+  const dLon = toRadians(to.longitude - from.longitude);
+  const lat1 = toRadians(from.latitude);
+  const lat2 = toRadians(to.latitude);
+  const a =
+    Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
+  return 2 * EARTH_RADIUS_KM * Math.asin(Math.min(1, Math.sqrt(a)));
+}
+
+/** Initial bearing from `from` to `to`, in degrees clockwise from north. */
+export function bearingDegrees(from: Coordinates, to: Coordinates): number {
+  const lat1 = toRadians(from.latitude);
+  const lat2 = toRadians(to.latitude);
+  const dLon = toRadians(to.longitude - from.longitude);
+  const y = Math.sin(dLon) * Math.cos(lat2);
+  const x =
+    Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
+  return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
+}
+
+/**
+ * Centre of the live viewport: the current position while following, the
+ * service otherwise. Falls back to whichever point exists.
+ */
+export function mapCenter(input: {
+  following: boolean;
+  current: Coordinates | null;
+  service: Coordinates | null;
+}): Coordinates | null {
+  if (input.following && input.current) return input.current;
+  return input.service ?? input.current;
+}
+
+/** Compact distance for the legend: metres below one kilometre, then km. */
+export function formatDistanceKm(distanceKm: number | null): string {
+  if (distanceKm === null || !Number.isFinite(distanceKm)) return "";
+  if (distanceKm < 1) return `${Math.round(distanceKm * 1000)} m`;
+  return `${distanceKm.toLocaleString("pt-AO", { maximumFractionDigits: 1 })} km`;
+}
+
 /** Public map page used when the tiles cannot be shown, opened in the browser. */
-export function externalMapUrl({ latitude, longitude }: Coordinates): string {
-  const lat = latitude.toFixed(5);
+export function externalMapUrl({ latitude, longitude }: Coordinates): string {  const lat = latitude.toFixed(5);
   const lon = longitude.toFixed(5);
   return `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=16/${lat}/${lon}`;
 }

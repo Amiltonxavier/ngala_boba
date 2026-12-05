@@ -3,10 +3,15 @@ import {
   MAP_HEIGHT,
   MAP_TILE_SIZE,
   MAP_WIDTH,
+  bearingDegrees,
+  distanceKmBetween,
   externalMapUrl,
+  formatDistanceKm,
   locationDescription,
+  mapCenter,
   mapTiles,
   toCoordinates,
+  viewportOffset,
 } from "./map";
 
 const talatona = { latitude: -8.86, longitude: 13.16 };
@@ -76,8 +81,7 @@ describe("externalMapUrl", () => {
   });
 });
 
-describe("locationDescription", () => {
-  it("joins establishment and zone", () => {
+describe("locationDescription", () => {  it("joins establishment and zone", () => {
     expect(
       locationDescription({ label: "Ana Manuel", neighborhood: "Talatona", city: "Luanda" }),
     ).toBe("Ana Manuel · Talatona, Luanda");
@@ -91,5 +95,40 @@ describe("locationDescription", () => {
       "Ana Manuel",
     );
     expect(locationDescription(null)).toBe("");
+  });
+});
+
+describe("live map geometry", () => {
+  const service = { latitude: -8.9154, longitude: 13.1839 };
+
+  it("returns zero offset for the centre and moves the service marker when the centre changes", () => {
+    const centred = viewportOffset(service, service);
+    expect(centred.left).toBeCloseTo(MAP_WIDTH / 2, 5);
+    expect(centred.top).toBeCloseTo(MAP_HEIGHT / 2, 5);
+
+    const moved = viewportOffset({ latitude: -8.91, longitude: 13.18 }, service);
+    expect(moved.left).toBeGreaterThan(MAP_WIDTH / 2);
+    expect(moved.top).toBeGreaterThan(MAP_HEIGHT / 2);
+  });
+
+  it("computes distance and bearing between the current position and the service", () => {
+    const near = { latitude: -8.9154, longitude: 13.184 };
+    expect(distanceKmBetween(near, service)).toBeLessThan(0.1);
+    expect(distanceKmBetween(near, service)).toBeGreaterThan(0);
+    expect(bearingDegrees({ latitude: -8.92, longitude: 13.1839 }, service)).toBeCloseTo(0, 0);
+  });
+
+  it("recentres on the live position while following and falls back to the service", () => {
+    const current = { latitude: -8.92, longitude: 13.19 };
+    expect(mapCenter({ following: true, current, service })).toEqual(current);
+    expect(mapCenter({ following: false, current, service })).toEqual(service);
+    expect(mapCenter({ following: true, current: null, service })).toEqual(service);
+    expect(mapCenter({ following: true, current: null, service: null })).toBeNull();
+  });
+
+  it("formats the distance for the map legend", () => {
+    expect(formatDistanceKm(0.42)).toBe("420 m");
+    expect(formatDistanceKm(2.5)).toBe("2,5 km");
+    expect(formatDistanceKm(null)).toBe("");
   });
 });
