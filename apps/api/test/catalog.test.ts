@@ -233,3 +233,58 @@ describe("ReviewsService public list", () => {
     expect(page.meta).toEqual({ nextCursor: null, total: 1 });
   });
 });
+
+describe("CatalogService service mode", () => {
+  function buildServiceModeCatalog() {
+    const prisma = {
+      provider: { findUnique: vi.fn(async () => ({ id: "provider-1" })) },
+      service: {
+        create: vi.fn(async ({ data }: { data: Record<string, unknown> }) => ({
+          id: "service-1",
+          travelFeeKz: 0,
+          ...data,
+          addons: [],
+        })),
+        findUnique: vi.fn(async () => ({ id: "service-1", providerId: "provider-1" })),
+        update: vi.fn(async ({ data }: { data: Record<string, unknown> }) => ({
+          id: "service-1",
+          travelFeeKz: 0,
+          ...data,
+          addons: [],
+        })),
+      },
+    };
+    return { service: new CatalogService(prisma as never), prisma };
+  }
+
+  const base = {
+    categoryId: "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+    name: "Tranças box braids",
+    description: "Tranças feitas no estabelecimento.",
+    priceKz: 15000,
+    durationMinutes: 120,
+    modalities: ["salon" as const],
+    photos: [],
+    addons: [],
+    isActive: true,
+  };
+
+  it("persists the mode when creating a service", async () => {
+    const { service, prisma } = buildServiceModeCatalog();
+    const created = await service.createService("user-1", { ...base, serviceMode: "DOMICILE" });
+
+    expect(prisma.service.create).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ serviceMode: "DOMICILE" }) }),
+    );
+    expect(created).toMatchObject({ serviceMode: "DOMICILE" });
+  });
+
+  it("updates the mode of an existing service", async () => {
+    const { service, prisma } = buildServiceModeCatalog();
+    await service.updateService("user-1", "service-1", { serviceMode: "BOTH" });
+
+    expect(prisma.service.update).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ serviceMode: "BOTH" }) }),
+    );
+  });
+});

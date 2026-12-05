@@ -7,6 +7,7 @@ export type RequestDraft = {
   title: string;
   description: string;
   modality: Modality;
+  serviceMode: "ESTABLISHMENT" | "DOMICILE" | "BOTH";
   city: string;
   neighborhood: string;
   desiredDate: string;
@@ -25,6 +26,7 @@ const emptyDraft: RequestDraft = {
   title: "",
   description: "",
   modality: "salon",
+  serviceMode: "ESTABLISHMENT",
   city: "",
   neighborhood: "",
   desiredDate: "",

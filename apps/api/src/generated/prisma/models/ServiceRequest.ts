@@ -31,6 +31,7 @@ export type ServiceRequestMinAggregateOutputType = {
   title: string | null
   description: string | null
   modality: string | null
+  serviceMode: string | null
   desiredDate: Date | null
   city: string | null
   neighborhood: string | null
@@ -46,6 +47,7 @@ export type ServiceRequestMaxAggregateOutputType = {
   title: string | null
   description: string | null
   modality: string | null
+  serviceMode: string | null
   desiredDate: Date | null
   city: string | null
   neighborhood: string | null
@@ -61,6 +63,7 @@ export type ServiceRequestCountAggregateOutputType = {
   title: number
   description: number
   modality: number
+  serviceMode: number
   desiredDate: number
   city: number
   neighborhood: number
@@ -78,6 +81,7 @@ export type ServiceRequestMinAggregateInputType = {
   title?: true
   description?: true
   modality?: true
+  serviceMode?: true
   desiredDate?: true
   city?: true
   neighborhood?: true
@@ -93,6 +97,7 @@ export type ServiceRequestMaxAggregateInputType = {
   title?: true
   description?: true
   modality?: true
+  serviceMode?: true
   desiredDate?: true
   city?: true
   neighborhood?: true
@@ -108,6 +113,7 @@ export type ServiceRequestCountAggregateInputType = {
   title?: true
   description?: true
   modality?: true
+  serviceMode?: true
   desiredDate?: true
   city?: true
   neighborhood?: true
@@ -196,6 +202,7 @@ export type ServiceRequestGroupByOutputType = {
   title: string
   description: string
   modality: string
+  serviceMode: string
   desiredDate: Date
   city: string
   neighborhood: string
@@ -232,6 +239,7 @@ export type ServiceRequestWhereInput = {
   title?: Prisma.StringFilter<"ServiceRequest"> | string
   description?: Prisma.StringFilter<"ServiceRequest"> | string
   modality?: Prisma.StringFilter<"ServiceRequest"> | string
+  serviceMode?: Prisma.StringFilter<"ServiceRequest"> | string
   desiredDate?: Prisma.DateTimeFilter<"ServiceRequest"> | Date | string
   city?: Prisma.StringFilter<"ServiceRequest"> | string
   neighborhood?: Prisma.StringFilter<"ServiceRequest"> | string
@@ -252,6 +260,7 @@ export type ServiceRequestOrderByWithRelationInput = {
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
   modality?: Prisma.SortOrder
+  serviceMode?: Prisma.SortOrder
   desiredDate?: Prisma.SortOrder
   city?: Prisma.SortOrder
   neighborhood?: Prisma.SortOrder
@@ -275,6 +284,7 @@ export type ServiceRequestWhereUniqueInput = Prisma.AtLeast<{
   title?: Prisma.StringFilter<"ServiceRequest"> | string
   description?: Prisma.StringFilter<"ServiceRequest"> | string
   modality?: Prisma.StringFilter<"ServiceRequest"> | string
+  serviceMode?: Prisma.StringFilter<"ServiceRequest"> | string
   desiredDate?: Prisma.DateTimeFilter<"ServiceRequest"> | Date | string
   city?: Prisma.StringFilter<"ServiceRequest"> | string
   neighborhood?: Prisma.StringFilter<"ServiceRequest"> | string
@@ -295,6 +305,7 @@ export type ServiceRequestOrderByWithAggregationInput = {
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
   modality?: Prisma.SortOrder
+  serviceMode?: Prisma.SortOrder
   desiredDate?: Prisma.SortOrder
   city?: Prisma.SortOrder
   neighborhood?: Prisma.SortOrder
@@ -316,6 +327,7 @@ export type ServiceRequestScalarWhereWithAggregatesInput = {
   title?: Prisma.StringWithAggregatesFilter<"ServiceRequest"> | string
   description?: Prisma.StringWithAggregatesFilter<"ServiceRequest"> | string
   modality?: Prisma.StringWithAggregatesFilter<"ServiceRequest"> | string
+  serviceMode?: Prisma.StringWithAggregatesFilter<"ServiceRequest"> | string
   desiredDate?: Prisma.DateTimeWithAggregatesFilter<"ServiceRequest"> | Date | string
   city?: Prisma.StringWithAggregatesFilter<"ServiceRequest"> | string
   neighborhood?: Prisma.StringWithAggregatesFilter<"ServiceRequest"> | string
@@ -329,6 +341,7 @@ export type ServiceRequestCreateInput = {
   title: string
   description: string
   modality: string
+  serviceMode?: string
   desiredDate: Date | string
   city: string
   neighborhood: string
@@ -349,6 +362,7 @@ export type ServiceRequestUncheckedCreateInput = {
   title: string
   description: string
   modality: string
+  serviceMode?: string
   desiredDate: Date | string
   city: string
   neighborhood: string
@@ -365,6 +379,7 @@ export type ServiceRequestUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   modality?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceMode?: Prisma.StringFieldUpdateOperationsInput | string
   desiredDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   neighborhood?: Prisma.StringFieldUpdateOperationsInput | string
@@ -385,6 +400,7 @@ export type ServiceRequestUncheckedUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   modality?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceMode?: Prisma.StringFieldUpdateOperationsInput | string
   desiredDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   neighborhood?: Prisma.StringFieldUpdateOperationsInput | string
@@ -403,6 +419,7 @@ export type ServiceRequestCreateManyInput = {
   title: string
   description: string
   modality: string
+  serviceMode?: string
   desiredDate: Date | string
   city: string
   neighborhood: string
@@ -416,6 +433,7 @@ export type ServiceRequestUpdateManyMutationInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   modality?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceMode?: Prisma.StringFieldUpdateOperationsInput | string
   desiredDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   neighborhood?: Prisma.StringFieldUpdateOperationsInput | string
@@ -431,6 +449,7 @@ export type ServiceRequestUncheckedUpdateManyInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   modality?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceMode?: Prisma.StringFieldUpdateOperationsInput | string
   desiredDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   neighborhood?: Prisma.StringFieldUpdateOperationsInput | string
@@ -456,6 +475,7 @@ export type ServiceRequestCountOrderByAggregateInput = {
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
   modality?: Prisma.SortOrder
+  serviceMode?: Prisma.SortOrder
   desiredDate?: Prisma.SortOrder
   city?: Prisma.SortOrder
   neighborhood?: Prisma.SortOrder
@@ -471,6 +491,7 @@ export type ServiceRequestMaxOrderByAggregateInput = {
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
   modality?: Prisma.SortOrder
+  serviceMode?: Prisma.SortOrder
   desiredDate?: Prisma.SortOrder
   city?: Prisma.SortOrder
   neighborhood?: Prisma.SortOrder
@@ -486,6 +507,7 @@ export type ServiceRequestMinOrderByAggregateInput = {
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
   modality?: Prisma.SortOrder
+  serviceMode?: Prisma.SortOrder
   desiredDate?: Prisma.SortOrder
   city?: Prisma.SortOrder
   neighborhood?: Prisma.SortOrder
@@ -630,6 +652,7 @@ export type ServiceRequestCreateWithoutCustomerInput = {
   title: string
   description: string
   modality: string
+  serviceMode?: string
   desiredDate: Date | string
   city: string
   neighborhood: string
@@ -648,6 +671,7 @@ export type ServiceRequestUncheckedCreateWithoutCustomerInput = {
   title: string
   description: string
   modality: string
+  serviceMode?: string
   desiredDate: Date | string
   city: string
   neighborhood: string
@@ -695,6 +719,7 @@ export type ServiceRequestScalarWhereInput = {
   title?: Prisma.StringFilter<"ServiceRequest"> | string
   description?: Prisma.StringFilter<"ServiceRequest"> | string
   modality?: Prisma.StringFilter<"ServiceRequest"> | string
+  serviceMode?: Prisma.StringFilter<"ServiceRequest"> | string
   desiredDate?: Prisma.DateTimeFilter<"ServiceRequest"> | Date | string
   city?: Prisma.StringFilter<"ServiceRequest"> | string
   neighborhood?: Prisma.StringFilter<"ServiceRequest"> | string
@@ -708,6 +733,7 @@ export type ServiceRequestCreateWithoutCategoryInput = {
   title: string
   description: string
   modality: string
+  serviceMode?: string
   desiredDate: Date | string
   city: string
   neighborhood: string
@@ -726,6 +752,7 @@ export type ServiceRequestUncheckedCreateWithoutCategoryInput = {
   title: string
   description: string
   modality: string
+  serviceMode?: string
   desiredDate: Date | string
   city: string
   neighborhood: string
@@ -768,6 +795,7 @@ export type ServiceRequestCreateWithoutImagesInput = {
   title: string
   description: string
   modality: string
+  serviceMode?: string
   desiredDate: Date | string
   city: string
   neighborhood: string
@@ -787,6 +815,7 @@ export type ServiceRequestUncheckedCreateWithoutImagesInput = {
   title: string
   description: string
   modality: string
+  serviceMode?: string
   desiredDate: Date | string
   city: string
   neighborhood: string
@@ -818,6 +847,7 @@ export type ServiceRequestUpdateWithoutImagesInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   modality?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceMode?: Prisma.StringFieldUpdateOperationsInput | string
   desiredDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   neighborhood?: Prisma.StringFieldUpdateOperationsInput | string
@@ -837,6 +867,7 @@ export type ServiceRequestUncheckedUpdateWithoutImagesInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   modality?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceMode?: Prisma.StringFieldUpdateOperationsInput | string
   desiredDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   neighborhood?: Prisma.StringFieldUpdateOperationsInput | string
@@ -852,6 +883,7 @@ export type ServiceRequestCreateWithoutCandidatesInput = {
   title: string
   description: string
   modality: string
+  serviceMode?: string
   desiredDate: Date | string
   city: string
   neighborhood: string
@@ -871,6 +903,7 @@ export type ServiceRequestUncheckedCreateWithoutCandidatesInput = {
   title: string
   description: string
   modality: string
+  serviceMode?: string
   desiredDate: Date | string
   city: string
   neighborhood: string
@@ -902,6 +935,7 @@ export type ServiceRequestUpdateWithoutCandidatesInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   modality?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceMode?: Prisma.StringFieldUpdateOperationsInput | string
   desiredDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   neighborhood?: Prisma.StringFieldUpdateOperationsInput | string
@@ -921,6 +955,7 @@ export type ServiceRequestUncheckedUpdateWithoutCandidatesInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   modality?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceMode?: Prisma.StringFieldUpdateOperationsInput | string
   desiredDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   neighborhood?: Prisma.StringFieldUpdateOperationsInput | string
@@ -936,6 +971,7 @@ export type ServiceRequestCreateWithoutProposalsInput = {
   title: string
   description: string
   modality: string
+  serviceMode?: string
   desiredDate: Date | string
   city: string
   neighborhood: string
@@ -955,6 +991,7 @@ export type ServiceRequestUncheckedCreateWithoutProposalsInput = {
   title: string
   description: string
   modality: string
+  serviceMode?: string
   desiredDate: Date | string
   city: string
   neighborhood: string
@@ -986,6 +1023,7 @@ export type ServiceRequestUpdateWithoutProposalsInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   modality?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceMode?: Prisma.StringFieldUpdateOperationsInput | string
   desiredDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   neighborhood?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1005,6 +1043,7 @@ export type ServiceRequestUncheckedUpdateWithoutProposalsInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   modality?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceMode?: Prisma.StringFieldUpdateOperationsInput | string
   desiredDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   neighborhood?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1021,6 +1060,7 @@ export type ServiceRequestCreateManyCustomerInput = {
   title: string
   description: string
   modality: string
+  serviceMode?: string
   desiredDate: Date | string
   city: string
   neighborhood: string
@@ -1034,6 +1074,7 @@ export type ServiceRequestUpdateWithoutCustomerInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   modality?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceMode?: Prisma.StringFieldUpdateOperationsInput | string
   desiredDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   neighborhood?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1052,6 +1093,7 @@ export type ServiceRequestUncheckedUpdateWithoutCustomerInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   modality?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceMode?: Prisma.StringFieldUpdateOperationsInput | string
   desiredDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   neighborhood?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1069,6 +1111,7 @@ export type ServiceRequestUncheckedUpdateManyWithoutCustomerInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   modality?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceMode?: Prisma.StringFieldUpdateOperationsInput | string
   desiredDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   neighborhood?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1083,6 +1126,7 @@ export type ServiceRequestCreateManyCategoryInput = {
   title: string
   description: string
   modality: string
+  serviceMode?: string
   desiredDate: Date | string
   city: string
   neighborhood: string
@@ -1096,6 +1140,7 @@ export type ServiceRequestUpdateWithoutCategoryInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   modality?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceMode?: Prisma.StringFieldUpdateOperationsInput | string
   desiredDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   neighborhood?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1114,6 +1159,7 @@ export type ServiceRequestUncheckedUpdateWithoutCategoryInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   modality?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceMode?: Prisma.StringFieldUpdateOperationsInput | string
   desiredDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   neighborhood?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1131,6 +1177,7 @@ export type ServiceRequestUncheckedUpdateManyWithoutCategoryInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   modality?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceMode?: Prisma.StringFieldUpdateOperationsInput | string
   desiredDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   neighborhood?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1195,6 +1242,7 @@ export type ServiceRequestSelect<ExtArgs extends runtime.Types.Extensions.Intern
   title?: boolean
   description?: boolean
   modality?: boolean
+  serviceMode?: boolean
   desiredDate?: boolean
   city?: boolean
   neighborhood?: boolean
@@ -1216,6 +1264,7 @@ export type ServiceRequestSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   title?: boolean
   description?: boolean
   modality?: boolean
+  serviceMode?: boolean
   desiredDate?: boolean
   city?: boolean
   neighborhood?: boolean
@@ -1233,6 +1282,7 @@ export type ServiceRequestSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   title?: boolean
   description?: boolean
   modality?: boolean
+  serviceMode?: boolean
   desiredDate?: boolean
   city?: boolean
   neighborhood?: boolean
@@ -1250,6 +1300,7 @@ export type ServiceRequestSelectScalar = {
   title?: boolean
   description?: boolean
   modality?: boolean
+  serviceMode?: boolean
   desiredDate?: boolean
   city?: boolean
   neighborhood?: boolean
@@ -1258,7 +1309,7 @@ export type ServiceRequestSelectScalar = {
   createdAt?: boolean
 }
 
-export type ServiceRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "customerId" | "categoryId" | "title" | "description" | "modality" | "desiredDate" | "city" | "neighborhood" | "photoUrl" | "status" | "createdAt", ExtArgs["result"]["serviceRequest"]>
+export type ServiceRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "customerId" | "categoryId" | "title" | "description" | "modality" | "serviceMode" | "desiredDate" | "city" | "neighborhood" | "photoUrl" | "status" | "createdAt", ExtArgs["result"]["serviceRequest"]>
 export type ServiceRequestInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   customer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
@@ -1292,6 +1343,7 @@ export type $ServiceRequestPayload<ExtArgs extends runtime.Types.Extensions.Inte
     title: string
     description: string
     modality: string
+    serviceMode: string
     desiredDate: Date
     city: string
     neighborhood: string
@@ -1732,6 +1784,7 @@ export interface ServiceRequestFieldRefs {
   readonly title: Prisma.FieldRef<"ServiceRequest", 'String'>
   readonly description: Prisma.FieldRef<"ServiceRequest", 'String'>
   readonly modality: Prisma.FieldRef<"ServiceRequest", 'String'>
+  readonly serviceMode: Prisma.FieldRef<"ServiceRequest", 'String'>
   readonly desiredDate: Prisma.FieldRef<"ServiceRequest", 'DateTime'>
   readonly city: Prisma.FieldRef<"ServiceRequest", 'String'>
   readonly neighborhood: Prisma.FieldRef<"ServiceRequest", 'String'>

@@ -16,6 +16,7 @@ import { useApiQuery } from "../../../shared/hooks/useApiQuery";
 import { ShareButton } from "../../../shared/components/ShareButton";
 import { RequestImages } from "../../../shared/components/RequestImages";
 import { LocationMap } from "../../../shared/components/LocationMap";
+import { serviceModeLabel } from "../../../shared/utils/serviceMode";
 
 export default function ClientCompararPropostas() {
   const { requestId } = useLocalSearchParams<{ requestId?: string }>();
@@ -44,6 +45,7 @@ export default function ClientCompararPropostas() {
             {data.title} · {data.desiredDate}
           </Text>
         ) : null}
+        {data ? <Text className="mt-1 text-[13px] font-medium text-primary">{serviceModeLabel(data.serviceMode)}</Text> : null}
         {data ? <RequestImages images={data.images} className="mt-4" /> : null}
         {data ? <LocationMap location={data.location} title="Zona do pedido" /> : null}
         {data?.status === "closed" ? (

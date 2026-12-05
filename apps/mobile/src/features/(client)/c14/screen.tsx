@@ -6,6 +6,7 @@ import { catalogApi } from "../../../services";
 import { useApiQuery } from "../../../shared/hooks/useApiQuery";
 import { ErrorMessage } from "../../../shared/ui";
 import { routeFor } from "../../../shared/constants/design/routes";
+import { serviceModeLabel } from "../../../shared/utils/serviceMode";
 
 export default function ClientDetalhesServico() {
   const { serviceId, providerId } = useLocalSearchParams<{ serviceId?: string; providerId?: string }>();
@@ -38,7 +39,7 @@ export default function ClientDetalhesServico() {
         <Title className="mt-5">{item.name}</Title>
         <Text className="mt-3 text-[15px] text-muted">Com {item.provider.displayName}</Text>
         <Text className="mt-4 text-[28px] font-bold text-primary">{item.priceKz.toLocaleString("pt-AO")} Kz</Text>
-        <Banner className="mt-4">{item.durationMinutes} min · {item.modalities.join(" · ")}{item.addons.length ? ` · ${item.addons.length} extras disponíveis` : ""}</Banner>
+        <Banner className="mt-4">{item.durationMinutes} min · {serviceModeLabel(item.serviceMode)}{item.addons.length ? ` · ${item.addons.length} extras disponíveis` : ""}</Banner>
         <Text className="mt-5 text-[15px] leading-[21px] text-muted">{item.description}</Text>
         <PrimaryButton label="Escolher data e horário" className="mt-5" disabled={!serviceId || !providerId} onPress={() => router.push({ pathname: String(routeFor("C15")), params: { serviceId, providerId } })} />
       </>}

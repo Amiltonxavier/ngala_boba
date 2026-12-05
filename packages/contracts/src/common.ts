@@ -48,6 +48,10 @@ export type Role = z.infer<typeof roleSchema>;
 export const modalitySchema = z.literal("salon");
 export type Modality = z.infer<typeof modalitySchema>;
 
+/** Where the service happens: at the establishment, at the client's home, or both. */
+export const serviceModeSchema = z.enum(["ESTABLISHMENT", "DOMICILE", "BOTH"]);
+export type ServiceMode = z.infer<typeof serviceModeSchema>;
+
 export const bookingStatusSchema = z.enum([
   "pending",
   "confirmed",

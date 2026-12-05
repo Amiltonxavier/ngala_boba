@@ -1,11 +1,12 @@
 import { z } from "zod";
-import { dateSchema, idSchema, modalitySchema, moneySchema } from "./common";
+import { dateSchema, idSchema, modalitySchema, moneySchema, serviceModeSchema } from "./common";
 
 export const createServiceRequestSchema = z.object({
   categoryId: idSchema,
   title: z.string().min(5).max(120),
   description: z.string().min(10).max(2000),
   modality: modalitySchema,
+  serviceMode: serviceModeSchema.default("ESTABLISHMENT"),
   desiredDate: dateSchema,
   city: z.string().min(2).max(80),
   neighborhood: z.string().min(2).max(80),

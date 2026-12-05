@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createBookingSchema, createServiceRequestSchema, normalizeAngolaPhone, registerSchema, updateProfileSchema, verifyOtpSchema } from "../src";
+import { createBookingSchema, createServiceRequestSchema, createServiceSchema, normalizeAngolaPhone, registerSchema, updateProfileSchema, verifyOtpSchema } from "../src";
 
 describe("verifyOtpSchema", () => {
   it("requires a six digit code", () => {
@@ -112,5 +112,36 @@ describe("createServiceRequestSchema", () => {
     if (!tooMany.success) {
       expect(tooMany.error.issues[0]?.path).toEqual(["imageUrls"]);
     }
+  });
+});
+
+describe("serviceMode", () => {
+  const baseService = {
+    categoryId: "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+    name: "Tranças box braids",
+    description: "Tranças feitas no estabelecimento.",
+    priceKz: 15000,
+    durationMinutes: 120,
+    modalities: ["salon"],
+  };
+
+  it("defaults services and requests to ESTABLISHMENT", () => {
+    expect(createServiceSchema.parse(baseService).serviceMode).toBe("ESTABLISHMENT");
+    const request = createServiceRequestSchema.parse({
+      title: "Tranças para festa",
+      description: "Preciso de tranças box braids",
+      categoryId: "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+      modality: "salon",
+      desiredDate: "2027-11-21",
+      city: "Luanda",
+      neighborhood: "Talatona",
+    });
+    expect(request.serviceMode).toBe("ESTABLISHMENT");
+  });
+
+  it("accepts DOMICILE and BOTH and rejects unknown values", () => {
+    expect(createServiceSchema.parse({ ...baseService, serviceMode: "DOMICILE" }).serviceMode).toBe("DOMICILE");
+    expect(createServiceSchema.parse({ ...baseService, serviceMode: "BOTH" }).serviceMode).toBe("BOTH");
+    expect(createServiceSchema.safeParse({ ...baseService, serviceMode: "HOME" }).success).toBe(false);
   });
 });

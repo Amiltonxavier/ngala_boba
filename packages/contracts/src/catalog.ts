@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { idSchema, modalitySchema, moneySchema } from "./common";
+import { idSchema, modalitySchema, moneySchema, serviceModeSchema } from "./common";
 
 export const categorySchema = z.object({
   id: idSchema,
@@ -43,6 +43,7 @@ export const createServiceSchema = z.object({
   priceKz: moneySchema.min(100),
   durationMinutes: z.number().int().min(15).max(480),
   modalities: z.array(modalitySchema).min(1),
+  serviceMode: serviceModeSchema.default("ESTABLISHMENT"),
   photos: z.array(z.url().max(500)).max(6).default([]),
   addons: z.array(addonSchema).default([]),
   isActive: z.boolean().default(true),

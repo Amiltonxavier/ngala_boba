@@ -34,7 +34,7 @@
 | Lúcia Fernandes | Aplicação e manutenção de perucas | Belas | Instalação de lace (45 000 Kz · 150 min) · Manutenção de perucas (12 000 Kz · 60 min) |
 | Paulo Mateus | Maquilhagem e preparação para eventos | Luanda (Maianga) | Maquilhagem social (15 000 Kz · 90 min) · Maquilhagem para noivas (35 000 Kz · 120 min) |
 
-Todos têm perfil verificado, portefólio com duas imagens, horário de segunda a sábado (09:00–17:00) e modalidade `salon`.
+Todos têm perfil verificado, portefólio com duas imagens, horário de segunda a sábado (09:00–17:00) e modalidade `salon`. Cada serviço declara também o modo de atendimento (`ESTABLISHMENT`, `DOMICILE` ou `BOTH`); os registos antigos e os do seed usam `ESTABLISHMENT`.
 
 ## Dados de demonstração
 

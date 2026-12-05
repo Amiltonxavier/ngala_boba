@@ -578,3 +578,12 @@ Segunda execução do runbook num checkout limpo, sem Docker disponível. O obje
 - API/shared: `filterPastSlots`/`startIsInPast` em `@ngala/shared`; `AvailabilityService.buildSlots` deixa de listar horas passadas de hoje; criação, reagendamento e aceitação de proposta usam a mesma margem de 30 min (`startsAt <= now + 30 min` → `BOOKING_TIME_IN_PAST`). Registos históricos continuam em leitura.
 - Rulings: (37) a margem é 30 minutos para o cliente e para o servidor, evitando escolher um slot que a API recusa; (38) as opções passadas são **filtradas** do seletor (não apenas desactivadas), mantendo a data escolhida; (39) os testes de `bookings.test.ts` tinham datas fixas de Dezembro de 2026 já no passado — foram deslocados para 2027, o que fechou as 15 falhas pré-existentes e a falha de slots.
 - Verificação: `shared` **15 testes** (7 em `slots.test.ts`); `api` **194 passados + 15 ignorados** (21 em `availability.test.ts`, incluindo “hoje às 14h não lista 12:00 e lista 15:00”; 30 em `bookings.test.ts`); `mobile` **25 ficheiros** com `availability.test.ts` (5), `map.test.ts` (11) e os restantes verdes; `tsc`/`eslint` limpos em mobile/api/shared.
+
+## T62 — Modo de atendimento no serviço e no pedido (5 de Dezembro de 2026)
+
+- Prisma: `Service.serviceMode` e `ServiceRequest.serviceMode` como `VarChar(20)` com default `ESTABLISHMENT` e migração `20261205000000_service_mode`; os registos do seed e antigos abrem no default sem 500.
+- Contratos: `serviceModeSchema` (`ESTABLISHMENT`/`DOMICILE`/`BOTH`) em `common.ts`, `createServiceSchema`/`updateServiceSchema` e `createServiceRequestSchema` com default `ESTABLISHMENT`; valores desconhecidos falham com `VALIDATION_ERROR` no `ZodValidationPipe`.
+- API: `CatalogService.createService`/`updateService` persistem o modo; `RequestsService.create` guarda-o e o detalhe devolve-o. Sem alterações a preço, disponibilidade, morada ou matching.
+- Mobile: `shared/utils/serviceMode.ts` centraliza rótulos e normalização; `P07` tem `Segmented` “No estabelecimento / Ao domicílio / Ambos” pré-preenchido; `C21` mostra o mesmo selector editável (default `ESTABLISHMENT` no draft) e envia `serviceMode`; `C14` e `C23` mostram a frase legível.
+- Docs: `docs/MVP.md` (melhoria 10) e `docs/user-account.md` (campo no seed/serviços).
+- Verificação: `contracts` **17 testes** + build; `api` **196 passados + 15 ignorados** (inclui default/criação/edição e valor inválido); `mobile` **26 ficheiros / 155 testes** (novo `serviceMode.test.ts`), `typecheck` e `lint` limpos.

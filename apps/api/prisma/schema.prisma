@@ -249,6 +249,7 @@ model Service {
   priceKz        Decimal         @db.Decimal(19, 4)
   durationMinutes Int
   modalities     String[]
+  serviceMode    String          @default("ESTABLISHMENT") @db.VarChar(20)
   photos         String[]        @default([])
   travelFeeKz    Decimal         @default(0) @db.Decimal(19, 4)
   isActive       Boolean         @default(true)
@@ -371,6 +372,7 @@ model ServiceRequest {
   title        String          @db.VarChar(120)
   description  String          @db.Text
   modality     String          @db.VarChar(20)
+  serviceMode  String          @default("ESTABLISHMENT") @db.VarChar(20)
   desiredDate  DateTime        @db.Date
   city         String          @db.VarChar(80)
   neighborhood String          @db.VarChar(80)

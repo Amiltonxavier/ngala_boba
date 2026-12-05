@@ -1292,7 +1292,7 @@ T62–T70 registam os pedidos desta ronda: modo de atendimento no serviço/pedid
 
 ### Checklist das novas correcções
 
-- [ ] O serviço e o pedido têm modo de atendimento (estabelecimento/domicílio/ambos), editável e visível no detalhe.
+- [x] O serviço e o pedido têm modo de atendimento (estabelecimento/domicílio/ambos), editável e visível no detalhe.
 - [ ] O mapa tem legenda, filtro de categoria/raio, lista alternativa e controlos, com fallback.
 - [ ] Todos os botões assíncronos mostram spinner dentro do botão e bloqueiam toques repetidos.
 - [ ] Horas passadas do próprio dia estão desactivadas na reserva e a API não as devolve.

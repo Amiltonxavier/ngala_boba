@@ -67,6 +67,7 @@ As seguintes melhorias passam a fazer parte do escopo e são executadas nas tare
 7. Recurso de áudio como anexo de pedido e/ou apresentação do profissional, com reprodução na aplicação. O uso exacto de “serviço audomício” ainda precisa de decisão de produto; nenhum código é escrito antes dessa decisão.
 8. Base de dados PostgreSQL + PostGIS executada em Docker, com migrations, seed e credenciais de teste documentadas em `docs/user-account.md`.
 9. Seed coerente com dados suficientes para testar os fluxos e estados da aplicação, sem dados de demonstração em produção.
+10. Modo de atendimento explícito em cada serviço e pedido — **No estabelecimento**, **Ao domicílio** ou **Ambos** — com pré-selecção do serviço no pedido e migração de registos antigos para `ESTABLISHMENT`. Não altera preço nem disponibilidade; a morada estruturada continua fora do MVP.
 
 Regras destas melhorias: localização e partilha dependem de consentimento e podem ser revogadas; ficheiros e áudio pertencem ao utilizador que os enviou; o mapa não é rastreamento em tempo real; links de partilha expiram e podem ser revogados.
 

@@ -2,9 +2,10 @@ import { useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { router } from "expo-router";
-import { AppBar, Banner, Body, Card, DesignScreen, Eyebrow, Page, PrimaryButton, SecondaryButton, Title } from "../../../shared/components/design";
+import { AppBar, Banner, Body, Card, DesignScreen, Eyebrow, Page, PrimaryButton, SecondaryButton, Segmented, Title } from "../../../shared/components/design";
 import { requestsApi } from "../../../services";
 import { ErrorMessage } from "../../../shared/ui";
+import { SERVICE_MODE_OPTIONS, serviceModeLabel, serviceModeShortLabel } from "../../../shared/utils/serviceMode";
 import { isRequestDraftComplete, useRequestDraftStore } from "../requests/store/requestDraftStore";
 import { useSessionStore } from "../../../store/sessionStore";
 import { routeFor } from "../../../shared/constants/design/routes";
@@ -24,6 +25,7 @@ export default function ClientReverEPublicar() {
         title: draft.title.trim(),
         description: draft.description.trim(),
         modality: draft.modality,
+        serviceMode: draft.serviceMode,
         desiredDate: draft.desiredDate,
         city: draft.city.trim(),
         neighborhood: draft.neighborhood.trim(),
@@ -61,8 +63,22 @@ export default function ClientReverEPublicar() {
           <Text className="text-[17px] font-bold text-ink">{draft.title || "Sem título"}</Text>
           <Text className="mt-2 text-[13px] text-muted">{draft.categoryName} · {draft.city}, {draft.neighborhood} · {draft.desiredDate}</Text>
           <Text className="mt-3 text-[15px] leading-[21px] text-ink">{draft.description}</Text>
-          <Text className="mt-2 text-[13px] font-medium text-primary">No estabelecimento</Text>
+          <Text className="mt-2 text-[13px] font-medium text-primary">{serviceModeLabel(draft.serviceMode)}</Text>
         </Card>
+        <View className="mt-4">
+          <Text className="mb-2 text-[13px] font-medium text-ink">Onde precisas do serviço?</Text>
+          <Segmented
+            items={SERVICE_MODE_OPTIONS.map((option) => serviceModeShortLabel(option.value))}
+            active={serviceModeShortLabel(draft.serviceMode)}
+            onChange={(item) =>
+              draft.update({
+                serviceMode:
+                  SERVICE_MODE_OPTIONS.find((option) => serviceModeShortLabel(option.value) === item)?.value ??
+                  "ESTABLISHMENT",
+              })
+            }
+          />
+        </View>
         {draft.images.length ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12 }}>
             {draft.images.map((url) => (

@@ -19,6 +19,7 @@ import { useCurrentUser } from "../../auth/hooks/useAuth";
 import { useQueryClient } from "@tanstack/react-query";
 import { errorMessage } from "../../../shared/utils/errors";
 import { parseAmountInput, parseMinutesInput } from "../../../shared/utils/services";
+import { SERVICE_MODE_OPTIONS, normalizeServiceMode, serviceModeShortLabel } from "../../../shared/utils/serviceMode";
 
 type Addon = { name: string; priceKz: string; durationMinutes: string };
 
@@ -34,6 +35,7 @@ export default function ProfessionalEditarServico() {
   const [price, setPrice] = useState("");
   const [duration, setDuration] = useState("");
   const [categoryId, setCategoryId] = useState<string | null>(null);
+  const [serviceMode, setServiceMode] = useState<"ESTABLISHMENT" | "DOMICILE" | "BOTH">("ESTABLISHMENT");
   const [isActive, setIsActive] = useState(true);
   const [photos, setPhotos] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
@@ -86,6 +88,7 @@ export default function ProfessionalEditarServico() {
         setDuration(String(service.durationMinutes));
         setCategoryId(service.categoryId ?? service.category?.id ?? null);
         setCategoryLabel(service.category?.name ?? null);
+        setServiceMode(normalizeServiceMode(service.serviceMode));
         setIsActive(service.isActive !== false);
         setPhotos(service.photos ?? []);
         setAddons(
@@ -188,6 +191,7 @@ export default function ProfessionalEditarServico() {
       priceKz,
       durationMinutes,
       modalities: ["salon" as const],
+      serviceMode,
       photos,
       addons: addonInput,
       isActive,
@@ -280,6 +284,18 @@ export default function ProfessionalEditarServico() {
             placeholder="Escolhe a categoria"
             searchable
           />
+
+          <View>
+            <Text className="mb-2 text-[13px] font-medium text-ink">Onde o serviço acontece</Text>
+            <Segmented
+              items={SERVICE_MODE_OPTIONS.map((option) => serviceModeShortLabel(option.value))}
+              active={serviceModeShortLabel(serviceMode)}
+              onChange={(item) => {
+                setServiceMode(SERVICE_MODE_OPTIONS.find((option) => serviceModeShortLabel(option.value) === item)?.value ?? "ESTABLISHMENT");
+                setError(null);
+              }}
+            />
+          </View>
 
           <View>
             <Text className="mb-2 text-[13px] font-medium text-ink">Fotografias do serviço · opcional</Text>

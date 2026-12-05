@@ -7,6 +7,7 @@ const complete: RequestDraft = {
   title: "Tranças para evento",
   description: "Preciso de box braids médias para um evento familiar.",
   modality: "salon",
+  serviceMode: "ESTABLISHMENT",
   city: "Luanda",
   neighborhood: "Talatona",
   desiredDate: "2026-12-04",
