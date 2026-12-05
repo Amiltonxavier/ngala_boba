@@ -226,7 +226,12 @@ export class SharesService {
     };
   }
 
-  /** Only the owner of the profile/request may create or list its links. */
+  /**
+   * A verified provider profile is public: any authenticated account may share
+   * it. Requests stay restricted to their owner. Listing/revoking links is
+   * still scoped to `ownerId` in the queries below, so sharing another
+   * provider never exposes that provider's links.
+   */
   private async authorizeTarget(user: AuthUser, kind: ShareKind, targetId: string) {
     if (kind === "provider") {
       const provider = await this.prisma.provider.findUnique({
@@ -234,7 +239,6 @@ export class SharesService {
         include: { user: { select: { isVerified: true } } },
       });
       if (!provider) throw Errors.notFound("Profissional");
-      if (provider.userId !== user.id) throw Errors.forbidden();
       if (!provider.isVerified || !provider.user.isVerified) {
         throw Errors.shareTargetUnavailable();
       }

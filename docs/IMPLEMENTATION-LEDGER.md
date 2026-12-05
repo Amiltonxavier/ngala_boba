@@ -548,3 +548,10 @@ Segunda execução do runbook num checkout limpo, sem Docker disponível. O obje
 
 - Regra adoptada: cada tarefa concluída tem de acrescentar o estado actual a `docs/memorias.md` e uma secção datada ao `docs/IMPLEMENTATION-LEDGER.md` antes de ser marcada como concluída em `docs/task.md`.
 - As entradas devem separar o que foi executado do que ficou por verificar e registar as limitações do ambiente.
+
+## T58 — Partilha de um serviço no WhatsApp (5 de Dezembro de 2026)
+
+- `SharesService.authorizeTarget` deixou de exigir que o dono do perfil fosse o autor: um `provider` verificado passa a ser partilhável por qualquer conta autenticada; `kind: request` continua restrito ao cliente dono. Um prestador não verificado devolve `SHARE_TARGET_UNAVAILABLE` (409), não o 403 genérico.
+- A listagem e a revogação continuam limitadas ao `ownerId` nas consultas; os limites de cinco links activos por alvo (revoga o mais antigo) e 20 por dia mantêm-se. A página/JSON público só recebe os campos já filtrados, sem telefone, e-mail nem coordenadas.
+- Rulings: (31) `C14` não tem botão de partilha próprio, pelo que se mantém `kind: provider` e não se alarga o schema com `kind: service`; (32) a autorização pública é de leitura/partilha, mas a gestão dos links continua privada.
+- Verificação: novo `test/shares-service.test.ts` (8 testes) cobre cliente a partilhar prestador de outra conta, pedido alheio com `FORBIDDEN`, prestador não público com erro específico, dono a partilhar o seu perfil, revogação automática ao sexto link, limite diário, listagem por `ownerId` e ausência de telefone/e-mail/coordenadas na vista pública; `test/shares.test.ts` (5) passou; `api` `tsc --noEmit` passou.

@@ -205,3 +205,7 @@ Tarefas do plano concluídas (T01–T35), melhorias T36–T45 entregues e T46 ex
 1. As tarefas de `docs/task.md` estão concluídas (T01–T35), as melhorias T36–T45 estão entregues e a T46 foi executada com evidência HTTP; antes de abrir o piloto, executar `docs/runbook-pilot.md` no ambiente alvo. A T42 (áudio) continua bloqueada pela decisão de produto; não expor fluxos fora do MVP por rota directa/deep link.
 2. Fechar o gate restante: num host com acesso ao daemon Docker (ou no CI), correr `docker compose up -d --wait postgres`, `prisma migrate deploy`, `postgis_full_version()` e um reinício para confirmar a persistência do volume; executar E2E em dispositivo/emulador nativo (Android/iOS) e confirmar o workflow CI num run real. Versão Node, SMTP local e backup/restauro em PostGIS já têm evidência.
 3. Actualizar este documento e o `IMPLEMENTATION-LEDGER.md` com comandos reproduzíveis e resultado, incluindo limitações do ambiente. Não marcar um fluxo como concluído sem teste integrado com persistência e autorização.
+
+## Correcções T58+ (5 de dezembro de 2026)
+
+- **Partilha de prestador (T58):** `SharesService.authorizeTarget` passou a permitir que qualquer conta autenticada crie um link para um prestador verificado, mesmo sem ser o dono; pedidos continuam restritos ao cliente dono e prestadores não públicos devolvem `SHARE_TARGET_UNAVAILABLE` em vez de 403. A lista/revogação continua por `ownerId`, com os limites de 5 por alvo e 20 por dia. Novo `test/shares-service.test.ts` (8 testes) cobre autorização, limites e privacidade da vista pública.
