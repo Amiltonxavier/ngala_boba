@@ -1,7 +1,8 @@
 /**
  * Geometry for the static service-location map. The map is a fixed viewport of
- * OpenStreetMap tiles centred on the agreed location: no gestures, no tracking
- * and no live position updates.
+ * OpenStreetMap-derived CARTO tiles centred on the agreed location: no gestures,
+ * no tracking and no live position updates. The OSM tile server rejects app
+ * requests with 403; CARTO's basemap allows this read-only use with attribution.
  */
 
 export const MAP_TILE_SIZE = 256;
@@ -11,7 +12,7 @@ export const MAP_HEIGHT = 200;
 
 /** Web Mercator accepts latitudes up to this limit (the poles are infinite). */
 const MAX_LATITUDE = 85.05112878;
-const TILE_BASE_URL = "https://tile.openstreetmap.org";
+const TILE_BASE_URL = "https://a.basemaps.cartocdn.com/rastertiles/voyager";
 
 export interface Coordinates {
   latitude: number;

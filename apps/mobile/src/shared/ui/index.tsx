@@ -2,6 +2,11 @@ import React, { useState } from "react";
 import { ActivityIndicator, Pressable, Text, TextInput, View } from "react-native";
 import { colors } from "../../theme/tokens";
 
+import {
+  angolaPhoneFormValue,
+  formatAngolaPhoneInput,
+} from "../utils/phone";
+
 export { SelectField } from "./SelectField";
 export type { SelectOption } from "./SelectField";
 
@@ -34,6 +39,34 @@ export function Input({ label, value, onChangeText, placeholder, keyboardType, s
       onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} selectionColor={colors.primary}
       className={`${multiline ? "min-h-[110px] py-3" : "h-[55px]"} rounded-[12px] bg-surface px-4 text-[15px] text-ink ${error ? "border-2 border-error web:hover:border-error" : `border ${focused ? "border-primary" : "border-line"} web:hover:border-primary`} ${className}`} />
     {error ? <Text accessibilityRole="alert" className="text-[12px] leading-[16px] text-error">{error}</Text> : null}</View>;
+}
+
+/**
+ * Angola phone field. The `+244` prefix is always visible and cannot be
+ * deleted; the form state receives `+2449XXXXXXXX` (or an empty string).
+ */
+export function PhoneInput({ label = "Telemóvel", value, onChangeText, error, returnKeyType, onSubmitEditing }: {
+  label?: string;
+  value: string;
+  onChangeText: (value: string) => void;
+  error?: string | null;
+  returnKeyType?: "done" | "next" | "send" | "search";
+  onSubmitEditing?: () => void;
+}) {
+  return (
+    <Input
+      label={label}
+      value={formatAngolaPhoneInput(value)}
+      onChangeText={(text) => onChangeText(angolaPhoneFormValue(text))}
+      placeholder="+244 900 000 000"
+      keyboardType="phone-pad"
+      autoComplete="tel"
+      maxLength={17}
+      returnKeyType={returnKeyType}
+      onSubmitEditing={onSubmitEditing}
+      error={error}
+    />
+  );
 }
 
 export function FormStack({ children, className = "" }: { children: React.ReactNode; className?: string }) {

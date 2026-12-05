@@ -15,14 +15,12 @@ import {
 import { ErrorMessage } from "../../../shared/ui";
 import { LocationMap } from "../../../shared/components/LocationMap";
 import { routeFor } from "../../../shared/constants/design/routes";
-import { bookingsApi, paymentsApi, type BookingDetail } from "../../../services";
+import { bookingsApi, type BookingDetail } from "../../../services";
 import { errorMessage } from "../../../shared/utils/errors";
 import {
   bookingModalityLabel,
   bookingStatusLabel,
   canChangeBooking,
-  paymentMethodLabel,
-  paymentStatusLabel,
 } from "../../../shared/utils/bookings";
 import { formatDateLabel } from "../../../shared/utils/availability";
 import { formatKz } from "../../../shared/utils/services";
@@ -63,24 +61,8 @@ export default function ProfessionalDetalhesDaReserva() {
     mutationFn: () => bookingsApi.cancel(bookingId as string),
     onSuccess: refresh,
   });
-  const confirmPayment = useMutation({
-    mutationFn: (paymentId: string) => paymentsApi.confirm(paymentId),
-    onSuccess: refresh,
-  });
-  const failPayment = useMutation({
-    mutationFn: (paymentId: string) => paymentsApi.fail(paymentId),
-    onSuccess: refresh,
-  });
-
-  const busy =
-    confirm.isPending ||
-    reject.isPending ||
-    complete.isPending ||
-    cancel.isPending ||
-    confirmPayment.isPending ||
-    failPayment.isPending;
-  const actionError =
-    confirm.error ?? reject.error ?? complete.error ?? cancel.error ?? confirmPayment.error ?? failPayment.error;
+  const busy = confirm.isPending || reject.isPending || complete.isPending || cancel.isPending;
+  const actionError = confirm.error ?? reject.error ?? complete.error ?? cancel.error;
 
   const askReject = async () => {
     if (await confirmAction("Recusar esta reserva? O cliente será notificado.")) reject.mutate();
@@ -93,14 +75,7 @@ export default function ProfessionalDetalhesDaReserva() {
   const askCancel = async () => {
     if (await confirmAction("Cancelar esta reserva? O cliente será notificado.")) cancel.mutate();
   };
-  const askPayment = async (paymentId: string) => {
-    if (await confirmAction("Confirmar que o pagamento foi recebido?")) {
-      confirmPayment.mutate(paymentId);
-    }
-  };
-
   const detail = booking.data;
-  const payment = detail?.payment ?? null;
 
   return (
     <DesignScreen>
@@ -153,45 +128,6 @@ export default function ProfessionalDetalhesDaReserva() {
             <Text className="mt-3 text-[12px] leading-[18px] text-muted">
               A conclusão do serviço fica disponível depois de a reserva estar confirmada.
             </Text>
-
-            <Text className="mt-4 text-[13px] font-semibold text-ink">Pagamento</Text>
-            {payment ? (
-              <View className="mt-2 rounded-[16px] bg-surface p-4">
-                {[
-                  ["Método", paymentMethodLabel(payment.method)],
-                  ["Estado", paymentStatusLabel(payment.status)],
-                  ["Valor", formatKz(payment.amountKz)],
-                  ["Referência", payment.reference],
-                  [
-                    "Confirmado a",
-                    payment.paidAt ? formatDateLabel(payment.paidAt.slice(0, 10)) : "—",
-                  ],
-                ].map(([label, value]) => (
-                  <View key={label} className="flex-row items-center justify-between py-[6px]">
-                    <Text className="text-[14px] text-muted">{label}</Text>
-                    <Text className="text-[15px] font-bold text-ink">{value}</Text>
-                  </View>
-                ))}
-
-                {payment.status === "pending" ? (
-                  <View className="mt-3">
-                    <PrimaryButton
-                      label={confirmPayment.isPending ? "A confirmar…" : "Confirmar pagamento"}
-                      disabled={busy}
-                      onPress={() => void askPayment(payment.id)}
-                    />
-                    <SecondaryButton
-                      label={failPayment.isPending ? "A registar…" : "Registar falha"}
-                      className="mt-2"
-                      disabled={busy}
-                      onPress={() => failPayment.mutate(payment.id)}
-                    />
-                  </View>
-                ) : null}
-              </View>
-            ) : (
-              <Banner className="mt-2">Ainda não há pagamento registado para esta reserva.</Banner>
-            )}
 
             <ErrorMessage
               message={actionError ? errorMessage(actionError, "Não foi possível concluir a acção.") : null}

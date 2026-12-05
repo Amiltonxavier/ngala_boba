@@ -18,7 +18,7 @@
 |---|---|---|---|---|
 | `admin@ngalaboba.ao` | `admin` — administração da plataforma | `Administração Ngala boba`, verificado | `+244923000222` | OTP → verificação de profissionais, catálogo, pedidos/reservas, denúncias e relatórios |
 | `cliente@exemplo.ao` | `customer` — cliente | `Joana Silva`, verificada | `+244923000333` | OTP → pesquisa, reserva directa, pedido, propostas, notificações, avaliação e denúncia |
-| `ana@exemplo.ao` | `provider` — aprovada | `Ana Manuel`, Talatona — tranças e penteados | `+244923000111` | OTP → perfil, serviços, horários, inbox, propostas, reservas e pagamentos |
+| `ana@exemplo.ao` | `provider` — aprovada | `Ana Manuel`, Talatona — tranças e penteados | `+244923000111` | OTP → perfil, serviços, horários, inbox, propostas e reservas |
 | `mario@exemplo.ao` | `provider` — aprovado | `Mário Kiala`, Viana — barbearia | `+244923000112` | idem |
 | `teresa@exemplo.ao` | `provider` — aprovada | `Teresa Nzinga`, Kilamba Kiaxi — manicure/pedicure | `+244923000113` | idem |
 | `lucia@exemplo.ao` | `provider` — aprovada | `Lúcia Fernandes`, Belas — perucas e lace | `+244923000114` | idem |
@@ -41,8 +41,8 @@ Todos têm perfil verificado, portefólio com duas imagens, horário de segunda 
 O seed cria um conjunto pequeno mas coerente para testar filtros, estados e transições:
 
 - **Pedidos (4):** “Maquilhagem para evento” em aberto com uma proposta pendente do Paulo; “Tranças para casamento” fechado com proposta aceite da Ana ligada à reserva `NB-DEMO0001`; “Box braids para o trabalho” em aberto para a Ana propor; “Manicure para viagem” em aberto sem propostas, para o estado vazio. Os pedidos em aberto têm candidatos correspondentes, pelo que aparecem na inbox do profissional certo.
-- **Reservas (4):** `NB-DEMO0001` confirmada com extra e pagamento pago; `NB-DEMO0002` pendente com pagamento pendente; `NB-DEMO0003` concluída com pagamento pago e avaliação de 5 estrelas; `NB-DEMO0004` cancelada sem pagamento.
-- **Pagamentos (3):** dois pagos e um pendente, com referências `PAY-DEMO-0001` a `0003`.
+- **Reservas (4):** `NB-DEMO0001` confirmada com extra; `NB-DEMO0002` pendente; `NB-DEMO0003` concluída com avaliação de 5 estrelas; `NB-DEMO0004` cancelada.
+- **Pagamentos (3, apenas histórico):** dois pagos e um pendente, com referências `PAY-DEMO-0001` a `0003`; a app mobile já não pede nem registra pagamentos (T51).
 - **Notificações (7):** reserva confirmada, proposta recebida, proposta aceite, novo pedido de reserva, reserva cancelada, nova avaliação e denúncia, distribuídas pelo cliente, profissionais e admin.
 - **Denúncias (2):** “Atraso no atendimento” em aberto e “Cobrança diferente do combinado” resolvida, ambas do cliente.
 
@@ -50,7 +50,7 @@ As datas são relativas ao momento em que o seed corre (futuras para pendentes/c
 
 ### Cobertura completa das tabelas do MVP (T48)
 
-O seed também enche as tabelas de apoio que os fluxos acima não criam sozinhos: perfis de utilizador, sessões, códigos OTP históricos, papéis/permissões, zonas dos profissionais, excepções de horário, bloqueios, ficheiros e imagens de pedido, métodos de pagamento, entregas de notificação, links de partilha, auditoria, outbox, eventos processados e registos de idempotência. Ficam de fora `Organization`, `Branch`, `OrganizationMember`, `CommissionRule` e `CommissionRecord`, excluídas do MVP pela T01.
+O seed também enche as tabelas de apoio que os fluxos acima não criam sozinhos: perfis de utilizador, sessões, códigos OTP históricos, papéis/permissões, zonas dos profissionais, excepções de horário, bloqueios, ficheiros e imagens de pedido, métodos de pagamento, entregas de notificação, links de partilha, auditoria, outbox, eventos processados e registos de idempotência. Ficam de fora `Organization`, `Branch`, `OrganizationMember`, `CommissionRule` e `CommissionRecord`, excluídas do MVP pela T01. As fotografias de demonstração usam imagens Unsplash fixas (licença Unsplash, com atribuição no README) em vez de `picsum` aleatório; cada categoria tem fotos coerentes com o serviço e cada pedido usa uma imagem da sua categoria.
 
 Os códigos OTP semeados estão consumidos e fora da janela de uma hora, pelo que não contam para o limite de pedidos. Os perfis são criados sem zona guardada, para não saltar o consentimento de localização da T45; os perfis já existentes não são alterados. Para confirmar a cobertura e as referências depois de semear:
 
@@ -74,8 +74,8 @@ Com a API real e a base semeada, estes percursos cobrem os três perfis. Usar `D
 
 1. Entrar por OTP e abrir `C30` para guardar a zona (Talatona) ou usar a alternativa manual; confirmar a data de consentimento.
 2. Pesquisar em `C06`/`C41` por Talatona e abrir o perfil da Ana; a lista e o perfil não mostram coordenadas exactas.
-3. Criar uma reserva directa num horário livre; a Ana confirma, o cliente regista o pagamento, a Ana confirma-o e conclui o serviço, e o cliente avalia.
-4. Criar um pedido com imagem de referência em `C20`; a Ana vê-o na inbox com a imagem e envia proposta; o cliente aceita, paga e acompanha a reserva no mapa estático.
+3. Criar uma reserva directa num horário livre; a Ana confirma e conclui o serviço, e o cliente avalia. O pagamento é combinado directamente com a Ana, fora da app.
+4. Criar um pedido com imagem de referência em `C20`; a Ana vê-o na inbox com a imagem e envia proposta; o cliente aceita e acompanha a reserva no mapa estático.
 5. Partilhar o pedido por link opaco, confirmar que a página pública não mostra telefone, e-mail nem coordenadas e revogar o link.
 6. Terminar sessão e confirmar que o token antigo devolve 401.
 
@@ -83,7 +83,7 @@ Com a API real e a base semeada, estes percursos cobrem os três perfis. Usar `D
 
 1. Entrar por OTP e rever perfil, serviços, preços, duração, horários e zonas em `C30`/`C41`.
 2. Abrir a inbox, consultar o pedido com imagem, enviar proposta e acompanhar a reserva aceite no mapa.
-3. Confirmar o pagamento recebido, concluir o serviço e partilhar o perfil por link opaco.
+3. Concluir o serviço e partilhar o perfil por link opaco; o pagamento é combinado directamente com o cliente.
 4. Terminar sessão e confirmar que o token antigo devolve 401.
 
 Para validar a verificação de um profissional novo, repetir o percurso da T46: criar conta, `POST /providers`, carregar documento, `POST /providers/:id/verifications`, aprovar em `GET /admin/verifications/pending` + `POST /admin/verifications/:id/review` e só depois usar a inbox. O seed não deixa verificações pendentes.

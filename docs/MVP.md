@@ -126,12 +126,7 @@ A disponibilização efectiva deve respeitar a existência de profissionais apto
 
 ## 6. Pagamentos e comissões
 
-No MVP, a plataforma deve suportar apenas o controlo operacional e o registo dos valores:
-
-- Registo do método de pagamento utilizado.
-- Confirmação operacional do serviço e do pagamento.
-- Registo do valor acordado.
-- Registo e controlo manual de comissões, quando necessário.
+A questão de pagamento foi retirada do MVP por agora (decisão de 5 de dezembro de 2026): não há pedido nem registo de pagamento na app. A reserva mostra o valor acordado e o cliente combina o pagamento directamente com o profissional. Os registos `Payment` que já existam ficam apenas como histórico para leitura/administração, sem novas escritas a partir do mobile. Comissões continuam fora do MVP.
 
 O MVP não inclui processamento financeiro automatizado, liquidação automática aos profissionais ou reconciliação automática.
 
@@ -206,7 +201,7 @@ O MVP considera-se entregue quando:
 - [x] Um profissional aprovado consegue gerir o perfil, portefólio, serviços, preços, duração, horários e zonas de atendimento.
 - [x] O profissional consegue receber pedidos, enviar propostas, gerir reservas e confirmar a conclusão dos serviços.
 - [x] A administração consegue gerir categorias e serviços, consultar pedidos e reservas e tratar denúncias.
-- [x] A plataforma consegue registar o método de pagamento, o valor acordado e a confirmação operacional do pagamento.
+- [x] A reserva e a avaliação funcionam sem pedir nem registar pagamento na aplicação; o valor acordado continua visível.
 - [x] A plataforma disponibiliza relatórios operacionais básicos.
 - [x] Os acessos estão protegidos por autenticação e permissões adequadas.
 - [x] Os fluxos críticos tratam erros e evitam reservas duplicadas.

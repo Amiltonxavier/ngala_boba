@@ -5,7 +5,6 @@ import {
   bookingModalityLabel,
   bookingStatusLabel,
   canChangeBooking,
-  canRegisterPayment,
   canReviewBooking,
   paymentMethodLabel,
   paymentStatusLabel,
@@ -42,20 +41,6 @@ describe("canReviewBooking", () => {
     expect(canReviewBooking("completed", false)).toBe(true);
     expect(canReviewBooking("completed", true)).toBe(false);
     expect(canReviewBooking("confirmed", false)).toBe(false);
-  });
-});
-
-describe("canRegisterPayment", () => {
-  it("allows one payment while the booking is not closed", () => {
-    expect(canRegisterPayment("pending", false)).toBe(true);
-    expect(canRegisterPayment("confirmed", false)).toBe(true);
-    expect(canRegisterPayment("completed", false)).toBe(true);
-    expect(canRegisterPayment("cancelled", false)).toBe(false);
-    expect(canRegisterPayment("expired", false)).toBe(false);
-  });
-
-  it("never offers a second payment", () => {
-    expect(canRegisterPayment("confirmed", true)).toBe(false);
   });
 });
 

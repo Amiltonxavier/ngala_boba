@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { RequestsService } from "../src/modules/requests/requests.service";
+import {
+  decodeDateIdCursor,
+  encodeDateIdCursor,
+} from "../src/common/pagination";
 import { NotificationsService } from "../src/modules/notifications/notifications.service";
 
 const customer = {
@@ -297,8 +301,36 @@ describe("RequestsService proposals", () => {
       data: { status: "expired" },
     });
     expect(page.items).toHaveLength(1);
-    expect(page.meta).toEqual({ nextCursor: "proposal-a", total: 2 });
+    expect(page.meta.total).toBe(2);
+    expect(decodeDateIdCursor(page.meta.nextCursor!)).toEqual({
+      createdAt: new Date("2026-11-27T11:00:00.000Z"),
+      id: "proposal-a",
+    });
     expect(page.items[0]).toMatchObject({ priceKz: 20000 });
+  });
+
+  it("continues after the encoded createdAt+id boundary", async () => {
+    const { service, prisma } = buildService();
+    prisma.provider.findUnique.mockResolvedValue(providerRow());
+    prisma.proposal.findMany.mockResolvedValue([]);
+    prisma.proposal.count.mockResolvedValue(0);
+
+    await service.listProposals(providerActor, {
+      limit: 1,
+      cursor: encodeDateIdCursor(new Date("2026-11-27T11:00:00.000Z"), "proposal-a"),
+    });
+
+    expect(prisma.proposal.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        take: 2,
+        where: expect.objectContaining({
+          AND: expect.arrayContaining([
+            { providerId: "provider-1" },
+            expect.objectContaining({ OR: expect.any(Array) }),
+          ]),
+        }),
+      }),
+    );
   });
 
   it("shows every proposal to the request owner and only its own to a professional", async () => {

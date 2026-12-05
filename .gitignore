@@ -14,3 +14,4 @@ infra/docker/pgdata/
 .turbo/
 uploads/
 backups/
+.superpowers/

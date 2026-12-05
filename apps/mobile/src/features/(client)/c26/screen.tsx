@@ -7,10 +7,7 @@ import {
   bookingModalityLabel,
   bookingStatusLabel,
   canChangeBooking,
-  canRegisterPayment,
   canReviewBooking,
-  paymentMethodLabel,
-  paymentStatusLabel,
 } from "../../../shared/utils/bookings";
 import { errorMessage } from "../../../shared/utils/errors";
 import { routeFor } from "../../../shared/constants/design/routes";
@@ -21,7 +18,6 @@ export default function ClientDetalhesDaReserva() {
   const { bookingId } = useLocalSearchParams<{ bookingId?: string }>();
   const booking = useApiQuery(["booking", bookingId], () => bookingsApi.get(bookingId!), { enabled: Boolean(bookingId) });
   const data = booking.data;
-  const payment = data?.payment ?? null;
   const review = data?.review ?? null;
 
   return (
@@ -64,46 +60,6 @@ export default function ClientDetalhesDaReserva() {
                 </View>
               </Card>
             </View>
-
-            <Text className="mt-5 text-[17px] font-bold text-ink">Pagamento</Text>
-            {payment ? (
-              <View className="mt-3">
-                <Card>
-                  <View className="flex-row justify-between py-1">
-                    <Text className="text-[14px] text-muted">Método</Text>
-                    <Text className="text-[15px] font-bold text-ink">{paymentMethodLabel(payment.method)}</Text>
-                  </View>
-                  <View className="flex-row justify-between py-1">
-                    <Text className="text-[14px] text-muted">Estado</Text>
-                    <Text className="text-[15px] font-bold text-ink">{paymentStatusLabel(payment.status)}</Text>
-                  </View>
-                  <View className="flex-row justify-between py-1">
-                    <Text className="text-[14px] text-muted">Valor registado</Text>
-                    <Text className="text-[15px] font-bold text-ink">{payment.amountKz.toLocaleString("pt-AO")} Kz</Text>
-                  </View>
-                  {payment.paidAt ? (
-                    <View className="flex-row justify-between py-1">
-                      <Text className="text-[14px] text-muted">Confirmado em</Text>
-                      <Text className="text-[15px] font-bold text-ink">{payment.paidAt.slice(0, 10)}</Text>
-                    </View>
-                  ) : null}
-                </Card>
-                <Banner className="mt-2">O pagamento é registado na aplicação e confirmado pelo profissional.</Banner>
-              </View>
-            ) : (
-              <>
-                <Banner className="mt-2">Ainda não existe pagamento registado para esta reserva.</Banner>
-                {canRegisterPayment(data.status, false) ? (
-                  <SecondaryButton
-                    label="Registar pagamento"
-                    className="mt-3"
-                    onPress={() =>
-                      router.push({ pathname: "/client/payment", params: { bookingId } })
-                    }
-                  />
-                ) : null}
-              </>
-            )}
 
             {review ? (
               <View className="mt-5">

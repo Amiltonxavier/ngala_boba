@@ -31,7 +31,11 @@ describe("mapTiles", () => {
     const tiles = mapTiles(talatona);
 
     expect(tiles.length).toBeGreaterThan(1);
-    expect(tiles.every((tile) => tile.url.startsWith("https://tile.openstreetmap.org/15/"))).toBe(true);
+    expect(
+      tiles.every((tile) =>
+        tile.url.startsWith("https://a.basemaps.cartocdn.com/rastertiles/voyager/15/"),
+      ),
+    ).toBe(true);
     const centre = { left: MAP_WIDTH / 2, top: MAP_HEIGHT / 2 };
     const covering = tiles.find(
       (tile) =>

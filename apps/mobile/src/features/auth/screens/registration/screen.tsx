@@ -3,7 +3,7 @@ import { Text } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { normalizeAngolaPhone } from "@ngala/contracts";
 import { AppBar, DesignScreen, Page, Title } from "../../../../shared/components/design";
-import { Button, ErrorMessage, FormStack, Input } from "../../../../shared/ui";
+import { Button, ErrorMessage, FormStack, Input, PhoneInput } from "../../../../shared/ui";
 import { routeFor } from "../../../../shared/constants/design/routes";
 import { authService } from "../../services/authService";
 import { useAuthFlowStore } from "../../store/authFlowStore";
@@ -57,7 +57,7 @@ export default function ClientRegistrationScreen() {
       <FormStack className="mt-6">
         <Input label="Nome completo" value={fullName} onChangeText={(value) => { setFullName(value); setError(null); setFieldErrors((current) => ({ ...current, fullName: undefined })); }} placeholder="O teu nome" autoCapitalize="words" autoComplete="name" returnKeyType="next" error={fieldErrors.fullName} />
         <Input label="E-mail" value={email} onChangeText={(value) => { setEmail(value); setError(null); setFieldErrors((current) => ({ ...current, email: undefined })); }} placeholder="nome@email.com" keyboardType="email-address" autoComplete="email" returnKeyType="next" error={fieldErrors.email} />
-        <Input label="Telemóvel" value={phone} onChangeText={(value) => { setPhone(value); setError(null); setFieldErrors((current) => ({ ...current, phone: undefined })); }} placeholder="+244 900 000 000" keyboardType="phone-pad" autoComplete="tel" returnKeyType="done" onSubmitEditing={submit} error={fieldErrors.phone} />
+        <PhoneInput value={phone} onChangeText={(value) => { setPhone(value); setError(null); setFieldErrors((current) => ({ ...current, phone: undefined })); }} returnKeyType="done" onSubmitEditing={submit} error={fieldErrors.phone} />
         <ErrorMessage message={error} />
         <Button title="Criar conta e receber código" onPress={submit} loading={loading} />
       </FormStack>

@@ -1,4 +1,5 @@
 import type { PrismaClient } from "../src/generated/prisma/client";
+import { categoryPhoto, documentPhoto, portraitPhoto } from "./seed-images";
 
 /**
  * Realistic, repeatable development data for every MVP table.
@@ -214,15 +215,12 @@ const REVIEW_COMMENTS = [
   "O resultado superou as minhas expectativas.",
 ];
 
-const REQUEST_TITLES = [
-  "Tranças para evento no fim de semana",
-  "Corte e barba para casamento",
-  "Unhas de gel para aniversário",
-  "Instalação de lace para sessão de fotos",
-  "Maquilhagem para noiva em Talatona",
-  "Manutenção de extensões esta semana",
-  "Penteado para batizado",
-  "Pedicure completa ao sábado",
+const REQUEST_TITLES_BY_CATEGORY = [
+  ["Corte e barba para casamento", "Degradê com desenho para evento"],
+  ["Tranças para evento no fim de semana", "Penteado para batizado"],
+  ["Unhas de gel para aniversário", "Pedicure completa ao sábado"],
+  ["Instalação de lace para sessão de fotos", "Manutenção de extensões esta semana"],
+  ["Maquilhagem para noiva em Talatona", "Maquilhagem para sessão de fotos"],
 ];
 
 const slugify = (value: string) =>
@@ -287,9 +285,9 @@ export async function seedDemoVolume(prisma: PrismaClient): Promise<void> {
         userId,
         city: "Luanda",
         neighborhood,
-        avatarUrl: `https://picsum.photos/seed/ngala-cliente-${index}/400/400`,
+        avatarUrl: portraitPhoto(email, 400),
       },
-      update: {},
+      update: { avatarUrl: portraitPhoto(email, 400) },
     });
     customerIds.push(userId);
   }
@@ -330,9 +328,9 @@ export async function seedDemoVolume(prisma: PrismaClient): Promise<void> {
         userId,
         city: "Luanda",
         neighborhood,
-        avatarUrl: `https://picsum.photos/seed/ngala-profissional-${index}/400/400`,
+        avatarUrl: portraitPhoto(email, 400),
       },
-      update: {},
+      update: { avatarUrl: portraitPhoto(email, 400) },
     });
 
     await prisma.provider.upsert({
@@ -349,7 +347,7 @@ export async function seedDemoVolume(prisma: PrismaClient): Promise<void> {
         longitude: 13.14 + index * 0.005,
         serviceRadiusKm: 25,
         modalities: ["salon"],
-        photoUrl: `https://picsum.photos/seed/ngala-profissional-${index}/800/800`,
+        photoUrl: portraitPhoto(displayName, 800),
         isVerified: approved,
       },
       update: {
@@ -358,7 +356,7 @@ export async function seedDemoVolume(prisma: PrismaClient): Promise<void> {
         city: "Luanda",
         neighborhood,
         modalities: ["salon"],
-        photoUrl: `https://picsum.photos/seed/ngala-profissional-${index}/800/800`,
+        photoUrl: portraitPhoto(displayName, 800),
         isVerified: approved,
       },
     });
@@ -376,13 +374,14 @@ export async function seedDemoVolume(prisma: PrismaClient): Promise<void> {
         id: verificationId,
         providerId,
         documentType: "id",
-        documentUrl: `https://picsum.photos/seed/ngala-documento-${index}/800/600`,
+        documentUrl: documentPhoto(`documento-${index}`),
         status: verificationStatus,
         reviewedAt: verificationStatus === "pending" ? null : daysFrom(now, -20 + index),
         rejectionReason:
           verificationStatus === "rejected" ? "Documento ilegível. Envia uma fotografia nítida do documento." : null,
       },
       update: {
+        documentUrl: documentPhoto(`documento-${index}`),
         status: verificationStatus,
         rejectionReason:
           verificationStatus === "rejected" ? "Documento ilegível. Envia uma fotografia nítida do documento." : null,
@@ -409,13 +408,13 @@ export async function seedDemoVolume(prisma: PrismaClient): Promise<void> {
         create: {
           id: fixedUuid(5000 + index * 2 + slot),
           providerId,
-          imageUrl: `https://picsum.photos/seed/ngala-portfolio-${index}-${slot}/800/800`,
+          imageUrl: categoryPhoto(categoryIndex, slot, 800),
           caption:
             slot === 0
               ? `Resultado recente em ${neighborhood}`
               : `${categoryBySlug.get(CATEGORY_SLUGS[categoryIndex])!.name} · finalização`,
         },
-        update: {},
+        update: { imageUrl: categoryPhoto(categoryIndex, slot, 800) },
       });
     }
 
@@ -437,8 +436,8 @@ export async function seedDemoVolume(prisma: PrismaClient): Promise<void> {
           durationMinutes: service.duration,
           modalities: ["salon"],
           photos: [
-            `https://picsum.photos/seed/ngala-servico-${index}-${slot}-a/800/800`,
-            `https://picsum.photos/seed/ngala-servico-${index}-${slot}-b/800/800`,
+            categoryPhoto(categoryIndex, slot, 800),
+            categoryPhoto(categoryIndex, slot + 1, 800),
           ],
           travelFeeKz: 0,
           isActive: slot === 0 ? true : index % 4 !== 0,
@@ -451,8 +450,8 @@ export async function seedDemoVolume(prisma: PrismaClient): Promise<void> {
           durationMinutes: service.duration,
           modalities: ["salon"],
           photos: [
-            `https://picsum.photos/seed/ngala-servico-${index}-${slot}-a/800/800`,
-            `https://picsum.photos/seed/ngala-servico-${index}-${slot}-b/800/800`,
+            categoryPhoto(categoryIndex, slot, 800),
+            categoryPhoto(categoryIndex, slot + 1, 800),
           ],
           isActive: slot === 0 ? true : index % 4 !== 0,
         },
@@ -509,7 +508,7 @@ export async function seedDemoVolume(prisma: PrismaClient): Promise<void> {
 
   // Files and payment methods ---------------------------------------------
   for (let index = 0; index < 60; index += 1) {
-    const url = `https://picsum.photos/seed/ngala-upload-${index}/800/800`;
+    const url = categoryPhoto(index % 5, index, 800);
     await prisma.file.upsert({
       where: { id: fixedUuid(10_000 + index) },
       create: {
@@ -520,7 +519,7 @@ export async function seedDemoVolume(prisma: PrismaClient): Promise<void> {
         sizeBytes: 720_000 + index * 1000,
         uploadedBy: activeProviders[index % activeProviders.length].userId,
       },
-      update: {},
+      update: { url, mimeType: "image/jpeg" },
     });
   }
 
@@ -682,7 +681,9 @@ export async function seedDemoVolume(prisma: PrismaClient): Promise<void> {
   // Requests, candidates and proposals ------------------------------------
   for (let index = 0; index < 58; index += 1) {
     const requestId = fixedUuid(16_000 + index);
-    const category = rootCategories[index % rootCategories.length];
+    const categoryIndex = index % rootCategories.length;
+    const category = rootCategories[categoryIndex]!;
+    const requestCustomerId = customerIds[(index + 3) % customerIds.length]!;
     const city = "Luanda";
     const neighborhood = NEIGHBORHOODS[(index * 3) % NEIGHBORHOODS.length];
     const status = index < 15 ? "open" : "closed";
@@ -691,9 +692,9 @@ export async function seedDemoVolume(prisma: PrismaClient): Promise<void> {
       where: { id: requestId },
       create: {
         id: requestId,
-        customerId: customerIds[(index + 3) % customerIds.length],
+        customerId: requestCustomerId,
         categoryId: category.id,
-        title: REQUEST_TITLES[index % REQUEST_TITLES.length],
+        title: REQUEST_TITLES_BY_CATEGORY[categoryIndex]![index % 2]!,
         description:
           "Preciso de um profissional para este serviço. Tenho flexibilidade de horário e posso deslocar-me ao estabelecimento.",
         modality: "salon",
@@ -703,7 +704,39 @@ export async function seedDemoVolume(prisma: PrismaClient): Promise<void> {
         status,
         createdAt: daysFrom(now, -(2 + index)),
       },
-      update: { status },
+      update: {
+        status,
+        categoryId: category.id,
+        title: REQUEST_TITLES_BY_CATEGORY[categoryIndex]![index % 2]!,
+        desiredDate: daysFrom(now, 5 + index),
+        city,
+        neighborhood,
+      },
+    });
+
+    const requestFileId = fixedUuid(31_000 + index);
+    await prisma.file.upsert({
+      where: { id: requestFileId },
+      create: {
+        id: requestFileId,
+        key: `seed/request-ref-${index}.jpg`,
+        url: categoryPhoto(categoryIndex, index, 800),
+        mimeType: "image/jpeg",
+        sizeBytes: 640_000 + index * 500,
+        uploadedBy: requestCustomerId,
+        metadataStripped: true,
+      },
+      update: {},
+    });
+    await prisma.serviceRequestImage.upsert({
+      where: { requestId_fileId: { requestId, fileId: requestFileId } },
+      create: {
+        id: fixedUuid(32_000 + index),
+        requestId,
+        fileId: requestFileId,
+        position: 0,
+      },
+      update: {},
     });
 
     const candidateProviders = [

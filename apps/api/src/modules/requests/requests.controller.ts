@@ -19,6 +19,11 @@ const listMineQuerySchema = paginationQuerySchema.extend({
   status: serviceRequestStatusSchema.optional(),
 });
 
+// Proposals use an opaque compound cursor, so it is not parsed as a UUID here.
+const proposalPageQuerySchema = paginationQuerySchema.extend({
+  cursor: z.string().max(200).optional(),
+});
+
 @Controller()
 export class RequestsController {
   constructor(@Inject(RequestsService) private readonly requests: RequestsService) {}
@@ -54,7 +59,7 @@ export class RequestsController {
   @Protected("provider")
   proposals(
     @CurrentUser() user: AuthUser,
-    @Query(new ZodValidationPipe(paginationQuerySchema)) query: z.infer<typeof paginationQuerySchema>,
+    @Query(new ZodValidationPipe(proposalPageQuerySchema)) query: z.infer<typeof proposalPageQuerySchema>,
   ) {
     return this.requests.listProposals(user, query);
   }
@@ -70,7 +75,7 @@ export class RequestsController {
   requestProposals(
     @CurrentUser() user: AuthUser,
     @Param("id", UuidPipe) id: string,
-    @Query(new ZodValidationPipe(paginationQuerySchema)) query: z.infer<typeof paginationQuerySchema>,
+    @Query(new ZodValidationPipe(proposalPageQuerySchema)) query: z.infer<typeof proposalPageQuerySchema>,
   ) {
     return this.requests.listRequestProposals(user, id, query);
   }

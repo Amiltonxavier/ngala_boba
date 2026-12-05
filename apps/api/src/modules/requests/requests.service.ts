@@ -3,7 +3,16 @@ import { CreateProposalInput, CreateServiceRequestInput } from "@ngala/contracts
 import { PrismaService } from "../../prisma/prisma.service";
 import { Errors } from "../../common/errors";
 import { AuthUser } from "../../common/auth.guard";
-import { findPage, PaginationQuery } from "../../common/pagination";
+import {
+  DateIdCursor,
+  DateIdPaginationQuery,
+  dateIdCursorWhere,
+  decodeDateIdCursor,
+  encodeDateIdCursor,
+  findPage,
+  isUuid,
+  PaginationQuery,
+} from "../../common/pagination";
 import {
   findAreaCoordinates,
   isAvailableOnDate,
@@ -269,44 +278,67 @@ export class RequestsService {
     });
   }
 
+  /**
+   * Resolves an opaque compound cursor, keeping old UUID cursors working by
+   * looking up the row's `createdAt` instead of relying on Prisma's cursor.
+   */
+  private async resolveProposalCursor(cursor?: string): Promise<DateIdCursor | null> {
+    if (!cursor) return null;
+    const decoded = decodeDateIdCursor(cursor);
+    if (decoded) return decoded;
+    if (!isUuid(cursor)) throw Errors.invalidCursor();
+    const legacy = await this.prisma.proposal.findUnique({
+      where: { id: cursor },
+      select: { id: true, createdAt: true },
+    });
+    if (!legacy) throw Errors.invalidCursor();
+    return legacy;
+  }
+
   /** Proposals sent by the authenticated professional, with their current state. */
-  async listProposals(user: AuthUser, pagination: PaginationQuery) {
+  async listProposals(user: AuthUser, pagination: DateIdPaginationQuery) {
     const provider = await this.prisma.provider.findUnique({ where: { userId: user.id } });
     if (!provider) throw Errors.forbidden();
     await this.expireProposals({ providerId: provider.id });
 
     const where = { providerId: provider.id };
-    const page = await findPage(
-      pagination,
-      (args) =>
-        this.prisma.proposal.findMany({
-          where,
-          include: {
-            request: {
-              select: {
-                id: true,
-                title: true,
-                status: true,
-                desiredDate: true,
-                city: true,
-                neighborhood: true,
-                categoryId: true,
-              },
-            },
+    const cursor = await this.resolveProposalCursor(pagination.cursor);
+    const rows = await this.prisma.proposal.findMany({
+      where: cursor ? { AND: [where, dateIdCursorWhere(cursor)] } : where,
+      include: {
+        request: {
+          select: {
+            id: true,
+            title: true,
+            status: true,
+            desiredDate: true,
+            city: true,
+            neighborhood: true,
+            categoryId: true,
           },
-          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-          ...args,
-        }),
-      () => this.prisma.proposal.count({ where }),
-    );
-    return { items: page.items.map((proposal) => serializeProposal(proposal)), meta: page.meta };
+        },
+      },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      take: pagination.limit + 1,
+    });
+    const total = await this.prisma.proposal.count({ where });
+    const hasMore = rows.length > pagination.limit;
+    const items = hasMore ? rows.slice(0, pagination.limit) : rows;
+    const last = items[items.length - 1];
+    return {
+      items: items.map((proposal) => serializeProposal(proposal)),
+      meta: {
+        nextCursor: hasMore && last ? encodeDateIdCursor(last.createdAt, last.id) : null,
+        total,
+      },
+    };
   }
 
   /**
    * Proposals of one request: the owning customer and admins see every proposal;
    * a professional sees only its own, and any other user is refused.
    */
-  async listRequestProposals(user: AuthUser, requestId: string, pagination: PaginationQuery) {
+  async listRequestProposals(user: AuthUser, requestId: string, pagination: DateIdPaginationQuery) {
     const request = await this.prisma.serviceRequest.findUnique({
       where: { id: requestId },
       select: { id: true, customerId: true },
@@ -324,18 +356,24 @@ export class RequestsService {
     await this.expireProposals({ requestId });
 
     const where = { requestId, ...(providerId ? { providerId } : {}) };
-    const page = await findPage(
-      pagination,
-      (args) =>
-        this.prisma.proposal.findMany({
-          where,
-          include: proposalInclude,
-          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-          ...args,
-        }),
-      () => this.prisma.proposal.count({ where }),
-    );
-    return { items: page.items.map((proposal) => serializeProposal(proposal)), meta: page.meta };
+    const cursor = await this.resolveProposalCursor(pagination.cursor);
+    const rows = await this.prisma.proposal.findMany({
+      where: cursor ? { AND: [where, dateIdCursorWhere(cursor)] } : where,
+      include: proposalInclude,
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      take: pagination.limit + 1,
+    });
+    const total = await this.prisma.proposal.count({ where });
+    const hasMore = rows.length > pagination.limit;
+    const items = hasMore ? rows.slice(0, pagination.limit) : rows;
+    const last = items[items.length - 1];
+    return {
+      items: items.map((proposal) => serializeProposal(proposal)),
+      meta: {
+        nextCursor: hasMore && last ? encodeDateIdCursor(last.createdAt, last.id) : null,
+        total,
+      },
+    };
   }
 
   async createProposal(user: AuthUser, requestId: string, input: CreateProposalInput) {

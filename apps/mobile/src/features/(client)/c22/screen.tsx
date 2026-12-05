@@ -63,7 +63,6 @@ export default function ClientOsMeusPedidos() {
             onPress={requests.loadMore}
           />
         ) : null}
-        <SecondaryButton label="Publicar novo pedido" className="mt-1" onPress={() => router.push(routeFor("C19"))} />
       </Page>
     </DesignScreen>
   );

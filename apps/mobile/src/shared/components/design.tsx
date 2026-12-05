@@ -428,13 +428,14 @@ const tabSets = {
   C: [
     { code: "C07", icon: "home", label: "Início" },
     { code: "C25", icon: "calendar", label: "Reservas" },
+    { code: "C19", icon: "plus", label: "Publicar pedido", highlight: true },
     { code: "C22", icon: "grid", label: "Pedidos" },
     { code: "C29", icon: "user", label: "Perfil" },
   ],
   P: [
     { code: "P06", icon: "home", label: "Início" },
     { code: "P14", icon: "calendar", label: "Agenda" },
-    { code: "P07", icon: "plus", label: "Adicionar", highlight: true },
+    { code: "P07", icon: "plus", label: "Adicionar serviço", highlight: true },
     { code: "P10", icon: "grid", label: "Pedidos" },
     { code: "P20", icon: "user", label: "Perfil" },
   ],
@@ -471,7 +472,7 @@ export function TabBar({
             accessibilityRole={highlight ? "button" : "tab"}
             accessibilityState={highlight ? undefined : { selected }}
             accessibilityLabel={
-              highlight ? "Adicionar serviço" : badge > 0 ? `${item.label}, ${badge} não lidas` : item.label
+              highlight ? item.label : badge > 0 ? `${item.label}, ${badge} não lidas` : item.label
             }
             onPress={() =>
               highlight ? router.push(routeFor(item.code)) : router.replace(routeFor(item.code))

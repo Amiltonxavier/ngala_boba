@@ -19,11 +19,6 @@ export function canChangeBooking(status: BookingStatus | string): boolean {
   return status === "pending" || status === "confirmed";
 }
 
-/** The MVP records one payment per booking while it is not cancelled/expired. */
-export function canRegisterPayment(status: BookingStatus | string, hasPayment: boolean): boolean {
-  return !hasPayment && status !== "cancelled" && status !== "expired";
-}
-
 /** A service can be reviewed once it is completed and has no review yet. */
 export function canReviewBooking(status: BookingStatus | string, hasReview: boolean): boolean {
   return status === "completed" && !hasReview;

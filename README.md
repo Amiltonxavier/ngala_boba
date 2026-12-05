@@ -69,7 +69,10 @@ docker compose --env-file .env -f infra/docker/docker-compose.yml up -d --build
 O entrypoint da API aplica `prisma migrate deploy` e corre o seed automaticamente.
 O seed de produção cria apenas as categorias do MVP e a geografia; as contas de
 demonstração só são criadas fora de produção ou com `SEED_DEMO=true` explícito.
-O `DEV_OTP` local nunca é herdado pelo contentor; em produção configurar SMTP.
+As fotografias de demonstração são URLs fixas do Unsplash (licença Unsplash, com
+atribuição aos autores) escolhidas por categoria; não são imagens `picsum`
+aleatórias. O `DEV_OTP` local nunca é herdado pelo contentor; em produção
+configurar SMTP.
 
 ### Só a base de dados
 

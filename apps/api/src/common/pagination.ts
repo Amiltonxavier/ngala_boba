@@ -10,6 +10,47 @@ export const paginationQuerySchema = z.object({
 
 export type PaginationQuery = z.infer<typeof paginationQuerySchema>;
 
+/** Opaque `createdAt`+`id` cursor for lists ordered by both columns. */
+export type DateIdCursor = { createdAt: Date; id: string };
+
+export type DateIdPaginationQuery = Omit<PaginationQuery, "cursor"> & { cursor?: string };
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Encodes the row boundary so the next page never depends on a non-unique date. */
+export function encodeDateIdCursor(createdAt: Date, id: string): string {
+  return Buffer.from(`${createdAt.toISOString()}|${id}`).toString("base64url");
+}
+
+/** Accepts only the opaque cursor this API emitted; legacy UUIDs are handled by the caller. */
+export function decodeDateIdCursor(value: string): DateIdCursor | null {
+  try {
+    const decoded = Buffer.from(value, "base64url").toString("utf8");
+    const separator = decoded.indexOf("|");
+    if (separator <= 0) return null;
+    const createdAt = new Date(decoded.slice(0, separator));
+    const id = decoded.slice(separator + 1);
+    if (!id || id.length > 200 || Number.isNaN(createdAt.getTime())) return null;
+    return { createdAt, id };
+  } catch {
+    return null;
+  }
+}
+
+/** Keyset filter for `ORDER BY createdAt DESC, id DESC`. */
+export function dateIdCursorWhere(cursor: DateIdCursor) {
+  return {
+    OR: [
+      { createdAt: { lt: cursor.createdAt } },
+      { createdAt: cursor.createdAt, id: { lt: cursor.id } },
+    ],
+  };
+}
+
+export function isUuid(value: string): boolean {
+  return UUID_PATTERN.test(value);
+}
+
 export interface PageMeta {
   nextCursor: string | null;
   total: number;
@@ -63,7 +104,14 @@ export async function findPage<T extends { id: string }>(
     const [rows, total] = await Promise.all([run(pageArgs(query)), count()]);
     return buildPage(rows, query, total);
   } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError) throw Errors.invalidCursor();
+    // Only cursor/record errors mean the cursor is invalid; a database failure
+    // must reach the generic 500 handler instead of being masked as a cursor.
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      (error.code === "P2023" || error.code === "P2025")
+    ) {
+      throw Errors.invalidCursor();
+    }
     throw error;
   }
 }

@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { seedDemoVolume } from "./seed-demo-volume";
+import { categoryPhotoForSlug, documentPhoto, portraitPhoto } from "./seed-images";
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL!, max: 1 }),
@@ -308,7 +309,7 @@ const at = (offsetDays: number, hour: number, minute = 0): Date => {
   return date;
 };
 
-const portrait = (seed: string): string => `https://picsum.photos/seed/${seed}/800/800`;
+const portrait = (seed: string): string => portraitPhoto(seed, 800);
 
 const hash = (value: string): string => createHash("sha256").update(value).digest("hex");
 
@@ -344,6 +345,7 @@ async function ensureProvider(userId: string, input: (typeof DEMO_PROVIDERS)[num
 async function ensureService(
   providerId: string,
   categoryId: string,
+  categorySlug: string,
   input: { name: string; description: string; priceKz: number; durationMinutes: number },
 ) {
   const existing = await prisma.service.findFirst({ where: { providerId, name: input.name } });
@@ -355,6 +357,7 @@ async function ensureService(
     priceKz: input.priceKz,
     durationMinutes: input.durationMinutes,
     modalities: ["salon"],
+    photos: [categoryPhotoForSlug(categorySlug, 0, 800), categoryPhotoForSlug(categorySlug, 1, 800)],
     travelFeeKz: 0,
     isActive: true,
   };
@@ -810,7 +813,7 @@ async function seedDemo(): Promise<void> {
     });
 
     for (const item of input.services) {
-      const service = await ensureService(provider.id, categoryId, item);
+      const service = await ensureService(provider.id, categoryId, input.categorySlug, item);
       services.set(`${input.slug}::${item.name}`, {
         id: service.id,
         name: service.name,
@@ -829,13 +832,19 @@ async function seedDemo(): Promise<void> {
       }
     }
 
-    for (const item of input.portfolio) {
+    for (const [slot, item] of input.portfolio.entries()) {
       const existing = await prisma.providerPortfolio.findFirst({
         where: { providerId: provider.id, caption: item.caption },
       });
-      if (!existing) {
+            const imageUrl = categoryPhotoForSlug(input.categorySlug, slot, 800);
+      if (existing) {
+        await prisma.providerPortfolio.update({
+          where: { id: existing.id },
+          data: { imageUrl },
+        });
+      } else {
         await prisma.providerPortfolio.create({
-          data: { providerId: provider.id, imageUrl: portrait(item.seed), caption: item.caption },
+          data: { providerId: provider.id, imageUrl, caption: item.caption },
         });
       }
     }
@@ -848,11 +857,16 @@ async function seedDemo(): Promise<void> {
         data: {
           providerId: provider.id,
           documentType: "bi",
-          documentUrl: "https://picsum.photos/seed/ngala-documento/800/500",
+          documentUrl: documentPhoto("ngala-documento"),
           status: "approved",
           reviewedBy: admin.id,
           reviewedAt: new Date(),
         },
+      });
+    } else {
+      await prisma.providerVerification.update({
+        where: { id: verification.id },
+        data: { documentUrl: documentPhoto("ngala-documento") },
       });
     }
 
@@ -976,22 +990,22 @@ async function seedFullMvp(): Promise<void> {
   }
 
   const fileSpecs = [
-    { key: "demo/request-ref-1.jpg", seed: "demo-request-ref-1" },
-    { key: "demo/request-ref-2.jpg", seed: "demo-request-ref-2" },
-    { key: "demo/portfolio-1.jpg", seed: "demo-portfolio-1" },
+    { key: "demo/request-ref-1.jpg", url: categoryPhotoForSlug("maquilhagem-preparacao-eventos", 0, 800) },
+    { key: "demo/request-ref-2.jpg", url: categoryPhotoForSlug("maquilhagem-preparacao-eventos", 1, 800) },
+    { key: "demo/portfolio-1.jpg", url: categoryPhotoForSlug("cabeleireiro-penteados-trancas", 0, 800) },
   ];
   for (const fileSpec of fileSpecs) {
     await prisma.file.upsert({
       where: { key: fileSpec.key },
       create: {
         key: fileSpec.key,
-        url: portrait(fileSpec.seed),
+        url: fileSpec.url,
         mimeType: "image/jpeg",
         sizeBytes: 184_320,
         uploadedBy: customer.id,
         metadataStripped: true,
       },
-      update: {},
+      update: { url: fileSpec.url },
     });
   }
 

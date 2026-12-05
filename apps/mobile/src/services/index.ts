@@ -3,7 +3,6 @@ import type {
   Category,
   CreateBookingInput,
   CreateShareLinkInput,
-  CreatePaymentInput,
   CreateProposalInput,
   CreateProviderInput,
   CreateReviewInput,
@@ -32,7 +31,6 @@ import type {
   GeographyLocation,
   GeographyMatch,
   NotificationItem,
-  PaymentRecord,
   ProviderDetail,
   ProviderFilters,
   ProviderLocation,
@@ -195,17 +193,6 @@ export const requestsApi = {
   acceptProposal: (id: string) => request<BookingCore>(`/proposals/${encodeURIComponent(id)}/accept`, { method: "POST" }),
   rejectProposal: (id: string) => request<Proposal>(`/proposals/${encodeURIComponent(id)}/reject`, { method: "POST" }),
   proposalsSent: (params?: PageParams) => requestPage<Proposal>(`/proposals${pageQuery(params)}`),
-};
-
-export const paymentsApi = {
-  create: (input: CreatePaymentInput) => request<PaymentRecord>("/payments", { method: "POST", body: input }),
-  confirm: (id: string) =>
-    request<PaymentRecord>(`/payments/${encodeURIComponent(id)}/confirm`, { method: "PATCH" }),
-  fail: (id: string, reason?: string) =>
-    request<PaymentRecord>(`/payments/${encodeURIComponent(id)}/fail`, {
-      method: "PATCH",
-      body: reason ? { reason } : {},
-    }),
 };
 
 export const reviewsApi = {

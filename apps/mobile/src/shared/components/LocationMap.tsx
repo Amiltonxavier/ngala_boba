@@ -81,7 +81,7 @@ export function LocationMap({ location, title = "Local do serviço", className =
           <View className="-mt-[2px] h-[6px] w-[6px] rounded-full bg-primary" />
         </View>
         <Text className="absolute right-2 top-2 rounded bg-white/90 px-1 text-[9px] text-muted">
-          © OpenStreetMap
+          © OpenStreetMap · © CARTO
         </Text>
       </View>
       {description ? <Text className="mt-2 text-[14px] leading-[20px] text-muted">{description}</Text> : null}

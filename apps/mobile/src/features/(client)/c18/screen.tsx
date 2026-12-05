@@ -30,7 +30,7 @@ export default function ClientReservaCriada() {
           <View className="flex-row justify-between py-1"><Text className="text-[14px] text-muted">Valor do serviço</Text><Text className="text-[15px] font-bold text-ink">{(data.quote?.totalKz ?? 0).toLocaleString("pt-AO")} Kz</Text></View>
           <View className="flex-row justify-between py-1"><Text className="text-[14px] text-muted">Referência</Text><Text className="text-[15px] font-bold text-ink">{data.reference}</Text></View>
         </Card></View>
-        <Banner className="mt-4">Ainda não foi registado nenhum pagamento na aplicação.</Banner>
+        <Banner className="mt-4">O pagamento é combinado directamente com o profissional.</Banner>
         <PrimaryButton label="Ver reserva" className="mt-5" onPress={() => router.push({ pathname: String(routeFor("C26")), params: { bookingId } })} />
       </> : null}
     </Page>

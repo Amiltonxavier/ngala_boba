@@ -4,7 +4,7 @@ import { router } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { normalizeAngolaPhone } from "@ngala/contracts";
 import { AppBar, Avatar, DesignScreen, Page, SecondaryButton, Title } from "../../../shared/components/design";
-import { Button, ErrorMessage, FormStack, Input } from "../../../shared/ui";
+import { Button, ErrorMessage, FormStack, Input, PhoneInput } from "../../../shared/ui";
 import { errorMessage } from "../../../shared/utils/errors";
 import { authService } from "../../auth/services/authService";
 import { useApiQuery } from "../../../shared/hooks/useApiQuery";
@@ -102,7 +102,7 @@ export default function ClientEditarPerfil() {
       ) : null}
       <FormStack className="mt-5">
         <Input label="Nome completo" value={fullName} onChangeText={(value) => { setFullName(value); setError(null); }} placeholder="O teu nome" autoCapitalize="words" autoComplete="name" />
-        <Input label="Telemóvel" value={phone} onChangeText={(value) => { setPhone(value); setPhoneError(null); setError(null); }} placeholder="+244 900 000 000" keyboardType="phone-pad" autoComplete="tel" error={phoneError} />
+        <PhoneInput value={phone} onChangeText={(value) => { setPhone(value); setPhoneError(null); setError(null); }} error={phoneError} />
         <Input label="Cidade" value={city} onChangeText={(value) => { setCity(value); setError(null); }} placeholder="Luanda" autoCapitalize="words" />
         <Input label="Bairro ou zona" value={neighborhood} onChangeText={(value) => { setNeighborhood(value); setError(null); }} placeholder="Talatona" autoCapitalize="words" />
         <Text className="text-[12px] leading-[16px] text-muted">O telemóvel é obrigatório. Deixar a cidade ou o bairro vazio remove esse dado do perfil.</Text>

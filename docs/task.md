@@ -3,7 +3,7 @@
 **Produto:** Ngala boba  
 **Referência funcional única:** `docs/MVP.md`  
 **Auditoria:** 26 de novembro de 2026  
-**Actualização:** 5 de dezembro de 2026 (T37–T44; T44 leva o seed a mais de 50 registos por tabela)
+**Actualização:** 5 de dezembro de 2026 (T37–T44; T44 leva o seed a mais de 50 registos por tabela; T49–T57, T58–T61 e T62–T70 registam as correcções reportadas em uso)
 **Âmbito auditado:** `apps/api`, `apps/mobile`, `packages/contracts`, `packages/shared`, `apps/api/prisma`
 
 > Este documento é o plano de execução. Nenhuma tarefa abaixo foi implementada durante a auditoria.
@@ -748,7 +748,7 @@ Antes de considerar o MVP entregue, confirmar:
 - [ ] O cliente consulta propostas, escolhe uma e acompanha a reserva.
 - [ ] O profissional gere perfil, portefólio, serviços, horários e zonas.
 - [ ] O cliente pesquisa por categoria e localização, com filtros e paginação.
-- [ ] O pagamento é registado operacionalmente, sem processamento automático.
+- [x] O pagamento saiu do fluxo mobile sem processamento automático; reservas, conclusão e avaliação funcionam sem o pedir.
 - [ ] A administração trata denúncias e consulta relatórios operacionais.
 - [ ] Nenhum ecrã do MVP usa dados fixos de demonstração.
 - [ ] Nenhuma rota, tab bar ou navegação aponta para ecrãs removidos ou fora do MVP.
@@ -953,3 +953,352 @@ Regras específicas desta iteração:
 - [x] O código de acesso é enviado por e-mail real em desenvolvimento (Nodemailer + Ethereal, template único — T47).
 - [x] O seed cobre estados suficientes para teste ao extremo e as credenciais estão em `docs/user-account.md`.
 - [x] Auditoria e privacidade cobrem telefone, localização, links e ficheiros.
+
+---
+
+## 6. Correções reportadas em uso (5 de dezembro de 2026)
+
+T49–T57 corrigem problemas vistos a correr a app com a API real, sem alargar o MVP. Executam-se por ordem de ID, cada uma sem regressões nos fluxos já verificados. **Regra de registo:** ao concluir qualquer tarefa desta secção (ou das anteriores), actualizar `docs/memorias.md` e `docs/IMPLEMENTATION-LEDGER.md` com o que mudou, os rulings e a verificação executada — T57 — e só depois marcar a tarefa como concluída.
+
+| Pedido | Tarefa |
+|---|---|
+| Cliente: item “+” no menu para publicar novo pedido | T49 |
+| Mapa não abre com 403 mesmo com permissão concedida | T50 |
+| Remover a questão de pagamento por agora | T51 |
+| Seed com imagens coerentes com o serviço/pedido | T52 |
+| “Usar a minha localização” devolve erro inesperado | T53 |
+| Perfil: listagem e edição de dados devolvem erro inesperado | T54 |
+| Input de telefone começa já com `+244` | T55 |
+| Listagem de propostas falha com “cursor de paginação inválido” | T56 |
+| Actualizar `memorias.md` e `IMPLEMENTATION-LEDGER.md` por tarefa concluída | T57 |
+
+#### T49 — Item “+” no menu do cliente para publicar novo pedido
+
+- **Âmbito:** mobile
+- **Descrição:** O menu do profissional tem cinco itens, com “+” central (`tabSets.P` em `shared/components/design.tsx`) que abre `P07`; o menu do cliente tem quatro (`C07`, `C25`, `C22`, `C29`) e publicar um pedido só está no botão de estado vazio de `C22` (`features/(client)/c22/screen.tsx`, `SecondaryButton` “Publicar novo pedido” → `C19`). Acrescentar ao `tabSets.C` o item central `{ code: "C19", icon: "plus", label: "Publicar pedido", highlight: true }`, ficando cinco itens e o “+” no centro, com o mesmo visual do `P07`. O `TabBar` empurra `routeFor(item.code)` e usa a etiqueta acessível fixa “Adicionar serviço”: passar a etiqueta a vir do item (“Adicionar serviço” no profissional, “Publicar pedido” no cliente) e manter o item fora do estado activo. Remover o `SecondaryButton` de `C22`, como se fez em `P06` na T43, para o “+” ser a entrada principal; o estado vazio de `C22` continua a explicar o que é um pedido e a levar a `C19` por uma `RowLink`/acção secundária se necessário. `C19` continua a voltar a `C07`, não mostra a tab bar (é formulário) e mantém o fluxo de criação actual.
+- **Critério de conclusão:**
+  - O menu do cliente mostra cinco itens, com “+” no centro em cor primária e visualmente destacado, igual ao do profissional.
+  - Tocar no “+” abre `C19`; o item não fica marcado como activo e o menu não desmonta ao navegar.
+  - A etiqueta acessível é “Publicar pedido” no cliente e “Adicionar serviço” no profissional.
+  - `C22` já não tem o botão “Publicar novo pedido” nem outra entrada duplicada para `C19`.
+  - Os restantes itens do cliente mantêm rótulos, rotas, ícones e badge de notificações.
+  - `pnpm --filter mobile typecheck`, `lint` e `test` passam; teste cobre os dois tab sets e a etiqueta acessível.
+- **Dependências:** T19, T23, T42, T43.
+
+#### T50 — Mapa estático abre com 403 dos tiles
+
+- **Âmbito:** mobile (principal), docs
+- **Descrição:** O mapa de `shared/components/LocationMap.tsx` carrega quatro imagens de `https://tile.openstreetmap.org` calculadas por `shared/utils/map.ts` (`TILE_BASE_URL`). Em uso, o mapa não abre e o servidor de tiles responde **403**, mesmo depois de o utilizador conceder a permissão de localização “só desta vez”; essa permissão diz respeito à geolocalização e não autoriza os tiles. Trocar a origem dos tiles por uma que permita uso a partir de apps (por exemplo Carto/Stadia com atribuição, ou um endpoint próprio da API que faça proxy e cache dos tiles com `User-Agent`/`Referer` correctos), sem introduzir `react-native-maps` nem chave de API no cliente. Manter a atribuição “© OpenStreetMap” e a ligação “Abrir no mapa”. Se os tiles falharem (403, rede, offline), mostrar o endereço/zona e o estado de indisponibilidade já existente, sem bloquear `C26`/`C23`/`P15`/`P11` nem os detalhes administrativos. Não voltar a pedir permissão de localização por causa do mapa: as coordenadas vêm do detalhe da reserva/pedido. Documentar a política de uso e o limite de pedidos do fornecedor escolhido em `docs/MVP.md`/runbook.
+- **Critério de conclusão:**
+  - Os quatro tiles do mapa carregam com HTTP 200 e a consola não mostra 403, em web e nativo.
+  - A permissão de localização concedida uma vez não é pedida outra vez pelo mapa; revogá-la não impede o mapa de abrir quando há coordenadas na API.
+  - Sem coordenadas ou com falha dos tiles, aparece o endereço/zona, a atribuição e o link externo, sem ecrã quebrado.
+  - A origem dos tiles e a atribuição estão documentadas; nenhuma chave secreta vai para o bundle mobile.
+  - `pnpm --filter mobile typecheck`, `lint` e `test` passam; teste cobre URL dos tiles e fallback.
+- **Dependências:** T41, T45.
+
+#### T51 — Remover a questão de pagamento do MVP
+
+- **Âmbito:** mobile (principal), docs, api (leitura)
+- **Descrição:** O pagamento foi considerado fora de interesse por agora: `C16` (`features/(client)/c16/screen.tsx`) encaminha para `C18`, o adaptador `app/client/payment.tsx` abre `features/(client)/payment/screen.tsx`, `C26` mostra a secção de pagamento, `P15` permite confirmar/falhar pagamentos e `services/index.ts` expõe `paymentsApi.create/confirm/fail`. Remover o pedido/registo de pagamento do fluxo mobile: depois de criar ou aceitar uma reserva, ir para o detalhe/confirmação (`C18` deixa de ser rota de pagamento), remover o ecrã/adaptador de pagamento, a opção “Registar pagamento” de `C26`/`C18`, as acções de confirmar/falhar de `P15` e os helpers `canRegisterPayment`/`paymentMethodLabel` quando deixarem de ser usados. Manter as leituras/`Payment` existentes apenas como legado para dados históricos e administração, sem criar novos pagamentos na app; decidir e documentar se o seed deixa de criar pagamentos (T48/T52) ou se os mantém só para leitura. Actualizar `docs/MVP.md` (critério de pagamento operacional e fluxo cliente), `docs/user-account.md` e a checklist da secção 4 para deixarem de exigir pagamento. Não alterar o schema por agora: a remoção é de fluxo/UI, para não quebrar dados históricos nem o administrador.
+- **Critério de conclusão:**
+  - Nenhum ecrã do cliente/profissional pede, registra, confirma ou falha um pagamento; `C18`/`payment` deixam de ser rotas alcançáveis e não ficam links pendentes.
+  - Criar reserva directa e aceitar proposta levam ao detalhe/confirmação; conclusão e avaliação continuam a funcionar sem pagamento.
+  - `C26`, `P15` e os detalhes administrativos continuam a abrir reservas com pagamentos antigos, sem botões de pagamento nem erros.
+  - `docs/MVP.md`, `docs/task.md` §4 e `docs/user-account.md` já não exigem pagamento; a decisão sobre dados históricos está registada.
+  - `pnpm --filter mobile typecheck`, `lint` e `test` e `pnpm --filter api typecheck`/`test` passam, incluindo reservas concluídas e avaliação.
+- **Dependências:** T14, T22, T30, T44, T46.
+
+#### T52 — Imagens do seed coerentes com o serviço/pedido
+
+- **Âmbito:** api/prisma, docs
+- **Descrição:** `seed-demo-volume.ts` e `seed.ts` usam `https://picsum.photos/seed/...` para avatares, portefólio, fotografias de serviço, imagens de pedido, documentos e ficheiros; as fotografias são aleatórias e não correspondem ao tipo de serviço ou pedido (por exemplo, uma paisagem num serviço de tranças). Substituir por imagens determinísticas e temáticas: um mapa por categoria de topo (cabelo/tranças, unhas, maquilhagem, massagem/estética, treino pessoal) com fotos de portefólio/serviço adequadas, avatares que sejam retratos e imagens de referência de pedido iguais ao serviço pedido; documentos de verificação com um placeholder plausível. Usar URLs estáveis (lista curada, por exemplo Unsplash com `photo-…` fixo e parâmetros de tamanho, ou assets próprios servidos pela API) sem chave, sem `random` e sem depender de um endpoint que devolva 403; documentar a origem/licença e manter a idempotência (mesmo URL por registo entre execuções). Não alterar os fluxos de upload reais nem o comportamento de EXIF.
+- **Critério de conclusão:**
+  - Cada serviço semeado tem fotografias que correspondem à sua categoria e cada pedido tem imagens de referência do mesmo tipo de serviço.
+  - Avatares são retratos, o portefólio corresponde à categoria do profissional e o documento de verificação é plausível.
+  - Correr o seed duas vezes produz os mesmos URLs e as mesmas contagens; nenhuma imagem aleatória do `picsum` fica nos dados de demonstração.
+  - As imagens carregam em web e nativo (HTTP 200) e a origem/licença está documentada em `docs/user-account.md`/README.
+  - `pnpm --filter api typecheck`, `lint` e `test` passam.
+- **Dependências:** T39, T44, T48.
+
+#### T53 — “Usar a minha localização” devolve “Ocorreu um erro inesperado”
+
+- **Âmbito:** mobile (principal), api
+- **Descrição:** Em `C08`/`C33`/`C06`, “Usar a minha localização” chama `useAutomaticLocation.run` (`features/(client)/location/useAutomaticLocation.ts`): permissão → `getCurrentCoordinates` (`core/location/deviceLocation.ts`) → `GET /geography/reverse` → `PATCH /auth/me` → stores. Em uso aparece “Ocorreu um erro inesperado”, que é exactamente a mensagem do filtro de excepções da API para **500** (`apps/api/src/common/all-exceptions.filter.ts`), não uma mensagem de permissão. Reproduzir em web e nativo com a API real, capturar `requestId`, rota e stack no log, e corrigir a causa: validar o payload/rota de `reverse` (incluindo o caso de nenhuma zona próxima e coordenadas fora da área conhecida), a ordenação das rotas `geography/reverse` vs `geography/:id`, a validação de `PATCH /auth/me` quando a conta não tem `UserProfile`/telefone, e o tratamento de erros no cliente para nunca apresentar a mensagem genérica de 500. O fallback manual e a mensagem específica (`LOCATION_NOT_FOUND`/`GEOGRAPHY_UNAVAILABLE`/rede) devem aparecer junto da acção; não repetir o pedido de permissão em ciclo. Adicionar testes de contrato para `reverse` e para o fluxo consentido/negado/sem zona.
+- **Critério de conclusão:**
+  - Com permissão concedida e zona conhecida, a localização é guardada em `PATCH /auth/me` e mostrada na pesquisa/perfil, sem 500.
+  - Sem zona conhecida, permissão negada ou rede em baixo, aparece uma mensagem específica e o fallback manual, sem “Ocorreu um erro inesperado”.
+  - O log da API identifica a causa por `requestId` e não expõe coordenadas exactas nem telefone.
+  - `GET /geography/reverse` responde 200/400/404 documentados e tem teste para coordenadas válidas, inválidas e longe da área conhecida.
+  - `pnpm --filter api typecheck`/`test` e `pnpm --filter mobile typecheck`/`lint`/`test` passam.
+- **Dependências:** T40, T41, T45, T46.
+
+#### T54 — Perfil: listagem e edição de dados devolvem “Ocorreu um erro inesperado”
+
+- **Âmbito:** api (principal), mobile
+- **Descrição:** Em `C29` (`features/(client)/c29/screen.tsx`) a leitura de alguns dados e em `C41` (`features/(client)/c41/screen.tsx`) a edição do perfil mostram “Ocorreu um erro inesperado”, a mensagem genérica do filtro de 500. Ambos dependem de `GET /auth/me` (`useCurrentUser`) e `PATCH /auth/me` (`IdentityService.me`/`updateProfile`). Reproduzir com contas diferentes (com/sem `UserProfile`, com/sem telefone, cliente/profissional/admin) e com a API real, capturar `requestId`/rota/stack e corrigir a causa; não esconder o 500 atrás da mensagem genérica. Rever o `include` de `provider`, o `upsert` de `UserProfile`, a serialização de `locationConsentAt`/`avatarUrl` e o tratamento de `P2002`/`P2025` (por exemplo, conta sem perfil ou telefone duplicado), devolvendo 4xx accionável quando for erro do utilizador. No mobile, mostrar a mensagem específica da API e permitir retry; não deixar o ecrã de edição num estado de carregamento permanente. Adicionar testes de `me`/`PATCH` para conta sem perfil e actualização parcial.
+- **Critério de conclusão:**
+  - `C29` abre para as três contas do seed e para uma conta nova sem `UserProfile`, sem 500.
+  - `C41` guarda nome/telefone/cidade/bairro e devolve `GET /auth/me` actualizado, sem 500; um telefone duplicado devolve 409 com mensagem no campo.
+  - Nenhuma falha de `me`/`PATCH` mostra “Ocorreu um erro inesperado” sem `requestId` no log; erros do utilizador são 4xx.
+  - Testes cobrem conta com/sem perfil, sem telefone, actualização parcial e duplicado; `pnpm --filter api typecheck`/`test` e `pnpm --filter mobile typecheck`/`lint`/`test` passam.
+- **Dependências:** T20, T37, T45, T46.
+
+#### T55 — Input de telefone começa com `+244`
+
+- **Âmbito:** mobile
+- **Descrição:** O registo (`features/auth/screens/registration/screen.tsx`) e `C41` mostram o telefone num `Input` genérico (`shared/ui/index.tsx`) com `phone-pad` e placeholder `+244 900 000 000`, mas o valor começa vazio; o utilizador tem de escrever o indicativo e pode apagá-lo. Criar um campo de telefone reutilizável (ou uma variante do `Input`) que arranque com `+244 ` já preenchido, mantenha o prefixo ao editar (não deixa apagar os primeiros caracteres), aceite os nove dígitos nacionais com espaços/hífenes e devolva o valor normalizado por `normalizeAngolaPhone` ao submeter. O registo e `C41` devem usar o mesmo componente; o registo continua a exigir o número e a mostrar o erro junto do campo. Cuidar do teclado, do cursor e da acessibilidade, e não alterar o contrato da API nem a normalização existente.
+- **Critério de conclusão:**
+  - Ao abrir o registo e `C41`, o campo mostra `+244` e o utilizador só completa os nove dígitos.
+  - Apagar não remove o prefixo; colar `923000111`, `244923000111` ou `+244 923 000 111` resulta no mesmo valor normalizado.
+  - Um número com menos de nove dígitos mostra o erro existente e não submete.
+  - O valor gravado em `POST /auth/register`/`PATCH /auth/me` continua `+2449XXXXXXXX`.
+  - `pnpm --filter mobile typecheck`, `lint` e `test` passam, com teste do prefixo e da normalização.
+- **Dependências:** T37, T41.
+
+#### T56 — Listagem de propostas falha com “O cursor de paginação não é válido”
+
+- **Âmbito:** api (principal), mobile
+- **Descrição:** `P10`/`P13` (`features/(professional)/p10/screen.tsx`, `p13/screen.tsx`) listam propostas com `usePaginatedQuery` → `GET /proposals` e paginação por cursor; em uso a página seguinte devolve 400 “O cursor de paginação não é válido.” `listProposals` (`apps/api/src/modules/requests/requests.service.ts`) ordena por `[{createdAt:"desc"},{id:"desc"}]` e entrega o id ao cursor do Prisma; `findPage` (`apps/api/src/common/pagination.ts`) converte **qualquer** `PrismaClientKnownRequestError` em `invalidCursor`, incluindo falhas que não são do cursor. Reproduzir com mais de 20 propostas e com a API real (PGlite e PostgreSQL), registar o erro Prisma original e corrigir a paginação: usar um cursor composto estável (por exemplo `createdAt`+`id` codificados) ou keyset explícito em vez do cursor Prisma com `orderBy` composto; só mapear para `invalidCursor` um cursor realmente inválido/inexistente, não qualquer erro Prisma. Garantir que inserir/expirar propostas entre páginas não salta nem duplica itens e que o `nextCursor` volta a ser aceite. Não alterar o formato público sem versionar.
+- **Critério de conclusão:**
+  - Com mais de 50 propostas, a segunda e a terceira páginas carregam sem 400 e sem repetir/faltar itens.
+  - Uma proposta nova/uma expiração entre páginas não quebra o cursor e não duplica a listagem.
+  - Um cursor inválido devolve 400 `VALIDATION_ERROR`; outro erro Prisma não é mascarado como cursor inválido e fica no log com `requestId`.
+  - Testes cobrem paginação completa, cursor inválido, mutação entre páginas e o mesmo comportamento em PGlite e PostgreSQL.
+  - `pnpm --filter api typecheck`/`test` e `pnpm --filter mobile typecheck`/`test` passam.
+- **Dependências:** T19, T29, T48.
+
+#### T57 — Registar cada tarefa concluída nas memórias e no ledger
+
+- **Âmbito:** docs
+- **Descrição:** O estado real do projecto está em `docs/memorias.md` e o histórico de rulings/verificação em `docs/IMPLEMENTATION-LEDGER.md`; ao concluir T49–T56 (e qualquer tarefa futura), ambos ficam desactualizados se só `docs/task.md` for marcado. Tornar o registo obrigatório: por cada tarefa concluída, acrescentar uma entrada em `docs/memorias.md` com o comportamento actual (ecrãs/endpoints/ficheiros, decisões e limitações) e uma secção no `docs/IMPLEMENTATION-LEDGER.md` com a data, o que mudou, os rulings e a verificação executada (comandos, testes, resultados e limites do ambiente); actualizar o cabeçalho/“Próximos passos” de `docs/memorias.md` quando o estado mudar. Não marcar a tarefa como concluída em `docs/task.md` antes de os dois documentos reflectirem a mudança. T57 aplica-se a T49–T56 e às tarefas seguintes.
+- **Critério de conclusão:**
+  - Cada tarefa concluída tem entrada correspondente em `docs/memorias.md` e `docs/IMPLEMENTATION-LEDGER.md`, com data e verificação.
+  - As entradas distinguem o que foi executado do que ficou por verificar e não apresentam um check não executado como passado.
+  - `docs/memorias.md` descreve o estado actual (não só o histórico) e o ledger mantém a ordem dos rulings.
+  - Nenhuma tarefa é marcada como concluída em `docs/task.md` sem as duas actualizações.
+- **Dependências:** nenhuma; aplica-se a T49–T56.
+
+### Checklist das correções
+
+- [x] O cliente tem “+” central no menu e publica um pedido a partir dele.
+- [x] O mapa abre com os tiles a 200, com atribuição e fallback.
+- [x] O pagamento saiu do fluxo mobile sem quebrar reservas, conclusão ou avaliação.
+- [x] O seed usa imagens coerentes com o serviço/pedido.
+- [x] “Usar a minha localização” guarda a zona ou mostra erro específico, nunca o 500 genérico.
+- [x] Perfil lista e edita dados sem “Ocorreu um erro inesperado”.
+- [x] O telefone começa com `+244` no registo e na edição.
+- [x] A listagem de propostas pagina sem “cursor de paginação inválido”.
+- [x] `docs/memorias.md` e `docs/IMPLEMENTATION-LEDGER.md` foram actualizados por cada tarefa concluída.
+
+---
+
+## 7. Novas correcções reportadas em uso (5 de dezembro de 2026)
+
+T58–T61 corrigem problemas vistos a partilhar, contactar, mapear e escolher datas/horas com a API real. Executam-se por ordem de ID, cada uma sem regressões. **Regra de registo:** ao concluir qualquer tarefa desta secção, actualizar `docs/memorias.md` e `docs/IMPLEMENTATION-LEDGER.md` com o que mudou, os rulings e a verificação executada — T57 — e só depois marcar a tarefa como concluída. O “+” do cliente, o mapa, o pagamento, o seed, o perfil e o telefone de T49–T56 não podem regredir.
+
+| Pedido | Tarefa |
+|---|---|
+| Partilhar um serviço no WhatsApp devolve “Não foi possível partilhar” / “Não tens permissão para realizar esta operação” | T58 |
+| O portefólio do prestador não mostra o contacto para ligar, WhatsApp ou mensagem do aparelho | T59 |
+| Abrir o mapa dentro da app com a minha posição actual e o local do serviço, sempre actualizado | T60 |
+| Datas/horas já passadas continuam seleccionáveis (ex.: às 14h, a opção das 12h de hoje) | T61 |
+
+#### T58 — Partilha de um serviço no WhatsApp devolve “Não tens permissão”
+
+- **Âmbito:** api (principal), mobile
+- **Descrição:** No perfil/serviço do prestador, `C11` (`features/(client)/c11/screen.tsx`) mostra o `ShareButton` com `kind="provider"` a qualquer cliente, mas `SharesService.authorizeTarget` (`apps/api/src/modules/shares/shares.service.ts`) só autoriza o `provider` quando `provider.userId === user.id`; um cliente que toca “Partilhar no WhatsApp” recebe 403 `FORBIDDEN` e o `ShareButton` mostra “Não foi possível partilhar” com “Não tens permissão para realizar esta operação”. Reproduzir com uma conta de cliente e um prestador verificado de outra conta, capturando `requestId`, `POST /shares` e a resposta. Corrigir a autorização para o que é público: partilhar o perfil/serviço de um prestador verificado deve ser permitido a qualquer conta autenticada, sem exigir ser o dono; `kind: request` continua restrito ao cliente dono. Manter a lista/revogação de links limitada ao `ownerId` (cada utilizador só vê e revoga os seus links), os limites por alvo/dia e a página pública opaca sem telefone, e-mail nem coordenadas exactas. Se o botão em `C14` representar um serviço específico, decidir e documentar se se partilha o perfil do prestador (`provider`) ou se é criado um `kind: service` com vista pública própria; não alargar o schema sem cobrir a vista pública e a privacidade. Não mostrar “Não tens permissão” para um prestador público. Tratar 403 só quando o alvo deixou de ser público/verificado ou a conta não tem sessão, com mensagem específica.
+- **Critério de conclusão:**
+  - Um cliente autenticado partilha o perfil/serviço de um prestador verificado de outra conta; `POST /shares` responde 201 e abre WhatsApp ou a partilha do sistema.
+  - O dono continua a partilhar o seu perfil; um pedido continua a só ser partilhável pelo cliente dono, e um prestador não verificado devolve um erro específico (não o 403 genérico de dono).
+  - Cada utilizador lista e revoga apenas os seus links; os limites de cinco por alvo e 20 por dia continuam.
+  - A página pública e a API pública do link não mostram telefone, e-mail, coordenadas exactas nem dados internos; o log regista a acção sem esses dados.
+  - `pnpm --filter api typecheck`/`test` e `pnpm --filter mobile typecheck`/`lint`/`test` passam, com testes de cliente a partilhar prestador, pedido alheio recusado, privacidade da página e limites.
+- **Dependências:** T19, T38, T44, T45, T46.
+
+#### T59 — Contacto do prestador no portefólio (ligar, WhatsApp, mensagem)
+
+- **Âmbito:** api (principal), mobile, contracts
+- **Descrição:** Em `C11` (`features/(client)/c11/screen.tsx`) a secção “Portefólio” mostra as imagens/captions mas não o contacto do prestador; o cliente tem de sair da app para o procurar. Ao entrar no perfil/portefólio de um prestador aprovado, disponibilizar uma secção “Contactar” com três acções: **Ligar** (`tel:`), **WhatsApp** (`https://wa.me/<digits>?text=…`) e **Mensagem** (`sms:` com corpo; no iOS `sms:<n>&body=`, no Android `sms:<n>?body=`), usando o telefone normalizado `+2449XXXXXXXX` apenas no detalhe autenticado. Expor o telefone no `GET /providers/:id` (campo opcional, por exemplo `contactPhone`) para contas autenticadas, mas nunca na pesquisa (`GET /providers`), na página pública de partilha (`/s/:token`), em logs ou em notificações; se o número não existir, esconder as três acções e mostrar uma alternativa (mensagem in-app/pedido) sem bloquear o portefólio. Registar `provider.contact_revealed` na auditoria com `providerId` e origem (ligar/WhatsApp/SMS), sem o número. Não expor coordenadas exactas: o mapa continua na zona/centro do bairro. Manter o consentimento de partilha de T45 e a normalização de T55.
+- **Critério de conclusão:**
+  - No perfil/portefólio de um prestador com telefone, “Ligar” abre o marcador com `+244…`, “WhatsApp” abre a conversa com o número e “Mensagem” abre a app de SMS com o número.
+  - Sem telefone, nenhuma das três acções aparece; o portefólio e o resto do perfil continuam a abrir.
+  - O telefone não aparece na pesquisa, na página pública de partilha, nos links, nos logs nem em dados de outro utilizador; só no detalhe autenticado do prestador.
+  - A auditoria regista a revelação por `providerId`/canal sem guardar o número, e o teste cobre URL de `tel`/`wa.me`/`sms` e a ausência do telefone na página pública.
+  - `pnpm --filter api typecheck`/`test`, `pnpm --filter contracts test`/`build` (se aplicável) e `pnpm --filter mobile typecheck`/`lint`/`test` passam.
+- **Dependências:** T19, T22, T38, T41, T45, T46, T55.
+
+#### T60 — Mapa dentro da app com posição actual e do serviço, actualizado ao mover
+
+- **Âmbito:** mobile (principal), docs
+- **Descrição:** O mapa de `shared/components/LocationMap.tsx` é estático: mostra os tiles da zona e “Abrir no mapa” encaminha para o browser (`externalMapUrl`), sem marcar a posição actual nem acompanhar o movimento. Criar um mapa **dentro da app** (ecrã novo ou modo do componente) que marque a posição actual do utilizador e o local do serviço, e que se actualize enquanto o utilizador se aproxima: pedir permissão uma vez, subscrever `expo-location.watchPositionAsync` com precisão e intervalo adequados (por exemplo `Accuracy.Balanced`, `distanceInterval` 10–25 m), recentrar/“seguir-me” e recalcular os tiles com `mapTiles`/`moveMap` quando o centro muda; manter o marcador do serviço na zona/centro do bairro e mostrar distância/rumo. Parar a subscrição ao desmontar, ao passar a segundo plano e ao sair do ecrã; se a permissão for negada ou o GPS falhar, manter o mapa estático do serviço, o endereço e o link externo, com mensagem específica e sem repetir o pedido em ciclo. Não enviar a posição actual para a API nem a guardar no perfil; não expor coordenadas exactas do serviço. “Abrir no mapa” deve passar a abrir este mapa in-app quando possível, mantendo o link externo como alternativa. Documentar o consumo de bateria/precisão e o fallback.
+- **Critério de conclusão:**
+  - “Ver no mapa” abre o mapa dentro da app, com o marcador da posição actual e o marcador do serviço.
+  - Ao mover-se, o mapa acompanha a posição e a distância ao serviço actualiza-se sem recarregar o ecrã; “seguir-me”/recentrar funciona.
+  - Ao sair, a subscrição pára (sem updates em background); negar permissão ou falhar o GPS mostra o mapa estático/endereço e o link externo, sem erro genérico.
+  - A posição actual não é enviada para a API/persistida; o serviço continua a mostrar a zona, não coordenadas exactas, e o link público não revela posição.
+  - Testes cobrem o cálculo do centro/offsets, o recentrar e o fallback; `pnpm --filter mobile typecheck`/`lint`/`test` passam.
+- **Dependências:** T41, T50, T51, T53, T59.
+
+#### T61 — Datas/horas passadas continuam seleccionáveis (transversal)
+
+- **Âmbito:** mobile (principal), api, shared
+- **Descrição:** A validação de datas/horas é só de formato (`dateIsValid`, `timeIsValid`, `timeRangeIsValid` em `shared/utils/availability.ts`) e `availableSlotStarts` (`shared/utils/slots.ts`) só filtra `available` da API; `agendaDays` começa hoje mas inclui horas já passadas. Exemplo: às 14h de 12/05/2026, a data 12/05/2026 continua válida e a opção 12:00 continua seleccionável, apesar de já ter passado. A API de disponibilidade (`availability.service.ts`/`generateSlots`) também devolve o slot das 12:00 como disponível (o guard de `BOOKING_TIME_IN_PAST` só existe na criação da reserva). Criar helpers transversais, com o fuso de Luanda, para “já passou” e “seleccionável”: uma data anterior a hoje e uma hora anterior à hora actual (com margem de antecedência acordada) não ficam activas; filtrar os dias e os slots antes de os mostrar e aplicar em `C14`/`C15` (reserva), `C51` (reagendar), `C16` (confirmação), `C19`/`C20`/`C21` (data preferida do pedido), `C43` (validade da proposta), `P09` (excepções), `P12` (validade/início da proposta) e `P22` (bloqueios). Mostrar o item como desactivado com “Já passou” (não seleccionável, sem submeter e sem alerta genérico), e não deixar o utilizador escolher uma data/hora inválida para depois receber “Ocorreu um erro inesperado”. O servidor deve devolver um código específico (`BOOKING_TIME_IN_PAST`/`VALIDATION_ERROR`) e nunca aceitar o slot passado; a API de slots não deve listar horas passadas de hoje. Manter a edição/consulta de registos históricos possível em modo leitura. A regra é transversal: qualquer nova área com data/hora usa os mesmos helpers.
+- **Critério de conclusão:**
+  - Às 14h, a data de hoje mostra apenas horas futuras; a opção das 12h não aparece ou está desactivada como “Já passou” em reserva, reagendamento, pedido, proposta, excepções e bloqueios.
+  - Datas anteriores a hoje não são seleccionáveis em nenhuma área; uma data futura e horas futuras continuam a funcionar.
+  - O servidor não devolve slots passados de hoje e recusa a criação/reserva/reagendamento com código específico, sem 500 nem mensagem genérica.
+  - Registos históricos continuam a abrir em leitura; a regra usa o fuso `Africa/Luanda` e uma margem de antecedência documentada.
+  - Testes com “agora” fixo cobrem hoje às 14h/12h, ontem/hoje/amanhã e o filtro de slots; `pnpm --filter mobile typecheck`/`lint`/`test` e `pnpm --filter api typecheck`/`test` passam.
+- **Dependências:** T20, T28, T29, T40, T53, T55, T57.
+
+### Checklist das novas correcções
+
+- [ ] Partilhar o perfil/serviço de um prestador verificado funciona para um cliente e a página pública não revela contactos.
+- [ ] O portefólio mostra “Ligar”, “WhatsApp” e “Mensagem” quando há telefone, e esconde-os quando não há.
+- [ ] O mapa abre dentro da app com a posição actual e o serviço, actualiza-se ao mover e pára ao sair.
+- [ ] Datas/horas passadas deixam de ser seleccionáveis em todas as áreas e a API não lista slots passados.
+- [ ] `docs/memorias.md` e `docs/IMPLEMENTATION-LEDGER.md` foram actualizados por cada tarefa concluída (T57).
+
+---
+
+## 8. Novas correcções reportadas em uso (5 de dezembro de 2026)
+
+T62–T70 registam os pedidos desta ronda: modo de atendimento no serviço/pedido, opções do mapa, spinner nos botões assíncronos, horários passados na reserva, ícones reais em vez de glifos, quebra de linha em vez de `·`, contacto e WhatsApp do prestador, reorganização do menu do cliente e nova inspecção de “Usar a minha localização”. Executam-se por ordem de ID, cada uma sem regressões. **Regra de registo:** ao concluir qualquer tarefa desta secção, actualizar `docs/memorias.md` e `docs/IMPLEMENTATION-LEDGER.md` com o que mudou, os rulings e a verificação executada — T57 — e só depois marcar a tarefa como concluída. As correcções de T49–T61 não podem regredir.
+
+| Pedido | Tarefa |
+|---|---|
+| O profissional define se o serviço é no estabelecimento, ao domicílio ou ambos; o cliente escolhe o mesmo ao criar o pedido | T62 |
+| Identificar como o mapa pode ser melhorado e que opções mostrar | T63 |
+| Todos os botões que carregam algo devem ter spinner dentro | T64 |
+| Na reserva, horas já passadas do dia continuam seleccionáveis (ex.: às 19h, 15:00 de hoje) | T65 |
+| Remover `✓` e usar ícones reais em vez de glifos de texto | T66 |
+| Remover o separador `·` e usar quebra de linha em toda a aplicação | T67 |
+| Detalhe do prestador com contacto, WhatsApp, e-mail; abrir app de contactos; WhatsApp 1 e WhatsApp 2 no perfil | T68 |
+| “Terminar sessão” e “Localização” saem de Definições do cliente; Definições desaparece do menu e Localização passa a opção do Perfil | T69 |
+| “Usar a minha localização” continua a falhar depois de T53 | T70 |
+
+#### T62 — Modo de atendimento no serviço e no pedido
+
+- **Âmbito:** api (principal), prisma, contracts, mobile, docs
+- **Descrição:** Hoje o serviço e o pedido não dizem onde o atendimento acontece; o cliente só descobre pelo texto da descrição ou pergunta ao profissional. Adicionar um modo de atendimento explícito com três valores — **No estabelecimento**, **Ao domicílio** e **Ambos** — ao serviço e ao pedido. Na API/Prisma, acrescentar `serviceMode` (enum ou `VarChar` com `ESTABLISHMENT`/`DOMICILE`/`BOTH`, por exemplo) a `Service` e a `ServiceRequest`, com default seguro para os registos existentes (`ESTABLISHMENT`, o caso mais comum no seed) e migração compatível; validar no contrato partilhado (`packages/contracts`) e aceitar o campo na criação/edição de serviço e na criação/edição de pedido, rejeitando valores desconhecidos com `VALIDATION_ERROR`. No mobile, `P07` (`features/(professional)/p07/screen.tsx`) mostra o selector com `Segmented` ao criar/editar serviço, pré-preenchido a partir do existente; `C21` (`features/(client)/c21/screen.tsx`, criar pedido) mostra o mesmo selector, pré-preenchido com o modo do serviço escolhido e editável; `C14`/detalhe do serviço e o detalhe do pedido mostram o modo em texto (“No estabelecimento”, “Ao domicílio” ou “No estabelecimento ou ao domicílio”), e a pesquisa/lista pode filtrar por modo. Não alterar o preço nem a disponibilidade por causa do modo nesta tarefa; não obrigar morada para “Ao domicílio” enquanto o pedido não tiver morada estruturada — se o modo for “Ao domicílio”/“Ambos”, mostrar a zona pública do profissional e pedir a morada na confirmação apenas se esse campo já existir. Actualizar `docs/MVP.md` e `docs/user-account.md`. Testes de contrato/API para default, criação/edição e valor inválido, e testes mobile do selector e da apresentação.
+- **Critério de conclusão:**
+  - Ao criar um serviço, o profissional escolhe No estabelecimento, Ao domicílio ou Ambos; ao reabrir para editar, o valor está seleccionado e é guardado.
+  - Ao criar um pedido, o cliente escolhe o modo (pré-preenchido pelo serviço), e o pedido guarda esse valor; o detalhe mostra o modo em texto legível.
+  - Serviços/pedidos antigos continuam a abrir com o default documentado, sem 500 nem campo vazio na UI.
+  - Um valor inválido devolve 400 `VALIDATION_ERROR`; nenhum ecrã envia o campo em falta.
+  - `pnpm --filter api typecheck`/`test`, `pnpm --filter contracts build`/`test` (se aplicável) e `pnpm --filter mobile typecheck`/`lint`/`test` passam.
+- **Dependências:** T05, T14, T20, T22, T51, T57.
+
+#### T63 — Opções do mapa: legenda, filtro por raio/categoria, lista e controlos
+
+- **Âmbito:** mobile (principal), docs
+- **Descrição:** O mapa actual (`shared/components/LocationMap.tsx`, `shared/utils/map.ts`) só mostra os tiles da zona e “Abrir no mapa”, sem opções de exploração; T60 trata do mapa in-app com posição actual e do serviço. Esta tarefa define as opções de mapa que faltam para orientar o cliente: (1) **legenda** dos marcadores (posição actual, serviço, estabelecimento) e atribuição visível; (2) **filtro por categoria** e **raio** (1/3/5/10 km ou “toda a zona”) sincronizado com os filtros de descoberta, com “Limpar”; (3) **lista alternativa** (“Ver lista”) com os mesmos resultados ordenados por distância, para acessibilidade e para quando o mapa falhar; (4) **controlos** de recentrar, zoom +/- e “seguir-me”, com estados claros; (5) **clusterização** quando há muitos marcadores, abrindo a lista ao tocar; (6) **estado vazio/erro** com mensagem específica e link externo. Implementar primeiro legenda, raio/categoria, lista e controlos; agrupamento e camadas ficam documentados como fase seguinte se não couberem no âmbito. Manter os tiles CARTO com atribuição, não enviar a posição para a API, não expor coordenadas exactas do serviço e manter o fallback estático. Actualizar os testes de `map.test.ts` (centro, offsets, raio) e `docs/MVP.md`.
+- **Critério de conclusão:**
+  - O mapa mostra legenda dos marcadores e a atribuição “© OpenStreetMap · © CARTO”.
+  - O filtro de categoria/raio altera os resultados e o mapa, e “Limpar” repõe a zona; a lista mostra os mesmos resultados ordenados por distância.
+  - “Recentrar”, zoom e “seguir-me” funcionam sem recarregar o ecrã; sem permissão/GPS o mapa mantém o fallback e a lista.
+  - Muitos marcadores não tornam o mapa inutilizável (agrupamento ou limite documentado); o estado vazio/erro tem mensagem específica e link externo.
+  - A posição actual não é enviada para a API nem guardada; o serviço continua a mostrar a zona e não coordenadas exactas.
+  - `pnpm --filter mobile typecheck`/`lint`/`test` passam, com testes de raio/centro e do estado vazio.
+- **Dependências:** T41, T50, T53, T60, T61, T70.
+
+#### T64 — Spinner dentro de todos os botões que carregam algo
+
+- **Âmbito:** mobile (principal), docs
+- **Descrição:** Vários botões mudam só o texto para “A carregar…”, “A obter localização…”, “A preparar link…”, “A remover…” ou ficam sem feedback nenhum (`PrimaryButton`/`SecondaryButton` em `shared/components/design.tsx` só têm `label`/`onPress`/`disabled`). Criar suporte de carregamento nos botões base (`loading`, `loadingLabel` opcional) que mostre um `ActivityIndicator` **dentro** do botão, à esquerda do texto ou no lugar do texto, mantenha a largura/altura, desactive toques repetidos, exponha `accessibilityState={{ busy, disabled }}` e mantenha o rótulo acessível; usar a cor contrastante do botão. Aplicar em todos os botões assíncronos da aplicação: autenticação/registo, guardar perfil/serviço, reservar/reagendar/cancelar, aceitar/recusar proposta, “Carregar mais” (`C10`, `C13`, `C22`, `C25`, `C28`, `C30` e equivalentes do profissional), partilha, upload, remoção de localização e confirmações. Remover os rótulos textuais “A carregar…” onde o spinner já comunica o estado (manter texto específico quando acrescenta informação, por exemplo “A remover…”), sem mudar o comportamento de erro/sucesso. Actualizar os testes de componentes para o estado `loading` e `busy`.
+- **Critério de conclusão:**
+  - Qualquer botão que dispara um pedido mostra um spinner dentro do botão durante o pedido e volta ao normal no fim (sucesso ou erro).
+  - Durante o carregamento, toques repetidos não enviam o pedido duas vezes; o botão continua legível e acessível (`busy`/`disabled`).
+  - “Carregar mais” mostra o spinner dentro do botão e não muda a altura da lista nem salta o scroll.
+  - Nenhum botão fica sem feedback visual enquanto espera a API; os rótulos “A carregar…” deixam de ser a única indicação.
+  - `pnpm --filter mobile typecheck`/`lint`/`test` passam, com teste do botão em `loading`.
+- **Dependências:** T37, T41, T45, T46, T47, T57.
+
+#### T65 — Reserva: horas passadas do próprio dia desactivadas
+
+- **Âmbito:** mobile (principal), api, shared
+- **Descrição:** Reforça T61 no fluxo de reserva: ao escolher a data de hoje, a lista de horas ainda mostra opções já passadas. Exemplo reportado: são 19h de 12/05/2026, a data 12/05/2026 continua aceite e a opção 15:00 continua seleccionável; ao confirmar, a API recusa com `BOOKING_TIME_IN_PAST` ou o cliente recebe um erro genérico. Em `C15` (`features/(client)/c15/screen.tsx`) e nas utils de slots (`shared/utils/slots.ts`, `shared/utils/availability.ts`), filtrar/marcar como indisponíveis as horas anteriores a “agora” no fuso `Africa/Luanda`, com margem de antecedência acordada (por exemplo 30 min) e relógio injectável para testes; o item aparece desactivado com “Já passou” (ou é omitido, conforme o padrão de T61), não selecciona, não destaca e não permite submeter; se a hora passar enquanto o ecrã está aberto, a opção desactiva-se sem perder a data escolhida. A API (`availability.service.ts`/`generateSlots`) deixa de devolver slots passados de hoje e a criação/reagendamento recusa com `BOOKING_TIME_IN_PAST`/`VALIDATION_ERROR`, sem 500; registos históricos continuam em leitura. Testes com “agora” fixo às 19h (15:00 desactivada, 20:00 disponível) e às 00:05 (dia anterior inválido).
+- **Critério de conclusão:**
+  - Às 19h, a data de hoje mostra 15:00 desactivada como “Já passou” (ou ausente) e 20:00 seleccionável; não é possível submeter 15:00.
+  - O servidor não lista 15:00 e recusa a reserva com código específico, sem 500 nem mensagem genérica.
+  - Uma hora que passa com o ecrã aberto fica desactivada sem perder a data; mudar de data recalcula as horas.
+  - A regra usa `Africa/Luanda` e a margem documentada; datas/horas futuras continuam a funcionar e o histórico abre em leitura.
+  - Testes cobrem hoje às 19h/15h, ontem/hoje/amanhã e o filtro da API; `pnpm --filter mobile typecheck`/`lint`/`test` e `pnpm --filter api typecheck`/`test` passam.
+- **Dependências:** T20, T28, T29, T40, T53, T55, T57, T61.
+
+#### T66 — Ícones reais em vez de glifos `✓`/`★`/`›`
+
+- **Âmbito:** mobile (principal), docs
+- **Descrição:** A UI usa caracteres de texto como `✓` (“✓ Identidade verificada”, “✓ Estabelecimento verificado”, `SelectField`), `★` (avaliação) e `›` (setas de linha) misturados com o texto, o que quebra o alinhamento, não escala com o tamanho da fonte e é lido de forma estranha por leitores de ecrã. Substituir os glifos por ícones reais do conjunto existente (`shared/constants/design/icons.ts` e o componente de ícone usado em `design.tsx`), com tamanho/cor consistentes e `accessibilityLabel` significativo (por exemplo “Identidade verificada”, “Avaliação 4,9”, “Abrir”); o `✓` de selecção em `SelectField` passa a ícone de check, o `★` a ícone de estrela e o `›` a ícone de seta. Aplicar em `C11`, `C12`, `C14`, `P20`, `SelectField`, listas/detalhes com estado ou rating e nas restantes vistas que usam glifos (excluir os JSON de referência de design, que são artefactos). Não mudar textos nem dados; manter o fallback textual quando o ícone não existir. Actualizar `docs/MVP.md` se a apresentação mudar e cobrir com teste a selecção do `SelectField` e a etiqueta acessível.
+- **Critério de conclusão:**
+  - Nenhum ecrã da aplicação mostra `✓`, `★` ou `›` como parte de uma frase; o estado/rating/seta é um ícone alinhado e colorido.
+  - O leitor de ecrã anuncia o significado (“Identidade verificada”, “Avaliação…”, “Abrir…”) em vez do glifo.
+  - O ícone de check do `SelectField` continua a marcar a opção escolhida e o teste existente passa.
+  - Textos e dados não mudam; os JSON de referência de design ficam intactos.
+  - `pnpm --filter mobile typecheck`/`lint`/`test` passam.
+- **Dependências:** T37, T41, T45, T57.
+
+#### T67 — Remover o separador `·` e usar quebra de linha
+
+- **Âmbito:** mobile (principal), docs
+- **Descrição:** Muitos textos juntam informações com `·` numa só linha (“Ana Manuel · Estúdio Raiz”, “2 h 30 min · No salão”, “✓ Identidade verificada    ★ 4,9 (128)”, “14:00–16:30 · Hora de Angola”, “Talatona · Luanda”), que fica denso e difícil de ler em ecrãs pequenos e com leitor de ecrã. Remover o separador `·` da UI e apresentar cada informação em **linha própria** (ou numa segunda linha secundária), com espaçamento consistente, sem perder informação nem alterar dados. Aplicar de forma transversal em `C11`, `C12`, `C14`, `C15`, `C18`, `C26`, `C45`, `P20` e restantes ecrãs/listas com `·` (excluir textos legais que usem `·` como pontuação e os JSON de referência). Manter acessibilidade: cada linha é um `Text` separado ou o texto tem quebras reais, sem `·` escondido; verificar que a linha secundária continua truncada correctamente. Actualizar `docs/MVP.md` e cobrir com teste de renderização onde já exista.
+- **Critério de conclusão:**
+  - Nenhuma frase visível da aplicação usa `·` para separar informações; nome/local, duração/modo, estado/rating e data/hora aparecem em linhas separadas.
+  - A informação não se perde, o layout não parte em ecrãs pequenos e os textos secundários continuam legíveis.
+  - O leitor de ecrã lê as informações em sequência, sem “ponto médio”.
+  - Padrões legais/documentais e os JSON de referência ficam intactos.
+  - `pnpm --filter mobile typecheck`/`lint`/`test` passam.
+- **Dependências:** T37, T41, T45, T57.
+
+#### T68 — Contacto do prestador, WhatsApp 1/2 e e-mail no perfil e detalhe
+
+- **Âmbito:** api (principal), prisma, contracts, mobile, docs
+- **Descrição:** O detalhe do prestador (`C11`/`C12`) mostra portefólio e “Enviar mensagem”, mas não o contacto directo; o perfil profissional não tem WhatsApp. Acrescentar ao perfil do profissional os campos **WhatsApp 1**, **WhatsApp 2** (opcionais, normalizados `+2449XXXXXXXX`) e **e-mail de contacto** (opcional, validado), editáveis em `P02`/dados do profissional, todos opcionais e mostrando só os preenchidos. No detalhe autenticado do prestador, acrescentar a secção “Contactar” com: **Ligar** (`tel:` do telefone existente), **WhatsApp 1**, **WhatsApp 2** (`https://wa.me/<digits>?text=…`), **Mensagem** (`sms:` com corpo) e **E-mail** (`mailto:`); “Ligar” abre o marcador e, onde o sistema permitir, o cartão de contacto do aparelho com a opção de guardar/obter contacto (não inventar API de contactos no iOS; usar `tel:` e o cartão do sistema, com fallback para copiar o número). Se o campo não existir, esconder a acção correspondente sem bloquear o resto. Expor o contacto apenas no detalhe autenticado (`GET /providers/:id`), nunca na pesquisa, na página pública de partilha, nos logs ou nas notificações; registar `provider.contact_revealed` com `providerId` e canal, sem o número. Manter T59 (telefone) e T45 (consentimento/privacidade). Migração compatível, contratos actualizados, testes de normalização/validação, da presença das acções e da ausência do contacto na página pública.
+- **Critério de conclusão:**
+  - O profissional guarda WhatsApp 1/2 e e-mail no perfil; valores inválidos mostram erro no campo e não são gravados.
+  - Num prestador com telefone/WhatsApp/e-mail, o detalhe mostra Ligar, WhatsApp 1, WhatsApp 2, Mensagem e E-mail; cada acção abre a app correcta com o número/e-mail certo.
+  - “Ligar” abre o marcador e permite guardar/obter o contacto no aparelho quando suportado; sem esse suporte, o número pode ser copiado.
+  - Campos em falta escondem só a acção correspondente; o resto do perfil continua a abrir.
+  - Contacto não aparece na pesquisa, na página pública de partilha, nos logs nem em notificações; a auditoria regista o canal sem o número.
+  - `pnpm --filter api typecheck`/`test`, `pnpm --filter contracts test`/`build` (se aplicável) e `pnpm --filter mobile typecheck`/`lint`/`test` passam.
+- **Dependências:** T19, T22, T38, T41, T44, T45, T46, T55, T59, T70.
+
+#### T69 — Menu do cliente: tirar Definições, Localização e Terminar sessão para o Perfil
+
+- **Âmbito:** mobile (principal), docs
+- **Descrição:** O menu do cliente mostra cinco itens com “+” central e ainda “Definições” (`C30`), onde estão “Localização” e “Terminar sessão”. Reorganizar: **remover “Definições” do menu do cliente** (o item e a rota de topo), **mover “Terminar sessão” para o Perfil** (`C29`/`C41`) e **mover “Localização” para uma nova opção “Localização” dentro do Perfil** (`C29`), mantendo notificações e privacidade onde já estão ou no Perfil conforme o desenho actual. O ecrã `C30` deixa de ser alcançável pelo menu; se ficar rota legada, redireccionar para o Perfil/Localização ou removê-la, sem deixar links pendentes. A nova opção “Localização” reutiliza o conteúdo de `C30` (estado, consentimento, usar/definir/remover) e “Terminar sessão” aparece no fundo do Perfil com confirmação. Actualizar `shared/components/design.tsx` (tab set do cliente), `shared/constants/design/routes.ts` e os ecrãs `C29`/`C30`/`C41`; o menu do profissional não muda. Verificar que “+” central, reservas, pedidos, mensagens e perfil continuam a navegar e que o Perfil tem todas as opções que saíram de Definições.
+- **Critério de conclusão:**
+  - O menu do cliente deixa de mostrar “Definições”; o “+” central e os restantes itens continuam a funcionar.
+  - “Terminar sessão” só aparece no Perfil (com confirmação) e termina a sessão a partir daí.
+  - O Perfil mostra a opção “Localização”, que abre o estado/consentimento e permite usar, definir e remover a zona como antes.
+  - `C30` não é alcançável pelo menu e não há links pendentes para ele; se a rota ficar, redirecciona para o Perfil/Localização.
+  - O menu do profissional não muda; nenhuma opção de notificações/privacidade se perde.
+  - `pnpm --filter mobile typecheck`/`lint`/`test` passam, com teste das rotas/tab sets.
+- **Dependências:** T24, T37, T41, T45, T46, T53, T57, T70.
+
+#### T70 — “Usar a minha localização” continua a falhar: inspecção e correcção
+
+- **Âmbito:** mobile (principal), api
+- **Descrição:** Depois de T53, “Usar a minha localização” volta a não funcionar no cliente (botão sem efeito, erro ou mensagem inesperada). Reproduzir em web e nativo com a API real e sessão de cliente, a partir de `C06`/`C08`/`C30`/novo Perfil → Localização, capturando `requestId`, rota, payload e stack; inspeccionar `useAutomaticLocation`, `core/location/deviceLocation.ts`, `GET /geography/reverse`, `PATCH /auth/me`, stores e permissões. Cobrir os casos: permissão negada, permissão “só desta vez”, GPS desligado, timeout, coordenadas fora da área conhecida, zona sem bairro, conta sem `UserProfile`, token expirado, duplo toque e pedido concorrente; confirmar que o botão não fica preso em “A obter localização…” e que o spinner de T64 aparece. Corrigir a causa (rota/validação/payload/estado), devolver mensagem específica (`LOCATION_PERMISSION_DENIED`, `LOCATION_UNAVAILABLE`, `GEOGRAPHY_UNAVAILABLE`) e fallback manual, nunca “Ocorreu um erro inesperado” sem `requestId`; não repetir o pedido de permissão em ciclo. Adicionar testes do hook/fluxo com permissão concedida/negada e reverse 200/400/404 e actualizar `docs/memorias.md` com a causa encontrada.
+- **Critério de conclusão:**
+  - Com permissão e zona conhecida, tocar “Usar a minha localização” guarda a zona e actualiza pesquisa/Perfil sem erro e sem ficar preso a carregar.
+  - Permissão negada, GPS desligado, timeout, coordenadas fora da área ou conta sem perfil mostram mensagem específica e fallback manual, sem 500 genérico.
+  - O log identifica a causa por `requestId` e não expõe coordenadas exactas nem telefone.
+  - Tocar duas vezes ou em concorrência não duplica `PATCH`/`reverse` nem deixa o botão bloqueado; o pedido de permissão não entra em ciclo.
+  - `GET /geography/reverse` responde 200/400/404 documentados e `PATCH /auth/me` mantém 200; testes do hook e da API passam.
+  - `pnpm --filter mobile typecheck`/`lint`/`test` e `pnpm --filter api typecheck`/`test` passam.
+- **Dependências:** T40, T41, T45, T46, T53, T57, T64, T69.
+
+### Checklist das novas correcções
+
+- [ ] O serviço e o pedido têm modo de atendimento (estabelecimento/domicílio/ambos), editável e visível no detalhe.
+- [ ] O mapa tem legenda, filtro de categoria/raio, lista alternativa e controlos, com fallback.
+- [ ] Todos os botões assíncronos mostram spinner dentro do botão e bloqueiam toques repetidos.
+- [ ] Horas passadas do próprio dia estão desactivadas na reserva e a API não as devolve.
+- [ ] `✓`/`★`/`›` foram substituídos por ícones reais com etiqueta acessível.
+- [ ] O separador `·` saiu da UI e cada informação aparece em linha própria.
+- [ ] O detalhe do prestador tem contacto/WhatsApp 1/WhatsApp 2/mensagem/e-mail, e o perfil guarda esses campos.
+- [ ] O menu do cliente perdeu Definições; Localização e Terminar sessão estão no Perfil.
+- [ ] “Usar a minha localização” funciona ou mostra erro específico, sem 500 genérico.
+- [ ] `docs/memorias.md` e `docs/IMPLEMENTATION-LEDGER.md` foram actualizados por cada tarefa concluída (T57).

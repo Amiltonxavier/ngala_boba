@@ -495,3 +495,56 @@ Segunda execução do runbook num checkout limpo, sem Docker disponível. O obje
 - `docs/user-account.md` ganhou a secção “Fluxos reproduzíveis (T46)” com percursos curtos para cliente, profissional e administrador, incluindo verificação de profissional novo, partilha, mapa e logout; as contas continuam a ser as do seed documentado.
 - Checklist do MVP: 22 dos 24 critérios da secção 10 marcados com evidência; ficaram por marcar “O recurso de áudio acordado pode ser enviado e reproduzido” e “A base arranca em Docker com PostGIS, migrations e seed”. O checklist da iteração em `docs/task.md` ficou com 9 de 10 itens marcados; o único aberto é “A base sobe em Docker com PostGIS, migrations e seed idempotente”. O âmbito do áudio foi marcado como decidido/documentado, mas bloqueado pela T42.
 - Limitações residuais: (1) **gate Docker** — o daemon do sistema está activo, mas `/var/run/docker.sock` é `root:docker` `0660` e o utilizador não pertence ao grupo; `sudo -n` pede palavra-passe; não há endpoint TCP 2375/2376; o Docker rootless aborta porque faltam `newuidmap`/`newgidmap` (pacote `uidmap`); não existem `podman`, `lxd`, `lima`, `colima` nem `qemu` utilizáveis. `docker compose config --quiet` passa, mas `up`, `migrate deploy`, `postgis_full_version()` e o reinício com volume não foram executados, pelo que o critério de base Docker/PostGIS continua aberto. (2) Áudio bloqueado por decisão de produto (T42). (3) A suite de integração HTTP da API continua ignorada sem `TEST_DATABASE_URL`/PostGIS. (4) Validação por HTTP, não por dispositivo/emulador nativo nem por inspecção visual; o ecrã `C30` com a data de consentimento não foi revisto visualmente nesta tarefa. (5) PGlite não substitui PostGIS; a migração T45 continua sem `migrate deploy` num PostgreSQL real. (6) Sem push remoto e sem rastreamento em tempo real, como documentado.
+
+## T49 — “+” no menu do cliente (5 de Dezembro de 2026)
+
+- `shared/components/design.tsx`: `tabSets.C` passou de quatro para cinco itens, com `C19` central (`plus`, “Publicar pedido”, `highlight`). A etiqueta acessível do item destacado passou a vir do próprio item, pelo que o profissional continua “Adicionar serviço” e o cliente diz “Publicar pedido”.
+- `features/(client)/c22/screen.tsx`: removido o `SecondaryButton` “Publicar novo pedido”, para o “+” ser a entrada principal e não haver duas entradas para `C19`.
+- Rulings: (19) o “+” do cliente segue o mesmo padrão visual e de navegação do `P07`, sem novo ecrã nem rota; (20) o “+” não é um tab activo e o formulário `C19` continua sem tab bar.
+- Verificação: `pnpm --filter mobile typecheck`, `lint` e `test` — **148 testes em 24 ficheiros**, incluindo `design.test.ts` (allowlist/rotas).
+
+## T50 — mapa estático sem 403 (5 de Dezembro de 2026)
+
+- `shared/utils/map.ts`: `TILE_BASE_URL` passou de `https://tile.openstreetmap.org` para `https://a.basemaps.cartocdn.com/rastertiles/voyager`; `shared/components/LocationMap.tsx` mostra “© OpenStreetMap · © CARTO”. O fallback sem coordenadas/falha de tiles e o link “Abrir no mapa” mantêm-se.
+- Rulings: (21) o 403 era do servidor de tiles, não da permissão de geolocalização; o mapa não volta a pedir permissão; (22) não se introduz `react-native-maps` nem chave no cliente; o custo é depender da política de uso/atribuição do fornecedor de tiles.
+- Verificação: `map.test.ts` atualizado para o novo host, 7 testes; 4 tiles do seed/host devolveram HTTP 200 em `curl`; `pnpm --filter mobile typecheck`, `lint` e `test` passaram.
+
+## T51 — pagamento fora do fluxo mobile (5 de Dezembro de 2026)
+
+- Removidos `apps/mobile/src/app/client/payment.tsx`, `apps/mobile/src/features/(client)/payment/`, a secção “Pagamento” de `C26`, as mutações de confirmar/falhar de `P15`, `paymentsApi` de `services/index.ts` e `canRegisterPayment` de `shared/utils/bookings.ts`.
+- `C18` deixou de anunciar pagamento por registar e passou a dizer que o acerto é combinado directamente com o profissional. `Payment` e endpoints da API ficam como histórico/administração, sem novas escritas na app.
+- Documentação: `docs/MVP.md` §6, checklist de §4 de `docs/task.md` e percursos de `docs/user-account.md` deixaram de exigir pagamento.
+- Rulings: (23) a remoção é de fluxo/UI, não de schema, para não quebrar pagamentos históricos; (24) reserva directa e proposta aceite continuam a levar a `C18`/detalhe, e conclusão/avaliação não dependem de pagamento.
+- Verificação: `pnpm --filter mobile typecheck`, `lint` e `test` — **148 testes**; `bookings.test.ts` perdeu os casos de `canRegisterPayment`; `api` typecheck/lint sem alterações.
+
+## T52 — imagens do seed coerentes (5 de Dezembro de 2026)
+
+- Novo `apps/api/prisma/seed-images.ts`: catálogo determinístico por categoria (três fotos por categoria), retratos estáveis por seed e documentos plausíveis; URLs Unsplash fixas, sem chave e sem `picsum`.
+- `seed-demo-volume.ts`: avatares, foto do profissional, portefólio, fotos de serviço, ficheiros, verificação e `ServiceRequestImage` usam o catálogo; os `update` repõem os URLs em bases antigas. Os 58 pedidos têm uma imagem da categoria e títulos por categoria (dois por categoria). `seed.ts`: serviços com fotos, portefólio por categoria, ficheiros e documento de verificação atualizados; o `update` do portefólio também corrige registos antigos.
+- Rulings: (25) não se usa `picsum` aleatório; a licença/atribuição das fotos Unsplash fica documentada em `docs/user-account.md`; (26) as imagens de pedido usam a categoria do pedido, não o índice do título.
+- Verificação: `SEED_DEMO=true pnpm db:seed` repetido manteve contagens (User 124, Provider 63, Service 127, Proposal 120, File 122, ServiceRequestImage 59, ProviderPortfolio 126); 27 URLs Unsplash distintas devolveram HTTP 200; 0 linhas `picsum` em `ProviderPortfolio`, `Service`, `File`, `UserProfile`, `Provider` e `ProviderVerification`; `api` typecheck/lint e **16 testes em `requests.test.ts`** passaram.
+
+## T53/T54 — base desactualizada causava 500 no perfil e localização (5 de Dezembro de 2026)
+
+- Reprodução com API real e sessão de cliente: `GET /geography/reverse` 200, mas `PATCH /auth/me` e `GET /auth/me` devolviam 500 `INTERNAL_ERROR` / “Ocorreu um erro inesperado”. A base PGlite de desenvolvimento não tinha as colunas `UserProfile.locationConsentAt`, `locationSource`, `locationRevokedAt` nem o índice único de `User.phone`; o Prisma falhava ao ler/escrever o perfil.
+- Correcção de ambiente: verificação de que não havia telefones duplicados e execução de `npx prisma db push --accept-data-loss` + `npx prisma generate` em `apps/api`; sem perda de contas. Repetido: `GET /auth/me` 200, `PATCH /auth/me` 200, `GET /geography/reverse` 200.
+- Rulings: (27) o 500 não é escondido no código; a API exige schema/migrations aplicados e a base de desenvolvimento tem de correr `db push`/`migrate deploy`; (28) o fallback manual e as mensagens específicas de permissão/`GEOGRAPHY_UNAVAILABLE` continuam a ser o comportamento quando não há zona.
+- Verificação: `privacy.test.ts` 4 testes e `geography.test.ts` 3 testes passaram; `api` typecheck/lint passaram. Limitação: a correcção foi aplicada à PGlite local, não a um PostgreSQL/PostGIS real; num ambiente novo é preciso `prisma migrate deploy`/`db push`.
+
+## T55 — telefone começa com +244 (5 de Dezembro de 2026)
+
+- `shared/utils/phone.ts`: `angolaNationalDigits`, `formatAngolaPhoneInput` e `angolaPhoneFormValue`; o prefixo `+244` é sempre mostrado, o máximo é nove dígitos e apagar não o remove. `PhoneInput` em `shared/ui/index.tsx` usa `phone-pad`, `autoComplete="tel"` e entrega `+2449XXXXXXXX` ao formulário.
+- Registo e `C41` passaram de `Input` para `PhoneInput`; o placeholder e a validação existente mantêm-se.
+- Verificação: novo `phone.test.ts` (4 testes) cobre prefixo vazio, agrupamento, colagem `244…`/`+244…`, limite de nove dígitos e ida/volta por `normalizeAngolaPhone`; `pnpm --filter mobile typecheck`, `lint` e `test` — **148 testes**.
+
+## T56 — cursor de propostas estável (5 de Dezembro de 2026)
+
+- `common/pagination.ts`: `encodeDateIdCursor`/`decodeDateIdCursor` (base64url `createdAt|id`), `dateIdCursorWhere` para `(createdAt,id) < …` e `isUuid` para cursores antigos; `findPage` só traduz `P2023`/`P2025` para `VALIDATION_ERROR` e deixa os restantes erros Prisma chegarem ao 500.
+- `requests.service.ts`: `listProposals` e `listRequestProposals` usam um cursor composto, aceitam um UUID antigo (procurando o `createdAt` da linha) e calculam `nextCursor` com `createdAt`+`id`; `requests.controller.ts` valida o cursor de propostas como string opaca (não UUID).
+- Rulings: (29) o cursor é opaco e muda de UUID para `createdAt|id`, mas cursores antigos continuam aceites; (30) um erro de base de dados deixa de ser mascarado como cursor inválido.
+- Verificação: `pagination.test.ts` 6 testes e `requests.test.ts` 16 testes passaram (inclui o novo caso de continuação após o cursor codificado); chamada real a `/proposals?limit=1` percorreu 3 páginas, 3 ids únicos, sem 400; `api` typecheck/lint passaram; suite completa **167 passados + 15 falhas pré-existentes em `bookings.test.ts` por datas fixas de 2026 já no passado + 15 ignorados**.
+
+## T57 — actualização obrigatória das memórias e do ledger (5 de Dezembro de 2026)
+
+- Regra adoptada: cada tarefa concluída tem de acrescentar o estado actual a `docs/memorias.md` e uma secção datada ao `docs/IMPLEMENTATION-LEDGER.md` antes de ser marcada como concluída em `docs/task.md`.
+- As entradas devem separar o que foi executado do que ficou por verificar e registar as limitações do ambiente.
