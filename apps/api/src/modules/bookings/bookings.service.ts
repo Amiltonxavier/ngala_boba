@@ -1,5 +1,5 @@
 import { Injectable, Inject } from "@nestjs/common";
-import { calculateQuote, combineLuandaDateTime } from "@ngala/shared";
+import { BOOKING_LEAD_MINUTES, calculateQuote, combineLuandaDateTime } from "@ngala/shared";
 import { CreateBookingInput } from "@ngala/contracts";
 import { PrismaService } from "../../prisma/prisma.service";
 import { env } from "../../config/env";
@@ -43,7 +43,7 @@ export class BookingsService {
         service.durationMinutes + addons.reduce((sum, addon) => sum + addon.durationMinutes, 0);
       const startsAt = combineLuandaDateTime(input.date, input.startTime);
       const endsAt = new Date(startsAt.getTime() + durationMinutes * 60_000);
-      if (startsAt <= new Date()) throw Errors.timeInPast();
+      if (startsAt.getTime() <= Date.now() + BOOKING_LEAD_MINUTES * 60_000) throw Errors.timeInPast();
 
       const providerId = service.providerId;
       if (!providerId) throw Errors.notFound("Profissional");
@@ -433,7 +433,7 @@ export class BookingsService {
     const providerId = booking.providerId;
     const startsAt = combineLuandaDateTime(date, startTime);
     const endsAt = new Date(startsAt.getTime() + (booking.endsAt.getTime() - booking.startsAt.getTime()));
-    if (startsAt <= new Date()) throw Errors.timeInPast();
+    if (startsAt.getTime() <= Date.now() + BOOKING_LEAD_MINUTES * 60_000) throw Errors.timeInPast();
 
     const updated = await this.prisma.$transaction(async (tx) => {
       await expirePendingHolds(tx);
@@ -584,7 +584,7 @@ export class BookingsService {
           "09:00",
         );
     const endsAt = new Date(startsAt.getTime() + durationMinutes * 60_000);
-    if (startsAt <= new Date()) throw Errors.timeInPast();
+    if (startsAt.getTime() <= Date.now() + BOOKING_LEAD_MINUTES * 60_000) throw Errors.timeInPast();
 
     return this.prisma.$transaction(async (tx) => {
       await expirePendingHolds(tx);

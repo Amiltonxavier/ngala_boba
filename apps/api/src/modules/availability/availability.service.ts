@@ -1,5 +1,5 @@
 import { Injectable, Inject } from "@nestjs/common";
-import { combineLuandaDateTime, generateSlots } from "@ngala/shared";
+import { combineLuandaDateTime, filterPastSlots, generateSlots } from "@ngala/shared";
 import {
   dateSchema,
   ScheduleExceptionInput,
@@ -251,7 +251,7 @@ export class AvailabilityService {
       end: this.toLuandaClock(interval.endsAt),
     }));
 
-    return windows.flatMap((window) =>
+    const slots = windows.flatMap((window) =>
       generateSlots({
         windowStart: timeSchema.parse(window.startTime),
         windowEnd: timeSchema.parse(window.endTime),
@@ -259,6 +259,9 @@ export class AvailabilityService {
         booked,
       }),
     );
+    // Never list today's already-passed starts (30-minute lead), matching the
+    // BOOKING_TIME_IN_PAST guard on creation and rescheduling.
+    return filterPastSlots(slots, parsedDate, now);
   }
 
   private async requireOwnedProvider(userId: string, providerId: string) {

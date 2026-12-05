@@ -12,6 +12,64 @@ export const DAY_LABELS = [
 
 export const DAY_SHORT_LABELS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
+/**
+ * Selectable slots need this lead time: a time already within 30 minutes counts
+ * as passed, so a client never submits a slot the API would refuse.
+ */
+export const BOOKING_LEAD_MINUTES = 30;
+
+/** Current calendar date in Africa/Luanda (`YYYY-MM-DD`). */
+export function luandaDateOf(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Luanda" }).format(now);
+}
+
+/** Current clock in Africa/Luanda (`HH:mm`, 24h). */
+export function luandaClockOf(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Africa/Luanda",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(now);
+}
+
+/** A date strictly before today in Luanda is no longer selectable. */
+export function dateHasPassed(date: string, now: Date = new Date()): boolean {
+  return date.trim() < luandaDateOf(now);
+}
+
+/**
+ * True when the date/time is before "now" plus the lead margin. Future dates
+ * are always selectable; only today's clock is compared.
+ */
+export function slotHasPassed(
+  date: string,
+  time: string,
+  now: Date = new Date(),
+  marginMinutes: number = BOOKING_LEAD_MINUTES,
+): boolean {
+  const day = date.trim();
+  const today = luandaDateOf(now);
+  if (day < today) return true;
+  if (day > today) return false;
+  const [hours, minutes] = time.trim().split(":").map(Number);
+  if (!Number.isFinite(hours) || !Number.isFinite(minutes)) return true;
+  const slotMinutes = (hours ?? 0) * 60 + (minutes ?? 0);
+  const [nowHours, nowMinutes] = luandaClockOf(now).split(":").map(Number);
+  const nowTotal = (nowHours ?? 0) * 60 + (nowMinutes ?? 0) + marginMinutes;
+  return slotMinutes < nowTotal;
+}
+
+/** Removes already-passed starts while keeping the API ordering. */
+export function filterSelectableSlots(
+  date: string,
+  starts: string[],
+  now: Date = new Date(),
+  marginMinutes: number = BOOKING_LEAD_MINUTES,
+): string[] {
+  return starts.filter((start) => !slotHasPassed(date, start, now, marginMinutes));
+}
+
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 

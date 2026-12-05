@@ -7,6 +7,8 @@ import { useRequestDraftStore } from "../requests/store/requestDraftStore";
 import { useLocationStore } from "../store/locationStore";
 import { useAutomaticLocation } from "../location/useAutomaticLocation";
 import { routeFor } from "../../../shared/constants/design/routes";
+import { useNow } from "../../../shared/hooks/useNow";
+import { dateHasPassed } from "../../../shared/utils/availability";
 import type { Modality } from "@ngala/contracts";
 
 const modalities: Array<{ value: Modality; label: string }> = [
@@ -19,6 +21,7 @@ export default function ClientPreferenciasDoPedido() {
   const draft = useRequestDraftStore();
   const savedCity = useLocationStore((state) => state.city);
   const savedNeighborhood = useLocationStore((state) => state.neighborhood);
+  const now = useNow();
   const [error, setError] = useState<string | null>(null);
   useAutomaticLocation();
 
@@ -29,7 +32,7 @@ export default function ClientPreferenciasDoPedido() {
       ...(draft.neighborhood.trim() ? {} : { neighborhood: savedNeighborhood }),
     });
   }, [savedCity, savedNeighborhood]);
-  const canContinue = draft.city.trim().length >= 2 && draft.neighborhood.trim().length >= 2 && isValidDate(draft.desiredDate);
+  const canContinue = draft.city.trim().length >= 2 && draft.neighborhood.trim().length >= 2 && isValidDate(draft.desiredDate) && !dateHasPassed(draft.desiredDate, now);
 
   const continueToReview = () => {
     if (!canContinue) {
@@ -54,7 +57,7 @@ export default function ClientPreferenciasDoPedido() {
       <FormStack className="mt-5">
         <Input label="Cidade" value={draft.city} onChangeText={(city) => { draft.update({ city }); setError(null); }} placeholder="Luanda" autoCapitalize="words" error={error && draft.city.trim().length < 2 ? error : null} />
         <Input label="Bairro ou zona" value={draft.neighborhood} onChangeText={(neighborhood) => { draft.update({ neighborhood }); setError(null); }} placeholder="Talatona" autoCapitalize="words" error={error && draft.neighborhood.trim().length < 2 ? error : null} />
-        <Input label="Data preferida" value={draft.desiredDate} onChangeText={(desiredDate) => { draft.update({ desiredDate }); setError(null); }} placeholder="AAAA-MM-DD" keyboardType="default" error={error && !isValidDate(draft.desiredDate) ? error : null} />
+        <Input label="Data preferida" value={draft.desiredDate} onChangeText={(desiredDate) => { draft.update({ desiredDate }); setError(null); }} placeholder="AAAA-MM-DD" keyboardType="default" error={error && !isValidDate(draft.desiredDate) ? error : dateHasPassed(draft.desiredDate, now) ? "Esta data já passou. Escolhe hoje ou um dia futuro." : null} />
         <ErrorMessage message={error} />
         <Banner>Os profissionais vêem a zona e a data do pedido. A aplicação não pede a tua morada.</Banner>
         <PrimaryButton label="Rever pedido" onPress={continueToReview} />

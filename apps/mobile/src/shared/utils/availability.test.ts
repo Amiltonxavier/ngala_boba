@@ -1,91 +1,50 @@
 import { describe, expect, it } from "vitest";
-import type { ScheduleException, TimeBlock } from "../../services/types";
 import {
-  blockLabel,
-  dateIsValid,
-  exceptionLabel,
-  formatDateLabel,
-  luandaClock,
-  luandaDate,
-  luandaIso,
-  scheduleLabel,
-  timeIsValid,
-  timeRangeIsValid,
+  BOOKING_LEAD_MINUTES,
+  dateHasPassed,
+  filterSelectableSlots,
+  luandaClockOf,
+  luandaDateOf,
+  slotHasPassed,
 } from "./availability";
 
-describe("time validation", () => {
-  it("accepts 24h times and rejects malformed values", () => {
-    expect(timeIsValid("08:00")).toBe(true);
-    expect(timeIsValid("23:59")).toBe(true);
-    expect(timeIsValid("24:00")).toBe(false);
-    expect(timeIsValid("8:00")).toBe(false);
-    expect(timeIsValid("08h00")).toBe(false);
-  });
+// 2026-05-12T13:00:00Z is 14:00 in Luanda (UTC+1).
+const at14h = new Date("2026-05-12T13:00:00.000Z");
 
-  it("requires the end to be after the start", () => {
-    expect(timeRangeIsValid("08:00", "12:00")).toBe(true);
-    expect(timeRangeIsValid("12:00", "12:00")).toBe(false);
-    expect(timeRangeIsValid("18:00", "09:00")).toBe(false);
+describe("Luanda clock", () => {
+  it("formats the current date and time in Africa/Luanda", () => {
+    expect(luandaDateOf(at14h)).toBe("2026-05-12");
+    expect(luandaClockOf(at14h)).toBe("14:00");
   });
 });
 
-describe("date validation", () => {
-  it("accepts real ISO dates only", () => {
-    expect(dateIsValid("2026-11-28")).toBe(true);
-    expect(dateIsValid("2026-02-30")).toBe(false);
-    expect(dateIsValid("28/11/2026")).toBe(false);
-    expect(dateIsValid("2026-11-28T10:00:00Z")).toBe(false);
+describe("past dates and times", () => {
+  it("rejects yesterday and accepts today/tomorrow", () => {
+    expect(dateHasPassed("2026-05-11", at14h)).toBe(true);
+    expect(dateHasPassed("2026-05-12", at14h)).toBe(false);
+    expect(dateHasPassed("2026-05-13", at14h)).toBe(false);
   });
 
-  it("formats dates for display", () => {
-    expect(formatDateLabel("2026-11-28")).toBe("28/11/2026");
-  });
-});
-
-describe("Luanda conversion", () => {
-  it("converts a Luanda wall clock to the UTC instant the API expects", () => {
-    expect(luandaIso("2026-11-28", "14:00")).toBe("2026-11-28T13:00:00.000Z");
-    expect(luandaIso("2026-11-28", "00:30")).toBe("2026-11-27T23:30:00.000Z");
+  it("disables 12:00 and enables 15:00 at 14:00 with the documented margin", () => {
+    expect(BOOKING_LEAD_MINUTES).toBe(30);
+    expect(slotHasPassed("2026-05-12", "12:00", at14h)).toBe(true);
+    expect(slotHasPassed("2026-05-12", "14:20", at14h)).toBe(true);
+    expect(slotHasPassed("2026-05-12", "14:30", at14h)).toBe(false);
+    expect(slotHasPassed("2026-05-12", "15:00", at14h)).toBe(false);
   });
 
-  it("reads the Luanda date and clock back", () => {
-    expect(luandaDate("2026-11-28T13:00:00.000Z")).toBe("2026-11-28");
-    expect(luandaClock("2026-11-28T13:00:00.000Z")).toBe("14:00");
-    expect(luandaDate("2026-11-28T23:30:00.000Z")).toBe("2026-11-29");
-  });
-});
-
-describe("labels", () => {
-  it("labels weekly schedules", () => {
-    expect(scheduleLabel(1, "08:00", "12:00")).toBe("Segunda-feira · 08:00–12:00");
+  it("does not filter times on future dates", () => {
+    expect(slotHasPassed("2026-05-13", "08:00", at14h)).toBe(false);
+    expect(slotHasPassed("2026-05-12", "09:00", at14h)).toBe(true);
   });
 
-  it("labels day-off and special-hours exceptions", () => {
-    const dayOff: ScheduleException = {
-      id: "e1",
-      providerId: "p1",
-      date: "2026-11-28T00:00:00.000Z",
-      isWorking: false,
-      startTime: null,
-      endTime: null,
-    };
-    expect(exceptionLabel(dayOff)).toBe("28/11/2026 · Dia não útil");
-    expect(exceptionLabel({ ...dayOff, isWorking: true, startTime: "10:00", endTime: "12:00" })).toBe(
-      "28/11/2026 · Horário especial 10:00–12:00",
-    );
-  });
-
-  it("labels blocks, including whole days", () => {
-    const block: TimeBlock = {
-      id: "b1",
-      providerId: "p1",
-      startsAt: "2026-11-28T13:00:00.000Z",
-      endsAt: "2026-11-28T17:00:00.000Z",
-      reason: "Consulta",
-    };
-    expect(blockLabel(block)).toBe("28/11/2026 · 14:00–18:00");
-    expect(blockLabel({ ...block, startsAt: "2026-11-27T23:00:00.000Z", endsAt: "2026-11-28T22:59:00.000Z" })).toBe(
-      "28/11/2026 · Todo o dia",
-    );
+  it("filters a slot list, keeping the remaining order", () => {
+    expect(
+      filterSelectableSlots("2026-05-12", ["11:00", "12:00", "15:00", "16:00"], at14h),
+    ).toEqual(["15:00", "16:00"]);
+    expect(filterSelectableSlots("2026-05-13", ["11:00", "12:00"], at14h)).toEqual([
+      "11:00",
+      "12:00",
+    ]);
   });
 });

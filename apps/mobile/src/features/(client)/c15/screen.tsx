@@ -5,23 +5,29 @@ import { AppBar, Banner, DesignScreen, Eyebrow, Page, PrimaryButton, Title } fro
 import { Input, ErrorMessage } from "../../../shared/ui";
 import { availabilityApi, catalogApi } from "../../../services";
 import { useApiQuery } from "../../../shared/hooks/useApiQuery";
+import { useNow } from "../../../shared/hooks/useNow";
 import { errorMessage } from "../../../shared/utils/errors";
 import { availableSlotStarts } from "../../../shared/utils/slots";
+import { dateHasPassed, dateIsValid, filterSelectableSlots, luandaDateOf, slotHasPassed } from "../../../shared/utils/availability";
 import { routeFor } from "../../../shared/constants/design/routes";
-
-const datePattern = /^\d{4}-\d{2}-\d{2}$/;
-const todayInLuanda = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Luanda" }).format(new Date());
 
 export default function ClientDataHorario() {
   const { serviceId, providerId } = useLocalSearchParams<{ serviceId?: string; providerId?: string }>();
-  const [date, setDate] = useState(() => todayInLuanda());
+  const now = useNow();
+  const [date, setDate] = useState(() => luandaDateOf());
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
-  const validDate = datePattern.test(date) && !Number.isNaN(Date.parse(`${date}T00:00:00Z`));
+  const validDate = dateIsValid(date) && !dateHasPassed(date, now);
   const service = useApiQuery(["services", serviceId], () => catalogApi.service(serviceId!), { enabled: Boolean(serviceId) });
   const slots = useApiQuery(["availability", providerId, serviceId, date], () => availabilityApi.slots({ providerId: providerId!, serviceId: serviceId!, date }), { enabled: Boolean(providerId && serviceId && validDate) });
-  const slotList = useMemo(() => availableSlotStarts(slots.data), [slots.data]);
+  const slotList = useMemo(
+    () => filterSelectableSlots(date, availableSlotStarts(slots.data), now),
+    [date, slots.data, now],
+  );
 
   useEffect(() => { setSelectedTime(null); }, [date, providerId, serviceId]);
+  useEffect(() => {
+    if (selectedTime && slotHasPassed(date, selectedTime, now)) setSelectedTime(null);
+  }, [date, selectedTime, now]);
 
   return <DesignScreen>
     <AppBar title="Data e horário" back onBack={() => router.back()} />
@@ -35,7 +41,7 @@ export default function ClientDataHorario() {
         {service.data ? ` · ${service.data.durationMinutes} min · No estabelecimento` : ""}
       </Text>
       <Input className="mt-5" label="Data" value={date} onChangeText={setDate} placeholder="AAAA-MM-DD" />
-      <ErrorMessage message={!validDate ? "Indica uma data válida no formato AAAA-MM-DD." : null} />
+      <ErrorMessage message={!dateIsValid(date) ? "Indica uma data válida no formato AAAA-MM-DD." : dateHasPassed(date, now) ? "Esta data já passou. Escolhe hoje ou um dia futuro." : null} />
       {slots.isLoading ? <ActivityIndicator className="mt-5" /> : null}
       <ErrorMessage message={slots.error ? errorMessage(slots.error, "Não foi possível carregar os horários.") : null} onRetry={() => void slots.refetch()} />
       {!slots.isLoading && !slots.error && slotList.length === 0 ? <Banner className="mt-4">Não existem horários disponíveis nesta data. Escolhe outro dia.</Banner> : null}

@@ -28,6 +28,7 @@ function buildPrisma() {
       findUnique: vi.fn<() => Promise<unknown>>(async () => null),
       findMany: vi.fn<() => Promise<unknown>>(async () => []),
     },
+    service: { findUnique: vi.fn<() => Promise<unknown>>(async () => null) },
   };
 }
 
@@ -283,7 +284,7 @@ describe("AvailabilityService booking slots", () => {
     prisma.schedule.findMany.mockResolvedValue([{ startTime: "09:00", endTime: "12:00" }]);
     prisma.provider.findUnique.mockResolvedValue(verifiedProvider);
 
-    const slots = await service.getSlotsForBooking("user-customer", "customer", "booking-1", "2026-12-01");
+    const slots = await service.getSlotsForBooking("user-customer", "customer", "booking-1", "2027-12-01");
 
     expect(slots.map((slot) => slot.start)).toEqual(["09:00", "10:30"]);
     expect(prisma.booking.findMany).toHaveBeenCalledWith(
@@ -298,7 +299,7 @@ describe("AvailabilityService booking slots", () => {
     prisma.provider.findUnique.mockResolvedValue(verifiedProvider);
 
     await expect(
-      service.getSlotsForBooking("user-owner", "provider", "booking-1", "2026-12-01"),
+      service.getSlotsForBooking("user-owner", "provider", "booking-1", "2027-12-01"),
     ).resolves.toHaveLength(2);
   });
 
@@ -307,7 +308,7 @@ describe("AvailabilityService booking slots", () => {
     prisma.booking.findUnique.mockResolvedValue(booking);
 
     await expect(
-      service.getSlotsForBooking("user-stranger", "customer", "booking-1", "2026-12-01"),
+      service.getSlotsForBooking("user-stranger", "customer", "booking-1", "2027-12-01"),
     ).rejects.toMatchObject({ code: "FORBIDDEN", status: 403 });
   });
 
@@ -316,7 +317,32 @@ describe("AvailabilityService booking slots", () => {
     prisma.booking.findUnique.mockResolvedValue({ ...booking, providerId: null, provider: null });
 
     await expect(
-      service.getSlotsForBooking("user-customer", "customer", "booking-1", "2026-12-01"),
+      service.getSlotsForBooking("user-customer", "customer", "booking-1", "2027-12-01"),
     ).rejects.toMatchObject({ code: "BOOKING_NOT_RESCHEDULABLE", status: 409 });
+  });
+
+  it("does not list today's already-passed starts", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-05-12T13:00:00.000Z")); // 14:00 in Luanda
+    try {
+      const { service, prisma } = buildService();
+      prisma.service.findUnique.mockResolvedValue({
+        id: "service-1",
+        providerId: "provider-1",
+        organizationId: null,
+        isActive: true,
+        modalities: ["salon"],
+        durationMinutes: 60,
+      });
+      prisma.schedule.findMany.mockResolvedValue([{ startTime: "09:00", endTime: "18:00" }]);
+      prisma.provider.findUnique.mockResolvedValue(verifiedProvider);
+
+      const slots = await service.getSlots("provider-1", "service-1", "2026-05-12");
+
+      expect(slots.map((slot) => slot.start)).not.toContain("12:00");
+      expect(slots.map((slot) => slot.start)).toContain("15:00");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

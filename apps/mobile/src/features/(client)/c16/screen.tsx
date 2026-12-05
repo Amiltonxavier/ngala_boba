@@ -6,6 +6,8 @@ import { bookingsApi, catalogApi } from "../../../services";
 import { useApiQuery } from "../../../shared/hooks/useApiQuery";
 import { ErrorMessage } from "../../../shared/ui";
 import { useSessionStore } from "../../../store/sessionStore";
+import { useNow } from "../../../shared/hooks/useNow";
+import { slotHasPassed } from "../../../shared/utils/availability";
 import { routeFor } from "../../../shared/constants/design/routes";
 import { ApiError } from "../../../shared/utils/envelope";
 import { errorMessage } from "../../../shared/utils/errors";
@@ -17,7 +19,9 @@ export default function ClientResumoReserva() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [idempotencyKey] = useState(() => `${Date.now()}-${Math.random().toString(36).slice(2)}`);
-  const canSubmit = Boolean(token && serviceId && providerId && date && startTime && service.data);
+  const now = useNow();
+  const expired = Boolean(date && startTime && slotHasPassed(date, startTime, now));
+  const canSubmit = Boolean(token && serviceId && providerId && date && startTime && service.data && !expired);
 
   const confirmBooking = async () => {
     if (!canSubmit) {
@@ -61,6 +65,7 @@ export default function ClientResumoReserva() {
         </Card>
         <Banner className="mt-4">A reserva não inclui pagamento na aplicação. O horário será confirmado pelo profissional.</Banner>
       </> : null}
+      {expired ? <Banner className="mt-4">Este horário já passou. Volta atrás e escolhe outro horário.</Banner> : null}
       <ErrorMessage message={error} />
       <PrimaryButton label={loading ? "A criar reserva…" : "Confirmar reserva"} className="mt-5" disabled={loading || !canSubmit} onPress={confirmBooking} />
     </Page>

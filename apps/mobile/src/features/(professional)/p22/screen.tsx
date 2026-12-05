@@ -16,20 +16,13 @@ import { routeFor } from "../../../shared/constants/design/routes";
 import { availabilityApi } from "../../../services";
 import { useCurrentUser } from "../../auth/hooks/useAuth";
 import { errorMessage } from "../../../shared/utils/errors";
-import { dateIsValid, luandaIso, timeRangeIsValid } from "../../../shared/utils/availability";
-
-const today = () => {
-  const now = new Date();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${now.getFullYear()}-${month}-${day}`;
-};
+import { dateHasPassed, dateIsValid, luandaDateOf, luandaIso, timeRangeIsValid } from "../../../shared/utils/availability";
 
 export default function ProfessionalBloquearPeriodo() {
   const queryClient = useQueryClient();
   const me = useCurrentUser();
   const providerId = me.data?.providerId ?? null;
-  const [date, setDate] = useState(today);
+  const [date, setDate] = useState(luandaDateOf);
   const [fullDay, setFullDay] = useState(true);
   const [startTime, setStartTime] = useState("09:00");
   const [endTime, setEndTime] = useState("12:00");
@@ -61,6 +54,10 @@ export default function ProfessionalBloquearPeriodo() {
     }
     if (!dateIsValid(date)) {
       setError("Indica a data no formato AAAA-MM-DD.");
+      return;
+    }
+    if (dateHasPassed(date)) {
+      setError("Esta data já passou. Escolhe hoje ou um dia futuro.");
       return;
     }
     if (!fullDay && !timeRangeIsValid(startTime, endTime)) {

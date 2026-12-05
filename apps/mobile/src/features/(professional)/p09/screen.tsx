@@ -12,6 +12,7 @@ import { confirmAction } from "../../../shared/utils/confirm";
 import {
   DAY_SHORT_LABELS,
   blockLabel,
+  dateHasPassed,
   dateIsValid,
   exceptionLabel,
   scheduleLabel,
@@ -137,6 +138,10 @@ export default function ProfessionalDisponibilidade() {
   const addException = () => {
     if (!dateIsValid(exceptionDate)) {
       setError("Indica a data no formato AAAA-MM-DD.");
+      return;
+    }
+    if (dateHasPassed(exceptionDate)) {
+      setError("Esta data já passou. Escolhe hoje ou um dia futuro.");
       return;
     }
     if (exceptionWorking && !timeRangeIsValid(exceptionStart, exceptionEnd)) {

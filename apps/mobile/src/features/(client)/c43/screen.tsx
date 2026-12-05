@@ -39,9 +39,9 @@ export default function ClientContratarProposta() {
         setError("Esta proposta já não está disponível. Volta à lista para escolher outra.");
       } else if (
         cause instanceof ApiError &&
-        ["BOOKING_SLOT_UNAVAILABLE", "BOOKING_OUTSIDE_SCHEDULE", "BOOKING_DAY_OFF", "BOOKING_TIME_BLOCKED", "BOOKING_OUTSIDE_SERVICE_AREA"].includes(cause.code)
+        ["BOOKING_SLOT_UNAVAILABLE", "BOOKING_OUTSIDE_SCHEDULE", "BOOKING_DAY_OFF", "BOOKING_TIME_BLOCKED", "BOOKING_OUTSIDE_SERVICE_AREA", "BOOKING_TIME_IN_PAST"].includes(cause.code)
       ) {
-        setError("O horário proposto deixou de estar disponível. Pede uma nova proposta ao profissional.");
+        setError("O horário proposto deixou de estar disponível ou já passou. Pede uma nova proposta ao profissional.");
       } else {
         setError(errorMessage(cause, "Não foi possível aceitar a proposta."));
       }

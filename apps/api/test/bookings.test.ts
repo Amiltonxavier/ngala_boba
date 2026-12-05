@@ -46,8 +46,8 @@ function bookingRow(overrides: Record<string, unknown> = {}) {
     providerId: "provider-1",
     serviceId: "service-1",
     status: "confirmed",
-    startsAt: new Date("2026-12-02T08:00:00.000Z"),
-    endsAt: new Date("2026-12-02T09:00:00.000Z"),
+    startsAt: new Date("2027-12-02T08:00:00.000Z"),
+    endsAt: new Date("2027-12-02T09:00:00.000Z"),
     modality: "salon",
     servicePriceKz: 18000,
     addonTotalKz: 0,
@@ -79,7 +79,7 @@ const admin = {
 
 const input = {
   serviceId: "service-1",
-  date: "2026-12-02",
+  date: "2027-12-02",
   startTime: "10:00",
   modality: "salon" as const,
   addonIds: [],
@@ -152,7 +152,7 @@ describe("BookingsService direct booking availability", () => {
         }),
       }),
     );
-    expect(created).toMatchObject({ id: "booking-new", status: "pending", date: "2026-12-02", startTime: "10:00" });
+    expect(created).toMatchObject({ id: "booking-new", status: "pending", date: "2027-12-02", startTime: "10:00" });
   });
 
   it("expires stale holds and ignores unrelated pending holds in the conflict filter", async () => {
@@ -168,8 +168,8 @@ describe("BookingsService direct booking availability", () => {
     const where = prisma.booking.findFirst.mock.calls[0]?.[0]?.where;
     expect(where).toMatchObject({
       providerId: "provider-1",
-      startsAt: { lt: new Date("2026-12-02T10:00:00.000Z") },
-      endsAt: { gt: new Date("2026-12-02T09:00:00.000Z") },
+      startsAt: { lt: new Date("2027-12-02T10:00:00.000Z") },
+      endsAt: { gt: new Date("2027-12-02T09:00:00.000Z") },
     });
     expect(where).not.toHaveProperty("holdExpiresAt");
     expect(where.OR).toEqual([
@@ -235,7 +235,7 @@ describe("BookingsService reschedule availability", () => {
   it("revalidates the window and excludes the booking itself from the conflict", async () => {
     const { service, prisma } = buildService();
 
-    const updated = await service.reschedule(customer, "booking-1", "2026-12-02", "10:00");
+    const updated = await service.reschedule(customer, "booking-1", "2027-12-02", "10:00");
 
     expect(prisma.booking.findFirst).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -244,7 +244,7 @@ describe("BookingsService reschedule availability", () => {
     );
     expect(prisma.booking.update).toHaveBeenCalledWith({
       where: { id: "booking-1" },
-      data: { startsAt: new Date("2026-12-02T09:00:00.000Z"), endsAt: new Date("2026-12-02T10:00:00.000Z") },
+      data: { startsAt: new Date("2027-12-02T09:00:00.000Z"), endsAt: new Date("2027-12-02T10:00:00.000Z") },
     });
     expect(updated).toMatchObject({ startTime: "10:00", endTime: "11:00" });
   });
@@ -253,7 +253,7 @@ describe("BookingsService reschedule availability", () => {
     const { service, prisma } = buildService();
     prisma.schedule.findMany.mockResolvedValue([{ startTime: "09:00", endTime: "12:00" }]);
 
-    await expect(service.reschedule(customer, "booking-1", "2026-12-02", "16:00")).rejects.toMatchObject({
+    await expect(service.reschedule(customer, "booking-1", "2027-12-02", "16:00")).rejects.toMatchObject({
       code: "BOOKING_OUTSIDE_SCHEDULE",
       status: 409,
     });
@@ -272,7 +272,7 @@ describe("BookingsService accepted proposal availability", () => {
     request: {
       customerId: "customer-1",
       title: "Tranças para evento",
-      desiredDate: new Date("2026-12-02T00:00:00.000Z"),
+      desiredDate: new Date("2027-12-02T00:00:00.000Z"),
       modality: "salon",
       city: "Luanda",
       neighborhood: "Talatona",
@@ -289,8 +289,8 @@ describe("BookingsService accepted proposal availability", () => {
         data: expect.objectContaining({
           providerId: "provider-1",
           status: "confirmed",
-          startsAt: new Date("2026-12-02T09:00:00.000Z"),
-          endsAt: new Date("2026-12-02T10:00:00.000Z"),
+          startsAt: new Date("2027-12-02T09:00:00.000Z"),
+          endsAt: new Date("2027-12-02T10:00:00.000Z"),
         }),
       }),
     );
@@ -317,8 +317,8 @@ describe("BookingsService accepted proposal availability", () => {
     expect(prisma.booking.create).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({
-          startsAt: new Date("2026-12-02T09:00:00.000Z"),
-          endsAt: new Date("2026-12-02T10:30:00.000Z"),
+          startsAt: new Date("2027-12-02T09:00:00.000Z"),
+          endsAt: new Date("2027-12-02T10:30:00.000Z"),
         }),
       }),
     );
@@ -535,18 +535,18 @@ describe("BookingsService lifecycle", () => {
       bookingRow({
         serviceId: null,
         status: "confirmed",
-        startsAt: new Date("2026-12-02T08:00:00.000Z"),
-        endsAt: new Date("2026-12-02T09:30:00.000Z"),
+        startsAt: new Date("2027-12-02T08:00:00.000Z"),
+        endsAt: new Date("2027-12-02T09:30:00.000Z"),
       }),
     );
 
-    await service.reschedule(customer, "booking-1", "2026-12-02", "10:00");
+    await service.reschedule(customer, "booking-1", "2027-12-02", "10:00");
 
     expect(prisma.booking.update).toHaveBeenCalledWith({
       where: { id: "booking-1" },
       data: {
-        startsAt: new Date("2026-12-02T09:00:00.000Z"),
-        endsAt: new Date("2026-12-02T10:30:00.000Z"),
+        startsAt: new Date("2027-12-02T09:00:00.000Z"),
+        endsAt: new Date("2027-12-02T10:30:00.000Z"),
       },
     });
     expect(prisma.notification.create).toHaveBeenCalledWith({
@@ -559,7 +559,7 @@ describe("BookingsService lifecycle", () => {
     expect(prisma.auditLog.create).toHaveBeenCalledWith({
       data: expect.objectContaining({
         action: "booking.rescheduled",
-        metadata: { fromStartsAt: "2026-12-02T08:00:00.000Z", toStartsAt: "2026-12-02T09:00:00.000Z" },
+        metadata: { fromStartsAt: "2027-12-02T08:00:00.000Z", toStartsAt: "2027-12-02T09:00:00.000Z" },
       }),
     });
   });
@@ -600,15 +600,15 @@ describe("BookingsService lifecycle", () => {
       },
     ]);
 
-    const page = await service.list(customer, { date: "2026-12-02" }, { limit: 20 });
+    const page = await service.list(customer, { date: "2027-12-02" }, { limit: 20 });
 
     expect(prisma.booking.findMany).toHaveBeenLastCalledWith(
       expect.objectContaining({
         where: {
           customerId: "customer-1",
           startsAt: {
-            gte: new Date("2026-12-01T23:00:00.000Z"),
-            lt: new Date("2026-12-02T23:00:00.000Z"),
+            gte: new Date("2027-12-01T23:00:00.000Z"),
+            lt: new Date("2027-12-02T23:00:00.000Z"),
           },
         },
         orderBy: [{ startsAt: "asc" }, { id: "asc" }],
@@ -707,7 +707,7 @@ describe("AvailabilityService slots with expired holds", () => {
     };
     const availability = new AvailabilityService(prisma as never);
 
-    const slots = await availability.getSlots("provider-1", "service-1", "2026-12-02");
+    const slots = await availability.getSlots("provider-1", "service-1", "2027-12-02");
 
     expect(prisma.booking.updateMany).toHaveBeenCalledWith({
       where: { id: "booking-expired", status: "pending" },
@@ -742,7 +742,7 @@ describe("AvailabilityService slots with expired holds", () => {
     };
     const availability = new AvailabilityService(prisma as never);
 
-    await expect(availability.getSlots("provider-1", "service-1", "2026-12-02")).rejects.toMatchObject({
+    await expect(availability.getSlots("provider-1", "service-1", "2027-12-02")).rejects.toMatchObject({
       code: "NOT_FOUND",
       status: 404,
     });

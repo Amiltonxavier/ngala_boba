@@ -16,7 +16,7 @@ import { ErrorMessage, FormStack, Input } from "../../../shared/ui";
 import { routeFor } from "../../../shared/constants/design/routes";
 import { requestsApi } from "../../../services";
 import { errorMessage } from "../../../shared/utils/errors";
-import { dateIsValid, formatDateLabel, timeIsValid } from "../../../shared/utils/availability";
+import { dateIsValid, formatDateLabel, slotHasPassed, timeIsValid } from "../../../shared/utils/availability";
 import { bookingModalityLabel } from "../../../shared/utils/bookings";
 import { parseAmountInput, parseMinutesInput } from "../../../shared/utils/services";
 import {
@@ -114,6 +114,10 @@ export default function ProfessionalCriarProposta() {
     }
     if (startTime.trim() && !timeIsValid(startTime)) {
       setError("Indica o horário no formato HH:MM ou deixa em branco.");
+      return;
+    }
+    if (startTime.trim() && slotHasPassed(request.data.desiredDate.slice(0, 10), startTime.trim())) {
+      setError("O horário proposto já passou. Escolhe uma hora futura ou deixa em branco.");
       return;
     }
     const durationMinutes = parseMinutesInput(duration);

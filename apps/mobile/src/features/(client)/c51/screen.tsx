@@ -4,20 +4,23 @@ import { router, useLocalSearchParams } from "expo-router";
 import { AppBar, Banner, DesignScreen, Page, PrimaryButton, SecondaryButton, Title } from "../../../shared/components/design";
 import { availabilityApi, bookingsApi } from "../../../services";
 import { useApiQuery } from "../../../shared/hooks/useApiQuery";
+import { useNow } from "../../../shared/hooks/useNow";
 import { errorMessage } from "../../../shared/utils/errors";
 import { availableSlotStarts } from "../../../shared/utils/slots";
+import { dateHasPassed, dateIsValid, filterSelectableSlots, slotHasPassed } from "../../../shared/utils/availability";
 import { ErrorMessage, Input } from "../../../shared/ui";
 import { routeFor } from "../../../shared/constants/design/routes";
 
 export default function ClientReagendarReserva() {
   const { bookingId } = useLocalSearchParams<{ bookingId?: string }>();
+  const now = useNow();
   const booking = useApiQuery(["booking", bookingId], () => bookingsApi.get(bookingId!), { enabled: Boolean(bookingId) });
   const details = booking.data;
   const [date, setDate] = useState("");
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const validDate = /^\d{4}-\d{2}-\d{2}$/.test(date);
+  const validDate = dateIsValid(date) && !dateHasPassed(date, now);
   const serviceSlots = useApiQuery(
     ["availability", "reschedule", details?.providerId, details?.serviceId, date],
     () => availabilityApi.slots({ providerId: details!.providerId!, serviceId: details!.serviceId!, date }),
@@ -31,8 +34,14 @@ export default function ClientReagendarReserva() {
     { enabled: Boolean(validDate && bookingId && details && !details.serviceId) },
   );
   const slots = details?.serviceId ? serviceSlots : bookingSlots;
-  const times = useMemo(() => availableSlotStarts(slots.data), [slots.data]);
+  const times = useMemo(
+    () => filterSelectableSlots(date, availableSlotStarts(slots.data), now),
+    [date, slots.data, now],
+  );
   useEffect(() => { setSelectedTime(null); }, [date]);
+  useEffect(() => {
+    if (selectedTime && slotHasPassed(date, selectedTime, now)) setSelectedTime(null);
+  }, [date, selectedTime, now]);
   const confirm = async () => {
     if (!bookingId || !date || !selectedTime) { setError("Selecciona uma nova data e horário disponível."); return; }
     setLoading(true); setError(null);
@@ -50,6 +59,7 @@ export default function ClientReagendarReserva() {
       <ErrorMessage message={booking.error ? errorMessage(booking.error, "Não foi possível carregar a reserva.") : null} onRetry={() => void booking.refetch()} />
       {details ? <Banner className="mt-4">{details.serviceName} · Actual: {details.date} às {details.startTime}</Banner> : null}
       <Input className="mt-4" label="Nova data" value={date} onChangeText={setDate} placeholder="AAAA-MM-DD" />
+      <ErrorMessage message={date && !dateIsValid(date) ? "Indica uma data válida no formato AAAA-MM-DD." : date && dateHasPassed(date, now) ? "Esta data já passou. Escolhe hoje ou um dia futuro." : null} />
       {slots.isLoading ? <ActivityIndicator className="mt-4" /> : null}
       <ErrorMessage message={slots.error ? errorMessage(slots.error, "Não foi possível carregar os horários.") : null} onRetry={() => void slots.refetch()} />
       {!slots.isLoading && date && times.length === 0 ? <Banner className="mt-4">Não existem horários disponíveis nesta data.</Banner> : null}

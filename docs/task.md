@@ -1157,7 +1157,7 @@ T58–T61 corrigem problemas vistos a partilhar, contactar, mapear e escolher da
 - [x] Partilhar o perfil/serviço de um prestador verificado funciona para um cliente e a página pública não revela contactos.
 - [x] O portefólio mostra “Ligar”, “WhatsApp” e “Mensagem” quando há telefone, e esconde-os quando não há.
 - [x] O mapa abre dentro da app com a posição actual e o serviço, actualiza-se ao mover e pára ao sair.
-- [ ] Datas/horas passadas deixam de ser seleccionáveis em todas as áreas e a API não lista slots passados.
+- [x] Datas/horas passadas deixam de ser seleccionáveis em todas as áreas e a API não lista slots passados.
 - [ ] `docs/memorias.md` e `docs/IMPLEMENTATION-LEDGER.md` foram actualizados por cada tarefa concluída (T57).
 
 ---
