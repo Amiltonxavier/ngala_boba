@@ -61,3 +61,12 @@ export const submitVerificationSchema = z.object({
   documentUrl: z.url(),
 });
 export type SubmitVerificationInput = z.infer<typeof submitVerificationSchema>;
+
+/** Channel used to reveal a provider contact; the phone itself is never logged. */
+export const providerContactChannelSchema = z.enum(["call", "whatsapp", "sms", "email"]);
+export type ProviderContactChannel = z.infer<typeof providerContactChannelSchema>;
+
+export const providerContactRevealSchema = z.object({
+  channel: providerContactChannelSchema,
+});
+export type ProviderContactRevealInput = z.infer<typeof providerContactRevealSchema>;

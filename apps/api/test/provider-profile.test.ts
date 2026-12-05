@@ -37,6 +37,7 @@ function buildPrisma() {
       })),
       deleteMany: vi.fn(async () => ({ count: 1 })),
     },
+    auditLog: { create: vi.fn(async () => undefined) },
   };
 }
 
@@ -77,7 +78,7 @@ function providerRow(overrides: Record<string, unknown> = {}) {
     modalities: ["salon"],
     photoUrl: "http://localhost:3000/uploads/files/2026/11/ana.png",
     isVerified: true,
-    user: { isVerified: true },
+    user: { isVerified: true, phone: "+244923000111" },
     categories: [],
     services: [],
     reviews: [],
@@ -128,6 +129,45 @@ describe("ProvidersService public profile", () => {
     prisma.provider.findUnique.mockResolvedValue(providerRow({ isVerified: false }));
 
     await expect(service.getById("provider-1")).rejects.toMatchObject({ status: 404 });
+  });
+
+  it("exposes the contact phone only to an authenticated viewer", async () => {
+    const { service, prisma } = buildService();
+    prisma.provider.findUnique.mockResolvedValue(providerRow());
+
+    const anonymous = await service.getById("provider-1");
+    const authenticated = await service.getById("provider-1", false, "viewer-1");
+
+    expect(anonymous).not.toHaveProperty("contactPhone");
+    expect(authenticated).toMatchObject({ contactPhone: "+244923000111" });
+  });
+
+  it("never exposes the contact phone in the public list", async () => {
+    const { service, prisma } = buildService();
+    prisma.provider.findMany.mockResolvedValue([providerRow()]);
+    prisma.provider.count.mockResolvedValue(1);
+
+    const page = await service.list({}, { limit: 20 });
+
+    expect(page.items[0]).not.toHaveProperty("contactPhone");
+  });
+
+  it("audits a contact reveal with the provider id and channel but not the number", async () => {
+    const { service, prisma } = buildService();
+    prisma.provider.findUnique.mockResolvedValue(providerRow());
+
+    await service.revealContact("viewer-1", "provider-1", "whatsapp");
+
+    expect(prisma.auditLog.create).toHaveBeenCalledWith({
+      data: {
+        actorId: "viewer-1",
+        action: "provider.contact_revealed",
+        entityType: "provider",
+        entityId: "provider-1",
+        metadata: { providerId: "provider-1", channel: "whatsapp" },
+      },
+    });
+    expect(JSON.stringify(prisma.auditLog.create.mock.calls)).not.toContain("+244923000111");
   });
 });
 

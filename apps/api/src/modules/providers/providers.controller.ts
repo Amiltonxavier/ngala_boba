@@ -1,7 +1,10 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Inject } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Inject, Req, UseGuards } from "@nestjs/common";
+import type { Request } from "express";
 import {
   createProviderSchema,
   CreateProviderInput,
+  providerContactRevealSchema,
+  ProviderContactRevealInput,
   providerLocationInputSchema,
   ProviderLocationInput,
   providerLocationUpdateSchema,
@@ -14,7 +17,7 @@ import {
 } from "@ngala/contracts";
 import { z } from "zod";
 import { AllowUnverified, Protected } from "../../common/roles.decorator";
-import { AuthUser } from "../../common/auth.guard";
+import { AuthUser, OptionalAuthGuard } from "../../common/auth.guard";
 import { CurrentUser } from "../../common/current-user.decorator";
 import { ZodValidationPipe } from "../../common/zod-validation.pipe";
 import { paginationQuerySchema } from "../../common/pagination";
@@ -155,8 +158,19 @@ export class ProvidersController {
   }
 
   @Get(":id")
-  get(@Param("id", UuidPipe) id: string) {
-    return this.providers.getById(id);
+  @UseGuards(OptionalAuthGuard)
+  get(@Param("id", UuidPipe) id: string, @Req() request: Request) {
+    return this.providers.getById(id, false, request.authUser?.id);
+  }
+
+  @Post(":id/contact-revealed")
+  @Protected("customer", "provider", "admin")
+  revealContact(
+    @CurrentUser() user: AuthUser,
+    @Param("id", UuidPipe) id: string,
+    @Body(new ZodValidationPipe(providerContactRevealSchema)) body: ProviderContactRevealInput,
+  ) {
+    return this.providers.revealContact(user.id, id, body.channel);
   }
 
   @Post()

@@ -555,3 +555,11 @@ Segunda execução do runbook num checkout limpo, sem Docker disponível. O obje
 - A listagem e a revogação continuam limitadas ao `ownerId` nas consultas; os limites de cinco links activos por alvo (revoga o mais antigo) e 20 por dia mantêm-se. A página/JSON público só recebe os campos já filtrados, sem telefone, e-mail nem coordenadas.
 - Rulings: (31) `C14` não tem botão de partilha próprio, pelo que se mantém `kind: provider` e não se alarga o schema com `kind: service`; (32) a autorização pública é de leitura/partilha, mas a gestão dos links continua privada.
 - Verificação: novo `test/shares-service.test.ts` (8 testes) cobre cliente a partilhar prestador de outra conta, pedido alheio com `FORBIDDEN`, prestador não público com erro específico, dono a partilhar o seu perfil, revogação automática ao sexto link, limite diário, listagem por `ownerId` e ausência de telefone/e-mail/coordenadas na vista pública; `test/shares.test.ts` (5) passou; `api` `tsc --noEmit` passou.
+
+## T59 — Contacto do prestador no portefólio (5 de Dezembro de 2026)
+
+- `GET /providers/:id` passou a usar `OptionalAuthGuard`: sem sessão continua público e sem contacto; com sessão válida acrescenta `contactPhone` (o telefone normalizado do dono). A pesquisa (`GET /providers`) e o `contactPhone` continuam ausentes da listagem, da página/JSON de partilha e dos logs.
+- Novo `POST /providers/:id/contact-revealed` (`call`/`whatsapp`/`sms`/`email`) grava `provider.contact_revealed` com `providerId` e canal, sem o número; verifica que o prestador continua público. O contrato `providerContactRevealSchema` ficou em `@ngala/contracts`.
+- Mobile: `shared/utils/contact.ts` (`tel:`, `wa.me` só com dígitos, `sms:` com `&body` no iOS e `?body` no Android, `mailto:`) e secção “Contactar” em `C11` com Ligar/WhatsApp/Mensagem quando há `contactPhone`; sem número a secção desaparece.
+- Rulings: (33) o telefone só é acrescentado ao detalhe autenticado, não se alarga a listagem nem o link público; (34) a revelação é auditada pelo endpoint explícito, não em cada leitura do detalhe.
+- Verificação: `provider-profile.test.ts` **16 testes** (contacto só autenticado, ausente na lista, auditoria sem número), `shares.test.ts` **5**; `shared/utils/contact.test.ts` **4**; `mobile` **152 testes em 25 ficheiros**, `tsc`/`eslint` limpos; `api` `tsc` limpo; `contracts` `tsc` limpo.

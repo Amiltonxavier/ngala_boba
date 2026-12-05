@@ -86,6 +86,11 @@ export const providersApi = {
   list: (params?: ProviderFilters & PageParams) =>
     requestPage<ProviderSummary>(`/providers${pageQuery(params)}`),
   get: (id: string) => request<ProviderDetail>(`/providers/${encodeURIComponent(id)}`),
+  revealContact: (id: string, channel: "call" | "whatsapp" | "sms" | "email") =>
+    request<{ ok: boolean }>(`/providers/${encodeURIComponent(id)}/contact-revealed`, {
+      method: "POST",
+      body: { channel },
+    }),
   create: (input: CreateProviderInput) => request<ProviderDetail>("/providers", { method: "POST", body: input }),
   update: (id: string, input: Partial<CreateProviderInput>) =>
     request<ProviderDetail>(`/providers/${encodeURIComponent(id)}`, { method: "PATCH", body: input }),

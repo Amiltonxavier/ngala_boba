@@ -67,3 +67,39 @@ export class AuthGuard implements CanActivate {
     return true;
   }
 }
+
+/**
+ * Populates `request.authUser` when a valid session is present and otherwise
+ * lets the request through as anonymous. Used by public endpoints that widen
+ * their payload for signed-in accounts (e.g. the provider contact phone).
+ */
+@Injectable()
+export class OptionalAuthGuard implements CanActivate {
+  constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
+
+  async canActivate(context: ExecutionContext): Promise<boolean> {
+    const request = context.switchToHttp().getRequest<Request>();
+    const header = request.headers.authorization;
+    if (!header?.startsWith("Bearer ")) return true;
+
+    const token = header.slice(7);
+    try {
+      const payload = jwt.verify(token, env.JWT_SECRET) as { sub?: string };
+      const session = await this.prisma.session.findUnique({
+        where: { tokenHash: hashToken(token) },
+        include: { user: true },
+      });
+      if (!session || session.expiresAt < new Date() || session.user.id !== payload.sub) return true;
+      request.authUser = {
+        id: session.user.id,
+        email: session.user.email,
+        fullName: session.user.fullName,
+        role: session.user.role,
+        isVerified: session.user.isVerified,
+      };
+    } catch {
+      // An invalid/expired token stays anonymous; protected routes still 401.
+    }
+    return true;
+  }
+}

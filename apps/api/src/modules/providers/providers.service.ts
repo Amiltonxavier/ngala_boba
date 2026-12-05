@@ -6,6 +6,7 @@ import {
   ProviderLocationUpdateInput,
   ProviderPortfolioInput,
   ProviderPortfolioUpdateInput,
+  ProviderContactChannel,
   submitVerificationSchema,
 } from "@ngala/contracts";
 import { z } from "zod";
@@ -223,11 +224,11 @@ export class ProvidersService {
     };
   }
 
-  async getById(id: string, includeUnverified = false) {
+  async getById(id: string, includeUnverified = false, viewerId?: string) {
     const provider = await this.prisma.provider.findUnique({
       where: { id },
       include: {
-        user: { select: { isVerified: true } },
+        user: { select: { isVerified: true, phone: true } },
         categories: { include: { category: true } },
         portfolio: { orderBy: [{ createdAt: "desc" }, { id: "desc" }] },
         locations: { orderBy: [{ label: "asc" }, { id: "asc" }] },
@@ -253,10 +254,17 @@ export class ProvidersService {
 
     // The public profile exposes the agreed zone and address text, never exact
     // coordinates: those stay in `GET /providers/:id/locations` for the owner/admin.
-    const { user: _user, latitude: _latitude, longitude: _longitude, locations, ...safeProvider } =
-      provider;
+    // The contact phone is only attached for authenticated viewers.
+    const {
+      user,
+      latitude: _latitude,
+      longitude: _longitude,
+      locations,
+      ...safeProvider
+    } = provider;
     return {
       ...safeProvider,
+      ...(viewerId && user.phone ? { contactPhone: user.phone } : {}),
       locations: locations.map(({ id, label }) => ({ id, label })),
       rating,
       reviewCount: provider.reviews.length,
@@ -271,6 +279,26 @@ export class ProvidersService {
         addons: service.addons.map((addon) => ({ ...addon, priceKz: Number(addon.priceKz) })),
       })),
     };
+  }
+
+  async revealContact(viewerId: string, providerId: string, channel: ProviderContactChannel) {
+    const provider = await this.prisma.provider.findUnique({
+      where: { id: providerId },
+      select: { id: true, isVerified: true, user: { select: { isVerified: true } } },
+    });
+    if (!provider || !provider.isVerified || !provider.user.isVerified) {
+      throw Errors.notFound("Profissional");
+    }
+    await this.prisma.auditLog.create({
+      data: {
+        actorId: viewerId,
+        action: "provider.contact_revealed",
+        entityType: "provider",
+        entityId: providerId,
+        metadata: { providerId, channel },
+      },
+    });
+    return { ok: true };
   }
 
   async create(userId: string, input: CreateProviderInput) {

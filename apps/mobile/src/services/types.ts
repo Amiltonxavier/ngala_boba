@@ -227,6 +227,8 @@ export interface ProviderSummary {
 export interface ProviderDetail extends ProviderSummary {
   slug: string;
   reviews: ProviderReview[];
+  /** Normalized `+2449XXXXXXXX`; only present for authenticated viewers. */
+  contactPhone?: string;
 }
 
 export type ProviderVerificationStatus = "pending" | "approved" | "rejected";
