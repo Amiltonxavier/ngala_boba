@@ -16,15 +16,15 @@
 
 ## Stack e execução local
 
-| Item | Configuração no repositório |
-|---|---|
-| Node | `26.13.1` em `.nvmrc`, `package.json`, CI e imagem Docker da API |
-| pnpm | `9.12.3` em `package.json` |
-| Expo / Expo Router | Expo `~58.0.26`, Router `~58.0.26` |
-| API | NestJS, Prisma e prefixo `/api/v1` |
-| Database local | PGlite via `pnpm db:dev`; não substitui validação em PostgreSQL + PostGIS real |
-| API mobile | `EXPO_PUBLIC_API_URL`, exemplo `http://localhost:3000/api/v1` |
-| Imagens | `STORAGE_DRIVER=local` (disco em `uploads/`, servido em `/uploads`) ou `s3` (bucket compatível); limite padrão 5 MB |
+| Item               | Configuração no repositório                                                                                         |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| Node               | `26.13.1` em `.nvmrc`, `package.json`, CI e imagem Docker da API                                                    |
+| pnpm               | `9.12.3` em `package.json`                                                                                          |
+| Expo / Expo Router | Expo `~58.0.26`, Router `~58.0.26`                                                                                  |
+| API                | NestJS, Prisma e prefixo `/api/v1`                                                                                  |
+| Database local     | PGlite via `pnpm db:dev`; não substitui validação em PostgreSQL + PostGIS real                                      |
+| API mobile         | `EXPO_PUBLIC_API_URL`, exemplo `http://localhost:3000/api/v1`                                                       |
+| Imagens            | `STORAGE_DRIVER=local` (disco em `uploads/`, servido em `/uploads`) ou `s3` (bucket compatível); limite padrão 5 MB |
 
 O Node escolhido para desenvolvimento/CI é `26.13.1`, fixado em `.nvmrc` e verificado pelo workflow. A imagem da API usa `node:26.13.1-alpine3.23`.
 

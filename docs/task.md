@@ -25,29 +25,29 @@
 
 ### 1.2. Evidência de runtime
 
-| Verificação executada | Resultado observado |
-|---|---|
-| `GET /api/v1/categories` | `200` com categorias do seed |
-| `GET /api/v1/providers` | `200`; `portfolio: []` e `photoUrl: null` fixos |
-| `GET /api/v1/availability/slots` | `200` com objectos `{ start, end, available }` |
-| `POST /api/v1/bookings` | `201`/`200`; reserva criada em `pending` |
-| Repetir `POST /bookings` no mesmo horário | `409 BOOKING_SLOT_UNAVAILABLE` (prevenção de duplicados funciona) |
-| `POST /api/v1/bookings/:id/confirm` | `404` — endpoint não existe |
-| `POST /api/v1/bookings/:id/complete` em `pending` | `500 INTERNAL_ERROR` em vez de erro de domínio |
-| `POST /api/v1/payments` | `404` — `PaymentsModule` não está registado |
-| `POST /api/v1/providers/:id/verifications` | `404` — profissional não consegue submeter verificação |
-| `POST /api/v1/providers/:id/portfolio` | `404` — portefólio não tem API |
-| `GET /api/v1/admin/requests` | `404` |
-| `GET /api/v1/admin/tickets` | `404` |
-| Notificação ao profissional após reserva | `booking_created` criada correctamente |
+| Verificação executada                                 | Resultado observado                                                                                                                                                                                             |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/v1/categories`                              | `200` com categorias do seed                                                                                                                                                                                    |
+| `GET /api/v1/providers`                               | `200`; `portfolio: []` e `photoUrl: null` fixos                                                                                                                                                                 |
+| `GET /api/v1/availability/slots`                      | `200` com objectos `{ start, end, available }`                                                                                                                                                                  |
+| `POST /api/v1/bookings`                               | `201`/`200`; reserva criada em `pending`                                                                                                                                                                        |
+| Repetir `POST /bookings` no mesmo horário             | `409 BOOKING_SLOT_UNAVAILABLE` (prevenção de duplicados funciona)                                                                                                                                               |
+| `POST /api/v1/bookings/:id/confirm`                   | `404` — endpoint não existe                                                                                                                                                                                     |
+| `POST /api/v1/bookings/:id/complete` em `pending`     | `500 INTERNAL_ERROR` em vez de erro de domínio                                                                                                                                                                  |
+| `POST /api/v1/payments`                               | `404` — `PaymentsModule` não está registado                                                                                                                                                                     |
+| `POST /api/v1/providers/:id/verifications`            | `404` — profissional não consegue submeter verificação                                                                                                                                                          |
+| `POST /api/v1/providers/:id/portfolio`                | `404` — portefólio não tem API                                                                                                                                                                                  |
+| `GET /api/v1/admin/requests`                          | `404`                                                                                                                                                                                                           |
+| `GET /api/v1/admin/tickets`                           | `404`                                                                                                                                                                                                           |
+| Notificação ao profissional após reserva              | `booking_created` criada correctamente                                                                                                                                                                          |
 | Login mobile em dispositivo físico (Expo SDK 58.0.26) | `NETWORK_ERROR` — “Não foi possível ligar à API. Num dispositivo físico, configura EXPO_PUBLIC_API_URL com o IP local do computador e /api/v1.”; `apps/mobile/.env` usa loopback `http://localhost:3001/api/v1` |
-| Perfil do profissional (`P20`) | Sem opção “Terminar sessão”; só `C30` a tem |
-| Tab bar em dispositivo com indicador inferior | Barra deixa uma faixa da cor do canvas entre o fim da barra e o bordo do ecrã (`DesignScreen` aplica o inset inferior ao ecrã inteiro) |
-| Criar serviço (`P07`) | Sem campo de fotografias; `Service` não tem fotos (só `Provider.photoUrl` e portefólio do profissional) |
-| Categoria em `P07` | 5 categorias de topo apresentadas como chips num `flex-wrap`; não há select (as 45 subcategorias existem na base, mas `GET /categories` devolve só as de topo) |
-| Seed (`prisma/seed.ts`) | 2 utilizadores, 1 profissional, 1 serviço, 2 itens de portefólio, 6 horários; reservas, pagamentos, avaliações, pedidos, propostas, notificações e denúncias não existem |
-| Navegação entre tabs | Cada ecrã monta a sua própria `TabBar` dentro de `DesignScreen` e a tab usa `router.replace`; o layout é um `Stack` sem shell persistente, pelo que a ecrã inteira (incluindo menu) volta a montar e a carregar |
-| Menu do profissional | 4 itens (`P06`, `P14`, `P10`, `P20`); “Adicionar serviço” é um botão em `P06` |
+| Perfil do profissional (`P20`)                        | Sem opção “Terminar sessão”; só `C30` a tem                                                                                                                                                                     |
+| Tab bar em dispositivo com indicador inferior         | Barra deixa uma faixa da cor do canvas entre o fim da barra e o bordo do ecrã (`DesignScreen` aplica o inset inferior ao ecrã inteiro)                                                                          |
+| Criar serviço (`P07`)                                 | Sem campo de fotografias; `Service` não tem fotos (só `Provider.photoUrl` e portefólio do profissional)                                                                                                         |
+| Categoria em `P07`                                    | 5 categorias de topo apresentadas como chips num `flex-wrap`; não há select (as 45 subcategorias existem na base, mas `GET /categories` devolve só as de topo)                                                  |
+| Seed (`prisma/seed.ts`)                               | 2 utilizadores, 1 profissional, 1 serviço, 2 itens de portefólio, 6 horários; reservas, pagamentos, avaliações, pedidos, propostas, notificações e denúncias não existem                                        |
+| Navegação entre tabs                                  | Cada ecrã monta a sua própria `TabBar` dentro de `DesignScreen` e a tab usa `router.replace`; o layout é um `Stack` sem shell persistente, pelo que a ecrã inteira (incluindo menu) volta a montar e a carregar |
+| Menu do profissional                                  | 4 itens (`P06`, `P14`, `P10`, `P20`); “Adicionar serviço” é um botão em `P06`                                                                                                                                   |
 
 ### 1.3. Conclusão
 
@@ -70,104 +70,104 @@ Legenda: **OK** funcional · **PARCIAL** existe mas incompleto · **ERRO** compo
 
 #### 3.1. Aplicação do cliente
 
-| Requisito | Estado | Evidência | Tarefas |
-|---|---|---|---|
-| 1. Criar conta e gerir perfil | PARCIAL | Registo/OTP e `PATCH /auth/me` funcionam; `C29` mostra dados fixos; registo navega para rota inexistente; avatar não é editável | T18, T20 |
-| 2. Consultar categorias e serviços | PARCIAL | `GET /categories` e `GET /services` funcionam; seed não corresponde às categorias do MVP | T02, T08, T21 |
-| 3. Pesquisar e filtrar | PARCIAL | Só `q` e `categoryId`; localização não é enviada; `C33` está estático e sem rota; sem paginação | T08, T21 |
-| 4. Perfis e portefólios | PARCIAL | Perfil público e serviços funcionam; portefólio vazio e foto nula por hardcode | T06, T21 |
-| 5. Reserva directa | PARCIAL | Criação com idempotência e conflito funcionam; não há confirmação pelo profissional | T09, T10, T22 |
-| 6. Publicar pedido | OK | `POST /requests` e `C19`–`C21` funcionam | T11, T23 |
-| 7. Receber/consultar propostas | PARCIAL | API e `C23` funcionam; campo `message` não é renderizado (mobile espera `note`); profissional não recebe aviso de novo pedido | T11, T14, T23 |
-| 8. Escolher proposta e acompanhar | PARCIAL | `accept` cria reserva automaticamente confirmada, sem validar disponibilidade; acompanhamento sem histórico | T09, T10, T11, T22 |
-| 9. Histórico de pedidos/reservas | AUSENTE/ERRO | Abas “Histórico”/“Concluídos” estáticas; API lista tudo sem filtro nem paginação | T10, T22, T23 |
-| 10. Notificações | AUSENTE na UI | API lista notificações; `C28` é estática; faltam eventos de confirmação e verificação | T14, T24 |
-| 11. Avaliar serviço concluído | ERRO | API e `C31` correctos, mas inalcançável porque a reserva nunca passa a `confirmed` | T10, T22 |
+| Requisito                          | Estado        | Evidência                                                                                                                       | Tarefas            |
+| ---------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| 1. Criar conta e gerir perfil      | PARCIAL       | Registo/OTP e `PATCH /auth/me` funcionam; `C29` mostra dados fixos; registo navega para rota inexistente; avatar não é editável | T18, T20           |
+| 2. Consultar categorias e serviços | PARCIAL       | `GET /categories` e `GET /services` funcionam; seed não corresponde às categorias do MVP                                        | T02, T08, T21      |
+| 3. Pesquisar e filtrar             | PARCIAL       | Só `q` e `categoryId`; localização não é enviada; `C33` está estático e sem rota; sem paginação                                 | T08, T21           |
+| 4. Perfis e portefólios            | PARCIAL       | Perfil público e serviços funcionam; portefólio vazio e foto nula por hardcode                                                  | T06, T21           |
+| 5. Reserva directa                 | PARCIAL       | Criação com idempotência e conflito funcionam; não há confirmação pelo profissional                                             | T09, T10, T22      |
+| 6. Publicar pedido                 | OK            | `POST /requests` e `C19`–`C21` funcionam                                                                                        | T11, T23           |
+| 7. Receber/consultar propostas     | PARCIAL       | API e `C23` funcionam; campo `message` não é renderizado (mobile espera `note`); profissional não recebe aviso de novo pedido   | T11, T14, T23      |
+| 8. Escolher proposta e acompanhar  | PARCIAL       | `accept` cria reserva automaticamente confirmada, sem validar disponibilidade; acompanhamento sem histórico                     | T09, T10, T11, T22 |
+| 9. Histórico de pedidos/reservas   | AUSENTE/ERRO  | Abas “Histórico”/“Concluídos” estáticas; API lista tudo sem filtro nem paginação                                                | T10, T22, T23      |
+| 10. Notificações                   | AUSENTE na UI | API lista notificações; `C28` é estática; faltam eventos de confirmação e verificação                                           | T14, T24           |
+| 11. Avaliar serviço concluído      | ERRO          | API e `C31` correctos, mas inalcançável porque a reserva nunca passa a `confirmed`                                              | T10, T22           |
 
 #### 3.2. Aplicação do profissional
 
-| Requisito | Estado | Evidência | Tarefas |
-|---|---|---|---|
-| 1. Conta e submissão para verificação | AUSENTE | Registo cria sempre `customer`; não há endpoint de submissão; `P03` estático | T05, T26 |
-| 2. Criar/actualizar perfil | AUSENTE na UI | `POST/PATCH /providers` existem; `P02`/`P20` estáticos | T06, T27 |
-| 3. Portefólio | AUSENTE | Sem CRUD, sem upload, resposta pública fixa em `[]` | T06, T27 |
-| 4. Serviços, preços e duração | PARCIAL | API `POST/PATCH /services` funcional; `P06`/`P07` estáticos | T27 |
-| 5. Horários e zonas | PARCIAL | `Schedule` tem leitura/escrita; sem excepções, bloqueios nem zonas; UI estática | T07, T28 |
-| 6. Receber/consultar pedidos | PARCIAL | `GET /requests/inbox` funcional; sem notificação de novo pedido; UI estática | T11, T14, T29 |
-| 7. Enviar propostas | PARCIAL | `POST /requests/:id/proposals` funcional; sem lista de propostas enviadas; UI estática | T11, T29 |
-| 8. Gerir reservas | AUSENTE | Sem endpoint de confirmação; UI estática | T10, T30 |
-| 9. Confirmar conclusão | ERRO | `complete` existe mas inalcançável e devolve 500 em estados inválidos | T10, T30 |
-| 10. Histórico e notificações | AUSENTE | `P24` sem rota; não existe ecrã de notificações do profissional | T30, T31 |
+| Requisito                             | Estado        | Evidência                                                                              | Tarefas       |
+| ------------------------------------- | ------------- | -------------------------------------------------------------------------------------- | ------------- |
+| 1. Conta e submissão para verificação | AUSENTE       | Registo cria sempre `customer`; não há endpoint de submissão; `P03` estático           | T05, T26      |
+| 2. Criar/actualizar perfil            | AUSENTE na UI | `POST/PATCH /providers` existem; `P02`/`P20` estáticos                                 | T06, T27      |
+| 3. Portefólio                         | AUSENTE       | Sem CRUD, sem upload, resposta pública fixa em `[]`                                    | T06, T27      |
+| 4. Serviços, preços e duração         | PARCIAL       | API `POST/PATCH /services` funcional; `P06`/`P07` estáticos                            | T27           |
+| 5. Horários e zonas                   | PARCIAL       | `Schedule` tem leitura/escrita; sem excepções, bloqueios nem zonas; UI estática        | T07, T28      |
+| 6. Receber/consultar pedidos          | PARCIAL       | `GET /requests/inbox` funcional; sem notificação de novo pedido; UI estática           | T11, T14, T29 |
+| 7. Enviar propostas                   | PARCIAL       | `POST /requests/:id/proposals` funcional; sem lista de propostas enviadas; UI estática | T11, T29      |
+| 8. Gerir reservas                     | AUSENTE       | Sem endpoint de confirmação; UI estática                                               | T10, T30      |
+| 9. Confirmar conclusão                | ERRO          | `complete` existe mas inalcançável e devolve 500 em estados inválidos                  | T10, T30      |
+| 10. Histórico e notificações          | AUSENTE       | `P24` sem rota; não existe ecrã de notificações do profissional                        | T30, T31      |
 
 #### 4–8. Regras, pagamentos e requisitos técnicos
 
-| Requisito | Estado | Evidência | Tarefas |
-|---|---|---|---|
-| 5 categorias iniciais | ERRO | Seed cria Cabelo/Unhas/Beleza/Bem-estar/Moda | T02 |
-| Apenas profissionais aprovados | PARCIAL | Listagens filtram `isVerified`, mas `POST /bookings` não valida profissional aprovado | T05, T09 |
-| Preço e duração visíveis | OK | Catálogo e serviços devolvem ambos | — |
-| Horários/zonas considerados | ERRO | Criação de reserva não valida horários, excepções, bloqueios nem zona | T09 |
-| Reserva confirmada após disponibilidade | ERRO | Não há confirmação; proposta aceite fica `confirmed` automaticamente | T09, T10, T11 |
-| Cliente vê propostas antes de escolher | OK | `GET /requests/:id` devolve propostas ao dono | — |
-| Avaliação associada a serviço concluído | OK na API | `POST /reviews` exige `completed` | — |
-| Denúncias tratadas pela administração | AUSENTE | `SupportTicket` existe, sem endpoints nem UI; `A09/A12/A16` sem rota | T13, T33 |
-| Permissões administrativas | PARCIAL | `RolesGuard` funciona; não há operações administrativas completas; `PATCH /providers` rejeita admin por verificação de dono | T03, T13, T32 |
-| Autenticação e sessões | OK | OTP, JWT, sessão persistida, refresh e logout funcionam | — |
-| Autorização por perfil | PARCIAL | API correcta na maioria; mobile com gates e entrada incorrectos | T18 |
-| Protecção de dados e acessos | PARCIAL | Falta armazenamento de ficheiros e validação de propriedade em horários/portefólio | T04, T06, T07 |
-| Persistência dos fluxos | OK | Schema cobre os fluxos | — |
-| Imagens de perfil/portefólio | AUSENTE | Sem upload, sem storage, sem URLs públicas | T04, T06 |
-| Pesquisa por categoria/localização | PARCIAL | Categoria funciona; localização (cidade/bairro) não filtra | T08 |
-| Paginação e carregamento progressivo | AUSENTE | `take: 100/200` fixo em todas as listas | T03, T08 |
-| Prevenção de reservas duplicadas | PARCIAL | Conflito de horário funciona; holds pendentes nunca expiram | T09 |
-| Erros e conectividade | PARCIAL | `httpClient` trata rede; API devolve 500 em erros de negócio | T03, T19 |
-| Notificações de pedidos/reservas | PARCIAL | Persistidas, mas UI estática e eventos em falta | T14, T24, T31 |
-| Registo/monitorização de erros | AUSENTE | Pino existe; `SENTRY_DSN` não é usado; faltam dependências/telemetria | T15 |
-| Backups e recuperação | AUSENTE | Sem script, política ou teste de restauro | T16 |
+| Requisito                               | Estado    | Evidência                                                                                                                   | Tarefas       |
+| --------------------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| 5 categorias iniciais                   | ERRO      | Seed cria Cabelo/Unhas/Beleza/Bem-estar/Moda                                                                                | T02           |
+| Apenas profissionais aprovados          | PARCIAL   | Listagens filtram `isVerified`, mas `POST /bookings` não valida profissional aprovado                                       | T05, T09      |
+| Preço e duração visíveis                | OK        | Catálogo e serviços devolvem ambos                                                                                          | —             |
+| Horários/zonas considerados             | ERRO      | Criação de reserva não valida horários, excepções, bloqueios nem zona                                                       | T09           |
+| Reserva confirmada após disponibilidade | ERRO      | Não há confirmação; proposta aceite fica `confirmed` automaticamente                                                        | T09, T10, T11 |
+| Cliente vê propostas antes de escolher  | OK        | `GET /requests/:id` devolve propostas ao dono                                                                               | —             |
+| Avaliação associada a serviço concluído | OK na API | `POST /reviews` exige `completed`                                                                                           | —             |
+| Denúncias tratadas pela administração   | AUSENTE   | `SupportTicket` existe, sem endpoints nem UI; `A09/A12/A16` sem rota                                                        | T13, T33      |
+| Permissões administrativas              | PARCIAL   | `RolesGuard` funciona; não há operações administrativas completas; `PATCH /providers` rejeita admin por verificação de dono | T03, T13, T32 |
+| Autenticação e sessões                  | OK        | OTP, JWT, sessão persistida, refresh e logout funcionam                                                                     | —             |
+| Autorização por perfil                  | PARCIAL   | API correcta na maioria; mobile com gates e entrada incorrectos                                                             | T18           |
+| Protecção de dados e acessos            | PARCIAL   | Falta armazenamento de ficheiros e validação de propriedade em horários/portefólio                                          | T04, T06, T07 |
+| Persistência dos fluxos                 | OK        | Schema cobre os fluxos                                                                                                      | —             |
+| Imagens de perfil/portefólio            | AUSENTE   | Sem upload, sem storage, sem URLs públicas                                                                                  | T04, T06      |
+| Pesquisa por categoria/localização      | PARCIAL   | Categoria funciona; localização (cidade/bairro) não filtra                                                                  | T08           |
+| Paginação e carregamento progressivo    | AUSENTE   | `take: 100/200` fixo em todas as listas                                                                                     | T03, T08      |
+| Prevenção de reservas duplicadas        | PARCIAL   | Conflito de horário funciona; holds pendentes nunca expiram                                                                 | T09           |
+| Erros e conectividade                   | PARCIAL   | `httpClient` trata rede; API devolve 500 em erros de negócio                                                                | T03, T19      |
+| Notificações de pedidos/reservas        | PARCIAL   | Persistidas, mas UI estática e eventos em falta                                                                             | T14, T24, T31 |
+| Registo/monitorização de erros          | AUSENTE   | Pino existe; `SENTRY_DSN` não é usado; faltam dependências/telemetria                                                       | T15           |
+| Backups e recuperação                   | AUSENTE   | Sem script, política ou teste de restauro                                                                                   | T16           |
 
 #### 10. Critérios de conclusão
 
 Todos os critérios são cobertos pelas tarefas indicadas; a verificação final é a T34.
 
-| Critério do MVP | Tarefas |
-|---|---|
-| Cliente cria conta e gere perfil | T18, T20 |
-| Cliente consulta categorias, pesquisa e filtra | T02, T08, T21 |
-| Cliente consulta perfis e portefólios aprovados | T06, T21 |
-| Cliente solicita reserva directa | T09, T10, T22 |
-| Cliente publica pedido, recebe e selecciona proposta | T11, T23 |
-| Cliente acompanha, consulta histórico e recebe notificações | T10, T14, T22, T24 |
-| Cliente avalia serviço concluído | T10, T22 |
-| Profissional regista-se e submete verificação | T05, T26 |
-| Administração aprova/rejeita profissionais | T05, T32 |
+| Critério do MVP                                                                   | Tarefas            |
+| --------------------------------------------------------------------------------- | ------------------ |
+| Cliente cria conta e gere perfil                                                  | T18, T20           |
+| Cliente consulta categorias, pesquisa e filtra                                    | T02, T08, T21      |
+| Cliente consulta perfis e portefólios aprovados                                   | T06, T21           |
+| Cliente solicita reserva directa                                                  | T09, T10, T22      |
+| Cliente publica pedido, recebe e selecciona proposta                              | T11, T23           |
+| Cliente acompanha, consulta histórico e recebe notificações                       | T10, T14, T22, T24 |
+| Cliente avalia serviço concluído                                                  | T10, T22           |
+| Profissional regista-se e submete verificação                                     | T05, T26           |
+| Administração aprova/rejeita profissionais                                        | T05, T32           |
 | Profissional gere perfil, portefólio, serviços, preços, duração, horários e zonas | T06, T07, T27, T28 |
-| Profissional recebe pedidos, envia propostas, gere reservas e conclui serviços | T10, T11, T29, T30 |
-| Administração gere catálogo, consulta pedidos/reservas e trata denúncias | T13, T33 |
-| Registo de método, valor acordado e confirmação de pagamento | T12, T25, T30 |
-| Relatórios operacionais básicos | T13, T33 |
-| Acessos protegidos por autenticação e permissões | T03, T18 |
-| Erros tratados e reservas duplicadas evitadas | T03, T09, T19 |
+| Profissional recebe pedidos, envia propostas, gere reservas e conclui serviços    | T10, T11, T29, T30 |
+| Administração gere catálogo, consulta pedidos/reservas e trata denúncias          | T13, T33           |
+| Registo de método, valor acordado e confirmação de pagamento                      | T12, T25, T30      |
+| Relatórios operacionais básicos                                                   | T13, T33           |
+| Acessos protegidos por autenticação e permissões                                  | T03, T18           |
+| Erros tratados e reservas duplicadas evitadas                                     | T03, T09, T19      |
 
 ### 1.5. Funcionalidades fora do MVP
 
 As seguintes superfícies existem no código e devem ser removidas ou desactivadas na T01. Não devem receber tarefas de implementação.
 
-| Superfície | Localização | Acção |
-|---|---|---|
-| App de estabelecimentos/negócio (`E01`–`E12`) | `apps/mobile/src/features/(business)`, JSON `E*` | Remover ecrãs e referências; manter JSON apenas como referência de design |
-| Perfil de estabelecimento `C12` | `features/(client)/c12` | Remover do fluxo (MVP só tem profissional) |
-| Chat/mensagens `C24`, `C47`, `C55`–`C57`, `P16` | ecrãs e tab bar | Remover; chat está fora do MVP |
-| Favoritos `C27` | ecrã e navegação | Remover |
-| Atendimento ao domicílio `C54` e textos de domicílio | ecrãs e cópias | Remover/ajustar para “no estabelecimento” |
-| Carteira/levantamentos `P17`, `P18`, `P23` | ecrãs | Remover |
-| Dashboard de negócio `P05` | ecrã e tab bar | Remover |
-| Comissões/taxas automáticas `A10`, `A15`, `payments/finance` | ecrãs e API | Desactivar; comissão é controlo manual, não módulo do MVP |
-| Estabelecimentos na administração `A04` | ecrã | Remover |
-| Gateway Multicaixa/`C17`, comprovativo `C39`, `C44` | ecrãs | Remover o fluxo automático; o MVP só regista método/valor/confirmação operacional |
-| Ecrãs duplicados/estados sem rota (`C32`, `C34`–`C36`, `C40`, `C42`, `C48`–`C50`, `C53`, `C58`–`C60`) | `features/(client)` | Remover rotas/ecrãs duplicados; preservar apenas componentes de estado reutilizáveis |
-| Avaliações do profissional `P19` | ecrã | Remover; não é requisito do MVP |
-| Push remoto | `expo-notifications` | Desactivar plugin/dependência não utilizada; MVP exige notificações in-app |
-| Organizações/filiais e regras de comissão | schema Prisma | Sem superfície de execução; não criar endpoints nem migrações nesta entrega |
+| Superfície                                                                                            | Localização                                      | Acção                                                                                |
+| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| App de estabelecimentos/negócio (`E01`–`E12`)                                                         | `apps/mobile/src/features/(business)`, JSON `E*` | Remover ecrãs e referências; manter JSON apenas como referência de design            |
+| Perfil de estabelecimento `C12`                                                                       | `features/(client)/c12`                          | Remover do fluxo (MVP só tem profissional)                                           |
+| Chat/mensagens `C24`, `C47`, `C55`–`C57`, `P16`                                                       | ecrãs e tab bar                                  | Remover; chat está fora do MVP                                                       |
+| Favoritos `C27`                                                                                       | ecrã e navegação                                 | Remover                                                                              |
+| Atendimento ao domicílio `C54` e textos de domicílio                                                  | ecrãs e cópias                                   | Remover/ajustar para “no estabelecimento”                                            |
+| Carteira/levantamentos `P17`, `P18`, `P23`                                                            | ecrãs                                            | Remover                                                                              |
+| Dashboard de negócio `P05`                                                                            | ecrã e tab bar                                   | Remover                                                                              |
+| Comissões/taxas automáticas `A10`, `A15`, `payments/finance`                                          | ecrãs e API                                      | Desactivar; comissão é controlo manual, não módulo do MVP                            |
+| Estabelecimentos na administração `A04`                                                               | ecrã                                             | Remover                                                                              |
+| Gateway Multicaixa/`C17`, comprovativo `C39`, `C44`                                                   | ecrãs                                            | Remover o fluxo automático; o MVP só regista método/valor/confirmação operacional    |
+| Ecrãs duplicados/estados sem rota (`C32`, `C34`–`C36`, `C40`, `C42`, `C48`–`C50`, `C53`, `C58`–`C60`) | `features/(client)`                              | Remover rotas/ecrãs duplicados; preservar apenas componentes de estado reutilizáveis |
+| Avaliações do profissional `P19`                                                                      | ecrã                                             | Remover; não é requisito do MVP                                                      |
+| Push remoto                                                                                           | `expo-notifications`                             | Desactivar plugin/dependência não utilizada; MVP exige notificações in-app           |
+| Organizações/filiais e regras de comissão                                                             | schema Prisma                                    | Sem superfície de execução; não criar endpoints nem migrações nesta entrega          |
 
 ---
 
@@ -769,20 +769,20 @@ Antes de considerar o MVP entregue, confirmar:
 
 Esta secção amplia o escopo do `docs/MVP.md` com as melhorias pedidas após a auditoria. T01–T35 permanecem como histórico de entrega; as tarefas abaixo executam-se por ordem de ID e não reabrem trabalho já verificado.
 
-| Pedido | Tarefa |
-|---|---|
-| Terminar sessão em todos os perfis | T36 |
-| Telefone obrigatório no registo com formato de Angola | T37 |
-| Partilhar perfil e pedido no WhatsApp | T38 |
-| Anexar imagem de referência ao pedido | T39 |
-| Localização automática e não repetida a cada login | T40 |
-| Mapa com marcação do local do serviço | T41 |
-| Recurso de áudio no sistema | T42 |
-| Base de dados em Docker | T43 |
-| Seed coerente e credenciais documentadas | T44 |
-| Privacidade, consentimento e auditoria das melhorias | T45 |
-| Validação final das melhorias | T46 |
-| Povoar todas as tabelas do MVP com dados relacionados | T48 |
+| Pedido                                                | Tarefa |
+| ----------------------------------------------------- | ------ |
+| Terminar sessão em todos os perfis                    | T36    |
+| Telefone obrigatório no registo com formato de Angola | T37    |
+| Partilhar perfil e pedido no WhatsApp                 | T38    |
+| Anexar imagem de referência ao pedido                 | T39    |
+| Localização automática e não repetida a cada login    | T40    |
+| Mapa com marcação do local do serviço                 | T41    |
+| Recurso de áudio no sistema                           | T42    |
+| Base de dados em Docker                               | T43    |
+| Seed coerente e credenciais documentadas              | T44    |
+| Privacidade, consentimento e auditoria das melhorias  | T45    |
+| Validação final das melhorias                         | T46    |
+| Povoar todas as tabelas do MVP com dados relacionados | T48    |
 
 Regras específicas desta iteração:
 
@@ -960,17 +960,17 @@ Regras específicas desta iteração:
 
 T49–T57 corrigem problemas vistos a correr a app com a API real, sem alargar o MVP. Executam-se por ordem de ID, cada uma sem regressões nos fluxos já verificados. **Regra de registo:** ao concluir qualquer tarefa desta secção (ou das anteriores), actualizar `docs/memorias.md` e `docs/IMPLEMENTATION-LEDGER.md` com o que mudou, os rulings e a verificação executada — T57 — e só depois marcar a tarefa como concluída.
 
-| Pedido | Tarefa |
-|---|---|
-| Cliente: item “+” no menu para publicar novo pedido | T49 |
-| Mapa não abre com 403 mesmo com permissão concedida | T50 |
-| Remover a questão de pagamento por agora | T51 |
-| Seed com imagens coerentes com o serviço/pedido | T52 |
-| “Usar a minha localização” devolve erro inesperado | T53 |
-| Perfil: listagem e edição de dados devolvem erro inesperado | T54 |
-| Input de telefone começa já com `+244` | T55 |
-| Listagem de propostas falha com “cursor de paginação inválido” | T56 |
-| Actualizar `memorias.md` e `IMPLEMENTATION-LEDGER.md` por tarefa concluída | T57 |
+| Pedido                                                                     | Tarefa |
+| -------------------------------------------------------------------------- | ------ |
+| Cliente: item “+” no menu para publicar novo pedido                        | T49    |
+| Mapa não abre com 403 mesmo com permissão concedida                        | T50    |
+| Remover a questão de pagamento por agora                                   | T51    |
+| Seed com imagens coerentes com o serviço/pedido                            | T52    |
+| “Usar a minha localização” devolve erro inesperado                         | T53    |
+| Perfil: listagem e edição de dados devolvem erro inesperado                | T54    |
+| Input de telefone começa já com `+244`                                     | T55    |
+| Listagem de propostas falha com “cursor de paginação inválido”             | T56    |
+| Actualizar `memorias.md` e `IMPLEMENTATION-LEDGER.md` por tarefa concluída | T57    |
 
 #### T49 — Item “+” no menu do cliente para publicar novo pedido
 
@@ -1097,12 +1097,12 @@ T49–T57 corrigem problemas vistos a correr a app com a API real, sem alargar o
 
 T58–T61 corrigem problemas vistos a partilhar, contactar, mapear e escolher datas/horas com a API real. Executam-se por ordem de ID, cada uma sem regressões. **Regra de registo:** ao concluir qualquer tarefa desta secção, actualizar `docs/memorias.md` e `docs/IMPLEMENTATION-LEDGER.md` com o que mudou, os rulings e a verificação executada — T57 — e só depois marcar a tarefa como concluída. O “+” do cliente, o mapa, o pagamento, o seed, o perfil e o telefone de T49–T56 não podem regredir.
 
-| Pedido | Tarefa |
-|---|---|
-| Partilhar um serviço no WhatsApp devolve “Não foi possível partilhar” / “Não tens permissão para realizar esta operação” | T58 |
-| O portefólio do prestador não mostra o contacto para ligar, WhatsApp ou mensagem do aparelho | T59 |
-| Abrir o mapa dentro da app com a minha posição actual e o local do serviço, sempre actualizado | T60 |
-| Datas/horas já passadas continuam seleccionáveis (ex.: às 14h, a opção das 12h de hoje) | T61 |
+| Pedido                                                                                                                   | Tarefa |
+| ------------------------------------------------------------------------------------------------------------------------ | ------ |
+| Partilhar um serviço no WhatsApp devolve “Não foi possível partilhar” / “Não tens permissão para realizar esta operação” | T58    |
+| O portefólio do prestador não mostra o contacto para ligar, WhatsApp ou mensagem do aparelho                             | T59    |
+| Abrir o mapa dentro da app com a minha posição actual e o local do serviço, sempre actualizado                           | T60    |
+| Datas/horas já passadas continuam seleccionáveis (ex.: às 14h, a opção das 12h de hoje)                                  | T61    |
 
 #### T58 — Partilha de um serviço no WhatsApp devolve “Não tens permissão”
 
@@ -1166,17 +1166,17 @@ T58–T61 corrigem problemas vistos a partilhar, contactar, mapear e escolher da
 
 T62–T70 registam os pedidos desta ronda: modo de atendimento no serviço/pedido, opções do mapa, spinner nos botões assíncronos, horários passados na reserva, ícones reais em vez de glifos, quebra de linha em vez de `·`, contacto e WhatsApp do prestador, reorganização do menu do cliente e nova inspecção de “Usar a minha localização”. Executam-se por ordem de ID, cada uma sem regressões. **Regra de registo:** ao concluir qualquer tarefa desta secção, actualizar `docs/memorias.md` e `docs/IMPLEMENTATION-LEDGER.md` com o que mudou, os rulings e a verificação executada — T57 — e só depois marcar a tarefa como concluída. As correcções de T49–T61 não podem regredir.
 
-| Pedido | Tarefa |
-|---|---|
-| O profissional define se o serviço é no estabelecimento, ao domicílio ou ambos; o cliente escolhe o mesmo ao criar o pedido | T62 |
-| Identificar como o mapa pode ser melhorado e que opções mostrar | T63 |
-| Todos os botões que carregam algo devem ter spinner dentro | T64 |
-| Na reserva, horas já passadas do dia continuam seleccionáveis (ex.: às 19h, 15:00 de hoje) | T65 |
-| Remover `✓` e usar ícones reais em vez de glifos de texto | T66 |
-| Remover o separador `·` e usar quebra de linha em toda a aplicação | T67 |
-| Detalhe do prestador com contacto, WhatsApp, e-mail; abrir app de contactos; WhatsApp 1 e WhatsApp 2 no perfil | T68 |
-| “Terminar sessão” e “Localização” saem de Definições do cliente; Definições desaparece do menu e Localização passa a opção do Perfil | T69 |
-| “Usar a minha localização” continua a falhar depois de T53 | T70 |
+| Pedido                                                                                                                               | Tarefa |
+| ------------------------------------------------------------------------------------------------------------------------------------ | ------ |
+| O profissional define se o serviço é no estabelecimento, ao domicílio ou ambos; o cliente escolhe o mesmo ao criar o pedido          | T62    |
+| Identificar como o mapa pode ser melhorado e que opções mostrar                                                                      | T63    |
+| Todos os botões que carregam algo devem ter spinner dentro                                                                           | T64    |
+| Na reserva, horas já passadas do dia continuam seleccionáveis (ex.: às 19h, 15:00 de hoje)                                           | T65    |
+| Remover `✓` e usar ícones reais em vez de glifos de texto                                                                            | T66    |
+| Remover o separador `·` e usar quebra de linha em toda a aplicação                                                                   | T67    |
+| Detalhe do prestador com contacto, WhatsApp, e-mail; abrir app de contactos; WhatsApp 1 e WhatsApp 2 no perfil                       | T68    |
+| “Terminar sessão” e “Localização” saem de Definições do cliente; Definições desaparece do menu e Localização passa a opção do Perfil | T69    |
+| “Usar a minha localização” continua a falhar depois de T53                                                                           | T70    |
 
 #### T62 — Modo de atendimento no serviço e no pedido
 
@@ -1242,7 +1242,7 @@ T62–T70 registam os pedidos desta ronda: modo de atendimento no serviço/pedid
 #### T67 — Remover o separador `·` e usar quebra de linha
 
 - **Âmbito:** mobile (principal), docs
-- **Descrição:** Muitos textos juntam informações com `·` numa só linha (“Ana Manuel · Estúdio Raiz”, “2 h 30 min · No salão”, “✓ Identidade verificada    ★ 4,9 (128)”, “14:00–16:30 · Hora de Angola”, “Talatona · Luanda”), que fica denso e difícil de ler em ecrãs pequenos e com leitor de ecrã. Remover o separador `·` da UI e apresentar cada informação em **linha própria** (ou numa segunda linha secundária), com espaçamento consistente, sem perder informação nem alterar dados. Aplicar de forma transversal em `C11`, `C12`, `C14`, `C15`, `C18`, `C26`, `C45`, `P20` e restantes ecrãs/listas com `·` (excluir textos legais que usem `·` como pontuação e os JSON de referência). Manter acessibilidade: cada linha é um `Text` separado ou o texto tem quebras reais, sem `·` escondido; verificar que a linha secundária continua truncada correctamente. Actualizar `docs/MVP.md` e cobrir com teste de renderização onde já exista.
+- **Descrição:** Muitos textos juntam informações com `·` numa só linha (“Ana Manuel · Estúdio Raiz”, “2 h 30 min · No salão”, “✓ Identidade verificada ★ 4,9 (128)”, “14:00–16:30 · Hora de Angola”, “Talatona · Luanda”), que fica denso e difícil de ler em ecrãs pequenos e com leitor de ecrã. Remover o separador `·` da UI e apresentar cada informação em **linha própria** (ou numa segunda linha secundária), com espaçamento consistente, sem perder informação nem alterar dados. Aplicar de forma transversal em `C11`, `C12`, `C14`, `C15`, `C18`, `C26`, `C45`, `P20` e restantes ecrãs/listas com `·` (excluir textos legais que usem `·` como pontuação e os JSON de referência). Manter acessibilidade: cada linha é um `Text` separado ou o texto tem quebras reais, sem `·` escondido; verificar que a linha secundária continua truncada correctamente. Actualizar `docs/MVP.md` e cobrir com teste de renderização onde já exista.
 - **Critério de conclusão:**
   - Nenhuma frase visível da aplicação usa `·` para separar informações; nome/local, duração/modo, estado/rating e data/hora aparecem em linhas separadas.
   - A informação não se perde, o layout não parte em ecrãs pequenos e os textos secundários continuam legíveis.

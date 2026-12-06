@@ -94,3 +94,56 @@ export function areaCoordinates(
   }
   return null;
 }
+
+export interface ProviderZonePoint {
+  key: string;
+  label: string;
+  latitude: number;
+  longitude: number;
+  count: number;
+  providerIds: string[];
+}
+
+/**
+ * Groups discovery results by their public zone. Exact provider coordinates
+ * stay private; the map only receives the known centroid of each neighbourhood
+ * (or city when the neighbourhood has no coordinates).
+ */
+export function providerZonePoints(
+  providers: Array<{ id: string; city: string; neighborhood: string }>,
+  places: GeographyLocation[] | undefined,
+): ProviderZonePoint[] {
+  const points = new Map<string, ProviderZonePoint>();
+  for (const provider of providers) {
+    const coordinates = areaCoordinates(places, provider.city, provider.neighborhood);
+    if (!coordinates) continue;
+    const key = `${provider.city.trim().toLowerCase()}|${provider.neighborhood.trim().toLowerCase()}`;
+    const label = [provider.neighborhood, provider.city].map((part) => part.trim()).filter(Boolean).join(", ");
+    const existing = points.get(key);
+    if (existing) {
+      existing.count += 1;
+      existing.providerIds.push(provider.id);
+    } else {
+      points.set(key, {
+        key,
+        label,
+        latitude: coordinates.latitude,
+        longitude: coordinates.longitude,
+        count: 1,
+        providerIds: [provider.id],
+      });
+    }
+  }
+  return [...points.values()].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
+}
+
+/** Nearest first; providers without a computed distance keep their API order at the end. */
+export function sortProvidersByDistance<T extends { distanceFromUserKm?: number | null }>(providers: T[]): T[] {
+  return [...providers].sort((a, b) => {
+    const left = a.distanceFromUserKm;
+    const right = b.distanceFromUserKm;
+    if (left === null || left === undefined) return right === null || right === undefined ? 0 : 1;
+    if (right === null || right === undefined) return -1;
+    return left - right;
+  });
+}

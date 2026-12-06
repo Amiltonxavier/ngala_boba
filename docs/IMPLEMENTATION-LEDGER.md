@@ -27,23 +27,22 @@ Tasks are tracked below as they complete, with the verification command and resu
 
 ## Verificação executada (20 de Novembro de 2026)
 
-| Comando | Resultado |
-|---|---|
-| `pnpm lint` | 7/7 tarefas Turborepo OK |
-| `pnpm typecheck` | 7/7 tarefas OK |
-| `pnpm test` | 7/7 tarefas OK — 12 testes `shared`, 4 `contracts`, 9 `api`, 5 `admin`, 4 `mobile` |
-| `pnpm build` | 5/5 tarefas OK |
-| `pnpm --filter api prisma validate && pnpm --filter api db:generate` | OK (Prisma 7.10.1) |
-| `pnpm --filter api db:push && pnpm --filter api db:seed` | OK no socket PGlite local; nenhuma perda de dados aceite |
-| `node /tmp/opencode/smoke.mjs` (fluxo HTTP real) | **ALL SMOKE CHECKS PASSED** — OTP, catálogo, disponibilidade, reserva com idempotência, pagamento, pedidos, propostas, notificações e admin |
-| `EXPO_NO_TELEMETRY=1 expo export --platform web` | Bundle web concluído (1356 módulos); valida Babel/Metro/rotas |
-| `docker compose --env-file .env -f infra/docker/docker-compose.yml config --quiet` | OK — DEV_OTP forçado a `false`, `DATABASE_URL` resolvido para o serviço `postgres` |
-| `bash -n` em `infra/docker/api-entrypoint.sh` e `infra/scripts/*.sh` | OK (4 scripts) |
-| Smoke HTTP repetido 3× após reinício do ambiente | 3/3 `ALL SMOKE CHECKS PASSED` |
-| Runtime de contentores / build do Dockerfile / migrations PostGIS | não executado — daemon Docker indisponível neste ambiente |
+| Comando                                                                            | Resultado                                                                                                                                   |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm lint`                                                                        | 7/7 tarefas Turborepo OK                                                                                                                    |
+| `pnpm typecheck`                                                                   | 7/7 tarefas OK                                                                                                                              |
+| `pnpm test`                                                                        | 7/7 tarefas OK — 12 testes `shared`, 4 `contracts`, 9 `api`, 5 `admin`, 4 `mobile`                                                          |
+| `pnpm build`                                                                       | 5/5 tarefas OK                                                                                                                              |
+| `pnpm --filter api prisma validate && pnpm --filter api db:generate`               | OK (Prisma 7.10.1)                                                                                                                          |
+| `pnpm --filter api db:push && pnpm --filter api db:seed`                           | OK no socket PGlite local; nenhuma perda de dados aceite                                                                                    |
+| `node /tmp/opencode/smoke.mjs` (fluxo HTTP real)                                   | **ALL SMOKE CHECKS PASSED** — OTP, catálogo, disponibilidade, reserva com idempotência, pagamento, pedidos, propostas, notificações e admin |
+| `EXPO_NO_TELEMETRY=1 expo export --platform web`                                   | Bundle web concluído (1356 módulos); valida Babel/Metro/rotas                                                                               |
+| `docker compose --env-file .env -f infra/docker/docker-compose.yml config --quiet` | OK — DEV_OTP forçado a `false`, `DATABASE_URL` resolvido para o serviço `postgres`                                                          |
+| `bash -n` em `infra/docker/api-entrypoint.sh` e `infra/scripts/*.sh`               | OK (4 scripts)                                                                                                                              |
+| Smoke HTTP repetido 3× após reinício do ambiente                                   | 3/3 `ALL SMOKE CHECKS PASSED`                                                                                                               |
+| Runtime de contentores / build do Dockerfile / migrations PostGIS                  | não executado — daemon Docker indisponível neste ambiente                                                                                   |
 
 O smoke corre com `DEV_OTP=true`, `DATABASE_URL` apontando para o PGlite local e chaves de idempotência únicas por execução. Os testes de API cobrem envelopes de sucesso/erro, códigos de domínio e comparação de fingerprints; os fluxos HTTP são verificados pelo smoke acima.
-
 
 ## Reconciliação da documentação — 25 de Novembro de 2026
 

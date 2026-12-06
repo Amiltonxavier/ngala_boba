@@ -7,6 +7,8 @@ import {
   emptyDiscoveryFilters,
   hasRadius,
   providerFiltersFor,
+  providerZonePoints,
+  sortProvidersByDistance,
 } from "./discovery";
 
 const places: GeographyLocation[] = [
@@ -84,5 +86,35 @@ describe("areaCoordinates", () => {
     expect(areaCoordinates(places, "Belas", "Belas")).toBeNull();
     expect(areaCoordinates(undefined, "Luanda", "Talatona")).toBeNull();
     expect(areaCoordinates(places, "", "")).toBeNull();
+  });
+});
+
+describe("providerZonePoints", () => {
+  const providers = [
+    { id: "p1", city: "Luanda", neighborhood: "Talatona" },
+    { id: "p2", city: "Luanda", neighborhood: "talatona" },
+    { id: "p3", city: "Luanda", neighborhood: "Belas" },
+  ];
+
+  it("groups providers by zone with known coordinates and counts them", () => {
+    expect(providerZonePoints(providers, places)).toEqual([
+      expect.objectContaining({ label: "Talatona, Luanda", count: 2, providerIds: ["p1", "p2"] }),
+      expect.objectContaining({ label: "Belas, Luanda", count: 1, latitude: -8.839, longitude: 13.236 }),
+    ]);
+  });
+
+  it("drops providers whose zone has no known coordinates", () => {
+    expect(providerZonePoints(providers, [])).toEqual([]);
+  });
+});
+
+describe("sortProvidersByDistance", () => {
+  it("orders nearest first and keeps unknown distances last", () => {
+    const sorted = sortProvidersByDistance([
+      { id: "unknown", distanceFromUserKm: null },
+      { id: "far", distanceFromUserKm: 8.4 },
+      { id: "near", distanceFromUserKm: 1.2 },
+    ]);
+    expect(sorted.map((provider) => provider.id)).toEqual(["near", "far", "unknown"]);
   });
 });

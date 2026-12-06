@@ -8,8 +8,11 @@ import {
   externalMapUrl,
   formatDistanceKm,
   locationDescription,
+  clampMapZoom,
+  isWithinRadiusKm,
   mapCenter,
   mapTiles,
+  sortByDistanceKm,
   toCoordinates,
   viewportOffset,
 } from "./map";
@@ -81,7 +84,8 @@ describe("externalMapUrl", () => {
   });
 });
 
-describe("locationDescription", () => {  it("joins establishment and zone", () => {
+describe("locationDescription", () => {
+  it("joins establishment and zone", () => {
     expect(
       locationDescription({ label: "Ana Manuel", neighborhood: "Talatona", city: "Luanda" }),
     ).toBe("Ana Manuel · Talatona, Luanda");
@@ -130,5 +134,32 @@ describe("live map geometry", () => {
     expect(formatDistanceKm(0.42)).toBe("420 m");
     expect(formatDistanceKm(2.5)).toBe("2,5 km");
     expect(formatDistanceKm(null)).toBe("");
+  });
+});
+
+describe("map exploration helpers", () => {
+  const talatona = { latitude: -8.86, longitude: 13.16 };
+  const kilamba = { latitude: -8.999, longitude: 13.268 };
+
+  it("clamps zoom to the supported range", () => {
+    expect(clampMapZoom(9)).toBe(11);
+    expect(clampMapZoom(15)).toBe(15);
+    expect(clampMapZoom(22)).toBe(18);
+    expect(clampMapZoom(Number.NaN)).toBe(15);
+  });
+
+  it("keeps only points inside the selected radius and treats null as everyone", () => {
+    expect(isWithinRadiusKm(talatona, talatona, 1)).toBe(true);
+    expect(isWithinRadiusKm(talatona, kilamba, 5)).toBe(false);
+    expect(isWithinRadiusKm(talatona, kilamba, 50)).toBe(true);
+    expect(isWithinRadiusKm(talatona, kilamba, null)).toBe(true);
+  });
+
+  it("sorts map results by distance", () => {
+    const points = [
+      { id: "far", ...kilamba },
+      { id: "near", ...talatona },
+    ];
+    expect(sortByDistanceKm(talatona, points).map((point) => point.id)).toEqual(["near", "far"]);
   });
 });

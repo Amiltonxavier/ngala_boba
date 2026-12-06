@@ -4,8 +4,13 @@ import { Image } from "expo-image";
 import * as Location from "expo-location";
 import {
   MAP_HEIGHT,
+  MAP_TILE_SIZE,
   MAP_WIDTH,
+  MAP_ZOOM,
+  MAX_MAP_ZOOM,
+  MIN_MAP_ZOOM,
   bearingDegrees,
+  clampMapZoom,
   distanceKmBetween,
   externalMapUrl,
   formatDistanceKm,
@@ -40,6 +45,7 @@ export function LocationMap({ location, title = "Local do serviço", className =
   const [live, setLive] = useState(false);
   const [current, setCurrent] = useState<Coordinates | null>(null);
   const [following, setFollowing] = useState(true);
+  const [zoom, setZoom] = useState(MAP_ZOOM);
   const [locationNotice, setLocationNotice] = useState<string | null>(null);
   const subscription = useRef<Location.LocationSubscription | null>(null);
 
@@ -116,8 +122,8 @@ export function LocationMap({ location, title = "Local do serviço", className =
         <Text className="text-[17px] font-bold text-ink">{title}</Text>
         {description ? <Text className="mt-2 text-[14px] leading-[20px] text-muted">{description}</Text> : null}
         <Text className="mt-2 text-[13px] leading-[19px] text-muted">
-          {service
-            ? "O mapa não está disponível neste dispositivo."
+          {tilesFailed
+            ? "Não foi possível carregar o mapa. Podes abrir o local no mapa externo."
             : "Mapa indisponível sem coordenadas do local. Usa a zona indicada acima."}
         </Text>
         {service ? (
@@ -129,8 +135,8 @@ export function LocationMap({ location, title = "Local do serviço", className =
     );
   }
 
-  const serviceOffset = viewportOffset(centre, service);
-  const currentOffset = current ? viewportOffset(centre, current) : null;
+  const serviceOffset = viewportOffset(centre, service, MAP_WIDTH, MAP_HEIGHT, zoom);
+  const currentOffset = current ? viewportOffset(centre, current, MAP_WIDTH, MAP_HEIGHT, zoom) : null;
 
   return (
     <View className={`mt-5 ${className}`}>
@@ -139,7 +145,7 @@ export function LocationMap({ location, title = "Local do serviço", className =
         className="mt-3 overflow-hidden rounded-[16px] bg-soft"
         style={{ width: MAP_WIDTH, height: MAP_HEIGHT, maxWidth: "100%" }}
       >
-        {mapTiles(centre).map((tile) => (
+        {mapTiles(centre, MAP_WIDTH, MAP_HEIGHT, zoom).map((tile) => (
           <Image
             key={tile.key}
             source={{ uri: tile.url }}
@@ -167,6 +173,40 @@ export function LocationMap({ location, title = "Local do serviço", className =
         <Text className="absolute right-2 top-2 rounded bg-white/90 px-1 text-[9px] text-muted">
           © OpenStreetMap · © CARTO
         </Text>
+        <View className="absolute bottom-2 right-2 flex-row gap-1">
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Aumentar zoom"
+            disabled={zoom >= MAX_MAP_ZOOM}
+            onPress={() => setZoom((value) => clampMapZoom(value + 1))}
+            className={`h-7 w-7 items-center justify-center rounded bg-white/90 ${zoom >= MAX_MAP_ZOOM ? "opacity-40" : ""}`}
+          >
+            <Text className="text-[16px] font-bold text-ink">+</Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Diminuir zoom"
+            disabled={zoom <= MIN_MAP_ZOOM}
+            onPress={() => setZoom((value) => clampMapZoom(value - 1))}
+            className={`h-7 w-7 items-center justify-center rounded bg-white/90 ${zoom <= MIN_MAP_ZOOM ? "opacity-40" : ""}`}
+          >
+            <Text className="text-[16px] font-bold text-ink">−</Text>
+          </Pressable>
+        </View>
+      </View>
+
+      <View className="mt-2 flex-row flex-wrap items-center gap-3">
+        <View className="flex-row items-center gap-1">
+          <View className="h-[10px] w-[10px] rounded-full bg-primary" />
+          <Text className="text-[11px] text-muted">Local do serviço</Text>
+        </View>
+        {current ? (
+          <View className="flex-row items-center gap-1">
+            <View className="h-[10px] w-[10px] rounded-full bg-[#1a73e8]" />
+            <Text className="text-[11px] text-muted">A tua posição</Text>
+          </View>
+        ) : null}
+        <Text className="text-[11px] text-muted">© OpenStreetMap · © CARTO</Text>
       </View>
 
       {description ? <Text className="mt-2 text-[14px] leading-[20px] text-muted">{description}</Text> : null}

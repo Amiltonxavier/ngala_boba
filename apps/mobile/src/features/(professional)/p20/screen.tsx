@@ -1,7 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { ActivityIndicator, Text, View } from "react-native";
-import { AppBar, Avatar, Banner, Body, DesignScreen, Page, RowLink, Title } from "../../../shared/components/design";
+import {
+  AppBar,
+  Avatar,
+  Banner,
+  Body,
+  DesignScreen,
+  Page,
+  RowLink,
+  Title,
+} from "../../../shared/components/design";
 import { SignOutButton } from "../../../shared/components/SignOutButton";
 import { ErrorMessage } from "../../../shared/ui";
 import { routeFor } from "../../../shared/constants/design/routes";
@@ -11,6 +20,13 @@ import { useApiQuery } from "../../../shared/hooks/useApiQuery";
 import { errorMessage } from "../../../shared/utils/errors";
 import { unreadCountLabel } from "../../../shared/utils/notifications";
 
+/**
+ * P20 — Perfil profissional.
+ *
+ * A acção de terminar sessão fica FORA do bloco do perfil: o critério a exige
+ * também quando a conta ainda não tem `providerId` (apenas o `ErrorMessage`
+ * aparece nesse caso). É o mesmo componente partilhado de C30/A01.
+ */
 export default function ProfessionalPerfilProfissional() {
   const me = useCurrentUser();
   const unread = useApiQuery(["notifications", "unread"], notificationsApi.unreadCount);
@@ -29,7 +45,7 @@ export default function ProfessionalPerfilProfissional() {
       <AppBar title="Perfil profissional" />
       <Page>
         {me.isLoading || profile.isLoading ? <ActivityIndicator /> : null}
-
+        {!me.isLoading ? <SignOutButton className="mt-4" /> : null}
         {!providerId && !me.isLoading ? (
           <ErrorMessage
             message="Ainda não existe perfil profissional nesta conta."
@@ -75,7 +91,12 @@ export default function ProfessionalPerfilProfissional() {
             <RowLink
               title="Editar apresentação e foto"
               subtitle="Dados, especialidades e zona"
-              onPress={() => router.push({ pathname: String(routeFor("P02")), params: { providerId: provider.id } })}
+              onPress={() =>
+                router.push({
+                  pathname: String(routeFor("P02")),
+                  params: { providerId: provider.id },
+                })
+              }
             />
             <RowLink
               title="Serviços e preços"
@@ -95,8 +116,6 @@ export default function ProfessionalPerfilProfissional() {
             <Text className="mt-2 text-[12px] leading-[18px] text-muted">
               O teu perfil é mostrado aos clientes tal como o completaste.
             </Text>
-
-            <SignOutButton className="mt-4" />
           </>
         ) : null}
       </Page>

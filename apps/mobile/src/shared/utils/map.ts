@@ -7,6 +7,8 @@
 
 export const MAP_TILE_SIZE = 256;
 export const MAP_ZOOM = 15;
+export const MIN_MAP_ZOOM = 11;
+export const MAX_MAP_ZOOM = 18;
 export const MAP_WIDTH = 320;
 export const MAP_HEIGHT = 200;
 
@@ -130,19 +132,19 @@ export function distanceKmBetween(from: Coordinates, to: Coordinates): number {
   const dLon = toRadians(to.longitude - from.longitude);
   const lat1 = toRadians(from.latitude);
   const lat2 = toRadians(to.latitude);
-  const a =
-    Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
   return 2 * EARTH_RADIUS_KM * Math.asin(Math.min(1, Math.sqrt(a)));
 }
 
-/** Initial bearing from `from` to `to`, in degrees clockwise from north. */
-export function bearingDegrees(from: Coordinates, to: Coordinates): number {
+/** Initial bearing from `from` to `to`, in degrees clockwise from north. */ export function bearingDegrees(
+  from: Coordinates,
+  to: Coordinates,
+): number {
   const lat1 = toRadians(from.latitude);
   const lat2 = toRadians(to.latitude);
   const dLon = toRadians(to.longitude - from.longitude);
   const y = Math.sin(dLon) * Math.cos(lat2);
-  const x =
-    Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
+  const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
   return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
 }
 
@@ -166,8 +168,30 @@ export function formatDistanceKm(distanceKm: number | null): string {
   return `${distanceKm.toLocaleString("pt-AO", { maximumFractionDigits: 1 })} km`;
 }
 
+/** Keeps the zoom inside the supported tile range (11–18). */
+export function clampMapZoom(zoom: number): number {
+  if (!Number.isFinite(zoom)) return MAP_ZOOM;
+  return Math.min(MAX_MAP_ZOOM, Math.max(MIN_MAP_ZOOM, Math.round(zoom)));
+}
+
+/** Radius filter helper; `null`/absent radius keeps every point. */
+export function isWithinRadiusKm(
+  from: Coordinates,
+  point: Coordinates,
+  radiusKm: number | null | undefined,
+): boolean {
+  if (radiusKm === null || radiusKm === undefined || !Number.isFinite(radiusKm)) return true;
+  return distanceKmBetween(from, point) <= radiusKm;
+}
+
+/** Orders map/list results by distance from a reference point. */
+export function sortByDistanceKm<T extends Coordinates>(from: Coordinates, points: T[]): T[] {
+  return [...points].sort((a, b) => distanceKmBetween(from, a) - distanceKmBetween(from, b));
+}
+
 /** Public map page used when the tiles cannot be shown, opened in the browser. */
-export function externalMapUrl({ latitude, longitude }: Coordinates): string {  const lat = latitude.toFixed(5);
+export function externalMapUrl({ latitude, longitude }: Coordinates): string {
+  const lat = latitude.toFixed(5);
   const lon = longitude.toFixed(5);
   return `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=16/${lat}/${lon}`;
 }
