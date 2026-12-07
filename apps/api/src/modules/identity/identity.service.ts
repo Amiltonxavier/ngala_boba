@@ -87,8 +87,13 @@ export class IdentityService {
       });
     });
 
-    if (user) await this.mail.sendOtp(input.email, code);
-    return { sentTo: input.email, expiresAt, ...(isDevOtp && user ? { devCode: code } : {}) };
+    const mailPreviewUrl = user ? await this.mail.sendOtp(input.email, code) : null;
+    return {
+      sentTo: input.email,
+      expiresAt,
+      ...(isDevOtp && user ? { devCode: code } : {}),
+      ...(mailPreviewUrl ? { mailPreviewUrl } : {}),
+    };
   }
 
   async verifyOtp(input: VerifyOtpInput): Promise<Session> {

@@ -11,6 +11,14 @@ export type RegisterInput = z.infer<typeof registerSchema>;
 export const requestOtpSchema = z.object({ email: emailSchema });
 export type RequestOtpInput = z.infer<typeof requestOtpSchema>;
 
+export interface RequestOtpResponse {
+  sentTo: string;
+  expiresAt: string;
+  devCode?: string;
+  /** Link de pré-visualização quando o SMTP é Ethereal (captura, não entrega real). */
+  mailPreviewUrl?: string;
+}
+
 export const verifyOtpSchema = z.object({
   email: emailSchema,
   code: z.string().regex(/^\d{6}$/),
