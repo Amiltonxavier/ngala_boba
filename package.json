@@ -14,6 +14,8 @@
     "test": "turbo run test",
     "db:dev": "pnpm --filter api db:dev",
     "db:push": "pnpm --filter api db:push",
+    "db:status": "pnpm --filter api db:status",
+    "db:migrate": "pnpm --filter api db:migrate",
     "db:seed": "pnpm --filter api db:seed",
     "db:generate": "pnpm --filter api db:generate"
   },

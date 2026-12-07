@@ -9,6 +9,7 @@ import { env } from "./config/env";
 import { configureApp } from "./app.setup";
 import { initErrorMonitoring } from "./common/observability";
 import { PrismaService } from "./prisma/prisma.service";
+import { ensureMigrationsCurrent, PendingMigrationsError } from "./prisma/migration-guard";
 import { localStorageRoot } from "./modules/files/storage/local.storage";
 
 initErrorMonitoring();
@@ -46,9 +47,25 @@ async function bootstrap(): Promise<void> {
     .build();
   SwaggerModule.setup("docs", app, SwaggerModule.createDocument(app, swagger));
 
-  await app.get(PrismaService).$connect();
+  const prisma = app.get(PrismaService);
+  await prisma.$connect();
+  // Refuse to accept requests with a schema older than prisma/migrations:
+  // otherwise the first query touching a missing column fails with a 500.
+  const migrationLogger = new Logger("Migrations");
+  await ensureMigrationsCurrent(prisma, {
+    skip: env.SKIP_MIGRATION_CHECK === "true" || env.SKIP_MIGRATION_CHECK === "1",
+    log: (message, level) =>
+      level === "warn" ? migrationLogger.warn(message) : migrationLogger.log(message),
+  });
   await app.listen(env.PORT, "0.0.0.0");
   new Logger("Bootstrap").log(`API disponível em http://localhost:${env.PORT}/api/v1`);
 }
 
-void bootstrap();
+bootstrap().catch((error: unknown) => {
+  if (error instanceof PendingMigrationsError) {
+    pinoLogger.error({ pending: error.pending }, error.message);
+  } else {
+    pinoLogger.error({ err: error }, "Não foi possível arrancar a API");
+  }
+  process.exit(1);
+});

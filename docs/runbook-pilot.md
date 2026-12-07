@@ -75,9 +75,11 @@ docker compose --env-file .env -f infra/docker/docker-compose.yml logs -f api
 O entrypoint da API:
 
 1. aplica `prisma migrate deploy`;
-2. corre o seed com `SEED_DEMO=false`: cria/actualiza **apenas** as cinco
+2. confirma o estado com `prisma migrate status` e aborta, sem arrancar a API,
+   se restar alguma migration pendente;
+3. corre o seed com `SEED_DEMO=false`: cria/actualiza **apenas** as cinco
    categorias do MVP, subcategorias e geografia de Luanda;
-3. arranca a API em `0.0.0.0:3000`.
+4. arranca a API em `0.0.0.0:3000`, que repete a verificação no arranque.
 
 O Postgres demora a ficar saudável no primeiro arranque; o `depends_on` já
 espera pelo healthcheck. A API só é publicada através do Nginx (`:80`).
@@ -163,7 +165,11 @@ bucket, a política pública e o driver `s3`.
 ## 7. Migrações e alterações de catálogo
 
 - Aplicar migrações novas: `docker compose ... exec -T api pnpm --filter api exec prisma migrate deploy`
-  e reiniciar a API. O entrypoint já as aplica no arranque.
+  e reiniciar a API. O entrypoint já as aplica no arranque e confirma-as com
+  `prisma migrate status`.
+- Ver o estado sem alterar nada: `pnpm --filter api db:status`. A API recusa
+  arrancar com histórico pendente e indica o comando de correcção;
+  `SKIP_MIGRATION_CHECK=1` desliga a verificação e não deve ser usado no piloto.
 - Nunca correr `prisma db push` no piloto (pode perder dados) nem `SEED_DEMO=true`.
 - O seed de catálogo é idempotente: pode ser repetido para garantir as cinco
   categorias, sem tocar em utilizadores ou reservas.
@@ -194,7 +200,8 @@ bash infra/scripts/db-backup.sh
    monitor).
 3. Avaliar a causa. Se for necessário restaurar, seguir a secção “Recuperação de
    incidente” de `docs/runbook-backup.md` e validar primeiro numa base temporária.
-4. Confirmar `prisma migrate status` antes de arrancar a API.
+4. Confirmar `prisma migrate status` antes de arrancar a API; com pendentes ela
+   recusa arrancar e lista as migrations em falta.
 5. Smoke mínimo após o arranque: `/health`, `GET /categories`, OTP de um
    utilizador de teste, `GET /bookings` e `GET /admin/audit`.
 6. Registar o incidente, duração e dados perdidos (RPO até 24 h).

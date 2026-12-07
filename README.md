@@ -20,10 +20,20 @@ pnpm install
 cp .env.example .env
 pnpm db:generate
 pnpm db:dev          # arranca Postgres embebido na porta 55432 (outro terminal)
-pnpm db:push
+pnpm db:migrate      # aplica prisma/migrations; confirme com pnpm db:status
 pnpm db:seed
 pnpm dev             # API :3000 e Expo; também podem ser iniciados separadamente
 ```
+
+A API recusa arrancar quando a base está atrasada face a `prisma/migrations`:
+o erro lista as migrations pendentes e indica `pnpm db:migrate`, e o processo
+sai com código 1 sem aceitar pedidos. `pnpm db:status` mostra o estado sem
+alterar nada. `SKIP_MIGRATION_CHECK=1` desliga a verificação e existe apenas
+para ferramentas que criam o schema por outro caminho; não usar em piloto.
+Numa base embebida (PGlite) não existe PostGIS, pelo que `db:migrate` marca a
+migration `postgis_geography` como aplicada; em PostgreSQL/PostGIS o efeito
+continua a ser aplicado normalmente e, em produção, a falta de PostGIS faz o
+comando falhar em vez de a marcar.
 
 A app mobile usa `EXPO_PUBLIC_API_URL` (por omissão
 `http://localhost:3000/api/v1`). Este endereço só funciona em browser/emulador
@@ -66,7 +76,9 @@ cp .env.example .env            # base local; para piloto usar .env.pilot.exampl
 docker compose --env-file .env -f infra/docker/docker-compose.yml up -d --build
 ```
 
-O entrypoint da API aplica `prisma migrate deploy` e corre o seed automaticamente.
+O entrypoint da API aplica `prisma migrate deploy`, confirma o resultado com
+`prisma migrate status` (falha e não arranca se restar alguma migration
+pendente) e só depois corre o seed automaticamente.
 O seed de produção cria apenas as categorias do MVP e a geografia; as contas de
 demonstração só são criadas fora de produção ou com `SEED_DEMO=true` explícito.
 As fotografias de demonstração são URLs fixas do Unsplash (licença Unsplash, com

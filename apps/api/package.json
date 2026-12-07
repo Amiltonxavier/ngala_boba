@@ -12,6 +12,8 @@
     "test": "vitest run",
     "db:dev": "node scripts/dev-db.mjs",
     "db:generate": "prisma generate",
+    "db:status": "prisma migrate status",
+    "db:migrate": "node scripts/migrate.mjs",
     "db:push": "node scripts/ensure-postgis.mjs && prisma db push && prisma generate",
     "db:seed": "tsx prisma/seed.ts",
     "admin:grant": "tsx prisma/grant-admin.ts"

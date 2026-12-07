@@ -20,6 +20,9 @@ const envSchema = z
     SENTRY_DSN: z.string().default(""),
     SENTRY_ENVIRONMENT: z.string().default("development"),
     LOG_LEVEL: z.enum(["trace", "debug", "info", "warn", "error", "fatal"]).default("info"),
+    // Escape hatch for tests/tools that provision the schema without the
+    // migration history; never set it in production.
+    SKIP_MIGRATION_CHECK: z.enum(["true", "false", "1", "0"]).default("false"),
     STORAGE_DRIVER: z.enum(["local", "s3"]).default("local"),
     STORAGE_LOCAL_DIR: z.string().default("uploads"),
     STORAGE_PUBLIC_BASE_URL: z.string().default(""),
