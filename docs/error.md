@@ -65,3 +65,34 @@ O mesmo desenho aconteceu antes (T53/T54, `UserProfile.location*` e unicidade de
 - A correção aplicada apenas à base local foi a aplicação do histórico (`migrate deploy`), sem alterar código de produto; antes disso a API arranca com o schema antigo e falha em `GET /api/v1/providers`.
 - Registo pendente: depois da migração, validar a listagem e actualizar esta linha de “Estado” para “Corrigido”.
 - O `.data/postgres` não é versionado; se um clone correr o histórico a partir do zero (`migrate deploy` ou `db push` seguido de seed), a coluna passa a existir e o erro desaparece.
+
+## 4. Erro 2 — e-mail OTP não chega à caixa real (envio não confirmado pelo utilizador)
+
+### 4.1 Sintoma reportado
+
+- Pedido de OTP devolve sucesso na API, mas o utilizador não recebe o e-mail.
+
+### 4.2 Investigação (código + runtime local)
+
+- Fluxo real: `IdentityService.requestOtp` → `MailService.sendOtp` (`apps/api/src/modules/identity/mail.service.ts`) → SMTP via `nodemailer`. Sem `DEV_OTP`, o código só é enviado por e-mail (não é devolvido na resposta).
+- Config activa no repo local (`.env`/`apps/api/.env`): `DEV_OTP="false"`, `SMTP_HOST=smtp.ethereal.email` (conta Ethereal). `apps/api/src/config/env.ts` carrega `.env` com `dotenv/config` no arranque do processo (uma vez).
+- Verificação directa (fora da app, mesmas credenciais): `transport.verify()` = OK; `sendMail` = aceite (`messageId` devolvido) e `getTestMessageUrl` gera pré-visualização Ethereal. O SMTP/Ethereal está funcional.
+- A API em execução respondeu `201` a `POST /api/v1/auth/otp/request` para `client@ngala.ao`.
+
+### 4.3 Causa raiz
+
+- **Causa principal (ambiente de desenvolvimento):** o SMTP configurado é **Ethereal**, que é uma caixa de captura — aceita a mensagem mas **não a entrega a nenhuma caixa real**. O utilizador só a vê no URL de pré-visualização Ethereal. Isto faz parecer que “não enviou”.
+- **Causas secundárias possíveis em outros ambientes (confirmar por log/requestId):** `SMTP_HOST` vazio → `EMAIL_DELIVERY_UNAVAILABLE`; credenciais/host/TLS inválidos ou rede bloqueada → `EMAIL_DELIVERY_FAILED`; processo arrancado antes de carregar o `.env` correcto (env lida no arranque) → usa valores antigos; `DEV_OTP=true` → código não é enviado, vem na resposta.
+- Não havia registo do URL de pré-visualização no fluxo normal nem timeout explícito de ligação SMTP; a falha ficava opaca.
+
+### 4.4 Correcção aplicada
+
+- `MailService.sendOtp` passa a: aplicar timeouts de ligação (`connectionTimeout/greetingTimeout/socketTimeout`), registar o motivo real no log em caso de falha (`reason`), registar claramente quando a mensagem foi capturada por Ethereal (“não entregue a caixa real”) e devolver o `previewUrl`.
+- `IdentityService.requestOtp` inclui `mailPreviewUrl` na resposta quando existe (Ethereal), para diagnóstico sem depender só do log. `DEV_OTP` continua a devolver `devCode` como antes.
+- Para entrega real: configurar `SMTP_HOST/PORT/USER/PASSWORD/MAIL_FROM` de um fornecedor real (ver `.env.pilot.example`), `DEV_OTP=false`, reiniciar a API e validar com um pedido OTP observando o log `Código OTP enviado por e-mail...`.
+
+### 4.5 Verificação
+
+- `tsc --noEmit` (contracts, api) passou.
+- Envio SMTP directo com as credenciais Ethereal do `.env`: aceite + preview URL gerado (confirma que o transporte funciona).
+- Limitação: não reiniciei o processo API em execução nem enviei para uma caixa real (não há SMTP real configurado neste ambiente). Confirmar em piloto com fornecedor real e um e-mail de teste.

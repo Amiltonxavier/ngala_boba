@@ -3,7 +3,7 @@
 **Produto:** Ngala boba  
 **Referência funcional única:** `docs/MVP.md`  
 **Auditoria:** 26 de novembro de 2026  
-**Actualização:** 5 de dezembro de 2026 (T37–T44; T44 leva o seed a mais de 50 registos por tabela; T49–T57, T58–T61 e T62–T70 registam as correcções reportadas em uso)
+**Actualização:** 6 de dezembro de 2026 (T37–T44; T44 leva o seed a mais de 50 registos por tabela; T49–T57, T58–T61 e T62–T70 registam as correcções reportadas em uso; T71–T72 tratam o 500 de `GET /api/v1/providers` por base desactualizada; T73 regista a falha de entrega do e-mail OTP)
 **Âmbito auditado:** `apps/api`, `apps/mobile`, `packages/contracts`, `packages/shared`, `apps/api/prisma`
 
 > Este documento é o plano de execução. Nenhuma tarefa abaixo foi implementada durante a auditoria.
@@ -1302,3 +1302,84 @@ T62–T70 registam os pedidos desta ronda: modo de atendimento no serviço/pedid
 - [ ] O menu do cliente perdeu Definições; Localização e Terminar sessão estão no Perfil.
 - [ ] “Usar a minha localização” funciona ou mostra erro específico, sem 500 genérico.
 - [ ] `docs/memorias.md` e `docs/IMPLEMENTATION-LEDGER.md` foram actualizados por cada tarefa concluída (T57).
+
+---
+
+## 9. Erro reportado em uso (6 de dezembro de 2026)
+
+Registo de origem: `docs/error.md`. Um único incidente, com causa já confirmada: **a base a que a API local se liga está atrasada em relação ao histórico de migrations**, não é um defeito de regra de negócio nem do payload. O cliente Prisma gerado conhece `Service.serviceMode` (T62), a migration `20261205000000_service_mode` está versionada, mas a base local foi criada/actualizada fora do histórico (`db push`/PGlite) e não tem a coluna. A listagem de profissionais (`ProvidersService.list` → `findPage` → `provider.findMany` com `include.services`) falha antes de qualquer lógica de negócio.
+
+Incidente de referência: `2026-12-06 00:24` (WAT), `GET /api/v1/providers` → `500 INTERNAL_ERROR`, `requestId=439cfed7-39bc-48bc-86bb-50e3a3ccbe2e`, `PrismaClientKnownRequestError: The column 'Service.serviceMode' does not exist in the current database`. Severidade 🔴 bloqueante — a pesquisa/entrada do cliente não abre.
+
+| Item do `error.md`                                                            | Tarefa |
+| ----------------------------------------------------------------------------- | ------ |
+| Aplicar o histórico de migrations à base local e validar a listagem            | T71    |
+| Prevenir a repetição: falhar cedo com schema atrasado e documentar o arranque  | T72    |
+
+**Regra desta secção:** nenhuma das correcções altera regras de negócio nem o payload da listagem. Se uma migration falhar por objecto já existente, resolver o histórico (não esconder com `db push`) e registar a excepção e a decisão no `docs/IMPLEMENTATION-LEDGER.md`, como em T53/T54. Ao concluir, actualizar `docs/memorias.md`, o ledger e a linha de “Estado” de `docs/error.md` (T57).
+
+**Estado:** T71 concluída a 7 de dezembro de 2026 (ver `docs/error.md`, secção 4). A base real tinha duas avarias: o data dir PGlite sem as pastas vazias padrão e nenhuma tabela `_prisma_migrations` (13 pendentes, não 6). Reparada a base, reconciliado o histórico com `migrate resolve --applied` para `init`, `postgis_geography` (excepção PGlite) e `otp_ip_rate_limit`, e aplicadas as 10 restantes por `migrate deploy`. `migrate status` está “up to date”, `GET /api/v1/providers` responde 200 e a suite da API passa. A prevenção ficou na T72, concluída no mesmo dia.
+
+#### T71 — Sincronizar a base de desenvolvimento com o histórico de migrations
+
+- **Âmbito:** api (prisma), infra, docs
+- **Descrição:** O `Service.serviceMode` existe em `apps/api/prisma/schema.prisma` (`Service` e `ServiceRequest`, `VarChar(20) NOT NULL DEFAULT 'ESTABLISHMENT'`) e na migration `20261205000000_service_mode`, mas a base de desenvolvimento responde com a coluna em falta. Sequência: (1) confirmar a base em uso (`DATABASE_URL` de `apps/api/.env`, `postgres@127.0.0.1:55432/postgres`) e arrancar a base com `pnpm --filter api db:dev` (o script só abre o socket PGlite, não migra); (2) parar a API antes de mexer na base; (3) correr `prisma migrate status` e registar as 6 pendentes (`20261130000000_user_phone_unique`, `20261130010000_share_links`, `20261130020000_request_images`, `20261201000000_profile_location_consent`, `20261204000000_service_photos`, `20261205000000_service_mode`); (4) aplicar o histórico com `pnpm --filter api exec prisma migrate deploy` — **não** usar `prisma db push` para alinhar, porque repete o problema no próximo campo; (5) se uma migration falhar porque o objecto já existe (coluna, tabela ou índice criados por `db push`), escolher caso a caso: se o efeito já está presente e foi verificado por consulta ao catálogo (`information_schema`/`pg_indexes`), reconciliar o histórico com `prisma migrate resolve --applied <migration>`; se estiver parcialmente aplicado, tornar o SQL idempotente (`ADD COLUMN IF NOT EXISTS`, `CREATE TABLE IF NOT EXISTS`, `CREATE INDEX IF NOT EXISTS`) sem perder dados e confirmar que o SQL continua a correr de zero numa base limpa. A migration `20261130000000_user_phone_unique` pode falhar por telefones duplicados: identificar os duplicados e corrigir os dados antes de a aplicar, nunca remover ou ignorar a restrição. (6) `prisma generate` e `prisma validate`; (7) arrancar a API e validar a listagem e os ecrãs que dependem do modo de atendimento. Registar em `docs/error.md` a decisão tomada para cada migration reconciliada e o `requestId` do incidente.
+- **Critério de conclusão:**
+  - `pnpm --filter api exec prisma migrate status` devolve “Database schema is up to date!” contra a base de `apps/api/.env`, sem pendentes.
+  - `Service.serviceMode` e `ServiceRequest.serviceMode` existem na base, e `prisma validate`/`prisma generate` passam.
+  - `GET /api/v1/providers` devolve **200** com a lista real (incluindo `serviceMode` em cada serviço), sem `PrismaClientKnownRequestError`; a listagem de pedidos (`prisma.serviceRequest.findMany`) também responde sem erro de coluna.
+  - Nenhuma migration foi escondida com `db push`; toda a reconciliação ficou registada no ledger e em `docs/error.md`, com justificação de ausência de perda de dados.
+  - `pnpm --filter api typecheck` e `pnpm --filter api test` passam (a suite unitária não depende da base; a de integração continua a exigir `TEST_DATABASE_URL`).
+- **Dependências:** T62, T57.
+
+#### T72 — Falhar cedo quando o schema da base está atrasado
+
+- **Âmbito:** api (arranque), infra, docs
+- **Descrição:** Hoje nem o arranque local (`tsx watch src/main.ts`) nem `db:dev` verificam o histórico; a API sobe com schema antigo e só falha no primeiro `findMany`. O entrypoint de produção (`infra/docker/api-entrypoint.sh`) já aplica `prisma migrate deploy`, mas não confirma o estado. Acrescentar: scripts `db:status` (só leitura) e `db:migrate` (`migrate deploy`) em `apps/api/package.json`; verificação no arranque — em `bootstrap()`/`PrismaService.onModuleInit`, consultar `_prisma_migrations` (ou correr `prisma migrate status` a partir de um processo filho no script `predev`/`prestart`) e **abortar com mensagem explícita e exit 1** quando houver migrations por aplicar, listando-as e indicando `pnpm --filter api db:migrate`; escape hatch documentada `SKIP_MIGRATION_CHECK=1` para testes/ferramentas que criam a base por outro caminho. No entrypoint da imagem, correr `migrate status` depois do `deploy` e falhar se não estiver “up to date”. Actualizar `README.md` (secção de arranque local: `db:dev` → `db:migrate` → seed → `dev`), `docs/runbook-pilot.md` (o passo 4 deixa de ser manual e passa a ser imposto) e `.env.example`/template de piloto com a nova variável. Não alterar o comportamento do CI, que já aplica e verifica migrations.
+- **Critério de conclusão:**
+  - Com 6 migrations pendentes, a API **não** arranca: a mensagem nomeia as pendentes, indica o comando de correcção e o processo sai com código ≠ 0, sem aceitar pedidos.
+  - Com a base actualizada, o arranque continua normal e `GET /api/v1/providers` responde 200.
+  - `SKIP_MIGRATION_CHECK=1` permite arrancar sem a verificação e está documentada como uso restrito.
+  - O entrypoint da imagem falha de forma visível se `migrate deploy` deixar pendentes.
+  - `README.md`/`docs/runbook-pilot.md` descrevem a ordem `db:dev` → `db:migrate` → seed → API, e o erro deixa de poder acontecer por esquecimento.
+  - `pnpm --filter api typecheck`/`lint`/`test` passam (teste do guard com histórico pendente e actualizado, sem base real).
+- **Dependências:** T71, T43.
+- **Estado:** concluída a 7 de dezembro de 2026. Novo `src/prisma/migration-guard.ts` lê `_prisma_migrations` (histórico ausente conta como tudo pendente) e compara com `prisma/migrations`; `bootstrap()` aborta com `PendingMigrationsError`, lista as pendentes, indica `pnpm --filter api db:migrate`/`db:status` e sai com código 1 antes de abrir o socket. `SKIP_MIGRATION_CHECK=1` desliga a verificação com aviso no log. Scripts `db:status`, `db:migrate` (api e raiz); `db:migrate` marca a migration PostGIS como aplicada apenas quando não há PostGIS e não é produção (ruling 40), pelo que a sequência `db:dev` → `db:migrate` → seed → `dev` funciona numa base PGlite vazia. O entrypoint corre `migrate status` depois do `deploy`. README, runbook, `.env.example`, `.env.pilot.example` e `/apps/api/.env.example` actualizados. Verificação: base PGlite nova migrada 13/13; API com migration extra pendente sai com `exit 1` e nomeia-a; `SKIP_MIGRATION_CHECK=1` arranca (200 em `/providers`); base em dia arranca com “Schema em dia: 13 migrations aplicadas”; api **202 verdes + 15 ignorados**.
+
+### Checklist desta correcção
+
+- [x] `prisma migrate status` está “up to date” na base de desenvolvimento e as colunas `serviceMode` existem.
+- [x] `GET /api/v1/providers` responde 200 com a lista real; o incidente `439cfed7-…` fica registado como corrigido em `docs/error.md`.
+- [x] Nenhuma migration foi substituída por `db push`; reconciliações ficaram no ledger com justificação.
+- [x] A API recusa arrancar com schema atrasado (`exit 1` com as pendentes listadas) e a documentação de arranque local está actualizada (T72).
+- [x] `docs/memorias.md` e `docs/IMPLEMENTATION-LEDGER.md` actualizados (T57).
+
+## 10. Erro reportado em uso (7 de dezembro de 2026) — e-mail OTP não chega
+
+Registo de origem: `docs/error.md` (secção 4). Sintoma: pedido de OTP devolve sucesso, mas o utilizador não recebe o e-mail.
+
+| Item do `error.md` | Tarefa |
+| --- | --- |
+| Diagnóstico: SMTP configurado como Ethereal (captura, sem entrega real) + falta de timeout/log/preview no fluxo | T73 |
+| Configurar SMTP real no piloto e validar entrega fim-a-fim | (operacional, ver T47/runbook) |
+
+**Causa raiz confirmada (ambiente local):** `SMTP_HOST=smtp.ethereal.email` (Ethereal) aceita e captura a mensagem mas não entrega a caixas reais; o código parecia “não enviado”. O transporte SMTP em si estava funcional (verify/sendMail OK, preview URL gerada). Causas secundárias a confirmar por ambiente: `SMTP_HOST` vazio, credenciais/TLS/rede inválidas, `DEV_OTP` mal configurado, processo não reiniciado após mudar `.env`.
+
+#### T73 — Tornar falha/diagnóstico de envio de OTP explícito e documentar SMTP real
+
+- **Âmbito:** api (identity/mail), contracts, docs
+- **Descrição:** `MailService.sendOtp` não tinha timeout de ligação e engolia o motivo do erro; com Ethereal (captura) não havia indicação de que a entrega não é real. Aplicar: timeouts SMTP (`connectionTimeout/greetingTimeout/socketTimeout`), log do motivo real em falha, log explícito quando a mensagem é capturada por Ethereal e retorno do `previewUrl`; `IdentityService.requestOtp` expõe `mailPreviewUrl` na resposta quando existir (Ethereal). Não alterar o comportamento de `DEV_OTP` (continua a devolver `devCode`). Documentar em `docs/error.md` e confirmar que piloto usa SMTP real (`.env.pilot.example`), `DEV_OTP=false` e reinício da API.
+- **Critério de conclusão:**
+  - Falha SMTP devolve `EMAIL_DELIVERY_FAILED`/`EMAIL_DELIVERY_UNAVAILABLE` com motivo registado no log (sem vazar segredo).
+  - Com Ethereal configurado, o log/response identifica captura (preview URL) e não entrega real.
+  - Com SMTP real válido, o pedido OTP resulta em e-mail recebido e log `Código OTP enviado por e-mail...`.
+  - `pnpm -C apps/api exec tsc --noEmit` e `pnpm -C packages/contracts exec tsc --noEmit` passam.
+- **Dependências:** T47.
+
+### Checklist desta correcção
+
+- [x] Causa registada em `docs/error.md` (secção 4) com evidência.
+- [x] `MailService` com timeout + log de motivo + preview Ethereal; `mailPreviewUrl` exposto na resposta.
+- [ ] Validar entrega real com SMTP de piloto (operacional) e reiniciar a API em execução.
+- [ ] `docs/memorias.md` actualizado (T57) se a decisão de diagnóstico ficar como padrão.
+
