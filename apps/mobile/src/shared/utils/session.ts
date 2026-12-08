@@ -3,7 +3,7 @@ import { routeFor } from "../constants/design/routes";
 
 /** Screen of each authenticated role where "Terminar sessão" is available. */
 export const signOutSurface = {
-  customer: "C30",
+  customer: "C29",
   provider: "P20",
   admin: "A01",
 } as const;

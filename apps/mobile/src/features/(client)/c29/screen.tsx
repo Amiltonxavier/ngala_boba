@@ -1,10 +1,11 @@
 import { router } from "expo-router";
 import { Text, View } from "react-native";
 import { AppBar, Avatar, Body, Card, DesignScreen, Page, RowLink, Title } from "../../../shared/components/design";
+import { SignOutButton } from "../../../shared/components/SignOutButton";
 import { ErrorMessage } from "../../../shared/ui";
 import { errorMessage } from "../../../shared/utils/errors";
 import { firstName } from "../../../shared/utils/profile";
-import { routeFor } from "../../../shared/constants/design/routes";
+import { routeFor, profileLocationRoute } from "../../../shared/constants/design/routes";
 import { useCurrentUser } from "../../auth/hooks/useAuth";
 import { useSessionStore } from "../../../store/sessionStore";
 
@@ -66,11 +67,13 @@ export default function ClientOMeuPerfil() {
             onPress={() => router.push(routeFor("C28"))}
           />
           <RowLink
-            title="Definições"
-            subtitle="Sessão e conta"
-            onPress={() => router.push(routeFor("C30"))}
+            title="Localização"
+            subtitle="Zona usada na pesquisa"
+            onPress={() => router.push(profileLocationRoute)}
           />
         </View>
+
+        <SignOutButton className="mt-6" confirm />
       </Page>
     </DesignScreen>
   );

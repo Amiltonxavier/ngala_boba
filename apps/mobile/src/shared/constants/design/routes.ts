@@ -39,6 +39,12 @@ export function routeFor(code: string): Href {
   return `/${group}/${normalized.toLowerCase()}` as Href;
 }
 
+/**
+ * Location management inside the customer profile (T69). It is not a FigCraft
+ * screen of its own, so it has no design code; `C30` redirects here.
+ */
+export const profileLocationRoute = "/client/c29/location" as Href;
+
 export const designCodes = (Object.keys(groups) as (keyof typeof groups)[]).flatMap((prefix) =>
   Array.from({ length: limits[prefix] }, (_, index) =>
     `${prefix}${String(index + 1).padStart(2, "0")}`,

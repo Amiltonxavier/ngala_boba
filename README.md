@@ -105,8 +105,9 @@ docker compose --env-file .env -f infra/docker/docker-compose.yml stop postgres 
 
 `stop` mantém o volume `postgres-data`; `down` remove os contentores mas o volume
 só desaparece com `down -v`. O Postgres fica publicado em
-`127.0.0.1:${POSTGRES_PORT}` (55432 no exemplo), a mesma porta usada por
-`DATABASE_URL` no `.env`.
+`127.0.0.1:${POSTGRES_PORT}` (5432 por omissão no compose). A `DATABASE_URL` do
+host tem de apontar para essa mesma porta (ex.: `55432` para `db:dev`/PGlite,
+ou a porta publicada pelo Docker).
 
 Variáveis da base: `POSTGRES_USER`, `POSTGRES_PASSWORD` e `POSTGRES_DB` criam o
 cluster; `POSTGRES_PORT` publica-o no host; dentro da rede do compose o

@@ -3,7 +3,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import {
+  asDatabaseConnectionError,
   assertMigrationsCurrent,
+  DatabaseConnectionError,
   findMigrationsDir,
   listLocalMigrations,
   pendingMigrations,
@@ -65,5 +67,20 @@ describe("migration guard", () => {
 
   it("fails with an explicit error when prisma/migrations is missing", () => {
     expect(() => findMigrationsDir(tempDir())).toThrow(/prisma\/migrations/);
+  });
+
+  it("identifies unreachable database errors with target host and port", () => {
+    const error = asDatabaseConnectionError(
+      { code: "P1001", name: "DatabaseNotReachable", message: "Can't reach database server at 127.0.0.1:55432" },
+      "postgresql://kubika:kubika@127.0.0.1:55432/kubika",
+    );
+    expect(error).toBeInstanceOf(DatabaseConnectionError);
+    expect(error?.target).toBe("127.0.0.1:55432");
+    expect(error?.message).toContain("127.0.0.1:55432");
+    expect(error?.message).toContain("DATABASE_URL");
+  });
+
+  it("does not mislabel non-connection errors as unreachable database", () => {
+    expect(asDatabaseConnectionError({ code: "P2021" }, "postgresql://u:p@127.0.0.1:5432/db")).toBeNull();
   });
 });

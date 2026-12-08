@@ -6,19 +6,37 @@ import { useAuthActions } from "../../features/auth/hooks/useAuth";
 import { useSessionStore } from "../../store/sessionStore";
 import { showAlert } from "../utils/alert";
 import { signedOutRoute } from "../utils/session";
+import { confirmAction } from "../utils/confirm";
 
 /**
  * The single sign-out control for every profile. It reuses the auth hook so
  * the server session is revoked, the token is cleared locally even when the
  * API is unreachable, and the query cache is discarded.
  */
-export function SignOutButton({ className = "" }: { className?: string }) {
+export function SignOutButton({
+  className = "",
+  confirm = false,
+}: {
+  className?: string;
+  /** Asks before signing out; used where the control sits at the end of the profile (T69). */
+  confirm?: boolean;
+}) {
   const { signOut } = useAuthActions();
   const email = useSessionStore((state) => state.user?.email);
   const [signingOut, setSigningOut] = useState(false);
 
   const handleSignOut = async () => {
     if (signingOut) return;
+    if (
+      confirm &&
+      !(await confirmAction("Terminar a sessão neste dispositivo?", {
+        title: "Terminar sessão",
+        confirmLabel: "Terminar sessão",
+        destructive: false,
+      }))
+    ) {
+      return;
+    }
     setSigningOut(true);
     try {
       const { revoked } = await signOut();

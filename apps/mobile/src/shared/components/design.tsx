@@ -4,6 +4,7 @@ import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { router } from "expo-router";
 import { designIcons, photoProfessionalImage, type DesignIconName } from "../constants/design/icons";
 import { routeFor } from "../constants/design/routes";
+import { tabSetFor } from "../constants/design/tabs";
 
 /** Shared pieces transcribed from the FigCraft mobile screens. */
 
@@ -372,6 +373,33 @@ export function Segmented({
   );
 }
 
+export function CategoryCard({
+  label,
+  icon,
+  onPress,
+}: {
+  label: string;
+  icon: DesignIconName;
+  onPress?: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={({ pressed }) => ({ opacity: pressed ? 0.88 : 1, transform: [{ scale: pressed ? 0.99 : 1 }] })}
+      className="mb-3 w-[48%] flex-row items-center rounded-[16px] bg-surface p-3 web:hover:bg-soft active:bg-soft"
+    >
+      <View className="h-10 w-10 items-center justify-center rounded-full bg-soft">
+        <Icon name={icon} size={20} tint="#255C4D" />
+      </View>
+      <Text className="ml-3 flex-1 text-[14px] font-semibold text-ink" numberOfLines={2}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
 export function Chip({
   label,
   active = false,
@@ -424,29 +452,6 @@ export function Avatar({ name, size = 56, uri }: { name: string; size?: number; 
   );
 }
 
-const tabSets = {
-  C: [
-    { code: "C07", icon: "home", label: "Início" },
-    { code: "C25", icon: "calendar", label: "Reservas" },
-    { code: "C19", icon: "plus", label: "Publicar pedido", highlight: true },
-    { code: "C22", icon: "grid", label: "Pedidos" },
-    { code: "C29", icon: "user", label: "Perfil" },
-  ],
-  P: [
-    { code: "P06", icon: "home", label: "Início" },
-    { code: "P14", icon: "calendar", label: "Agenda" },
-    { code: "P07", icon: "plus", label: "Adicionar serviço", highlight: true },
-    { code: "P10", icon: "grid", label: "Pedidos" },
-    { code: "P20", icon: "user", label: "Perfil" },
-  ],
-  A: [
-    { code: "A01", icon: "home", label: "Resumo" },
-    { code: "A06", icon: "shield", label: "Verificações" },
-    { code: "A02", icon: "grid", label: "Gestão" },
-    { code: "A11", icon: "sliders", label: "Relatórios" },
-  ]
-} as const;
-
 export function TabBar({
   active,
   badges,
@@ -455,7 +460,7 @@ export function TabBar({
   /** Optional unread counts per tab code; zero/absent hides the badge. */
   badges?: Record<string, number>;
 }) {
-  const items = tabSets[active[0].toUpperCase() as keyof typeof tabSets];
+  const items = tabSetFor(active);
   const insets = useSafeAreaInsets();
   return (
     <View

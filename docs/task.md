@@ -3,7 +3,7 @@
 **Produto:** Ngala boba  
 **Referência funcional única:** `docs/MVP.md`  
 **Auditoria:** 26 de novembro de 2026  
-**Actualização:** 6 de dezembro de 2026 (T37–T44; T44 leva o seed a mais de 50 registos por tabela; T49–T57, T58–T61 e T62–T70 registam as correcções reportadas em uso; T71–T72 tratam o 500 de `GET /api/v1/providers` por base desactualizada; T73 regista a falha de entrega do e-mail OTP)
+**Actualização:** 6 de dezembro de 2026 (T37–T44; T44 leva o seed a mais de 50 registos por tabela; T49–T57, T58–T61 e T62–T70 registam as correcções reportadas em uso; T71–T72 tratam o 500 de `GET /api/v1/providers` por base desactualizada; T73 regista a falha de entrega do e-mail OTP; T74 torna accionável o arranque sobre base sem histórico de migrations)
 **Âmbito auditado:** `apps/api`, `apps/mobile`, `packages/contracts`, `packages/shared`, `apps/api/prisma`
 
 > Este documento é o plano de execução. Nenhuma tarefa abaixo foi implementada durante a auditoria.
@@ -933,11 +933,18 @@ Regras específicas desta iteração:
   - Falha de SMTP devolve `EMAIL_DELIVERY_FAILED` (503) sem expor credenciais em logs.
 - **Dependências:** T37.
 
-#### T48 — Povoar completamente as tabelas do MVP
+#### T48 — Povoar completamente as tabelas do MVP com dados coerentes
 
 - **Âmbito:** api/prisma, docs
-- **Descrição:** Alargar o seed de desenvolvimento para encher todas as tabelas usadas pelo MVP com dados realistas e ligados por IDs válidos: utilizadores dos três papéis, perfis, sessões, papéis/permissões, geografia, categorias, profissionais aprovados, serviços, extras, portefólio, verificações, zonas, horários/excepções/bloqueios, pedidos com imagens, candidatos, propostas, reservas com itens e histórico, pagamentos, avaliações, notificações, denúncias, links de partilha, ficheiros, auditoria e registos técnicos. Nenhuma tabela do MVP fica vazia; nenhuma FK fica órfã. Manter idempotência e `SEED_DEMO=false` em produção. Actualizar `docs/user-account.md`.
-- **Critério de conclusão:** contagem > 0 em cada tabela do MVP após o seed; integridade referencial verificada; executar o seed duas vezes não duplica registos; listas da API devolvem dados; nenhuma conta demo em produção.
+- **Descrição:** Antes de escrever o seed, inspeccionar integralmente `apps/api/prisma/schema.prisma`, as migrations e o seed actual. Identificar todas as tabelas, campos obrigatórios, enums, defaults, índices únicos, relações, regras de propriedade e estados válidos; não inventar campos nem contornar constraints. Criar/actualizar `apps/api/prisma/seed-demo-volume.ts` para popular as tabelas operacionais do MVP com dados determinísticos e relacionados: clientes distintos, profissionais distintos (aprovados, pendentes e rejeitados), perfis, fotografias, categorias/subcategorias, serviços por categoria, extras, portefólios variados, verificações, zonas/localizações, horários, excepções, bloqueios, pedidos, candidatos, propostas, reservas, itens e histórico de reservas, pagamentos, avaliações, notificações, denúncias, ficheiros, auditoria e restantes tabelas efectivamente usadas pelo MVP. Usar nomes, telefones angolanos fictícios, bairros de Luanda, descrições, preços em Kz, durações, datas e imagens coerentes com cada serviço. Distribuir os registos por diferentes clientes e profissionais; evitar que todos os serviços, reservas ou portefólios pertençam à mesma conta. Respeitar a máquina de estados: por exemplo, reservas concluídas podem ter avaliação e pagamento coerentes; reservas pendentes não devem ter avaliação; propostas aceites devem apontar para pedidos e reservas compatíveis; notificações devem referenciar entidades existentes. Garantir que cada FK aponta para um registo válido, que campos obrigatórios e enums são respeitados e que os dados permitem testar pesquisa, filtros, paginação, perfis, categorias, histórico e estados administrativos. A meta de volume é **mais de 50 registos em cada tabela operacional do MVP**, alinhada com T44; tabelas de configuração fixa, como `Role`/`Permission`, mantêm apenas os registos definidos pelo sistema. O seed deve ser idempotente e não apagar, substituir nem reescrever contas reais já registadas pela aplicação, os seus perfis, credenciais ou dados relacionados. Não executar `deleteMany` destrutivo sobre utilizadores ou relações pertencentes a utilizadores reais. Manter `SEED_DEMO=false` em produção e actualizar `docs/user-account.md` com contas estritamente de demonstração, sem credenciais em código mobile ou ambientes de piloto/produção.
+- **Critério de conclusão:**
+  - Existe um inventário das tabelas/campos/relações usados pelo seed, confirmado contra o schema Prisma e migrations.
+  - A base de desenvolvimento contém vários clientes e profissionais, serviços de diferentes categorias, portefólios distintos, pedidos, propostas e reservas coerentes; os dados não estão concentrados numa única conta.
+  - Cada tabela operacional do MVP tem mais de 50 registos, excepto tabelas fixas/de configuração e tabelas técnicas cuja semântica não permita criar registos artificiais válidos; cada excepção fica justificada no documento de seed.
+  - Uma verificação de integridade confirma zero relações órfãs e coerência entre estados, pagamentos, avaliações, propostas e notificações.
+  - Executar o seed duas vezes mantém as contagens e não altera contas existentes criadas pela aplicação.
+  - Os endpoints de listagem devolvem dados suficientes para testar paginação, filtros e estados; nenhuma conta de demonstração fica activa em produção.
+  - `pnpm --filter api typecheck`/`test` passam e o seed é validado numa base limpa e numa base já utilizada.
 - **Dependências:** T43, T44, T45.
 
 ### Checklist da iteração
@@ -1276,6 +1283,7 @@ T62–T70 registam os pedidos desta ronda: modo de atendimento no serviço/pedid
   - O menu do profissional não muda; nenhuma opção de notificações/privacidade se perde.
   - `pnpm --filter mobile typecheck`/`lint`/`test` passam, com teste das rotas/tab sets.
 - **Dependências:** T24, T37, T41, T45, T46, T53, T57, T70.
+- **Estado:** concluída a 8 de dezembro de 2026. O menu do cliente continua com cinco itens (Início, Reservas, “+”, Pedidos, Perfil) e não tem “Definições”. O `C29` trocou a opção “Definições” por **“Localização”**, que abre o novo ecrã `features/(client)/c29/location.tsx` em `/client/c29/location` (rota sem código de design, `profileLocationRoute` em `shared/constants/design/routes.ts`) com a gestão que vivia em `C30`: estado da zona, consentimento, usar a minha localização, definir manualmente e remover. O “Terminar sessão” passou para o fundo do `C29` (`SignOutButton` com `confirm`, que pede confirmação antes de revogar a sessão) e deixou de existir em `C30`. O `C30` ficou só com um `Redirect` para `/client/c29/location`, pelo que links antigos não ficam pendentes; `C06` (definir manualmente) passou a devolver a `profileLocationRoute` quando `returnTo=C29` e o `C07` abre a mesma gestão. Os tab sets saíram de `shared/components/design.tsx` para `shared/constants/design/tabs.ts` (`tabSets`, `tabSetFor`) para poderem ser testados sem React Native; `signOutSurface.customer` passou de `C30` para `C29`. O menu do profissional não mudou. Verificação: `pnpm --filter mobile lint` limpo, **168 testes em 28 ficheiros** (3 novos em `tabs.test.ts`), `tsc --noEmit` só com o erro pré-existente de `@expo/vector-icons` em `contact-action.tsx` e `expo export --platform web` concluído. Limitação: sem inspecção visual em browser/dispositivo; a confirmação usa o diálogo do sistema (web: `confirm`).
 
 #### T70 — “Usar a minha localização” continua a falhar: inspecção e correcção
 
@@ -1383,3 +1391,107 @@ Registo de origem: `docs/error.md` (secção 4). Sintoma: pedido de OTP devolve 
 - [ ] Validar entrega real com SMTP de piloto (operacional) e reiniciar a API em execução.
 - [ ] `docs/memorias.md` actualizado (T57) se a decisão de diagnóstico ficar como padrão.
 
+## 11. Erro reportado em uso (8 de dezembro de 2026) — API não arranca por falta de `_prisma_migrations`
+
+Registo de origem: `docs/error.md` (secção 5). Sintoma: `api:dev` sai no arranque com `PrismaClientKnownRequestError` (`P2010`, `42P01`): `relation "_prisma_migrations" does not exist`, em `readAppliedMigrations` (`apps/api/src/prisma/migration-guard.ts:115`) → `ensureMigrationsCurrent` (`:147`) → `bootstrap` (`apps/api/src/main.ts:67`), e a mensagem genérica `Não foi possível arrancar a API`.
+
+| Item do `error.md` | Tarefa |
+| --- | --- |
+| Erro opaco `P2010`/`42P01` em vez de histórico vazio identificado | T74 |
+| Aplicar migrations e seed no cluster PGlite novo (operacional) | T74 (passos) + runbook |
+
+**Contexto:** nesta sessão o cluster `.data/postgres` abortava no WASM e foi substituído por um cluster novo e vazio (`127.0.0.1:55432`, ao lado do PostGIS em Docker em `5432`); o antigo ficou em `.data/postgres.broken-20261208`. O guard da T72 actuou correctamente ao recusar arrancar, mas o erro devia ser accionável.
+
+#### T74 — Diagnóstico accionável quando a base não tem histórico de migrations
+
+- **Âmbito:** api (prisma guard/bootstrap), scripts, docs
+- **Descrição:** em `apps/api/src/prisma/migration-guard.ts`, tratar `TableDoesNotExist` (`42P01` em `_prisma_migrations`) como **histórico vazio** e lançar `PendingMigrationsError` com todas as migrations de `prisma/migrations` listadas, a instrução `pnpm --filter api db:migrate` (ou `pnpm db:migrate`) e saída com código **1** antes de `app.listen`, sem propagar o `P2010` cru nem um stack do driver. Manter a propagação actual para erros de ligação (`P1001`/`P1000`/timeout) e para falhas reais de leitura; só a ausência da tabela é convertida. Documentar em `README.md` e `docs/runbook-pilot.md` a sequência num cluster novo: `db:dev` → `db:migrate` → seed → `dev`, e o que fazer quando o PGlite aborta no arranque (preservar o cluster e reinicializar).
+- **Critério de conclusão:**
+  - Arranque sobre base sem `_prisma_migrations` (PGlite vazio) regista que o histórico está ausente, lista as migrations e indica `db:migrate`, com `exit 1` e sem stack do Prisma.
+  - Após `pnpm db:migrate` + seed, a API arranca e loga “Schema em dia: 13 migrations aplicadas”.
+  - Erro de ligação à base (host/porta errados) continua a falhar com a mensagem de ligação, não como migrations pendentes.
+  - Novo teste em `apps/api/test/migration-guard.test.ts` cobre o caso `42P01` e a mensagem produzida.
+  - `pnpm -C apps/api exec tsc --noEmit` e `pnpm -C apps/api test` passam.
+- **Dependências:** T71, T72.
+
+### Checklist desta correcção
+
+- [ ] `42P01` em `_prisma_migrations` convertido em `PendingMigrationsError` com lista e comando.
+- [ ] Teste novo em `migration-guard.test.ts` e suite da API verde.
+- [ ] Cluster novo migrado e semeado (operacional) e `db:status` “up to date”.
+- [ ] `docs/memorias.md` e `docs/IMPLEMENTATION-LEDGER.md` actualizados (T57).
+
+---
+
+## 12. Novas melhorias de experiência e descoberta (8 de dezembro de 2026)
+
+Esta ronda acrescenta melhorias de navegação, autenticação e descoberta ao produto. As tarefas devem respeitar os contratos existentes, reutilizar os componentes partilhados e preservar os fluxos já implementados. A referência visual anexada é apenas uma referência de composição para a página inicial: adaptar categorias, cartões e conteúdo ao marketplace de beleza e serviços do Ngala boba; não copiar elementos próprios de restauração/comida.
+
+| Pedido | Tarefa |
+| --- | --- |
+| Abrir criação de serviço e criação de pedido em drawer, em vez de navegar para páginas dedicadas | T75 |
+| Countdown OTP baseado em `expiresAt` e acção compacta “Reenviar o código” | T76 |
+| Melhorar o início com localização actual, perfil clicável, categorias e secção Nearby/Próximo | T77 |
+| Perfil: terminar sessão e gerir localização no próprio Perfil | T69 (já existente; validar em conjunto) |
+| Seed relacional com vários clientes, profissionais, serviços, reservas e portefólios | T48/T44 (reforço da tarefa existente) |
+
+**Regra de execução:** T69 e T48 já existem no backlog e devem ser reforçadas/validadas, não duplicadas com novos IDs. Ao concluir cada tarefa, actualizar `docs/memorias.md` e `docs/IMPLEMENTATION-LEDGER.md` conforme T57, com evidência real dos testes executados.
+
+#### T75 — Criar serviço e publicar pedido através de drawer
+
+- **Âmbito:** mobile (principal), navegação, componentes partilhados
+- **Descrição:** Actualmente, a criação de serviço do profissional (`P07`) e a criação/publicação de pedido do cliente (`C19`/fluxo `C20`–`C21`, conforme a rota efectiva) são apresentadas como páginas de navegação. Alterar a apresentação para abrir cada fluxo num drawer/modal sheet sobre o ecrã de origem, sem empurrar o utilizador para uma página autónoma. Criar ou reutilizar um componente partilhado de drawer/bottom sheet em `shared/components`/`shared/ui`, respeitando o sistema visual actual, safe areas, teclado, scroll interno, acessibilidade, gesto/controlo de fecho e estados de carregamento. O drawer de serviço deve preservar todos os campos e validações já existentes em criar/editar serviço, incluindo categoria, preço, duração, modo de atendimento e fotografias; o drawer de pedido deve preservar categoria/serviço quando aplicável, descrição, localização, data pretendida, modo de atendimento e imagem de referência quando disponível. O formulário deve manter o estado durante interacções internas e só limpar após sucesso ou cancelamento confirmado. Ao concluir, fechar o drawer, actualizar a lista/ecrã de origem e apresentar feedback de sucesso; em erro, manter os dados preenchidos e mostrar o erro no contexto do formulário. Adaptar os pontos de entrada actuais — incluindo o “+” central do profissional e o “+” central do cliente — para abrir o drawer correspondente. Não manter duas implementações diferentes do mesmo formulário nem remover a possibilidade de editar um serviço existente.
+- **Critério de conclusão:**
+  - Tocar no “+” do profissional abre o formulário de serviço em drawer, sem navegar para uma página independente.
+  - Tocar no “+” do cliente abre o formulário de pedido em drawer, sem navegar para uma página independente.
+  - Criar/editar serviço e publicar pedido continuam a persistir correctamente na API, com os mesmos contratos e validações.
+  - O drawer suporta teclado, scroll, safe areas, fecho explícito e acessibilidade; não fica escondido atrás da tab bar nem do teclado.
+  - Fechar sem submeter não cria registos; em erro, os dados introduzidos permanecem; em sucesso, o drawer fecha e a origem actualiza-se.
+  - Não existem botões/rotas duplicados nem regressões nos fluxos de edição, validação ou carregamento.
+  - `pnpm --filter mobile typecheck`, `lint` e `test` passam, incluindo testes de abertura, fecho, submissão, erro e preservação do formulário.
+- **Dependências:** T19, T27, T42, T43, T49, T64.
+
+#### T76 — Countdown de expiração do OTP e reenvio compacto
+
+- **Âmbito:** api (identity/contracts), mobile, docs
+- **Descrição:** O ecrã de verificação OTP deve apresentar o tempo restante até à expiração do código, usando exclusivamente o instante `expiresAt` devolvido pela API no pedido de OTP. Se a resposta actual de `requestOtp` não incluir esse campo, actualizar o contrato e `IdentityService.requestOtp` para devolver `expiresAt` em formato ISO 8601 UTC, calculado a partir da mesma validade que o servidor usa para verificar o OTP; não calcular uma validade independente no mobile. No ecrã OTP, apresentar um countdown legível (por exemplo `04:59`) que diminui a cada segundo, com estado inicial correcto, sem deriva acumulada e com limpeza do intervalo ao desmontar ou ao trocar de pedido. Quando chegar a zero, mostrar que o código expirou e permitir solicitar outro, respeitando rate limit, cooldown e respostas de erro do servidor. Substituir o botão grande/texto “Pedir novo código” por uma acção secundária compacta, visualmente discreta e com área táctil acessível, com o texto exacto **“Reenviar o código”**. Enquanto o reenvio estiver indisponível ou em curso, apresentar o estado desactivado/loading sem permitir pedidos repetidos. Quando a API devolver novo `expiresAt`, reiniciar o countdown com esse valor. Não expor o OTP nem alterar a regra de validação no servidor.
+- **Critério de conclusão:**
+  - `POST` de pedido OTP devolve `expiresAt` com formato e fuso inequívocos, correspondente à expiração real validada pela API.
+  - O ecrã apresenta o tempo restante e actualiza-o correctamente até `00:00`.
+  - Ao expirar, a UI informa que o código expirou e disponibiliza “Reenviar o código”, respeitando os limites impostos pela API.
+  - “Reenviar o código” é um botão pequeno/secundário, não um botão primário grande, e mantém uma área táctil acessível.
+  - Após reenvio bem-sucedido, o countdown reinicia com o novo `expiresAt`; falhas mantêm o estado coerente e mostram mensagem recuperável.
+  - O countdown não continua em background lógico após desmontar o ecrã, não cria intervalos duplicados e não depende do relógio de validade calculado no cliente.
+  - Testes cobrem código válido, expiração, reenvio, rate limit, resposta sem `expiresAt` e desmontagem do ecrã; `pnpm --filter api typecheck`/`test` e `pnpm --filter mobile typecheck`/`lint`/`test` passam.
+- **Dependências:** T03, T18, T19, T73.
+
+#### T77 — Página inicial: localização actual, perfil acessível, categorias e Nearby
+
+- **Âmbito:** mobile (principal), api/catalog, contracts, docs
+- **Referência visual:** imagem anexada nesta solicitação. Usar a estrutura como inspiração: cabeçalho com localização à esquerda e avatar à direita, pesquisa, secção de categorias e uma secção de resultados próximos em cartões. Adaptar integralmente ao Ngala boba e ao domínio de beleza/serviços; não incluir restaurantes, comida, descontos ou elementos comerciais que não pertençam ao produto.
+- **Descrição:** Melhorar a página de início do cliente (`C07` e componentes de descoberta associados) para apresentar uma experiência de descoberta contextual. No cabeçalho, remover o texto/nome de marca **“ngala boba”** actualmente apresentado junto da localização. Esse espaço passa a mostrar a localização actual do utilizador, com hierarquia semelhante à referência: legenda curta (por exemplo, “A sua localização”) e cidade/bairro efectivamente guardados no perfil/estado de localização. O controlo de localização deve abrir a gestão de localização já definida em T69, sem duplicar a configuração. No lado direito, apresentar o avatar/fotografia do utilizador; tocar no avatar deve navegar directamente para o Perfil (`C29`), com estado de acessibilidade e fallback de avatar quando não existe fotografia. Manter a pesquisa visível e funcional. Adicionar uma secção **“Categorias”** com cartões compactos para as categorias reais devolvidas pela API, usando ícones/imagens adequados ao universo do Ngala boba e sem categorias hardcoded que não existam no catálogo. Cada categoria abre a descoberta já filtrada. Adicionar a secção **“Nearby” / “Próximo”** (usar “Próximo” se a localização da aplicação estiver em pt-PT), com profissionais e/ou serviços próximos da localização do utilizador, consumindo a pesquisa geográfica existente (`city`, `neighborhood`, raio/distância e paginação conforme T08). Os cartões devem usar fotografia real do serviço/profissional, nome, categoria/serviço, avaliação quando existir, preço a partir de quando aplicável e distância apenas quando a API fornecer dados suficientes; não inventar ratings, preços, distâncias ou disponibilidade. Incluir acção “Ver todos” para abrir a listagem completa com os mesmos filtros. Se a localização não estiver definida ou a permissão estiver negada, apresentar uma localização manual/fallback e manter a descoberta por categorias e pesquisa utilizável. Não mostrar coordenadas exactas na UI pública. Preservar a shell/tab bar e o “+” central do cliente.
+- **Critério de conclusão:**
+  - O cabeçalho já não apresenta “ngala boba” no lugar da localização; apresenta a cidade/bairro actuais do utilizador ou um estado vazio/fallback explícito.
+  - Tocar na área da localização abre a gestão de localização prevista em T69.
+  - O avatar do cabeçalho é clicável e abre `C29`; sem foto, o fallback continua clicável.
+  - A pesquisa continua funcional e não perde os filtros já aplicados.
+  - A secção “Categorias” apresenta categorias reais da API; seleccionar uma categoria abre resultados filtrados.
+  - A secção “Próximo” apresenta resultados próximos reais e relevantes, com cartões adaptados a serviços/profissionais de beleza; “Ver todos” abre a listagem com os mesmos filtros.
+  - A ordenação por proximidade só é apresentada quando suportada por dados de localização válidos; sem localização, a UI explica a limitação e oferece alternativa manual, sem bloquear o restante início.
+  - Estados de loading, vazio, erro/retry e ausência de fotografia/localização estão implementados; nenhuma informação demonstrativa fixa é apresentada como dado real.
+  - A implementação mantém acessibilidade, responsividade e o design system actual; não copia conteúdos de restauração da imagem de referência.
+  - `pnpm --filter mobile typecheck`/`lint`/`test` e, se forem alterados contratos/endpoints, `pnpm --filter api typecheck`/`test` e `pnpm --filter contracts build`/`test` passam.
+- **Dependências:** T08, T19, T20, T21, T42, T49, T53, T57, T69, T70.
+- **Estado:** concluída a 8 de dezembro de 2026. `C07` ganhou um cabeçalho próprio (ícone de localização, legenda “A sua localização”, cidade/bairro guardados, sino com contador e avatar que abre `C29`), sem o texto de marca “ngala boba”. A área da localização abre a gestão dentro do Perfil (`/client/c29/location`, T69, concluída a 8 de dezembro de 2026; `C30` ficou como redireccionamento). A pesquisa mantém-se e ganhou ícone. “Categorias” passa de chips a grelha de cartões compactos (`CategoryCard` em `shared/components/design.tsx`) com o ícone do catálogo mapeado por `shared/utils/home.ts`. “Próximo” usa a mesma pesquisa de profissionais com `city`/`neighborhood`, obtém as coordenadas do centroide da zona por `geographyApi.list` + `areaCoordinates`, envia `latitude`/`longitude` (sem raio) para a API calcular `distanceFromUserKm`, ordena por `sortProvidersByDistance` e mostra a distância na segunda linha (`nearbyMeta`); “Ver todos” abre `C10` com os mesmos filtros. Sem localização guardada aparece um aviso a explicar a ausência de ordenação por proximidade. O painel promocional verde saiu para aproximar a composição da referência. Verificação: `mobile` **165 testes em 27 ficheiros** (4 novos em `home.test.ts`), `tsc` e `eslint` limpos com a excepção pré-existente de `@expo/vector-icons` em `apps/mobile/src/shared/components/contact-action.tsx` e `expo export --platform web` concluído. Limitações: sem inspecção visual (nem browser nem dispositivo) e sem testes de componente; na altura a T69 ainda não estava executada e a localização abria `C30` — foi concluída depois, com a gestão dentro do Perfil.
+
+### Checklist desta ronda
+
+- [ ] A criação de serviço abre em drawer e mantém criação/edição funcionais.
+- [ ] A criação de pedido abre em drawer e mantém validações e submissão funcionais.
+- [ ] O OTP apresenta countdown derivado de `expiresAt` e permite “Reenviar o código” num botão compacto.
+- [x] O cabeçalho do início mostra a localização actual em vez de “ngala boba”.
+- [x] O avatar do cabeçalho abre o Perfil.
+- [x] O início apresenta categorias reais e a secção “Próximo” com resultados próximos reais.
+- [x] T69 foi validada: “Terminar sessão” no fundo do Perfil e secção “Localização” dentro do Perfil.
+- [ ] T48/T44 foram executadas com seed relacional, idempotente e com volume suficiente, preservando contas existentes.
+- [ ] `docs/memorias.md` e `docs/IMPLEMENTATION-LEDGER.md` foram actualizados conforme T57.

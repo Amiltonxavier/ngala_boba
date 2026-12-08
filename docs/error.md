@@ -96,3 +96,54 @@ O mesmo desenho aconteceu antes (T53/T54, `UserProfile.location*` e unicidade de
 - `tsc --noEmit` (contracts, api) passou.
 - Envio SMTP directo com as credenciais Ethereal do `.env`: aceite + preview URL gerado (confirma que o transporte funciona).
 - Limitação: não reiniciei o processo API em execução nem enviei para uma caixa real (não há SMTP real configurado neste ambiente). Confirmar em piloto com fornecedor real e um e-mail de teste.
+
+## 5. Erro 3 — API não arranca: `relation "_prisma_migrations" does not exist` (8 de dezembro de 2026)
+
+### 5.1 Log recebido
+
+```
+{"level":"error","time":1796717489894,"pid":58393,"hostname":"Amilton-devetic-HP-ProDesk-490-G2-MT",
+ "err":{"type":"PrismaClientKnownRequestError",
+ "message":"\nInvalid `prisma.$queryRaw()` invocation:\n\n\nRaw query failed. Code: `42P01`. Message: `relation \"_prisma_migrations\" does not exist`",
+ "code":"P2010",
+ "meta":{"driverAdapterError":{"name":"DriverAdapterError","cause":{"originalCode":"42P01",
+   "originalMessage":"relation \"_prisma_migrations\" does not exist","kind":"TableDoesNotExist",
+   "table":"_prisma_migrations"}}},"clientVersion":"7.10.1"},
+ "msg":"Não foi possível arrancar a API"}
+```
+
+Stack relevante (encurtada):
+
+```
+PrismaClientKnownRequestError: ... at async readAppliedMigrations (apps/api/src/prisma/migration-guard.ts:115:18)
+    at async ensureMigrationsCurrent (apps/api/src/prisma/migration-guard.ts:147:19)
+    at async bootstrap (apps/api/src/main.ts:67:5)
+```
+
+### 5.2 O que o log mostra
+
+- A falha é no **arranque**, dentro de `bootstrap()` (`src/main.ts:67`), antes de `app.listen` — nenhum pedido é aceite.
+- O `$queryRaw` vem de `readAppliedMigrations` (`migration-guard.ts:115`), que lê as linhas concluídas de `_prisma_migrations` para comparar com as pastas de `prisma/migrations` (guard da T72).
+- O driver devolve `42P01` / `TableDoesNotExist` para `_prisma_migrations`, ou seja, a base **nunca teve o histórico de migrations aplicado** (foi criada por `db push` ou acabou de ser inicializada).
+- O processo sai com `msg` genérica (`Não foi possível arrancar a API`); o motivo real só aparece no stack do Prisma, o que dificulta distinguir “base vazia” de “base inacessível” ou “migration pendente”.
+
+### 5.3 Causa raiz no ambiente deste checkout
+
+- Nesta sessão o cluster PGlite em `apps/api/.data/postgres` deixou de abrir (abortava no WASM, `RuntimeError: Aborted()`, mesmo após remover um `postmaster.pid` obsoleto); um diretório novo arrancava de imediato, o que isolou o problema no cluster e não no código nem no Node 20.19.6.
+- O cluster antigo foi preservado em `apps/api/.data/postgres.broken-20261208` e o PGlite reinicializou um **cluster novo e vazio**, em `127.0.0.1:55432` (ao lado do PostGIS em Docker, `5432`), sem migrations nem seed.
+- Com a base vazia, o guard faz o que deve (histórico vazio = tudo pendente) mas **o erro sai como excepção Prisma**, não como `PendingMigrationsError` com a lista e o comando a correr. É esse o defeito a corrigir: a mensagem deve dizer “a base não tem `_prisma_migrations`; corra `pnpm db:migrate`” em vez de `P2010`/`42P01`.
+- Não é regressão de código de produto nem schema: `prisma/migrations` está completo (13 migrations) e `apps/api/scripts/migrate.mjs` já aplica o histórico com a excepção PostGIS documentada na T72.
+
+### 5.4 Correção
+
+1. Em `migration-guard.ts`, tratar `TableDoesNotExist`/`42P01` como **histórico vazio** e lançar `PendingMigrationsError` com todas as migrations listadas, a instrução `pnpm --filter api db:migrate` (ou `pnpm db:migrate`) e saída código 1 — nunca propagar o `P2010` cru.
+2. Manter a distinção de erros de ligação (`P1001`/`P1000`/timeout) a propagar-se como hoje; só `42P01` em `_prisma_migrations` é convertido.
+3. Garantir que o teste cobre o caso real: base sem `_prisma_migrations` (PGlite limpo) → mensagem accionável e exit 1.
+4. Documentar a sequência de arranque num cluster novo: `db:dev` → `db:migrate` → seed → `dev` (README e `docs/runbook-pilot.md`).
+
+### 5.5 Verificação
+
+- Antes: `db:dev` a responder em `127.0.0.1:55432` (log `Postgres embebido disponível`) e `api:dev` a sair com `P2010`/`42P01` e `Não foi possível arrancar a API`.
+- Depois (a executar na T74): arranque sobre cluster vazio nomeia a falta de histórico em vez do erro Prisma; após `pnpm db:migrate` + seed, o arranque loga “Schema em dia: 13 migrations aplicadas”.
+- Limitação: o cluster antigo não foi diagnosticado até à causa raiz (o abort do WASM não expõe mensagem); `.data/` continua versionado, pelo que `postgres.broken-20261208` não deve ser commitado.
+- Tarefa associada: **T74** em `docs/task.md` (secção 11).

@@ -5,6 +5,48 @@ import { PrismaService } from "./prisma.service";
 /** Directories checked, in order, from the process working directory. */
 const MIGRATIONS_DIRS = ["prisma/migrations", "apps/api/prisma/migrations"] as const;
 
+function connectionTarget(databaseUrl: string): string {
+  try {
+    const url = new URL(databaseUrl);
+    const host = url.hostname || "(desconhecido)";
+    const port = url.port || "5432";
+    return `${host}:${port}`;
+  } catch {
+    return "(DATABASE_URL inválida)";
+  }
+}
+
+function isDatabaseUnreachable(error: unknown): boolean {
+  const candidate = error as { code?: string; name?: string; message?: string } | null;
+  if (candidate?.code === "P1001" || candidate?.name === "DatabaseNotReachable") return true;
+  const message = candidate?.message ?? "";
+  return message.includes("Can't reach database server") || message.includes("ECONNREFUSED");
+}
+
+export class DatabaseConnectionError extends Error {
+  constructor(
+    readonly target: string,
+    readonly causeError: unknown,
+  ) {
+    super(
+      [
+        `Não foi possível ligar à base de dados em ${target}.`,
+        "A API só arranca quando a base de dados está acessível.",
+        "Confirme se o PostgreSQL está activo e se DATABASE_URL aponta para o host/porta correctos.",
+      ].join("\n"),
+    );
+    this.name = "DatabaseConnectionError";
+  }
+}
+
+export function asDatabaseConnectionError(
+  error: unknown,
+  databaseUrl: string,
+): DatabaseConnectionError | null {
+  if (!isDatabaseUnreachable(error)) return null;
+  return new DatabaseConnectionError(connectionTarget(databaseUrl), error);
+}
+
 /**
  * PGlite (development) has no PostGIS. The migration is still part of the
  * history and must run on PostgreSQL/PostGIS, so the local scripts mark it as

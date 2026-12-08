@@ -4,7 +4,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { AppBar, Banner, DesignScreen, Icon, Page, SecondaryButton, Title } from "../../../shared/components/design";
 import { Button, ErrorMessage, FormStack, Input } from "../../../shared/ui";
-import { routeFor } from "../../../shared/constants/design/routes";
+import { routeFor, profileLocationRoute } from "../../../shared/constants/design/routes";
 import { authService } from "../../auth/services/authService";
 import { useSessionStore } from "../../../store/sessionStore";
 import { errorMessage } from "../../../shared/utils/errors";
@@ -22,7 +22,7 @@ export default function ClientTuaLocalizacao() {
   const [neighborhood, setNeighborhood] = useState(savedNeighborhood);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const returnTo = params.returnTo === "C30" ? routeFor("C30") : routeFor("C07");
+  const returnTo = params.returnTo === "C29" ? profileLocationRoute : routeFor("C07");
   const submit = async () => {
     if (city.trim().length < 2 || neighborhood.trim().length < 2) {
       setError("Indica a cidade e o bairro ou zona.");
@@ -66,7 +66,7 @@ export default function ClientTuaLocalizacao() {
     <AppBar
       title="A tua localização"
       back
-      onBack={() => (params.returnTo === "C30" ? router.replace(routeFor("C30")) : router.push(routeFor("C05")))}
+      onBack={() => (params.returnTo === "C29" ? router.replace(profileLocationRoute) : router.push(routeFor("C05")))}
     />
     <Page>
       <Icon name="pin" tint="#255C4D" />
