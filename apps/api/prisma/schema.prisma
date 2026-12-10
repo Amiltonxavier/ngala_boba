@@ -162,6 +162,7 @@ model Provider {
   longitude       Decimal               @db.Decimal(9, 6)
   serviceRadiusKm Int                   @default(25)
   modalities      String[]
+  travelConfig    ProviderTravelConfig?
   photoUrl        String?               @db.VarChar(500)
   // PostGIS column maintained by migrations/20261120000100_postgis_geography.
   geom            Unsupported("geography(Point, 4326)")?
@@ -247,6 +248,7 @@ model Service {
   name           String          @db.VarChar(120)
   description    String          @db.Text
   priceKz        Decimal         @db.Decimal(19, 4)
+  homeSurchargePercent Decimal    @default(0) @db.Decimal(5, 2)
   durationMinutes Int
   modalities     String[]
   serviceMode    String          @default("ESTABLISHMENT") @db.VarChar(20)
@@ -256,6 +258,7 @@ model Service {
   createdAt      DateTime        @default(now()) @db.Timestamptz(3)
   addons         ServiceAddon[]
   bookings       Booking[]
+  priceHistory   ServicePriceHistory[]
 
   @@index([categoryId, isActive])
 }
@@ -267,6 +270,43 @@ model ServiceAddon {
   name            String  @db.VarChar(80)
   priceKz         Decimal @db.Decimal(19, 4)
   durationMinutes Int     @default(0)
+}
+
+model ProviderTravelConfig {
+  providerId       String               @id @db.Uuid
+  provider         Provider             @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  baseLatitude     Decimal              @db.Decimal(9, 6)
+  baseLongitude    Decimal              @db.Decimal(9, 6)
+  maxRadiusKm      Int
+  minValueKz       Decimal?             @db.Decimal(19, 4)
+  distanceFactor   Decimal              @default(1.3) @db.Decimal(5, 2)
+  tiers            ProviderTravelTier[]
+  createdAt        DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime             @updatedAt @db.Timestamptz(3)
+}
+
+model ProviderTravelTier {
+  id            String               @id @default(uuid()) @db.Uuid
+  providerId    String               @db.Uuid
+  config        ProviderTravelConfig @relation(fields: [providerId], references: [providerId], onDelete: Cascade)
+  distanceUpToKm Int
+  feeKz         Decimal              @db.Decimal(19, 4)
+
+  @@unique([providerId, distanceUpToKm])
+  @@index([providerId])
+}
+
+model ServicePriceHistory {
+  id                     String   @id @default(uuid()) @db.Uuid
+  serviceId              String   @db.Uuid
+  service                Service  @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  basePriceKz            Decimal  @db.Decimal(19, 4)
+  homeSurchargePercent   Decimal  @db.Decimal(5, 2)
+  serviceMode            String   @db.VarChar(20)
+  changedBy              String?  @db.Uuid
+  changedAt              DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([serviceId, changedAt])
 }
 
 model Schedule {
@@ -325,6 +365,15 @@ model Booking {
   commissionKz    Decimal              @db.Decimal(19, 4)
   platformFeeKz   Decimal              @db.Decimal(19, 4)
   totalKz         Decimal              @db.Decimal(19, 4)
+  agreedBasePriceKz Decimal            @default(0) @db.Decimal(19, 4)
+  homeSurchargePercent Decimal        @default(0) @db.Decimal(5, 2)
+  homeSurchargeValue Decimal          @default(0) @db.Decimal(19, 4)
+  distanceKm      Decimal?             @db.Decimal(10, 2)
+  appliedTierKm   Int?
+  currency        String               @default("AOA") @db.VarChar(8)
+  serviceAddress  String?              @db.VarChar(300)
+  serviceLatitude Decimal?             @db.Decimal(9, 6)
+  serviceLongitude Decimal?            @db.Decimal(9, 6)
   providerPayoutKz Decimal             @db.Decimal(19, 4)
   idempotencyKey  String?              @unique @db.VarChar(120)
   holdExpiresAt   DateTime?            @db.Timestamptz(3)

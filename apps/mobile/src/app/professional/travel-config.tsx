@@ -1,0 +1,1 @@
+export { default } from "../../features/(professional)/travel-config/screen";

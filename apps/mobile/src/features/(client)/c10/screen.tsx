@@ -16,6 +16,22 @@ export default function ClientResultados() {
   const providers = usePaginatedQuery(["providers", "search", query], (page) =>
     providersApi.list({ ...query, ...page }),
   );
+
+  const visibleProviders = filters.serviceMode
+    ? providers.items.filter((provider) =>
+        provider.services.some(
+          (service) => service.serviceMode === filters.serviceMode || service.serviceMode === "BOTH",
+        ),
+      )
+    : providers.items;
+
+  const serviceBadges = (provider: (typeof providers.items)[number]): Array<"establishment" | "domicile"> => {
+    const modes = new Set(provider.services.map((service) => service.serviceMode));
+    const badges: Array<"establishment" | "domicile"> = [];
+    if (modes.has("ESTABLISHMENT") || modes.has("BOTH")) badges.push("establishment");
+    if (modes.has("DOMICILE") || modes.has("BOTH")) badges.push("domicile");
+    return badges;
+  };
   const active = activeFilterCount(filters);
   const where = [filters.neighborhood, filters.city].filter(Boolean).join(", ");
   const areaSummary = [where, filters.radiusKm !== null ? `${filters.radiusKm} km` : null].filter(Boolean).join(" · ");
@@ -43,7 +59,7 @@ export default function ClientResultados() {
           message={providers.error ? errorMessage(providers.error, "Não foi possível carregar os profissionais.") : null}
           onRetry={() => void providers.refetch()}
         />
-        {!providers.isLoading && !providers.error && providers.items.length === 0 ? (
+        {!providers.isLoading && !providers.error && visibleProviders.length === 0 ? (
           <Banner>
             Não encontrámos profissionais para esta pesquisa. Ajusta os filtros ou tenta outra palavra.
           </Banner>
@@ -51,11 +67,12 @@ export default function ClientResultados() {
         {active > 0 && !providers.isLoading && !providers.error && providers.items.length === 0 ? (
           <SecondaryButton className="mt-4" label="Limpar filtros" onPress={resetFilters} />
         ) : null}
-        {providers.items.map((provider) => (
+        {visibleProviders.map((provider) => (
           <PersonRow
             key={provider.id}
             name={provider.displayName}
-            meta={`${provider.categories.map((entry) => entry.category.name).join(" · ")} · ${provider.neighborhood}, ${provider.city}`}
+            meta={provider.categories.map((entry) => entry.category.name).join(" · ") + " · " + provider.neighborhood + ", " + provider.city}
+            badges={serviceBadges(provider)}
             rating={
               provider.rating === null
                 ? "Ainda sem avaliações"
@@ -66,7 +83,7 @@ export default function ClientResultados() {
             onPress={() => router.push({ pathname: String(routeFor("C11")), params: { providerId: provider.id } })}
           />
         ))}
-        {providers.hasMore ? (
+        {visibleProviders.length > 0 && providers.hasMore ? (
           <SecondaryButton
             label={providers.isFetchingNextPage ? "A carregar…" : "Carregar mais"}
             className="mt-2"

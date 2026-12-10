@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
-import { AppBar, Banner, DesignScreen, Page, SecondaryButton, Title } from "../../../../shared/components/design";
+import { AppBar, DesignScreen, Page, SecondaryButton, Title } from "../../../../shared/components/design";
 import { Button, FormStack, Input } from "../../../../shared/ui";
 import { routeFor } from "../../../../shared/constants/design/routes";
 import { authService } from "../../services/authService";
@@ -37,14 +37,30 @@ export default function ClientSignInScreen() {
   };
 
   return <DesignScreen>
-    <AppBar title="Iniciar sessão" back onBack={() => router.push(routeFor("C01"))} />
+    <AppBar title="Iniciar sessão"
+      back
+      onBack={() => router.push(routeFor("C01"))}
+    />
     <Page>
       <Title>Bom ter-te de volta.</Title>
       <FormStack className="mt-6">
-        <Input label="E-mail" value={email} onChangeText={(value) => { setEmail(value); setError(null); }} placeholder="nome@email.com" keyboardType="email-address" autoComplete="email" returnKeyType="send" onSubmitEditing={submit} error={error} />
-        <Button title="Receber código" onPress={submit} loading={loading} />
+        <Input
+          label="E-mail"
+          value={email}
+          onChangeText={(value) => { setEmail(value); setError(null); }}
+          placeholder="nome@email.com"
+          keyboardType="email-address"
+          autoComplete="email"
+          returnKeyType="send"
+          onSubmitEditing={submit}
+          error={error}
+        />
+        <Button
+          title="Receber código"
+          onPress={submit}
+          loading={loading}
+        />
       </FormStack>
-      <Banner className="mt-5">Não partilhes o código de acesso com ninguém.</Banner>
       <SecondaryButton
         label="Criar uma conta"
         className="mt-4"

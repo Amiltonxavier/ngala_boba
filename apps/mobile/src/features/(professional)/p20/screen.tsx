@@ -6,6 +6,7 @@ import {
   Avatar,
   Banner,
   Body,
+  Icon,
   DesignScreen,
   Page,
   RowLink,
@@ -72,9 +73,10 @@ export default function ProfessionalPerfilProfissional() {
               </View>
             </View>
 
-            <Banner className="mt-4">
-              ✓ Identidade verificada · Perfil activo em {provider.neighborhood}
-            </Banner>
+            <View className="mt-4 flex-row items-center gap-2 rounded-[14px] bg-soft p-4">
+              <Icon name="check" size={16} tint="#246247" />
+              <Text className="text-[13px] leading-[18px] font-medium text-primary">Identidade verificada · Perfil activo em {provider.neighborhood}</Text>
+            </View>
 
             <Text className="mt-4 text-[14px] leading-[21px] text-ink">{provider.bio}</Text>
 
@@ -102,6 +104,11 @@ export default function ProfessionalPerfilProfissional() {
               title="Serviços e preços"
               subtitle={`${provider.services.length} ${provider.services.length === 1 ? "serviço activo" : "serviços activos"}`}
               onPress={() => router.push(routeFor("P06"))}
+            />
+            <RowLink
+              title="Configurar deslocação"
+              subtitle="Raio, escalões e ponto base"
+              onPress={() => router.push("/professional/travel-config")}
             />
             <RowLink
               title="Portefólio"

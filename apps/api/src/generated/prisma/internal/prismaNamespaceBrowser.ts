@@ -70,6 +70,9 @@ export const ModelName = {
   Category: 'Category',
   Service: 'Service',
   ServiceAddon: 'ServiceAddon',
+  ProviderTravelConfig: 'ProviderTravelConfig',
+  ProviderTravelTier: 'ProviderTravelTier',
+  ServicePriceHistory: 'ServicePriceHistory',
   Schedule: 'Schedule',
   ScheduleException: 'ScheduleException',
   TimeBlock: 'TimeBlock',
@@ -329,6 +332,7 @@ export const ServiceScalarFieldEnum = {
   name: 'name',
   description: 'description',
   priceKz: 'priceKz',
+  homeSurchargePercent: 'homeSurchargePercent',
   durationMinutes: 'durationMinutes',
   modalities: 'modalities',
   serviceMode: 'serviceMode',
@@ -350,6 +354,43 @@ export const ServiceAddonScalarFieldEnum = {
 } as const
 
 export type ServiceAddonScalarFieldEnum = (typeof ServiceAddonScalarFieldEnum)[keyof typeof ServiceAddonScalarFieldEnum]
+
+
+export const ProviderTravelConfigScalarFieldEnum = {
+  providerId: 'providerId',
+  baseLatitude: 'baseLatitude',
+  baseLongitude: 'baseLongitude',
+  maxRadiusKm: 'maxRadiusKm',
+  minValueKz: 'minValueKz',
+  distanceFactor: 'distanceFactor',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProviderTravelConfigScalarFieldEnum = (typeof ProviderTravelConfigScalarFieldEnum)[keyof typeof ProviderTravelConfigScalarFieldEnum]
+
+
+export const ProviderTravelTierScalarFieldEnum = {
+  id: 'id',
+  providerId: 'providerId',
+  distanceUpToKm: 'distanceUpToKm',
+  feeKz: 'feeKz'
+} as const
+
+export type ProviderTravelTierScalarFieldEnum = (typeof ProviderTravelTierScalarFieldEnum)[keyof typeof ProviderTravelTierScalarFieldEnum]
+
+
+export const ServicePriceHistoryScalarFieldEnum = {
+  id: 'id',
+  serviceId: 'serviceId',
+  basePriceKz: 'basePriceKz',
+  homeSurchargePercent: 'homeSurchargePercent',
+  serviceMode: 'serviceMode',
+  changedBy: 'changedBy',
+  changedAt: 'changedAt'
+} as const
+
+export type ServicePriceHistoryScalarFieldEnum = (typeof ServicePriceHistoryScalarFieldEnum)[keyof typeof ServicePriceHistoryScalarFieldEnum]
 
 
 export const ScheduleScalarFieldEnum = {
@@ -405,6 +446,15 @@ export const BookingScalarFieldEnum = {
   commissionKz: 'commissionKz',
   platformFeeKz: 'platformFeeKz',
   totalKz: 'totalKz',
+  agreedBasePriceKz: 'agreedBasePriceKz',
+  homeSurchargePercent: 'homeSurchargePercent',
+  homeSurchargeValue: 'homeSurchargeValue',
+  distanceKm: 'distanceKm',
+  appliedTierKm: 'appliedTierKm',
+  currency: 'currency',
+  serviceAddress: 'serviceAddress',
+  serviceLatitude: 'serviceLatitude',
+  serviceLongitude: 'serviceLongitude',
   providerPayoutKz: 'providerPayoutKz',
   idempotencyKey: 'idempotencyKey',
   holdExpiresAt: 'holdExpiresAt',

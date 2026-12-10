@@ -2,6 +2,7 @@ import { Stack } from "expo-router";
 import { View } from "react-native";
 import { RoleRouteGate } from "../../shared/components/RoleRouteGate";
 import { RoleTabBar } from "../../shared/components/RoleTabBar";
+import { ProfessionalDrawers } from "../../features/(professional)/drawers/ProfessionalDrawers";
 
 export default function ProfessionalLayout() {
   return (
@@ -9,6 +10,7 @@ export default function ProfessionalLayout() {
       <View className="flex-1">
         <Stack screenOptions={{ headerShown: false }} />
         <RoleTabBar />
+        <ProfessionalDrawers />
       </View>
     </RoleRouteGate>
   );

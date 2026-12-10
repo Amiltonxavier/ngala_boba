@@ -293,6 +293,7 @@ export type ProviderWhereInput = {
   isVerified?: Prisma.BoolFilter<"Provider"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Provider"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  travelConfig?: Prisma.XOR<Prisma.ProviderTravelConfigNullableScalarRelationFilter, Prisma.ProviderTravelConfigWhereInput> | null
   categories?: Prisma.ProviderCategoryListRelationFilter
   services?: Prisma.ServiceListRelationFilter
   portfolio?: Prisma.ProviderPortfolioListRelationFilter
@@ -322,6 +323,7 @@ export type ProviderOrderByWithRelationInput = {
   isVerified?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
+  travelConfig?: Prisma.ProviderTravelConfigOrderByWithRelationInput
   categories?: Prisma.ProviderCategoryOrderByRelationAggregateInput
   services?: Prisma.ServiceOrderByRelationAggregateInput
   portfolio?: Prisma.ProviderPortfolioOrderByRelationAggregateInput
@@ -354,6 +356,7 @@ export type ProviderWhereUniqueInput = Prisma.AtLeast<{
   isVerified?: Prisma.BoolFilter<"Provider"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Provider"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  travelConfig?: Prisma.XOR<Prisma.ProviderTravelConfigNullableScalarRelationFilter, Prisma.ProviderTravelConfigWhereInput> | null
   categories?: Prisma.ProviderCategoryListRelationFilter
   services?: Prisma.ServiceListRelationFilter
   portfolio?: Prisma.ProviderPortfolioListRelationFilter
@@ -424,6 +427,7 @@ export type ProviderCreateInput = {
   isVerified?: boolean
   createdAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProviderInput
+  travelConfig?: Prisma.ProviderTravelConfigCreateNestedOneWithoutProviderInput
   categories?: Prisma.ProviderCategoryCreateNestedManyWithoutProviderInput
   services?: Prisma.ServiceCreateNestedManyWithoutProviderInput
   portfolio?: Prisma.ProviderPortfolioCreateNestedManyWithoutProviderInput
@@ -452,6 +456,7 @@ export type ProviderUncheckedCreateInput = {
   photoUrl?: string | null
   isVerified?: boolean
   createdAt?: Date | string
+  travelConfig?: Prisma.ProviderTravelConfigUncheckedCreateNestedOneWithoutProviderInput
   categories?: Prisma.ProviderCategoryUncheckedCreateNestedManyWithoutProviderInput
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutProviderInput
   portfolio?: Prisma.ProviderPortfolioUncheckedCreateNestedManyWithoutProviderInput
@@ -480,6 +485,7 @@ export type ProviderUpdateInput = {
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProviderNestedInput
+  travelConfig?: Prisma.ProviderTravelConfigUpdateOneWithoutProviderNestedInput
   categories?: Prisma.ProviderCategoryUpdateManyWithoutProviderNestedInput
   services?: Prisma.ServiceUpdateManyWithoutProviderNestedInput
   portfolio?: Prisma.ProviderPortfolioUpdateManyWithoutProviderNestedInput
@@ -508,6 +514,7 @@ export type ProviderUncheckedUpdateInput = {
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  travelConfig?: Prisma.ProviderTravelConfigUncheckedUpdateOneWithoutProviderNestedInput
   categories?: Prisma.ProviderCategoryUncheckedUpdateManyWithoutProviderNestedInput
   services?: Prisma.ServiceUncheckedUpdateManyWithoutProviderNestedInput
   portfolio?: Prisma.ProviderPortfolioUncheckedUpdateManyWithoutProviderNestedInput
@@ -763,6 +770,20 @@ export type ProviderUpdateOneWithoutServicesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProviderUpdateToOneWithWhereWithoutServicesInput, Prisma.ProviderUpdateWithoutServicesInput>, Prisma.ProviderUncheckedUpdateWithoutServicesInput>
 }
 
+export type ProviderCreateNestedOneWithoutTravelConfigInput = {
+  create?: Prisma.XOR<Prisma.ProviderCreateWithoutTravelConfigInput, Prisma.ProviderUncheckedCreateWithoutTravelConfigInput>
+  connectOrCreate?: Prisma.ProviderCreateOrConnectWithoutTravelConfigInput
+  connect?: Prisma.ProviderWhereUniqueInput
+}
+
+export type ProviderUpdateOneRequiredWithoutTravelConfigNestedInput = {
+  create?: Prisma.XOR<Prisma.ProviderCreateWithoutTravelConfigInput, Prisma.ProviderUncheckedCreateWithoutTravelConfigInput>
+  connectOrCreate?: Prisma.ProviderCreateOrConnectWithoutTravelConfigInput
+  upsert?: Prisma.ProviderUpsertWithoutTravelConfigInput
+  connect?: Prisma.ProviderWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProviderUpdateToOneWithWhereWithoutTravelConfigInput, Prisma.ProviderUpdateWithoutTravelConfigInput>, Prisma.ProviderUncheckedUpdateWithoutTravelConfigInput>
+}
+
 export type ProviderCreateNestedOneWithoutSchedulesInput = {
   create?: Prisma.XOR<Prisma.ProviderCreateWithoutSchedulesInput, Prisma.ProviderUncheckedCreateWithoutSchedulesInput>
   connectOrCreate?: Prisma.ProviderCreateOrConnectWithoutSchedulesInput
@@ -863,6 +884,7 @@ export type ProviderCreateWithoutUserInput = {
   photoUrl?: string | null
   isVerified?: boolean
   createdAt?: Date | string
+  travelConfig?: Prisma.ProviderTravelConfigCreateNestedOneWithoutProviderInput
   categories?: Prisma.ProviderCategoryCreateNestedManyWithoutProviderInput
   services?: Prisma.ServiceCreateNestedManyWithoutProviderInput
   portfolio?: Prisma.ProviderPortfolioCreateNestedManyWithoutProviderInput
@@ -890,6 +912,7 @@ export type ProviderUncheckedCreateWithoutUserInput = {
   photoUrl?: string | null
   isVerified?: boolean
   createdAt?: Date | string
+  travelConfig?: Prisma.ProviderTravelConfigUncheckedCreateNestedOneWithoutProviderInput
   categories?: Prisma.ProviderCategoryUncheckedCreateNestedManyWithoutProviderInput
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutProviderInput
   portfolio?: Prisma.ProviderPortfolioUncheckedCreateNestedManyWithoutProviderInput
@@ -933,6 +956,7 @@ export type ProviderUpdateWithoutUserInput = {
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  travelConfig?: Prisma.ProviderTravelConfigUpdateOneWithoutProviderNestedInput
   categories?: Prisma.ProviderCategoryUpdateManyWithoutProviderNestedInput
   services?: Prisma.ServiceUpdateManyWithoutProviderNestedInput
   portfolio?: Prisma.ProviderPortfolioUpdateManyWithoutProviderNestedInput
@@ -960,6 +984,7 @@ export type ProviderUncheckedUpdateWithoutUserInput = {
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  travelConfig?: Prisma.ProviderTravelConfigUncheckedUpdateOneWithoutProviderNestedInput
   categories?: Prisma.ProviderCategoryUncheckedUpdateManyWithoutProviderNestedInput
   services?: Prisma.ServiceUncheckedUpdateManyWithoutProviderNestedInput
   portfolio?: Prisma.ProviderPortfolioUncheckedUpdateManyWithoutProviderNestedInput
@@ -988,6 +1013,7 @@ export type ProviderCreateWithoutCategoriesInput = {
   isVerified?: boolean
   createdAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProviderInput
+  travelConfig?: Prisma.ProviderTravelConfigCreateNestedOneWithoutProviderInput
   services?: Prisma.ServiceCreateNestedManyWithoutProviderInput
   portfolio?: Prisma.ProviderPortfolioCreateNestedManyWithoutProviderInput
   verifications?: Prisma.ProviderVerificationCreateNestedManyWithoutProviderInput
@@ -1015,6 +1041,7 @@ export type ProviderUncheckedCreateWithoutCategoriesInput = {
   photoUrl?: string | null
   isVerified?: boolean
   createdAt?: Date | string
+  travelConfig?: Prisma.ProviderTravelConfigUncheckedCreateNestedOneWithoutProviderInput
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutProviderInput
   portfolio?: Prisma.ProviderPortfolioUncheckedCreateNestedManyWithoutProviderInput
   verifications?: Prisma.ProviderVerificationUncheckedCreateNestedManyWithoutProviderInput
@@ -1058,6 +1085,7 @@ export type ProviderUpdateWithoutCategoriesInput = {
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProviderNestedInput
+  travelConfig?: Prisma.ProviderTravelConfigUpdateOneWithoutProviderNestedInput
   services?: Prisma.ServiceUpdateManyWithoutProviderNestedInput
   portfolio?: Prisma.ProviderPortfolioUpdateManyWithoutProviderNestedInput
   verifications?: Prisma.ProviderVerificationUpdateManyWithoutProviderNestedInput
@@ -1085,6 +1113,7 @@ export type ProviderUncheckedUpdateWithoutCategoriesInput = {
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  travelConfig?: Prisma.ProviderTravelConfigUncheckedUpdateOneWithoutProviderNestedInput
   services?: Prisma.ServiceUncheckedUpdateManyWithoutProviderNestedInput
   portfolio?: Prisma.ProviderPortfolioUncheckedUpdateManyWithoutProviderNestedInput
   verifications?: Prisma.ProviderVerificationUncheckedUpdateManyWithoutProviderNestedInput
@@ -1112,6 +1141,7 @@ export type ProviderCreateWithoutPortfolioInput = {
   isVerified?: boolean
   createdAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProviderInput
+  travelConfig?: Prisma.ProviderTravelConfigCreateNestedOneWithoutProviderInput
   categories?: Prisma.ProviderCategoryCreateNestedManyWithoutProviderInput
   services?: Prisma.ServiceCreateNestedManyWithoutProviderInput
   verifications?: Prisma.ProviderVerificationCreateNestedManyWithoutProviderInput
@@ -1139,6 +1169,7 @@ export type ProviderUncheckedCreateWithoutPortfolioInput = {
   photoUrl?: string | null
   isVerified?: boolean
   createdAt?: Date | string
+  travelConfig?: Prisma.ProviderTravelConfigUncheckedCreateNestedOneWithoutProviderInput
   categories?: Prisma.ProviderCategoryUncheckedCreateNestedManyWithoutProviderInput
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutProviderInput
   verifications?: Prisma.ProviderVerificationUncheckedCreateNestedManyWithoutProviderInput
@@ -1182,6 +1213,7 @@ export type ProviderUpdateWithoutPortfolioInput = {
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProviderNestedInput
+  travelConfig?: Prisma.ProviderTravelConfigUpdateOneWithoutProviderNestedInput
   categories?: Prisma.ProviderCategoryUpdateManyWithoutProviderNestedInput
   services?: Prisma.ServiceUpdateManyWithoutProviderNestedInput
   verifications?: Prisma.ProviderVerificationUpdateManyWithoutProviderNestedInput
@@ -1209,6 +1241,7 @@ export type ProviderUncheckedUpdateWithoutPortfolioInput = {
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  travelConfig?: Prisma.ProviderTravelConfigUncheckedUpdateOneWithoutProviderNestedInput
   categories?: Prisma.ProviderCategoryUncheckedUpdateManyWithoutProviderNestedInput
   services?: Prisma.ServiceUncheckedUpdateManyWithoutProviderNestedInput
   verifications?: Prisma.ProviderVerificationUncheckedUpdateManyWithoutProviderNestedInput
@@ -1236,6 +1269,7 @@ export type ProviderCreateWithoutVerificationsInput = {
   isVerified?: boolean
   createdAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProviderInput
+  travelConfig?: Prisma.ProviderTravelConfigCreateNestedOneWithoutProviderInput
   categories?: Prisma.ProviderCategoryCreateNestedManyWithoutProviderInput
   services?: Prisma.ServiceCreateNestedManyWithoutProviderInput
   portfolio?: Prisma.ProviderPortfolioCreateNestedManyWithoutProviderInput
@@ -1263,6 +1297,7 @@ export type ProviderUncheckedCreateWithoutVerificationsInput = {
   photoUrl?: string | null
   isVerified?: boolean
   createdAt?: Date | string
+  travelConfig?: Prisma.ProviderTravelConfigUncheckedCreateNestedOneWithoutProviderInput
   categories?: Prisma.ProviderCategoryUncheckedCreateNestedManyWithoutProviderInput
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutProviderInput
   portfolio?: Prisma.ProviderPortfolioUncheckedCreateNestedManyWithoutProviderInput
@@ -1306,6 +1341,7 @@ export type ProviderUpdateWithoutVerificationsInput = {
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProviderNestedInput
+  travelConfig?: Prisma.ProviderTravelConfigUpdateOneWithoutProviderNestedInput
   categories?: Prisma.ProviderCategoryUpdateManyWithoutProviderNestedInput
   services?: Prisma.ServiceUpdateManyWithoutProviderNestedInput
   portfolio?: Prisma.ProviderPortfolioUpdateManyWithoutProviderNestedInput
@@ -1333,6 +1369,7 @@ export type ProviderUncheckedUpdateWithoutVerificationsInput = {
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  travelConfig?: Prisma.ProviderTravelConfigUncheckedUpdateOneWithoutProviderNestedInput
   categories?: Prisma.ProviderCategoryUncheckedUpdateManyWithoutProviderNestedInput
   services?: Prisma.ServiceUncheckedUpdateManyWithoutProviderNestedInput
   portfolio?: Prisma.ProviderPortfolioUncheckedUpdateManyWithoutProviderNestedInput
@@ -1360,6 +1397,7 @@ export type ProviderCreateWithoutLocationsInput = {
   isVerified?: boolean
   createdAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProviderInput
+  travelConfig?: Prisma.ProviderTravelConfigCreateNestedOneWithoutProviderInput
   categories?: Prisma.ProviderCategoryCreateNestedManyWithoutProviderInput
   services?: Prisma.ServiceCreateNestedManyWithoutProviderInput
   portfolio?: Prisma.ProviderPortfolioCreateNestedManyWithoutProviderInput
@@ -1387,6 +1425,7 @@ export type ProviderUncheckedCreateWithoutLocationsInput = {
   photoUrl?: string | null
   isVerified?: boolean
   createdAt?: Date | string
+  travelConfig?: Prisma.ProviderTravelConfigUncheckedCreateNestedOneWithoutProviderInput
   categories?: Prisma.ProviderCategoryUncheckedCreateNestedManyWithoutProviderInput
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutProviderInput
   portfolio?: Prisma.ProviderPortfolioUncheckedCreateNestedManyWithoutProviderInput
@@ -1430,6 +1469,7 @@ export type ProviderUpdateWithoutLocationsInput = {
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProviderNestedInput
+  travelConfig?: Prisma.ProviderTravelConfigUpdateOneWithoutProviderNestedInput
   categories?: Prisma.ProviderCategoryUpdateManyWithoutProviderNestedInput
   services?: Prisma.ServiceUpdateManyWithoutProviderNestedInput
   portfolio?: Prisma.ProviderPortfolioUpdateManyWithoutProviderNestedInput
@@ -1457,6 +1497,7 @@ export type ProviderUncheckedUpdateWithoutLocationsInput = {
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  travelConfig?: Prisma.ProviderTravelConfigUncheckedUpdateOneWithoutProviderNestedInput
   categories?: Prisma.ProviderCategoryUncheckedUpdateManyWithoutProviderNestedInput
   services?: Prisma.ServiceUncheckedUpdateManyWithoutProviderNestedInput
   portfolio?: Prisma.ProviderPortfolioUncheckedUpdateManyWithoutProviderNestedInput
@@ -1484,6 +1525,7 @@ export type ProviderCreateWithoutServicesInput = {
   isVerified?: boolean
   createdAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProviderInput
+  travelConfig?: Prisma.ProviderTravelConfigCreateNestedOneWithoutProviderInput
   categories?: Prisma.ProviderCategoryCreateNestedManyWithoutProviderInput
   portfolio?: Prisma.ProviderPortfolioCreateNestedManyWithoutProviderInput
   verifications?: Prisma.ProviderVerificationCreateNestedManyWithoutProviderInput
@@ -1511,6 +1553,7 @@ export type ProviderUncheckedCreateWithoutServicesInput = {
   photoUrl?: string | null
   isVerified?: boolean
   createdAt?: Date | string
+  travelConfig?: Prisma.ProviderTravelConfigUncheckedCreateNestedOneWithoutProviderInput
   categories?: Prisma.ProviderCategoryUncheckedCreateNestedManyWithoutProviderInput
   portfolio?: Prisma.ProviderPortfolioUncheckedCreateNestedManyWithoutProviderInput
   verifications?: Prisma.ProviderVerificationUncheckedCreateNestedManyWithoutProviderInput
@@ -1554,6 +1597,7 @@ export type ProviderUpdateWithoutServicesInput = {
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProviderNestedInput
+  travelConfig?: Prisma.ProviderTravelConfigUpdateOneWithoutProviderNestedInput
   categories?: Prisma.ProviderCategoryUpdateManyWithoutProviderNestedInput
   portfolio?: Prisma.ProviderPortfolioUpdateManyWithoutProviderNestedInput
   verifications?: Prisma.ProviderVerificationUpdateManyWithoutProviderNestedInput
@@ -1581,7 +1625,136 @@ export type ProviderUncheckedUpdateWithoutServicesInput = {
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  travelConfig?: Prisma.ProviderTravelConfigUncheckedUpdateOneWithoutProviderNestedInput
   categories?: Prisma.ProviderCategoryUncheckedUpdateManyWithoutProviderNestedInput
+  portfolio?: Prisma.ProviderPortfolioUncheckedUpdateManyWithoutProviderNestedInput
+  verifications?: Prisma.ProviderVerificationUncheckedUpdateManyWithoutProviderNestedInput
+  locations?: Prisma.ProviderLocationUncheckedUpdateManyWithoutProviderNestedInput
+  schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutProviderNestedInput
+  timeBlocks?: Prisma.TimeBlockUncheckedUpdateManyWithoutProviderNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutProviderNestedInput
+  proposals?: Prisma.ProposalUncheckedUpdateManyWithoutProviderNestedInput
+  matchCandidates?: Prisma.MatchCandidateUncheckedUpdateManyWithoutProviderNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutProviderNestedInput
+}
+
+export type ProviderCreateWithoutTravelConfigInput = {
+  id?: string
+  displayName: string
+  slug: string
+  bio: string
+  city: string
+  neighborhood: string
+  latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
+  longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
+  serviceRadiusKm?: number
+  modalities?: Prisma.ProviderCreatemodalitiesInput | string[]
+  photoUrl?: string | null
+  isVerified?: boolean
+  createdAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutProviderInput
+  categories?: Prisma.ProviderCategoryCreateNestedManyWithoutProviderInput
+  services?: Prisma.ServiceCreateNestedManyWithoutProviderInput
+  portfolio?: Prisma.ProviderPortfolioCreateNestedManyWithoutProviderInput
+  verifications?: Prisma.ProviderVerificationCreateNestedManyWithoutProviderInput
+  locations?: Prisma.ProviderLocationCreateNestedManyWithoutProviderInput
+  schedules?: Prisma.ScheduleCreateNestedManyWithoutProviderInput
+  timeBlocks?: Prisma.TimeBlockCreateNestedManyWithoutProviderInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutProviderInput
+  proposals?: Prisma.ProposalCreateNestedManyWithoutProviderInput
+  matchCandidates?: Prisma.MatchCandidateCreateNestedManyWithoutProviderInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutProviderInput
+}
+
+export type ProviderUncheckedCreateWithoutTravelConfigInput = {
+  id?: string
+  userId: string
+  displayName: string
+  slug: string
+  bio: string
+  city: string
+  neighborhood: string
+  latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
+  longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
+  serviceRadiusKm?: number
+  modalities?: Prisma.ProviderCreatemodalitiesInput | string[]
+  photoUrl?: string | null
+  isVerified?: boolean
+  createdAt?: Date | string
+  categories?: Prisma.ProviderCategoryUncheckedCreateNestedManyWithoutProviderInput
+  services?: Prisma.ServiceUncheckedCreateNestedManyWithoutProviderInput
+  portfolio?: Prisma.ProviderPortfolioUncheckedCreateNestedManyWithoutProviderInput
+  verifications?: Prisma.ProviderVerificationUncheckedCreateNestedManyWithoutProviderInput
+  locations?: Prisma.ProviderLocationUncheckedCreateNestedManyWithoutProviderInput
+  schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutProviderInput
+  timeBlocks?: Prisma.TimeBlockUncheckedCreateNestedManyWithoutProviderInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutProviderInput
+  proposals?: Prisma.ProposalUncheckedCreateNestedManyWithoutProviderInput
+  matchCandidates?: Prisma.MatchCandidateUncheckedCreateNestedManyWithoutProviderInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutProviderInput
+}
+
+export type ProviderCreateOrConnectWithoutTravelConfigInput = {
+  where: Prisma.ProviderWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProviderCreateWithoutTravelConfigInput, Prisma.ProviderUncheckedCreateWithoutTravelConfigInput>
+}
+
+export type ProviderUpsertWithoutTravelConfigInput = {
+  update: Prisma.XOR<Prisma.ProviderUpdateWithoutTravelConfigInput, Prisma.ProviderUncheckedUpdateWithoutTravelConfigInput>
+  create: Prisma.XOR<Prisma.ProviderCreateWithoutTravelConfigInput, Prisma.ProviderUncheckedCreateWithoutTravelConfigInput>
+  where?: Prisma.ProviderWhereInput
+}
+
+export type ProviderUpdateToOneWithWhereWithoutTravelConfigInput = {
+  where?: Prisma.ProviderWhereInput
+  data: Prisma.XOR<Prisma.ProviderUpdateWithoutTravelConfigInput, Prisma.ProviderUncheckedUpdateWithoutTravelConfigInput>
+}
+
+export type ProviderUpdateWithoutTravelConfigInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  bio?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  neighborhood?: Prisma.StringFieldUpdateOperationsInput | string
+  latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  serviceRadiusKm?: Prisma.IntFieldUpdateOperationsInput | number
+  modalities?: Prisma.ProviderUpdatemodalitiesInput | string[]
+  photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutProviderNestedInput
+  categories?: Prisma.ProviderCategoryUpdateManyWithoutProviderNestedInput
+  services?: Prisma.ServiceUpdateManyWithoutProviderNestedInput
+  portfolio?: Prisma.ProviderPortfolioUpdateManyWithoutProviderNestedInput
+  verifications?: Prisma.ProviderVerificationUpdateManyWithoutProviderNestedInput
+  locations?: Prisma.ProviderLocationUpdateManyWithoutProviderNestedInput
+  schedules?: Prisma.ScheduleUpdateManyWithoutProviderNestedInput
+  timeBlocks?: Prisma.TimeBlockUpdateManyWithoutProviderNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutProviderNestedInput
+  proposals?: Prisma.ProposalUpdateManyWithoutProviderNestedInput
+  matchCandidates?: Prisma.MatchCandidateUpdateManyWithoutProviderNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutProviderNestedInput
+}
+
+export type ProviderUncheckedUpdateWithoutTravelConfigInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  bio?: Prisma.StringFieldUpdateOperationsInput | string
+  city?: Prisma.StringFieldUpdateOperationsInput | string
+  neighborhood?: Prisma.StringFieldUpdateOperationsInput | string
+  latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  serviceRadiusKm?: Prisma.IntFieldUpdateOperationsInput | number
+  modalities?: Prisma.ProviderUpdatemodalitiesInput | string[]
+  photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  categories?: Prisma.ProviderCategoryUncheckedUpdateManyWithoutProviderNestedInput
+  services?: Prisma.ServiceUncheckedUpdateManyWithoutProviderNestedInput
   portfolio?: Prisma.ProviderPortfolioUncheckedUpdateManyWithoutProviderNestedInput
   verifications?: Prisma.ProviderVerificationUncheckedUpdateManyWithoutProviderNestedInput
   locations?: Prisma.ProviderLocationUncheckedUpdateManyWithoutProviderNestedInput
@@ -1608,6 +1781,7 @@ export type ProviderCreateWithoutSchedulesInput = {
   isVerified?: boolean
   createdAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProviderInput
+  travelConfig?: Prisma.ProviderTravelConfigCreateNestedOneWithoutProviderInput
   categories?: Prisma.ProviderCategoryCreateNestedManyWithoutProviderInput
   services?: Prisma.ServiceCreateNestedManyWithoutProviderInput
   portfolio?: Prisma.ProviderPortfolioCreateNestedManyWithoutProviderInput
@@ -1635,6 +1809,7 @@ export type ProviderUncheckedCreateWithoutSchedulesInput = {
   photoUrl?: string | null
   isVerified?: boolean
   createdAt?: Date | string
+  travelConfig?: Prisma.ProviderTravelConfigUncheckedCreateNestedOneWithoutProviderInput
   categories?: Prisma.ProviderCategoryUncheckedCreateNestedManyWithoutProviderInput
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutProviderInput
   portfolio?: Prisma.ProviderPortfolioUncheckedCreateNestedManyWithoutProviderInput
@@ -1678,6 +1853,7 @@ export type ProviderUpdateWithoutSchedulesInput = {
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProviderNestedInput
+  travelConfig?: Prisma.ProviderTravelConfigUpdateOneWithoutProviderNestedInput
   categories?: Prisma.ProviderCategoryUpdateManyWithoutProviderNestedInput
   services?: Prisma.ServiceUpdateManyWithoutProviderNestedInput
   portfolio?: Prisma.ProviderPortfolioUpdateManyWithoutProviderNestedInput
@@ -1705,6 +1881,7 @@ export type ProviderUncheckedUpdateWithoutSchedulesInput = {
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  travelConfig?: Prisma.ProviderTravelConfigUncheckedUpdateOneWithoutProviderNestedInput
   categories?: Prisma.ProviderCategoryUncheckedUpdateManyWithoutProviderNestedInput
   services?: Prisma.ServiceUncheckedUpdateManyWithoutProviderNestedInput
   portfolio?: Prisma.ProviderPortfolioUncheckedUpdateManyWithoutProviderNestedInput
@@ -1732,6 +1909,7 @@ export type ProviderCreateWithoutTimeBlocksInput = {
   isVerified?: boolean
   createdAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProviderInput
+  travelConfig?: Prisma.ProviderTravelConfigCreateNestedOneWithoutProviderInput
   categories?: Prisma.ProviderCategoryCreateNestedManyWithoutProviderInput
   services?: Prisma.ServiceCreateNestedManyWithoutProviderInput
   portfolio?: Prisma.ProviderPortfolioCreateNestedManyWithoutProviderInput
@@ -1759,6 +1937,7 @@ export type ProviderUncheckedCreateWithoutTimeBlocksInput = {
   photoUrl?: string | null
   isVerified?: boolean
   createdAt?: Date | string
+  travelConfig?: Prisma.ProviderTravelConfigUncheckedCreateNestedOneWithoutProviderInput
   categories?: Prisma.ProviderCategoryUncheckedCreateNestedManyWithoutProviderInput
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutProviderInput
   portfolio?: Prisma.ProviderPortfolioUncheckedCreateNestedManyWithoutProviderInput
@@ -1802,6 +1981,7 @@ export type ProviderUpdateWithoutTimeBlocksInput = {
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProviderNestedInput
+  travelConfig?: Prisma.ProviderTravelConfigUpdateOneWithoutProviderNestedInput
   categories?: Prisma.ProviderCategoryUpdateManyWithoutProviderNestedInput
   services?: Prisma.ServiceUpdateManyWithoutProviderNestedInput
   portfolio?: Prisma.ProviderPortfolioUpdateManyWithoutProviderNestedInput
@@ -1829,6 +2009,7 @@ export type ProviderUncheckedUpdateWithoutTimeBlocksInput = {
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  travelConfig?: Prisma.ProviderTravelConfigUncheckedUpdateOneWithoutProviderNestedInput
   categories?: Prisma.ProviderCategoryUncheckedUpdateManyWithoutProviderNestedInput
   services?: Prisma.ServiceUncheckedUpdateManyWithoutProviderNestedInput
   portfolio?: Prisma.ProviderPortfolioUncheckedUpdateManyWithoutProviderNestedInput
@@ -1856,6 +2037,7 @@ export type ProviderCreateWithoutBookingsInput = {
   isVerified?: boolean
   createdAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProviderInput
+  travelConfig?: Prisma.ProviderTravelConfigCreateNestedOneWithoutProviderInput
   categories?: Prisma.ProviderCategoryCreateNestedManyWithoutProviderInput
   services?: Prisma.ServiceCreateNestedManyWithoutProviderInput
   portfolio?: Prisma.ProviderPortfolioCreateNestedManyWithoutProviderInput
@@ -1883,6 +2065,7 @@ export type ProviderUncheckedCreateWithoutBookingsInput = {
   photoUrl?: string | null
   isVerified?: boolean
   createdAt?: Date | string
+  travelConfig?: Prisma.ProviderTravelConfigUncheckedCreateNestedOneWithoutProviderInput
   categories?: Prisma.ProviderCategoryUncheckedCreateNestedManyWithoutProviderInput
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutProviderInput
   portfolio?: Prisma.ProviderPortfolioUncheckedCreateNestedManyWithoutProviderInput
@@ -1926,6 +2109,7 @@ export type ProviderUpdateWithoutBookingsInput = {
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProviderNestedInput
+  travelConfig?: Prisma.ProviderTravelConfigUpdateOneWithoutProviderNestedInput
   categories?: Prisma.ProviderCategoryUpdateManyWithoutProviderNestedInput
   services?: Prisma.ServiceUpdateManyWithoutProviderNestedInput
   portfolio?: Prisma.ProviderPortfolioUpdateManyWithoutProviderNestedInput
@@ -1953,6 +2137,7 @@ export type ProviderUncheckedUpdateWithoutBookingsInput = {
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  travelConfig?: Prisma.ProviderTravelConfigUncheckedUpdateOneWithoutProviderNestedInput
   categories?: Prisma.ProviderCategoryUncheckedUpdateManyWithoutProviderNestedInput
   services?: Prisma.ServiceUncheckedUpdateManyWithoutProviderNestedInput
   portfolio?: Prisma.ProviderPortfolioUncheckedUpdateManyWithoutProviderNestedInput
@@ -1980,6 +2165,7 @@ export type ProviderCreateWithoutMatchCandidatesInput = {
   isVerified?: boolean
   createdAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProviderInput
+  travelConfig?: Prisma.ProviderTravelConfigCreateNestedOneWithoutProviderInput
   categories?: Prisma.ProviderCategoryCreateNestedManyWithoutProviderInput
   services?: Prisma.ServiceCreateNestedManyWithoutProviderInput
   portfolio?: Prisma.ProviderPortfolioCreateNestedManyWithoutProviderInput
@@ -2007,6 +2193,7 @@ export type ProviderUncheckedCreateWithoutMatchCandidatesInput = {
   photoUrl?: string | null
   isVerified?: boolean
   createdAt?: Date | string
+  travelConfig?: Prisma.ProviderTravelConfigUncheckedCreateNestedOneWithoutProviderInput
   categories?: Prisma.ProviderCategoryUncheckedCreateNestedManyWithoutProviderInput
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutProviderInput
   portfolio?: Prisma.ProviderPortfolioUncheckedCreateNestedManyWithoutProviderInput
@@ -2050,6 +2237,7 @@ export type ProviderUpdateWithoutMatchCandidatesInput = {
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProviderNestedInput
+  travelConfig?: Prisma.ProviderTravelConfigUpdateOneWithoutProviderNestedInput
   categories?: Prisma.ProviderCategoryUpdateManyWithoutProviderNestedInput
   services?: Prisma.ServiceUpdateManyWithoutProviderNestedInput
   portfolio?: Prisma.ProviderPortfolioUpdateManyWithoutProviderNestedInput
@@ -2077,6 +2265,7 @@ export type ProviderUncheckedUpdateWithoutMatchCandidatesInput = {
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  travelConfig?: Prisma.ProviderTravelConfigUncheckedUpdateOneWithoutProviderNestedInput
   categories?: Prisma.ProviderCategoryUncheckedUpdateManyWithoutProviderNestedInput
   services?: Prisma.ServiceUncheckedUpdateManyWithoutProviderNestedInput
   portfolio?: Prisma.ProviderPortfolioUncheckedUpdateManyWithoutProviderNestedInput
@@ -2104,6 +2293,7 @@ export type ProviderCreateWithoutProposalsInput = {
   isVerified?: boolean
   createdAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProviderInput
+  travelConfig?: Prisma.ProviderTravelConfigCreateNestedOneWithoutProviderInput
   categories?: Prisma.ProviderCategoryCreateNestedManyWithoutProviderInput
   services?: Prisma.ServiceCreateNestedManyWithoutProviderInput
   portfolio?: Prisma.ProviderPortfolioCreateNestedManyWithoutProviderInput
@@ -2131,6 +2321,7 @@ export type ProviderUncheckedCreateWithoutProposalsInput = {
   photoUrl?: string | null
   isVerified?: boolean
   createdAt?: Date | string
+  travelConfig?: Prisma.ProviderTravelConfigUncheckedCreateNestedOneWithoutProviderInput
   categories?: Prisma.ProviderCategoryUncheckedCreateNestedManyWithoutProviderInput
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutProviderInput
   portfolio?: Prisma.ProviderPortfolioUncheckedCreateNestedManyWithoutProviderInput
@@ -2174,6 +2365,7 @@ export type ProviderUpdateWithoutProposalsInput = {
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProviderNestedInput
+  travelConfig?: Prisma.ProviderTravelConfigUpdateOneWithoutProviderNestedInput
   categories?: Prisma.ProviderCategoryUpdateManyWithoutProviderNestedInput
   services?: Prisma.ServiceUpdateManyWithoutProviderNestedInput
   portfolio?: Prisma.ProviderPortfolioUpdateManyWithoutProviderNestedInput
@@ -2201,6 +2393,7 @@ export type ProviderUncheckedUpdateWithoutProposalsInput = {
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  travelConfig?: Prisma.ProviderTravelConfigUncheckedUpdateOneWithoutProviderNestedInput
   categories?: Prisma.ProviderCategoryUncheckedUpdateManyWithoutProviderNestedInput
   services?: Prisma.ServiceUncheckedUpdateManyWithoutProviderNestedInput
   portfolio?: Prisma.ProviderPortfolioUncheckedUpdateManyWithoutProviderNestedInput
@@ -2228,6 +2421,7 @@ export type ProviderCreateWithoutReviewsInput = {
   isVerified?: boolean
   createdAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProviderInput
+  travelConfig?: Prisma.ProviderTravelConfigCreateNestedOneWithoutProviderInput
   categories?: Prisma.ProviderCategoryCreateNestedManyWithoutProviderInput
   services?: Prisma.ServiceCreateNestedManyWithoutProviderInput
   portfolio?: Prisma.ProviderPortfolioCreateNestedManyWithoutProviderInput
@@ -2255,6 +2449,7 @@ export type ProviderUncheckedCreateWithoutReviewsInput = {
   photoUrl?: string | null
   isVerified?: boolean
   createdAt?: Date | string
+  travelConfig?: Prisma.ProviderTravelConfigUncheckedCreateNestedOneWithoutProviderInput
   categories?: Prisma.ProviderCategoryUncheckedCreateNestedManyWithoutProviderInput
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutProviderInput
   portfolio?: Prisma.ProviderPortfolioUncheckedCreateNestedManyWithoutProviderInput
@@ -2298,6 +2493,7 @@ export type ProviderUpdateWithoutReviewsInput = {
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProviderNestedInput
+  travelConfig?: Prisma.ProviderTravelConfigUpdateOneWithoutProviderNestedInput
   categories?: Prisma.ProviderCategoryUpdateManyWithoutProviderNestedInput
   services?: Prisma.ServiceUpdateManyWithoutProviderNestedInput
   portfolio?: Prisma.ProviderPortfolioUpdateManyWithoutProviderNestedInput
@@ -2325,6 +2521,7 @@ export type ProviderUncheckedUpdateWithoutReviewsInput = {
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  travelConfig?: Prisma.ProviderTravelConfigUncheckedUpdateOneWithoutProviderNestedInput
   categories?: Prisma.ProviderCategoryUncheckedUpdateManyWithoutProviderNestedInput
   services?: Prisma.ServiceUncheckedUpdateManyWithoutProviderNestedInput
   portfolio?: Prisma.ProviderPortfolioUncheckedUpdateManyWithoutProviderNestedInput
@@ -2474,6 +2671,7 @@ export type ProviderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   isVerified?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  travelConfig?: boolean | Prisma.Provider$travelConfigArgs<ExtArgs>
   categories?: boolean | Prisma.Provider$categoriesArgs<ExtArgs>
   services?: boolean | Prisma.Provider$servicesArgs<ExtArgs>
   portfolio?: boolean | Prisma.Provider$portfolioArgs<ExtArgs>
@@ -2544,6 +2742,7 @@ export type ProviderSelectScalar = {
 export type ProviderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "displayName" | "slug" | "bio" | "city" | "neighborhood" | "latitude" | "longitude" | "serviceRadiusKm" | "modalities" | "photoUrl" | "isVerified" | "createdAt", ExtArgs["result"]["provider"]>
 export type ProviderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  travelConfig?: boolean | Prisma.Provider$travelConfigArgs<ExtArgs>
   categories?: boolean | Prisma.Provider$categoriesArgs<ExtArgs>
   services?: boolean | Prisma.Provider$servicesArgs<ExtArgs>
   portfolio?: boolean | Prisma.Provider$portfolioArgs<ExtArgs>
@@ -2568,6 +2767,7 @@ export type $ProviderPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
   name: "Provider"
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
+    travelConfig: Prisma.$ProviderTravelConfigPayload<ExtArgs> | null
     categories: Prisma.$ProviderCategoryPayload<ExtArgs>[]
     services: Prisma.$ServicePayload<ExtArgs>[]
     portfolio: Prisma.$ProviderPortfolioPayload<ExtArgs>[]
@@ -2990,6 +3190,7 @@ readonly fields: ProviderFieldRefs;
 export interface Prisma__ProviderClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  travelConfig<T extends Prisma.Provider$travelConfigArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Provider$travelConfigArgs<ExtArgs>>): Prisma.Prisma__ProviderTravelConfigClient<runtime.Types.Result.GetResult<Prisma.$ProviderTravelConfigPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   categories<T extends Prisma.Provider$categoriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Provider$categoriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProviderCategoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   services<T extends Prisma.Provider$servicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Provider$servicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ServicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   portfolio<T extends Prisma.Provider$portfolioArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Provider$portfolioArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProviderPortfolioPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -3442,6 +3643,25 @@ export type ProviderDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Limit how many Providers to delete.
    */
   limit?: number
+}
+
+/**
+ * Provider.travelConfig
+ */
+export type Provider$travelConfigArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProviderTravelConfig
+   */
+  select?: Prisma.ProviderTravelConfigSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProviderTravelConfig
+   */
+  omit?: Prisma.ProviderTravelConfigOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProviderTravelConfigInclude<ExtArgs> | null
+  where?: Prisma.ProviderTravelConfigWhereInput
 }
 
 /**

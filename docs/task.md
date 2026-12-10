@@ -1413,13 +1413,14 @@ Registo de origem: `docs/error.md` (secção 5). Sintoma: `api:dev` sai no arran
   - Novo teste em `apps/api/test/migration-guard.test.ts` cobre o caso `42P01` e a mensagem produzida.
   - `pnpm -C apps/api exec tsc --noEmit` e `pnpm -C apps/api test` passam.
 - **Dependências:** T71, T72.
+- **Estado:** concluída a 10 de dezembro de 2026. Código já tratava `42P01` como histórico vazio; adicionados testes (caso `42P01`, propagação de erro de ligação e conversão ponta-a-ponta em `PendingMigrationsError`). `pnpm --filter api test` → 207 verdes; `tsc --noEmit` limpo. Operacional: `db:migrate` aplicou 13/13, `db:seed` concluído, `db:status` “up to date”, API arrancou com 200 em `/api/v1/categories`. Processos parados; portas 3000/55432 libertadas. Docs actualizados (`docs/memorias.md`, `docs/IMPLEMENTATION-LEDGER.md`).
 
 ### Checklist desta correcção
 
-- [ ] `42P01` em `_prisma_migrations` convertido em `PendingMigrationsError` com lista e comando.
-- [ ] Teste novo em `migration-guard.test.ts` e suite da API verde.
-- [ ] Cluster novo migrado e semeado (operacional) e `db:status` “up to date”.
-- [ ] `docs/memorias.md` e `docs/IMPLEMENTATION-LEDGER.md` actualizados (T57).
+- [x] `42P01` em `_prisma_migrations` convertido em `PendingMigrationsError` com lista e comando (via `isMissingMigrationsTable` + `readAppliedMigrations` → `[]` → `assertMigrationsCurrent`).
+- [x] Teste novo em `migration-guard.test.ts` (casos 42P01, propagação de erro de ligação e conversão em `PendingMigrationsError`) e suite da API verde (207 testes).
+- [x] Cluster novo migrado e semeado (operacional): `db:migrate` aplicou 13 migrations (0 pendentes), `db:seed` concluído, `db:status` = “Database schema is up to date!” e API arrancou respondendo 200 em `/api/v1/categories`.
+- [x] `docs/memorias.md` e `docs/IMPLEMENTATION-LEDGER.md` actualizados (T57) com evidência desta execução.
 
 ---
 
@@ -1450,6 +1451,7 @@ Esta ronda acrescenta melhorias de navegação, autenticação e descoberta ao p
   - Não existem botões/rotas duplicados nem regressões nos fluxos de edição, validação ou carregamento.
   - `pnpm --filter mobile typecheck`, `lint` e `test` passam, incluindo testes de abertura, fecho, submissão, erro e preservação do formulário.
 - **Dependências:** T19, T27, T42, T43, T49, T64.
+- **Estado:** concluída a 10 de dezembro de 2026. A criação de serviço e a publicação de pedido passaram a abrir em drawer (`Drawer` partilhado) sobre o ecrã de origem, com formulário reutilizável (`ServiceEditor` e `RequestComposer`), estado global (`drawerStore`) e pontos de entrada actualizados (tab “+” e ligação de C07). As rotas P07/C19–C21 mantêm-se como invólucros finos para edição. Verificação: `mobile` 168 testes em 28 ficheiros, `lint` limpo e `typecheck` apenas com o erro pré-existente `@expo/vector-icons`.
 
 #### T76 — Countdown de expiração do OTP e reenvio compacto
 
@@ -1484,14 +1486,142 @@ Esta ronda acrescenta melhorias de navegação, autenticação e descoberta ao p
 - **Dependências:** T08, T19, T20, T21, T42, T49, T53, T57, T69, T70.
 - **Estado:** concluída a 8 de dezembro de 2026. `C07` ganhou um cabeçalho próprio (ícone de localização, legenda “A sua localização”, cidade/bairro guardados, sino com contador e avatar que abre `C29`), sem o texto de marca “ngala boba”. A área da localização abre a gestão dentro do Perfil (`/client/c29/location`, T69, concluída a 8 de dezembro de 2026; `C30` ficou como redireccionamento). A pesquisa mantém-se e ganhou ícone. “Categorias” passa de chips a grelha de cartões compactos (`CategoryCard` em `shared/components/design.tsx`) com o ícone do catálogo mapeado por `shared/utils/home.ts`. “Próximo” usa a mesma pesquisa de profissionais com `city`/`neighborhood`, obtém as coordenadas do centroide da zona por `geographyApi.list` + `areaCoordinates`, envia `latitude`/`longitude` (sem raio) para a API calcular `distanceFromUserKm`, ordena por `sortProvidersByDistance` e mostra a distância na segunda linha (`nearbyMeta`); “Ver todos” abre `C10` com os mesmos filtros. Sem localização guardada aparece um aviso a explicar a ausência de ordenação por proximidade. O painel promocional verde saiu para aproximar a composição da referência. Verificação: `mobile` **165 testes em 27 ficheiros** (4 novos em `home.test.ts`), `tsc` e `eslint` limpos com a excepção pré-existente de `@expo/vector-icons` em `apps/mobile/src/shared/components/contact-action.tsx` e `expo export --platform web` concluído. Limitações: sem inspecção visual (nem browser nem dispositivo) e sem testes de componente; na altura a T69 ainda não estava executada e a localização abria `C30` — foi concluída depois, com a gestão dentro do Perfil.
 
+#### T78 — Mobile não consegue ligar ao servidor (`EXPO_PUBLIC_API_URL` / conectividade)
+
+- **Âmbito:** mobile (config/rede), api (diagnóstico de disponibilidade), docs/ops
+- **Origem:** registo em `docs/error.md` (2026-12-10 08:44 WAT) — utilizador recebeu no mobile: “Não foi possível ligar ao servidor. Verifica a tua ligação à internet e o host configurado em EXPO_PUBLIC_API_URL.”
+- **Descrição:** Diagnosticar e corrigir a falha de conectividade entre a app mobile e a API. O erro é lançado pelo cliente HTTP (`apps/mobile/src/core/network/httpClient.ts`) quando `fetch` falha (rede/host inacessível) fora do caso de timeout/loopback em dispositivo nativo. Confirmar a causa real antes de alterar código: (1) API a correr e a escutar no host/porta esperados (`/healthz` responde no mesmo host que o mobile usa); (2) valor efectivo de `EXPO_PUBLIC_API_URL` na build/execução (`apps/mobile/.env` aponta actualmente para `http://10.251.1.169:3000/api/v1`; confirmar que é o IP LAN correcto da máquina que corre a API e que o dispositivo/emulador alcança esse IP); (3) dispositivo e máquina na mesma rede, sem firewall a bloquear a porta 3000; (4) em emulador Android usar `10.0.2.2` quando apropriado; em dispositivo físico usar o IP LAN; em web/simulador loopback funciona. Não mascarar o erro: manter mensagem accionável. Melhorar apenas o necessário para que a configuração seja verificável (ex.: log/diagnóstico de arranque em dev mostrando o `apiUrl` efectivo, ou nota clara em docs/runbook) e que o runbook local indique o passo-a-passo de verificação. Não alterar contratos da API nem o comportamento de validação de `EXPO_PUBLIC_API_URL`.
+- **Critério de conclusão:**
+  - Causa raiz confirmada e registada em `docs/error.md` (ambiente/rede/configuração, não suposição).
+  - Com a API a correr e `EXPO_PUBLIC_API_URL` correcto para o alvo (simulador/emulador/dispositivo físico), o pedido inicial da app obtém resposta da API (sem o erro de rede).
+  - `apps/mobile/.env.example` e a documentação de execução local indicam claramente que valor usar por plataforma/alvo (localhost vs IP LAN vs `10.0.2.2`).
+  - A mensagem de erro permanece accionável e não expõe detalhes sensíveis; não há alteração de contrato.
+  - Verificação executada e registada (comando/teste/manual conforme aplicável); `pnpm --filter mobile typecheck`/`test` passam se houver alteração de código.
+- **Dependências:** T16, T19, T71/T72 (API local disponível e schema alinhado quando o problema for de backend).
+- **Estado:** concluída a 10 de dezembro de 2026. Causa raiz confirmada (ambiente): a API não estava a correr na porta 3000 no momento do erro (`curl` para `localhost:3000` e `10.251.1.169:3000` falhou com conexão recusada; nenhum listener em `:3000`). O IP LAN configurado em `apps/mobile/.env` (`http://10.251.1.169:3000/api/v1`) coincidiu com o IP actual da máquina (`hostname -I` / `enp2s0`). Após arrancar `pnpm db:dev` (55432) e `pnpm --filter api dev`, a API passou a responder `200` em `http://localhost:3000/api/v1/categories` e `http://10.251.1.169:3000/api/v1/categories`. Não houve alteração de código/contratos; mensagem de erro e validação de URL mantidas. Docs actualizados (`docs/error.md`, `apps/mobile/.env.example`, `README.md`, `docs/memorias.md`, `docs/IMPLEMENTATION-LEDGER.md`).
+- **Estado:** concluída a 10 de dezembro de 2026. Causa raiz confirmada: API/base de dados não estavam a correr; `EXPO_PUBLIC_API_URL` (IP LAN 10.251.1.169) já estava correcto. Após arrancar `pnpm db:dev` + `pnpm --filter api dev`, a API respondeu 200 em localhost e no IP LAN. Documentação actualizada em `docs/error.md` (6.5/6.6), `README.md` e `apps/mobile/.env.example` (valores por plataforma). Sem alteração de código nem de contratos.
+
+- **Log recebido (P2010 — base de dados inacessível em dev):**
+
+```
+{"level":"error","time":1796890197425,"pid":49133,"hostname":"Amilton-devetic-HP-ProDesk-490-G2-MT","database":"127.0.0.1:55432","code":"P2010","reason":"\nInvalid `prisma.$queryRaw()` invocation:\n\n\nRaw query failed. Code: `N/A`. Message: `Can't reach database server at 127.0.0.1:55432`","msg":"Não foi possível ligar à base de dados em 127.0.0.1:55432.\nA API só arranca quando a base de dados está acessível.\nConfirme se o PostgreSQL está activo e se DATABASE_URL aponta para o host/porta correctos."}
+```
+
+  - Contexto: arranque da API em desenvolvimento (PGlite em `127.0.0.1:55432`) antes de `db:dev` ter sido iniciado; a API abortou porque não conseguia alcançar a base de dados.
+  - Causa raiz: base de dados de desenvolvimento inactiva, não erro de configuração do cliente mobile nem de `DATABASE_URL`.
+  - Resolução: iniciar `pnpm db:dev` (PGlite) e só depois `pnpm --filter api dev`; confirmar com `curl` a `http://localhost:3000/api/v1/categories` (200). Ver `docs/error.md` secções 6.5–6.7.
+
 ### Checklist desta ronda
 
-- [ ] A criação de serviço abre em drawer e mantém criação/edição funcionais.
-- [ ] A criação de pedido abre em drawer e mantém validações e submissão funcionais.
+- [x] A criação de serviço abre em drawer e mantém criação/edição funcionais.
+- [x] A criação de pedido abre em drawer e mantém validações e submissão funcionais.
 - [ ] O OTP apresenta countdown derivado de `expiresAt` e permite “Reenviar o código” num botão compacto.
 - [x] O cabeçalho do início mostra a localização actual em vez de “ngala boba”.
 - [x] O avatar do cabeçalho abre o Perfil.
 - [x] O início apresenta categorias reais e a secção “Próximo” com resultados próximos reais.
 - [x] T69 foi validada: “Terminar sessão” no fundo do Perfil e secção “Localização” dentro do Perfil.
 - [ ] T48/T44 foram executadas com seed relacional, idempotente e com volume suficiente, preservando contas existentes.
-- [ ] `docs/memorias.md` e `docs/IMPLEMENTATION-LEDGER.md` foram actualizados conforme T57.
+- [x] `docs/memorias.md` e `docs/IMPLEMENTATION-LEDGER.md` foram actualizados conforme T57/T78.
+
+---
+
+## 13. Esquadrinhamento do produto — limiar as arestas (10 de dezembro de 2026)
+
+Esta secção concentra o trabalho de "esquadrinhamento" do produto: limar arestas, reorganizar e refinar ecrãs já existentes, sem introduzir funcionalidade nova fora do MVP. Cada tarefa deve preservar os fluxos já verificados e actualizar `docs/memorias.md` e `docs/IMPLEMENTATION-LEDGER.md` conforme T57.
+
+| Pedido | Tarefa |
+| --- | --- |
+| Reorganizar a página de perfil do profissional (`C11`) conforme a referência visual | T79 |
+| Remover o glifo `✓` de toda a aplicação e usar o componente de ícone de check (`Icon Check`) em vez de `✓` | T80 |
+| Modalidades de atendimento (Estabelecimento / Domicílio / Ambos) com preço dinâmico por distância | T81 |
+
+#### T79 — Reorganizar a página de perfil do profissional (C11)
+
+- **Âmbito:** mobile (principal), componentes partilhados, navegação
+- **Ecrã de referência:** `http://localhost:8081/client/c11?providerId=00000000-0000-4000-8000-000000000252` (perfil de um prestador de serviço / provider)
+- **Descrição:** Implementar uma página de perfil detalhado de um profissional, tomando como referência a imagem fornecida. A implementação deve respeitar a estrutura, a hierarquia visual e a disposição dos elementos apresentados na referência. O objectivo não é reproduzir as cores, mas sim a organização da página, a distribuição dos componentes e a experiência de navegação.
+
+  A página deve ser organizada como uma página de perfil vertical, com scroll, dividida em secções independentes e claramente identificáveis, na seguinte ordem:
+
+  1. Imagem principal de apresentação (Hero Section).
+  2. Cartão de identificação do profissional.
+  3. Secção de serviços.
+  4. Secção de portfólio.
+  5. Secção de confiança e segurança (Trust & Safety).
+  6. Navegação entre informações do profissional (About us / Location / Reviews).
+  7. Conteúdo detalhado da secção seleccionada.
+
+  **Hero Section:** no topo, imagem de destaque ocupando toda a largura, com botão de voltar no canto superior esquerdo e botão de favorito no canto superior direito; altura significativa.
+
+  **Cartão de identificação:** sobrepondo-se parcialmente à parte inferior da imagem; fotografia de perfil à esquerda e informações à direita — nome/estabelecimento, avaliação média, quantidade de avaliações, selo de profissional verificado, número de serviços/trabalhos realizados e estado de disponibilidade actual.
+
+  **Secção de serviços ("Services"):** título à esquerda, acção "View all" à direita; grelha de dois colunas de cartões/chips com ícone representativo e nome do serviço, dimensões consistentes.
+
+  **Secção de portfólio ("Portfolio"):** mesmo cabeçalho (título + "View all"); galeria horizontal com três imagens visíveis simultaneamente, dimensões uniformes, proporções consistentes, cantos arredondados, navegação para o portfólio completo.
+
+  **Secção de confiança e segurança ("Trust & Safety"):** painel independente com indicadores em quatro colunas (ícone, nome/descrição, estado/valor) — por exemplo Background Checked, Food Safety Certified, Identity Verified, Satisfaction Rate — com alinhamento consistente e separadores visuais subtis.
+
+  **Navegação das informações:** barra horizontal com About us, Location e Reviews, alternando conjuntos de informação sem sair da página; opção seleccionada com estado visual de destaque. Por defeito, apresentar "About us" com descrição textual (experiência, especialidades, serviços prestados, diferenciais, compromisso com a qualidade). "Location" e "Reviews" apresentam os respectivos conteúdos quando seleccionadas.
+
+  **Comportamento e responsividade:** scroll vertical em toda a página; cartão de perfil mantém a sobreposição à imagem; hierarquia visual consistente; galerias com navegação horizontal; navegação About us/Location/Reviews funcional; adaptação a diferentes dimensões de dispositivos móveis; evitar sobreposições indevidas, conteúdos cortados e espaçamentos inconsistentes.
+
+  **Orientações de implementação:** reproduzir a composição e a organização da referência; separar cada secção em componentes reutilizáveis; manter os dados do profissional desacoplados da apresentação visual; evitar página monolítica; preservar consistência de espaçamentos, alinhamentos e dimensões; não introduzir secções adicionais não previstas; não usar a imagem de referência como fundo — reconstruir cada elemento através de componentes reais da aplicação. Reutilizar os dados reais do profissional já expostos por `GET /providers/:id` (foto, portefólio, avaliações, serviços, contacto conforme T59/T68) e os componentes partilhados existentes (Drawer, estados, ícones, tab bar). Não duplicar implementações nem criar dados fixos de demonstração.
+
+- **Critério de conclusão:**
+  - A página apresenta a mesma lógica estrutural da referência: imagem de destaque no topo, cartão de perfil sobreposto, serviços, portfólio, indicadores de confiança e navegação entre informações do profissional, com experiência responsiva e funcional.
+  - Cada secção é um componente reutilizável; os dados do profissional vêm da API e não estão hardcoded.
+  - A navegação About us/Location/Reviews funciona sem sair da página; o estado seleccionado tem destaque visual.
+  - Estados de carregamento, vazio, erro e retry estão implementados; nenhuma informação demonstrativa fixa é apresentada como dado real.
+  - `pnpm --filter mobile typecheck`, `lint` e `test` passam.
+
+- **Dependências:** T21, T59, T68, T69, T75, T77.
+
+#### T80 — Remover o glifo `✓` de toda a aplicação e usar o componente de ícone de check
+
+- **Âmbito:** mobile (principal)
+- **Descrição:** A UI usa o carácter de texto `✓` (por exemplo "✓ Identidade verificada", "✓ Estabelecimento verificado", selecção em `SelectField`) misturado com o texto, o que quebra o alinhamento, não escala com o tamanho da fonte e é lido de forma estranha por leitores de ecrã. Remover o glifo `✓` de toda a aplicação e usar o componente de ícone de check (`Icon Check` / ícone real do conjunto existente em `shared/constants/design/icons.ts` e do componente de ícone usado em `design.tsx`), com tamanho e cor consistentes e `accessibilityLabel` significativo (por exemplo "Identidade verificada", "Seleccionado"). O `✓` de selecção em `SelectField` passa a ícone de check. Aplicar em `C11`, `C12`, `C14`, `P20`, `SelectField`, listas/detalhes com estado e nas restantes vistas que usam o glifo (excluir os JSON de referência de design). Não mudar textos nem dados; manter o fallback textual quando o ícone não existir. Cuidar da acessibilidade e do alinhamento.
+- **Critério de conclusão:**
+  - Nenhum ecrã da aplicação mostra `✓` como parte de uma frase; o estado/selecção é um ícone de check alinhado e colorido.
+  - O leitor de ecrã anuncia o significado ("Identidade verificada", "Seleccionado") em vez do glifo.
+  - O ícone de check do `SelectField` continua a marcar a opção escolhida e o teste existente passa.
+  - Textos e dados não mudam; os JSON de referência de design ficam intactos.
+  - `pnpm --filter mobile typecheck`, `lint` e `test` passam.
+- **Dependências:** T66, T79.
+
+#### T81 — Modalidades de atendimento (Estabelecimento / Domicílio / Ambos) com preço dinâmico por distância
+
+- **Âmbito:** api + mobile + prisma (base de dados)
+- **Descrição:** Implementar modalidades de atendimento (ESTABELECIMENTO, DOMICILIO, AMBOS) com preço dinâmico por distância, conforme especificação completa abaixo.
+
+  **1. Contexto e regras:** plataforma angolana de serviços (moeda Kwanza, AOA/Kz). Profissionais publicam serviços; clientes fazem pedidos/reservas. A percentagem fixa de deslocação é substituída por taxa de deslocação calculada pela distância. Fórmula: Preço estabelecimento = preco_base; Preço domicílio = preco_base + acrescimo_domicilio (opcional, % sobre preco_base, default 0) + taxa_deslocacao (escalão de distância). Exemplo: corte 500 Kz; profissional no Benfica, cliente em Viana (~15 km), escalão 8–15 km = 3.000 Kz → 3.500 Kz ao domicílio.
+
+  **2. Modelo de dados (Fase 1 — BD):**
+  - Serviços: campo `modalidades` (ESTABELECIMENTO, DOMICILIO, AMBOS) ou dois booleanos; `preco_base` obrigatório > 0; `acrescimo_domicilio_percent` opcional default 0, intervalo 0–100.
+  - Tabela `profissional_config_deslocacao`: profissional_id (FK, único), latitude_base, longitude_base, raio_max_km (>0), valor_minimo_domicilio (opcional), fator_distancia (default 1.3).
+  - Tabela `profissional_escaloes_deslocacao`: id, profissional_id (FK), distancia_ate_km (limite superior inclusivo), taxa (>=0). Validações: distancia_ate_km único por profissional e >0; taxa >=0 e não decrescente; escalões não sobrepostos sem lacunas; maior distancia_ate_km >= raio_max_km.
+  - Valores sugeridos: até 3 km → 500 Kz; até 8 km → 1.500 Kz; até 15 km → 3.000 Kz.
+  - Tabela `servico_historico_precos`: servico_id, preco_base, acrescimo_domicilio_percent, modalidades, alterado_por, alterado_em (linha em cada alteração comercial).
+  - Snapshot em pedidos e reservas: modalidade_escolhida (ESTABELECIMENTO|DOMICILIO), preco_base_acordado, acrescimo_domicilio_percent_acordado, acrescimo_domicilio_valor, distancia_km (nullable), taxa_deslocacao (0 no estabelecimento), preco_total, moeda, endereco_atendimento_texto, latitude_atendimento, longitude_atendimento (obrigatórios se DOMICILIO), escalao_aplicado. CHECKs correspondentes. Migração de dados existentes: serviços passam a ESTABELECIMENTO com preço actual como preco_base; pedidos/reservas existentes com snapshot ESTABELECIMENTO, taxa 0. Migration reversível.
+
+  **3. Backend e API (Fase 2):**
+  - PricingService isolado e testável: calcularPreco(servico, modalidade, localizacaoCliente?) → composição completa. Abstração DistanceProvider com implementação Haversine × fator_distancia, substituível por API de rotas. Arredondamento documentado (distância a 2 casas; monetários inteiros; acréscimo percentual determinístico). Erros: FORA_DO_RAIO, ABAIXO_DO_MINIMO, MODALIDADE_INDISPONIVEL.
+  - Endpoints: criar/editar serviço (POST/PUT /servicos) com validações e rejeição de campo de preço manual ao domicílio; configuração de deslocação (GET/PUT /profissionais/me/config-deslocacao) com tabela sugerida quando não configurada; cotação (POST /servicos/{id}/cotacao); pesquisa (GET /servicos?modalidade=...&lat=&lng=...) com regras por modalidade; criar pedido/reserva com recálculo no servidor, opcional valor_cotado_esperado → PRECO_ALTEROU; edição de serviço publicado com histórico e bloqueio de retirada de modalidade com pedidos/reservas activos (MODALIDADE_COM_PEDIDOS_ACTIVOS).
+  - Princípio: backend é a única autoridade sobre preços, distâncias e validações. Erros padronizados com código + mensagem em português.
+
+  **4. Frontend mobile (Fase 3):**
+  - Formulário criar/editar serviço: secção "Modalidade de atendimento" com selecção múltipla (No estabelecimento / Ao domicílio); campos dinâmicos por configuração; pré-visualização automática; atalho para configurar deslocação.
+  - Ecrã "Configurar deslocação" (profissional): raio máximo, mínimo, ponto base, tabela de escalões editável com valores sugeridos pré-carregados.
+  - Pesquisa: filtros Atendimento no estabelecimento / Atendimento ao domicílio; permissão de localização; cartão com selos das modalidades (🏪 / 🏠), preço da modalidade filtrada, localização quando estabelecimento.
+  - Fluxo de pedido: cliente escolhe modalidade; estabelecimento mostra localização e preço; domicílio pede morada/localização, chama /cotacao e mostra composição do preço; trata erros (fora do raio, abaixo do mínimo, PRECO_ALTEROU); botão confirmar só com cotação válida; frontend só apresenta valores da API; pedidos/reservas mostram snapshot.
+
+  **5. Testes (Fase 4):** unitários PricingService (8 casos), API/integração (10 casos), frontend (2 casos), migrations aplicam/revertem e CHECKs.
+
+  **6. Critérios de aceitação e entrega:** um único serviço oferece uma ou duas modalidades sem duplicação; preço ao domicílio calculado no servidor; profissional configura raio/mínimo/escalões com sugestões; cliente escolhe modalidade e vê composição; pesquisa respeita modalidades e localização; snapshot imutável; histórico de preços; migrations reversíveis; constraints na BD; todos os testes a passar. Entrega: lista de ficheiros alterados por camada, decisões tomadas, como correr migrations e testes, pontos para evoluir.
+
+- **Critério de conclusão:**
+  - Migrations aplicam e revertem; dados antigos migrados; CHECKs da BD rejeitam configurações inválidas.
+  - PricingService implementado e testado (casos 1–8).
+  - Endpoints implementados e validados (casos 9–17).
+  - Frontend implementado (casos 19–20).
+  - `pnpm --filter api typecheck`, `lint` e `test`; `pnpm --filter mobile typecheck`, `lint` e `test` passam.
+- **Dependências:** T21, T59, T68, T69, T75, T77, T79.

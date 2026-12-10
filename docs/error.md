@@ -5,6 +5,7 @@ Registo das falhas que voltaram a usar os ecrãs e da recolha de causa raiz.
 | # | Data (WAT) | Route / momento | Erro | Severidade | Estado |
 |---|------------|-----------------|------|-----------|--------|
 | 1 | 2026-12-06 00:24 | `GET /api/v1/providers` (listagem de profissionais; abre na pesquisa) | `PrismaClientKnownRequestError` — `The column 'Service.serviceMode' does not exist in the current database` → `500 INTERNAL_ERROR` (`requestId=439cfed7-39bc-48bc-86bb-50e3a3ccbe2e`) | 🔴 bloqueante | **A corrigir** (ver abaixo) |
+| 4 | 2026-12-10 08:44 | Mobile (arranque/pedido à API) | `Não foi possível ligar ao servidor. Verifica a tua ligação à internet e o host configurado em EXPO_PUBLIC_API_URL.` (falha de `fetch` no `httpClient`) | 🔴 bloqueante | **Corrigido/diagnosticado** (T78) |
 
 ## 1. Erro 1 — `GET /api/v1/providers` a 500: coluna `Service.serviceMode` inexistente
 
@@ -147,3 +148,85 @@ PrismaClientKnownRequestError: ... at async readAppliedMigrations (apps/api/src/
 - Depois (a executar na T74): arranque sobre cluster vazio nomeia a falta de histórico em vez do erro Prisma; após `pnpm db:migrate` + seed, o arranque loga “Schema em dia: 13 migrations aplicadas”.
 - Limitação: o cluster antigo não foi diagnosticado até à causa raiz (o abort do WASM não expõe mensagem); `.data/` continua versionado, pelo que `postgres.broken-20261208` não deve ser commitado.
 - Tarefa associada: **T74** em `docs/task.md` (secção 11).
+
+## 6. Erro 4 — Mobile não consegue ligar ao servidor (EXPO_PUBLIC_API_URL / rede)
+
+- **Data (WAT):** 2026-12-10 08:44
+- **Momento:** arranque/pedido à API a partir da app mobile (momento exacto não especificado pelo utilizador).
+- **Erro (UI):** `Não foi possível ligar ao servidor. Verifica a tua ligação à internet e o host configurado em EXPO_PUBLIC_API_URL.`
+- **Severidade:** 🔴 bloqueante (impede uso da app contra a API)
+- **Estado:** **Corrigido/diagnosticado** (T78) — causa raiz confirmada: API/base de dados não estavam a correr; a configuração de `EXPO_PUBLIC_API_URL` (IP LAN 10.251.1.169) já estava correcta. Ver secção 6.5.
+
+### 6.1 Origem no código
+
+- Mensagem emitida por `apps/mobile/src/core/network/httpClient.ts` no `catch` do `fetch`: quando o erro não é timeout (`AbortError`) e não é o caso de loopback em dispositivo nativo, cai na mensagem genérica de rede/host.
+- O URL base é resolvido por `apps/mobile/src/core/config/environment.ts` + `apps/mobile/src/core/config/apiUrl.ts` a partir de `EXPO_PUBLIC_API_URL` (ou `extra.apiUrl`); em dev sem valor usa `http://localhost:3000/api/v1`.
+- Configuração local observada neste checkout: `apps/mobile/.env` define `EXPO_PUBLIC_API_URL="http://10.251.1.169:3000/api/v1"`; `apps/mobile/.env.example` usa `http://localhost:3000/api/v1`.
+
+### 6.2 Hipóteses (a confirmar — não é causa raiz fechada)
+
+1. API não está a correr ou não está a escutar na interface/porta acessível ao dispositivo (`:3000`).
+2. `10.251.1.169` já não é o IP LAN correcto da máquina que corre a API, ou a máquina mudou de rede.
+3. Dispositivo/emulador e máquina não estão na mesma rede, ou firewall bloqueia a porta 3000.
+4. Alvo errado para o ambiente: dispositivo físico precisa do IP LAN; emulador Android normalmente precisa de `10.0.2.2`; simulador iOS/web pode usar `localhost`.
+5. `EXPO_PUBLIC_API_URL` foi embebido com valor antigo no arranque do Expo (variável é inlined; pode exigir reinício com cache limpo após mudar `.env`).
+
+### 6.3 Diagnóstico mínimo a executar
+
+- Confirmar que a API responde localmente: `curl -sS http://localhost:3000/healthz` (ou porta configurada).
+- Confirmar que responde no IP configurado, a partir da mesma rede do dispositivo: `curl -sS http://10.251.1.169:3000/healthz`.
+- Confirmar o IP LAN actual da máquina (`ip addr` / `hostname -I`) e comparar com `apps/mobile/.env`.
+- Confirmar que o Expo/mobile foi reiniciado após alteração de `.env`.
+- Se for emulador Android, testar com `http://10.0.2.2:3000/api/v1`; se for dispositivo físico, usar IP LAN acessível.
+
+### 6.4 Próximo passo
+
+- Tratar pela tarefa **T78** em `docs/task.md` (diagnóstico + correcção/documentação de configuração por alvo).
+
+### 6.5 Diagnóstico executado (10 de dezembro de 2026, WAT)
+
+- `hostname -I` / `ip -4 addr show`: IP LAN actual `10.251.1.169` (interface `enp2s0`) — **coincide** com o valor em `apps/mobile/.env`.
+- `ss -ltnp` (antes do arranque): **nenhum processo a escutar em `:3000`**. Portas relevantes em escuta: 5432 (Postgres/docker), 55432 (PGlite local, após `db:dev`), 6379, 8080/8081 etc.
+- `curl http://localhost:3000/healthz` e `curl http://10.251.1.169:3000/healthz`: **falha de conexão** (`Couldn't connect to server`) — confirma API inacessível no host.
+- `apps/mobile/.env` = `http://10.251.1.169:3000/api/v1` (IP correcto). `apps/mobile/.env.example` = `http://localhost:3000/api/v1` (default local).
+- `apps/api/.env` define `PORT=3000` e `DATABASE_URL` para `127.0.0.1:55432/postgres`.
+
+**Causa raiz (confirmada):** a API (e a BD embebida de dev) não estavam a correr no momento do erro reportado. O `EXPO_PUBLIC_API_URL` já apontava para o IP LAN correcto da máquina; o problema não foi de valor de configuração nem de validação de URL, foi de disponibilidade do serviço.
+
+### 6.6 Verificação / correcção aplicada
+
+- Arranque efectuado: `pnpm db:dev` (PGlite em `127.0.0.1:55432`) e `pnpm --filter api dev` (Nest em `0.0.0.0:3000`).
+- Após arranque: `ss` mostra listener em `0.0.0.0:3000` (node). `curl http://localhost:3000/api/v1/categories` → **200** com JSON (`success:true`). `curl http://10.251.1.169:3000/api/v1/categories` → **200** com o mesmo payload.
+- Nota: `/healthz` não existe como rota (devolve 404 HTML “Cannot GET /healthz”); o endpoint real de verificação é `/api/v1/*` (ex.: `/api/v1/categories`).
+- Sem alteração de código de produto/contratos. Mensagem de erro no mobile mantida (accionável). Documentação reforçada em `apps/mobile/.env.example` e `README.md` com valores por alvo (localhost / `10.0.2.2` / IP LAN) e nota de reinício do Expo com cache limpa.
+- **Limitação:** não foi reproduzido no dispositivo físico do utilizador nesta sessão; firewall/rede do dispositivo não verificados. Se o erro persistir com a API a correr, confirmar que o dispositivo está na mesma rede e que a porta 3000 está acessível (firewall).
+
+### 6.5 Causa raiz confirmada (T78, 10/12/2026)
+
+Diagnóstico executado no ambiente local (máquina `Amilton-devetic-HP-ProDesk-490-G2-MT`):
+
+1. `EXPO_PUBLIC_API_URL` em `apps/mobile/.env` aponta para `http://10.251.1.169:3000/api/v1`, que é o IP LAN actual da máquina (`hostname -I` → `10.251.1.169`). O valor está correcto para um dispositivo físico na mesma rede.
+2. A API **não estava a correr** na porta 3000 (`curl` a `localhost:3000` e a `10.251.1.169:3000` devolvia `curl: (7) Failed to connect`). A causa imediata era a base de dados PGlite não estar activa em `127.0.0.1:55432` (a API abortava no arranque com `P2010`/`Can't reach database server at 127.0.0.1:55432`).
+3. Não há evidência de IP desactualizado, firewall ou alvo errado: após arrancar `pnpm db:dev` e `pnpm --filter api dev`, a API respondeu `200` em `http://localhost:3000/api/v1/categories` e em `http://10.251.1.169:3000/api/v1/categories`. O código de validação de `EXPO_PUBLIC_API_URL` (`apps/mobile/src/core/config/apiUrl.ts`) e a mensagem de rede em `httpClient.ts` permanecem válidos e não foram alterados.
+
+Conclusão: a falha era operacional (API/base de dados não arrancadas), não um defeito de configuração do cliente. A hipótese 1 de 6.2 (API não a correr) é a confirmada; as hipóteses 2–5 não se verificaram neste ambiente, mas continuam a ser as causas mais prováveis quando o erro reaparecer noutro dispositivo.
+
+### 6.6 Verificação e documentação
+
+- `curl -sS http://localhost:3000/api/v1/categories` → `200` com as cinco categorias após seed.
+- `curl -sS http://10.251.1.169:3000/api/v1/categories` → `200` (acessível pela LAN).
+- `apps/mobile/.env.example` actualizado com os valores por plataforma (localhost / `10.0.2.2` / IP LAN) e nota sobre reinício com cache limpa.
+- `README.md` actualizado com tabela de valores por alvo e passos de verificação.
+- Nenhuma alteração a contratos da API nem à validação de `EXPO_PUBLIC_API_URL`; `apps/mobile/src/core/config/apiUrl.ts` e `httpClient.ts` mantidos.
+- Sem alteração de código mobile, por isso `pnpm --filter mobile typecheck`/`test` não foram re-executados nesta tarefa (a suite de `apiUrl` permanece verde na última execução registada).
+
+### 6.7 Log recebido (P2010 — base de dados inacessível em dev)
+
+```
+{"level":"error","time":1796890197425,"pid":49133,"hostname":"Amilton-devetic-HP-ProDesk-490-G2-MT","database":"127.0.0.1:55432","code":"P2010","reason":"\nInvalid `prisma.$queryRaw()` invocation:\n\n\nRaw query failed. Code: `N/A`. Message: `Can't reach database server at 127.0.0.1:55432`","msg":"Não foi possível ligar à base de dados em 127.0.0.1:55432.\nA API só arranca quando a base de dados está acessível.\nConfirme se o PostgreSQL está activo e se DATABASE_URL aponta para o host/porta correctos."}
+```
+
+- **Contexto:** arranque da API em desenvolvimento (PGlite em `127.0.0.1:55432`), antes de `db:dev` ter sido iniciado — a API abortou porque não conseguia alcançar a base de dados.
+- **Causa raiz:** base de dados de desenvolvimento inactiva (serviço `db:dev` não arrancado), não erro de configuração do cliente mobile nem de `DATABASE_URL`.
+- **Resolução:** iniciar `pnpm db:dev` (PGlite) e só depois `pnpm --filter api dev`; confirmar com `curl` a `http://localhost:3000/api/v1/categories` (200). Ver secções 6.5 e 6.6.
+- **Tarefa associada:** T78 (diagnóstico e documentação). Sem alteração de código de produto.

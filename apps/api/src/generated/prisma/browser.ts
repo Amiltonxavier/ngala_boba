@@ -113,6 +113,21 @@ export type Service = Prisma.ServiceModel
  */
 export type ServiceAddon = Prisma.ServiceAddonModel
 /**
+ * Model ProviderTravelConfig
+ * 
+ */
+export type ProviderTravelConfig = Prisma.ProviderTravelConfigModel
+/**
+ * Model ProviderTravelTier
+ * 
+ */
+export type ProviderTravelTier = Prisma.ProviderTravelTierModel
+/**
+ * Model ServicePriceHistory
+ * 
+ */
+export type ServicePriceHistory = Prisma.ServicePriceHistoryModel
+/**
  * Model Schedule
  * 
  */

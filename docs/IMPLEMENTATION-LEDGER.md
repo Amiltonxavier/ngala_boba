@@ -632,3 +632,29 @@ Segunda execução do runbook num checkout limpo, sem Docker disponível. O obje
 - **Testes.** Novo `apps/mobile/src/shared/constants/design/tabs.test.ts` (3 testes).
 - **Verificação:** `pnpm --filter mobile lint` limpo; `pnpm --filter mobile test` **168 testes em 28 ficheiros**; `tsc --noEmit` em `apps/mobile` só com o erro pré-existente `@expo/vector-icons` de `shared/components/contact-action.tsx`; `expo export --platform web` concluído.
 - **Limitações:** sem inspecção visual em browser/dispositivo; sem testes de componente, pelo que o `confirm` do `SignOutButton` não é exercitado automaticamente.
+
+## T78 — Mobile não consegue ligar ao servidor (EXPO_PUBLIC_API_URL / conectividade) (10 de Dezembro de 2026)
+
+- **Diagnóstico.** `hostname -I` → `10.251.1.169` (enp2s0), igual ao valor em `apps/mobile/.env` (`http://10.251.1.169:3000/api/v1`). Antes do arranque, `ss -ltnp` não mostrava listener em `:3000` e `curl http://localhost:3000/healthz` / `curl http://10.251.1.169:3000/healthz` falharam com `Couldn't connect to server` (conexão recusada). Causa raiz confirmada: **API não estava a correr** (e a BD embebida também não estava activa no momento inicial); não foi erro de valor/validação de `EXPO_PUBLIC_API_URL`.
+- **Correcção operacional.** Arrancado `pnpm db:dev` (PGlite em `127.0.0.1:55432`, listener confirmado) e `pnpm --filter api dev` (Nest em `0.0.0.0:3000`, listener confirmado). Após arranque, `curl http://localhost:3000/api/v1/categories` e `curl http://10.251.1.169:3000/api/v1/categories` devolveram **200** com payload JSON (`success:true`, categorias). Nota: `/healthz` não existe na API (404); verificação feita em `/api/v1/categories`.
+- **Documentação.** `docs/error.md` (secções 6.5 e 6.6) regista causa raiz e evidência; `apps/mobile/.env.example` clarificado com valores por alvo (localhost / `10.0.2.2` / IP LAN) e reinício com cache limpa; `README.md` já continha a tabela por alvo (mantido). `docs/task.md` T78 marcada concluída.
+- **Código.** Nenhuma alteração a `apps/mobile/src/core/config/apiUrl.ts`, `environment.ts`, `httpClient.ts` nem a contratos da API. Mensagem de erro e validação de URL inalteradas.
+- **Verificação.** Evidência por comandos (`ss`, `curl` local e LAN) registada acima. Sem alteração de código mobile/API, não foram corridos `typecheck`/`test` (nenhum ficheiro de código mudou). Limitação: não exercitado em dispositivo físico/emulador real nesta sessão; firewall/rede do dispositivo não verificados — se falhar com API a correr, validar mesma rede e porta 3000 acessível.
+
+## T74 — Execução adicional (10 de Dezembro de 2026)
+
+- **Objectivo.** Completar a T74: tratar `42P01` em `_prisma_migrations` como histórico vazio e lançar `PendingMigrationsError` com lista e comando, sem propagar o `P2010` cru; manter propagação para erros de ligação; cobrir com teste; validar operacionalmente cluster novo.
+- **Código.** `isMissingMigrationsTable` converte `P2021`/`meta.code === "42P01"` em histórico vazio (`readAppliedMigrations` → `[]` → `assertMigrationsCurrent` → `PendingMigrationsError`). Adicionados testes em `apps/api/test/migration-guard.test.ts`: caso `42P01` (retorna `[]`), propagação de erro de ligação (`P1001`) e conversão ponta-a-ponta em `PendingMigrationsError` (pending + mensagem com `pnpm --filter api db:migrate`).
+- **Verificação.** `pnpm --filter api test` → 207 testes verdes (15 ignorados); `tsc --noEmit` limpo. Operacional: `pnpm db:dev` (55432) + `pnpm db:migrate` aplicou 13/13 migrations (0 pendentes), `pnpm db:seed` concluído, `pnpm db:status` = “Database schema is up to date!”, e `pnpm dev` arrancou respondendo 200 em `/api/v1/categories`. Processos parados; portas 3000/55432 libertadas.
+- **Limitação.** Apenas a base de desenvolvimento (PGlite) foi validada; o entrypoint Docker não foi executado (sem daemon).
+
+## T75 — Criar serviço e publicar pedido através de drawer (10 de Dezembro de 2026)
+
+- **Shared.** Novo `apps/mobile/src/shared/components/Drawer.tsx`: bottom sheet em `Modal` transparente com animação slide, fecho por toque no backdrop, botão de fecho, safe area inferior, `KeyboardAvoidingView` e `ScrollView` com `keyboardShouldPersistTaps="handled"`.
+- **Estado global.** Novo `apps/mobile/src/store/drawerStore.ts` (zustand) controla `serviceOpen`/`serviceId` e `requestOpen`, com `openService`, `closeService`, `openRequest` e `closeRequest`.
+- **Serviço.** `apps/mobile/src/features/(professional)/p07/ServiceEditor.tsx` extrai o formulário completo (campos, validações, fotos, extras, categorias, estados de carregamento/erro) para um componente reutilizável com `onSuccess`/`onCancel`. `p07/screen.tsx` ficou um invólucro fino; o host profissional (`ProfessionalDrawers`) abre-o no drawer central.
+- **Pedido.** `apps/mobile/src/features/(client)/requests/RequestComposer.tsx` unifica os três passos (categoria/título/descrição/imagens, localização/data, revisão/publicação) num único componente com estado interno de passo, preservando o `requestDraftStore`. `c19`/`c20`/`c21` ficaram invólucros finos; o host cliente (`ClientDrawers`) abre-o no drawer central.
+- **Hosts.** `ClientDrawers` e `ProfessionalDrawers` montados nos respectivos `_layout.tsx`, acima da tab bar via `Modal`, para sobrepôr o ecrã de origem.
+- **Pontos de entrada.** O “+” central da tab bar (C19/P07) e a ligação “Publica um pedido” de C07 passaram a abrir os drawers em vez de navegar. A edição de serviço existente mantém-se através da rota P07.
+- **Verificação.** `pnpm --filter mobile typecheck` só com o erro pré-existente `@expo/vector-icons` em `contact-action.tsx`; `pnpm --filter mobile lint` limpo; `pnpm --filter mobile test` → **168 testes em 28 ficheiros** (todos verdes). `git diff --check` limpo.
+- **Limitações.** Sem inspecção visual em browser/dispositivo e sem testes de componente (o repositório só tem testes de utilitários); o fecho por backdrop repõe o rascunho. Migrações/PostGIS não afectados.

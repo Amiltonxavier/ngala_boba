@@ -55,6 +55,22 @@ export interface BookingSummary extends BookingCore {
 }
 
 /** Agreed place for the static map: establishment or request zone centroid. */
+export interface ProviderTravelTier {
+  distanceUpToKm: number;
+  feeKz: number;
+}
+
+export interface ProviderTravelConfig {
+  providerId?: string;
+  baseLatitude: number;
+  baseLongitude: number;
+  maxRadiusKm: number;
+  minValueKz: number | null;
+  distanceFactor: number;
+  tiers: ProviderTravelTier[];
+  suggested?: ProviderTravelTier[];
+}
+
 export interface ServiceLocation {
   label?: string | null;
   city: string | null;
@@ -185,6 +201,7 @@ export interface ProviderService {
   description: string;
   priceKz: number;
   travelFeeKz: number;
+  homeSurchargePercent?: number;
   durationMinutes: number;
   modalities: string[];
   serviceMode: "ESTABLISHMENT" | "DOMICILE" | "BOTH";
@@ -270,6 +287,7 @@ export interface ServiceSummary {
   description: string;
   priceKz: number;
   travelFeeKz: number;
+  homeSurchargePercent?: number;
   durationMinutes: number;
   modalities: string[];
   serviceMode: "ESTABLISHMENT" | "DOMICILE" | "BOTH";

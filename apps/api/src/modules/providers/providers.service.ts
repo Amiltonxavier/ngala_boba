@@ -536,6 +536,12 @@ export class ProvidersService {
     return { id: locationId, deleted: true };
   }
 
+  async getProviderIdByUserId(userId: string): Promise<string> {
+    const provider = await this.prisma.provider.findUnique({ where: { userId } });
+    if (!provider) throw Errors.providerProfileRequired();
+    return provider.id;
+  }
+
   private async requireOwnedProvider(userId: string, providerId: string) {
     const provider = await this.prisma.provider.findUnique({ where: { id: providerId } });
     if (!provider) throw Errors.notFound("Profissional");

@@ -20,6 +20,7 @@ const listServicesQuery = z
     longitude: z.coerce.number().min(-180).max(180).optional(),
     radiusKm: z.coerce.number().min(1).max(200).optional(),
     modality: z.literal("salon").optional(),
+    serviceMode: z.enum(["ESTABLISHMENT", "DOMICILE", "BOTH"]).optional(),
   })
   .extend(paginationQuerySchema.shape);
 
@@ -47,6 +48,19 @@ export class CatalogController {
   @Get("services/:id")
   getService(@Param("id", UuidPipe) id: string) {
     return this.catalog.getService(id);
+  }
+
+  @Post("services/:id/quote")
+  @Post("services/:id/cotacao")
+  quoteService(
+    @Param("id", UuidPipe) id: string,
+    @Body(new ZodValidationPipe(z.object({
+      modality: z.string(),
+      latitude: z.coerce.number().min(-90).max(90).optional(),
+      longitude: z.coerce.number().min(-180).max(180).optional(),
+    }))) body: { modality: string; latitude?: number; longitude?: number },
+  ) {
+    return this.catalog.quoteService(id, body);
   }
 
   @Post("services")

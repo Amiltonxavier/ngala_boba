@@ -36,9 +36,20 @@ continua a ser aplicado normalmente e, em produção, a falta de PostGIS faz o
 comando falhar em vez de a marcar.
 
 A app mobile usa `EXPO_PUBLIC_API_URL` (por omissão
-`http://localhost:3000/api/v1`). Este endereço só funciona em browser/emulador
-com acesso ao host local; para dispositivo físico, configurar o IP da máquina
-na rede local. A consola web administrativa não está presente neste checkout.
+`http://localhost:3000/api/v1`). O valor tem de corresponder ao alvo de execução,
+porque é inlined no bundle e a variável não é reavaliada em runtime:
+
+| Alvo | Valor de `EXPO_PUBLIC_API_URL` |
+| --- | --- |
+| Browser / Expo web / simulador iOS (mesma máquina) | `http://localhost:3000/api/v1` |
+| Emulador Android | `http://10.0.2.2:3000/api/v1` |
+| Dispositivo físico (LAN) | `http://<IP-LAN-da-máquina>:3000/api/v1` (ex.: `http://10.251.1.169:3000/api/v1`) |
+
+Para dispositivo físico, confirmar o IP LAN actual (`hostname -I` / `ip addr`) e
+que a API escuta nessa interface (`curl http://<IP>:3000/api/v1/categories` a
+partir de outra máquina na mesma rede). Após alterar `.env`, reiniciar o Expo
+com cache limpa (`npx expo start -c`) para o novo valor ser inlined. A consola
+web administrativa não está presente neste checkout.
 
 Definir a variável em `apps/mobile/.env` (ver `apps/mobile/.env.example`) ou no
 ambiente antes de arrancar o Expo. O valor tem de ser uma URL absoluta HTTP(S)

@@ -24,6 +24,7 @@ import { useApiQuery } from "../../../shared/hooks/useApiQuery";
 import { useCurrentUser } from "../../auth/hooks/useAuth";
 import { useSessionStore } from "../../../store/sessionStore";
 import { useLocationStore } from "../store/locationStore";
+import { useDrawerStore } from "../../../store/drawerStore";
 import { useDiscoveryStore } from "../store/discoveryStore";
 import { useAutomaticLocation } from "../location/useAutomaticLocation";
 import { LocationNotice } from "../location/LocationNotice";
@@ -197,11 +198,17 @@ export default function ClientNgalaBoba() {
               Ainda não encontrámos profissionais nesta zona. Podes procurar em todas as zonas ou publicar um pedido.
             </Banner>
           ) : null}
-          {items.map((provider) => (
+          {items.map((provider) => {
+            const modes = new Set(provider.services.map((service) => service.serviceMode));
+            const badges: Array<"establishment" | "domicile"> = [];
+            if (modes.has("ESTABLISHMENT") || modes.has("BOTH")) badges.push("establishment");
+            if (modes.has("DOMICILE") || modes.has("BOTH")) badges.push("domicile");
+            return (
             <PersonRow
               key={provider.id}
               name={provider.displayName}
               meta={nearbyMeta(provider)}
+              badges={badges}
               rating={
                 provider.rating === null
                   ? "Ainda sem avaliações"
@@ -211,7 +218,8 @@ export default function ClientNgalaBoba() {
               image={provider.photoUrl}
               onPress={() => router.push({ pathname: String(routeFor("C11")), params: { providerId: provider.id } })}
             />
-          ))}
+            );
+          })}
         </View>
 
         {items.length > 0 ? (
@@ -228,7 +236,7 @@ export default function ClientNgalaBoba() {
         <RowLink
           title="Não encontras o que procuras?"
           subtitle="Publica um pedido e recebe propostas"
-          onPress={() => router.push(routeFor("C19"))}
+          onPress={() => useDrawerStore.getState().openRequest()}
         />
       </Page>
     </DesignScreen>

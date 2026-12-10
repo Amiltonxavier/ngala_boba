@@ -3,6 +3,8 @@ import { CreateServiceInput } from "@ngala/contracts";
 import { PrismaService } from "../../prisma/prisma.service";
 import { Prisma } from "../../generated/prisma/client";
 import { Errors } from "../../common/errors";
+import { distanceKm } from "@ngala/shared";
+import { PricingService } from "../pricing/pricing.service";
 import { likePattern, providerDistanceSql } from "../../common/geo";
 import { findPage, PaginationQuery } from "../../common/pagination";
 
@@ -19,6 +21,7 @@ const serviceListInclude = {
       neighborhood: true,
       latitude: true,
       longitude: true,
+      travelConfig: { include: { tiers: { orderBy: { distanceUpToKm: "asc" } } } },
       portfolio: { orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: 4 },
     },
   },
@@ -29,6 +32,7 @@ type ServiceListRow = Prisma.ServiceGetPayload<{ include: typeof serviceListIncl
 
 type ServiceFilters = {
   q?: string;
+  serviceMode?: string;
   categoryId?: string;
   providerId?: string;
   modality?: string;
@@ -50,7 +54,10 @@ function slugify(value: string): string {
 
 @Injectable()
 export class CatalogService {
-  constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
+  constructor(
+    @Inject(PrismaService) private readonly prisma: PrismaService,
+    @Inject(PricingService) private readonly pricing?: PricingService,
+  ) {}
 
   listCategories() {
     return this.prisma.category.findMany({
@@ -89,6 +96,7 @@ export class CatalogService {
       ...(query.categoryId ? { categoryId: query.categoryId } : {}),
       ...(query.providerId ? { providerId: query.providerId } : {}),
       ...(query.modality ? { modalities: { has: query.modality } } : {}),
+      ...(query.serviceMode ? { serviceMode: query.serviceMode } : {}),
       ...(query.q
         ? {
             OR: [
@@ -118,7 +126,7 @@ export class CatalogService {
       () => this.prisma.service.count({ where }),
     );
 
-    return { items: page.items.map((service) => this.serializeService(service)), meta: page.meta };
+    return { items: page.items.map((service) => this.serializeService(service, query)), meta: page.meta };
   }
 
   /** Radius search runs entirely in SQL: distance filter, keyset pagination and count. */
@@ -133,6 +141,7 @@ export class CatalogService {
       Prisma.sql`u."isVerified" = true`,
     ];
     if (query.modality) conditions.push(Prisma.sql`${query.modality} = ANY(s.modalities)`);
+    if (query.serviceMode) conditions.push(Prisma.sql`s."serviceMode" = ${query.serviceMode}`);
     if (query.city) conditions.push(Prisma.sql`p.city ILIKE ${query.city}`);
     if (query.neighborhood) conditions.push(Prisma.sql`p.neighborhood ILIKE ${query.neighborhood}`);
     if (query.categoryId) conditions.push(Prisma.sql`s."categoryId" = ${query.categoryId}::uuid`);
@@ -188,7 +197,7 @@ export class CatalogService {
       items: ids
         .map((id) => byId.get(id))
         .filter((service): service is ServiceListRow => service !== undefined)
-        .map((service) => this.serializeService(service)),
+        .map((service) => this.serializeService(service, query)),
       meta: {
         nextCursor: hasMore ? ids[ids.length - 1] : null,
         total: Number(totalRows[0]?.count ?? 0),
@@ -196,15 +205,43 @@ export class CatalogService {
     };
   }
 
-  private serializeService(service: ServiceListRow) {
+  private serializeService(service: ServiceListRow, query?: ServiceFilters) {
     const { priceKz, travelFeeKz: _travelFeeKz, provider: providerRow, ...rest } = service;
-    const { latitude: _latitude, longitude: _longitude, ...publicProvider } = providerRow!;
+    const { latitude: _latitude, longitude: _longitude, travelConfig: providerTravelConfig, ...publicProvider } = providerRow!;
+    let resolvedPrice = Number(priceKz);
+    let travelFeeKz = 0;
+    if (
+      service.serviceMode !== "ESTABLISHMENT" &&
+      query?.latitude !== undefined &&
+      query?.longitude !== undefined &&
+      providerTravelConfig
+    ) {
+      const straight = distanceKm(
+        Number(providerTravelConfig.baseLatitude),
+        Number(providerTravelConfig.baseLongitude),
+        query.latitude,
+        query.longitude,
+      );
+      const real = straight * Number(providerTravelConfig.distanceFactor);
+      const dist = Number(real.toFixed(2));
+      if (dist <= providerTravelConfig.maxRadiusKm) {
+        const tier = [...providerTravelConfig.tiers]
+          .sort((a, b) => a.distanceUpToKm - b.distanceUpToKm)
+          .find((t) => dist <= t.distanceUpToKm);
+        if (tier) {
+          travelFeeKz = Number(tier.feeKz);
+          const surcharge = Math.round((Number(priceKz) * Number(service.homeSurchargePercent)) / 100);
+          resolvedPrice = Number(priceKz) + surcharge + travelFeeKz;
+        }
+      }
+    }
     return {
       ...rest,
       provider: publicProvider,
       modalities: ["salon"],
-      priceKz: Number(priceKz),
-      travelFeeKz: 0,
+      priceKz: resolvedPrice,
+      travelFeeKz,
+      homeSurchargePercent: Number(service.homeSurchargePercent),
       addons: service.addons.map((addon) => ({ ...addon, priceKz: Number(addon.priceKz) })),
     };
   }
@@ -226,6 +263,7 @@ export class CatalogService {
           include: {
             categories: { include: { category: true } },
             portfolio: { orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: 4 },
+            travelConfig: { include: { tiers: { orderBy: { distanceUpToKm: "asc" } } } },
           },
         },
         addons: true,
@@ -239,6 +277,7 @@ export class CatalogService {
       provider: publicProvider,
       priceKz: Number(service.priceKz),
       travelFeeKz: 0,
+      homeSurchargePercent: Number(service.homeSurchargePercent),
       addons: service.addons.map((addon) => ({ ...addon, priceKz: Number(addon.priceKz) })),
     };
   }
@@ -253,6 +292,7 @@ export class CatalogService {
         name: input.name,
         description: input.description,
         priceKz: input.priceKz,
+        homeSurchargePercent: input.homeSurchargePercent ?? 0,
         durationMinutes: input.durationMinutes,
         modalities: input.modalities,
         serviceMode: input.serviceMode,
@@ -269,10 +309,20 @@ export class CatalogService {
       },
       include: { addons: true },
     });
+    await this.prisma.servicePriceHistory?.create({
+      data: {
+        serviceId: service.id,
+        basePriceKz: input.priceKz,
+        homeSurchargePercent: input.homeSurchargePercent ?? 0,
+        serviceMode: input.serviceMode,
+        changedBy: userId,
+      },
+    });
     return {
       ...service,
       modalities: ["salon"],
       priceKz: Number(service.priceKz),
+      homeSurchargePercent: Number(service.homeSurchargePercent),
       travelFeeKz: 0,
       addons: service.addons.map((addon) => ({ ...addon, priceKz: Number(addon.priceKz) })),
     };
@@ -292,6 +342,7 @@ export class CatalogService {
         ...(input.description ? { description: input.description } : {}),
         ...(input.categoryId ? { categoryId: input.categoryId } : {}),
         ...(input.priceKz !== undefined ? { priceKz: input.priceKz } : {}),
+        ...(input.homeSurchargePercent !== undefined ? { homeSurchargePercent: input.homeSurchargePercent } : {}),
         ...(input.durationMinutes !== undefined ? { durationMinutes: input.durationMinutes } : {}),
         ...(input.modalities ? { modalities: input.modalities } : {}),
         ...(input.serviceMode ? { serviceMode: input.serviceMode } : {}),
@@ -313,13 +364,56 @@ export class CatalogService {
       },
       include: { addons: true },
     });
+    await this.prisma.servicePriceHistory?.create({
+      data: {
+        serviceId: updated.id,
+        basePriceKz: Number(updated.priceKz),
+        homeSurchargePercent: Number(updated.homeSurchargePercent),
+        serviceMode: updated.serviceMode,
+        changedBy: userId,
+      },
+    });
     return {
       ...updated,
       modalities: ["salon"],
       priceKz: Number(updated.priceKz),
+      homeSurchargePercent: Number(updated.homeSurchargePercent),
       travelFeeKz: 0,
       addons: updated.addons.map((addon) => ({ ...addon, priceKz: Number(addon.priceKz) })),
     };
+  }
+
+  async quoteService(id: string, input: { modality: string; latitude?: number; longitude?: number }) {
+    const service = await this.prisma.service.findFirst({
+      where: { id, isActive: true },
+      include: { provider: { include: { travelConfig: { include: { tiers: { orderBy: { distanceUpToKm: "asc" } } } } } } },
+    });
+    if (!service || !service.provider) throw Errors.notFound("Serviço");
+
+    const modality = input.modality === "ESTABELECIMENTO" || input.modality === "ESTABLISHMENT"
+      ? "ESTABLISHMENT"
+      : "DOMICILE";
+
+    const travelConfig = service.provider.travelConfig
+      ? {
+          providerId: service.provider.travelConfig.providerId,
+          baseLatitude: Number(service.provider.travelConfig.baseLatitude),
+          baseLongitude: Number(service.provider.travelConfig.baseLongitude),
+          maxRadiusKm: service.provider.travelConfig.maxRadiusKm,
+          minValueKz: service.provider.travelConfig.minValueKz === null ? null : Number(service.provider.travelConfig.minValueKz),
+          distanceFactor: Number(service.provider.travelConfig.distanceFactor),
+          tiers: service.provider.travelConfig.tiers.map((t) => ({ distanceUpToKm: t.distanceUpToKm, feeKz: Number(t.feeKz) })),
+        }
+      : null;
+
+    if (!this.pricing) throw Errors.validation("Serviço de preços indisponível.");
+    return this.pricing.calculatePrice({
+      service: { priceKz: Number(service.priceKz), homeSurchargePercent: Number(service.homeSurchargePercent), serviceMode: service.serviceMode },
+      modality,
+      travelConfig,
+      clientLatitude: input.latitude,
+      clientLongitude: input.longitude,
+    });
   }
 
   slugify(value: string): string {

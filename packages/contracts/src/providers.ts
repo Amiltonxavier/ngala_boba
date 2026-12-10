@@ -70,3 +70,19 @@ export const providerContactRevealSchema = z.object({
   channel: providerContactChannelSchema,
 });
 export type ProviderContactRevealInput = z.infer<typeof providerContactRevealSchema>;
+
+export const travelTierSchema = z.object({
+  distanceUpToKm: z.number().int().positive(),
+  feeKz: z.number().int().nonnegative(),
+});
+export type TravelTierInput = z.infer<typeof travelTierSchema>;
+
+export const travelConfigSchema = z.object({
+  baseLatitude: z.number().min(-90).max(90),
+  baseLongitude: z.number().min(-180).max(180),
+  maxRadiusKm: z.number().int().positive().max(500),
+  minValueKz: z.number().int().nonnegative().nullable().optional(),
+  distanceFactor: z.number().positive().max(10).default(1.3),
+  tiers: z.array(travelTierSchema).min(1),
+}).strict();
+export type TravelConfigInput = z.infer<typeof travelConfigSchema>;

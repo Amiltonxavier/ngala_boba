@@ -14,6 +14,7 @@ import { FilesModule } from "./modules/files/files.module";
 import { PaymentsModule } from "./modules/payments/payments.module";
 import { SupportModule } from "./modules/support/support.module";
 import { SharesModule } from "./modules/shares/shares.module";
+import { PricingModule } from "./modules/pricing/pricing.module";
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { SharesModule } from "./modules/shares/shares.module";
     PaymentsModule,
     SupportModule,
     SharesModule,
+    PricingModule,
   ],
 })
 export class AppModule {}

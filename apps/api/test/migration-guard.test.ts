@@ -6,10 +6,12 @@ import {
   asDatabaseConnectionError,
   assertMigrationsCurrent,
   DatabaseConnectionError,
+  ensureMigrationsCurrent,
   findMigrationsDir,
   listLocalMigrations,
   pendingMigrations,
   PendingMigrationsError,
+  readAppliedMigrations,
 } from "../src/prisma/migration-guard";
 
 const local = ["20261120000000_init", "20261130000000_user_phone_unique", "20261205000000_service_mode"];
@@ -82,5 +84,44 @@ describe("migration guard", () => {
 
   it("does not mislabel non-connection errors as unreachable database", () => {
     expect(asDatabaseConnectionError({ code: "P2021" }, "postgresql://u:p@127.0.0.1:5432/db")).toBeNull();
+  });
+
+  it("treats a missing _prisma_migrations table as empty history", async () => {
+    const prisma = {
+      $queryRaw: async () => {
+        throw { code: "P2010", meta: { code: "42P01" }, message: 'relation "_prisma_migrations" does not exist' };
+      },
+    } as any;
+    const applied = await readAppliedMigrations(prisma);
+    expect(applied).toEqual([]);
+  });
+
+  it("propagates errors that are not a missing history table", async () => {
+    const prisma = {
+      $queryRaw: async () => {
+        throw { code: "P1001", message: "Can't reach database server at 127.0.0.1:55432" };
+      },
+    } as any;
+    await expect(readAppliedMigrations(prisma)).rejects.toMatchObject({ code: "P1001" });
+  });
+
+  it("converts a missing history table into a PendingMigrationsError", async () => {
+    const dir = tempDir();
+    mkdirSync(join(dir, "prisma", "migrations", "20260101000000_init"), { recursive: true });
+    const prisma = {
+      $queryRaw: async () => {
+        throw { code: "P2010", meta: { code: "42P01" }, message: 'relation "_prisma_migrations" does not exist' };
+      },
+    } as any;
+    await expect(ensureMigrationsCurrent(prisma, { cwd: dir })).rejects.toBeInstanceOf(
+      PendingMigrationsError,
+    );
+    try {
+      await ensureMigrationsCurrent(prisma, { cwd: dir });
+    } catch (caught) {
+      const error = caught as PendingMigrationsError;
+      expect(error.pending).toEqual(["20260101000000_init"]);
+      expect(error.message).toContain("pnpm --filter api db:migrate");
+    }
   });
 });

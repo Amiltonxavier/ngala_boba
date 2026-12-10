@@ -63,6 +63,22 @@ export const Errors = {
       "Este serviço não está disponível na modalidade escolhida.",
       HttpStatus.BAD_REQUEST,
     ),
+  modalityUnavailable: () =>
+    new AppError("MODALIDADE_INDISPONIVEL", "Este serviço não está disponível na modalidade escolhida.", HttpStatus.BAD_REQUEST),
+  outOfRadius: () =>
+    new AppError("FORA_DO_RAIO", "O cliente está fora da zona de atendimento ao domicílio.", HttpStatus.UNPROCESSABLE_ENTITY),
+  belowMinimum: () =>
+    new AppError("ABAIXO_DO_MINIMO", "O valor total está abaixo do mínimo para atendimento ao domicílio.", HttpStatus.BAD_REQUEST),
+  invalidPercentage: () =>
+    new AppError("PERCENTAGEM_INVALIDA", "A percentagem de acréscimo tem de estar entre 0 e 100.", HttpStatus.BAD_REQUEST),
+  invalidPrice: () =>
+    new AppError("PRECO_INVALIDO", "O preço base tem de ser maior que zero.", HttpStatus.BAD_REQUEST),
+  invalidTravelConfig: (message = "Configuração de deslocação inválida.") =>
+    new AppError("CONFIG_DESLOCACAO_INVALIDA", message, HttpStatus.BAD_REQUEST),
+  priceChanged: () =>
+    new AppError("PRECO_ALTEROU", "O preço foi alterado. Confirma o novo valor antes de continuar.", HttpStatus.CONFLICT),
+  modalityWithActiveRequests: () =>
+    new AppError("MODALIDADE_COM_PEDIDOS_ACTIVOS", "Não é possível remover uma modalidade com pedidos ou reservas activos.", HttpStatus.CONFLICT),
   timeInPast: () =>
     new AppError(
       "BOOKING_TIME_IN_PAST",

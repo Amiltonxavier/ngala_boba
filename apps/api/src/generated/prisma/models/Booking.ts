@@ -34,6 +34,13 @@ export type BookingAvgAggregateOutputType = {
   commissionKz: runtime.Decimal | null
   platformFeeKz: runtime.Decimal | null
   totalKz: runtime.Decimal | null
+  agreedBasePriceKz: runtime.Decimal | null
+  homeSurchargePercent: runtime.Decimal | null
+  homeSurchargeValue: runtime.Decimal | null
+  distanceKm: runtime.Decimal | null
+  appliedTierKm: number | null
+  serviceLatitude: runtime.Decimal | null
+  serviceLongitude: runtime.Decimal | null
   providerPayoutKz: runtime.Decimal | null
 }
 
@@ -45,6 +52,13 @@ export type BookingSumAggregateOutputType = {
   commissionKz: runtime.Decimal | null
   platformFeeKz: runtime.Decimal | null
   totalKz: runtime.Decimal | null
+  agreedBasePriceKz: runtime.Decimal | null
+  homeSurchargePercent: runtime.Decimal | null
+  homeSurchargeValue: runtime.Decimal | null
+  distanceKm: runtime.Decimal | null
+  appliedTierKm: number | null
+  serviceLatitude: runtime.Decimal | null
+  serviceLongitude: runtime.Decimal | null
   providerPayoutKz: runtime.Decimal | null
 }
 
@@ -66,6 +80,15 @@ export type BookingMinAggregateOutputType = {
   commissionKz: runtime.Decimal | null
   platformFeeKz: runtime.Decimal | null
   totalKz: runtime.Decimal | null
+  agreedBasePriceKz: runtime.Decimal | null
+  homeSurchargePercent: runtime.Decimal | null
+  homeSurchargeValue: runtime.Decimal | null
+  distanceKm: runtime.Decimal | null
+  appliedTierKm: number | null
+  currency: string | null
+  serviceAddress: string | null
+  serviceLatitude: runtime.Decimal | null
+  serviceLongitude: runtime.Decimal | null
   providerPayoutKz: runtime.Decimal | null
   idempotencyKey: string | null
   holdExpiresAt: Date | null
@@ -93,6 +116,15 @@ export type BookingMaxAggregateOutputType = {
   commissionKz: runtime.Decimal | null
   platformFeeKz: runtime.Decimal | null
   totalKz: runtime.Decimal | null
+  agreedBasePriceKz: runtime.Decimal | null
+  homeSurchargePercent: runtime.Decimal | null
+  homeSurchargeValue: runtime.Decimal | null
+  distanceKm: runtime.Decimal | null
+  appliedTierKm: number | null
+  currency: string | null
+  serviceAddress: string | null
+  serviceLatitude: runtime.Decimal | null
+  serviceLongitude: runtime.Decimal | null
   providerPayoutKz: runtime.Decimal | null
   idempotencyKey: string | null
   holdExpiresAt: Date | null
@@ -120,6 +152,15 @@ export type BookingCountAggregateOutputType = {
   commissionKz: number
   platformFeeKz: number
   totalKz: number
+  agreedBasePriceKz: number
+  homeSurchargePercent: number
+  homeSurchargeValue: number
+  distanceKm: number
+  appliedTierKm: number
+  currency: number
+  serviceAddress: number
+  serviceLatitude: number
+  serviceLongitude: number
   providerPayoutKz: number
   idempotencyKey: number
   holdExpiresAt: number
@@ -139,6 +180,13 @@ export type BookingAvgAggregateInputType = {
   commissionKz?: true
   platformFeeKz?: true
   totalKz?: true
+  agreedBasePriceKz?: true
+  homeSurchargePercent?: true
+  homeSurchargeValue?: true
+  distanceKm?: true
+  appliedTierKm?: true
+  serviceLatitude?: true
+  serviceLongitude?: true
   providerPayoutKz?: true
 }
 
@@ -150,6 +198,13 @@ export type BookingSumAggregateInputType = {
   commissionKz?: true
   platformFeeKz?: true
   totalKz?: true
+  agreedBasePriceKz?: true
+  homeSurchargePercent?: true
+  homeSurchargeValue?: true
+  distanceKm?: true
+  appliedTierKm?: true
+  serviceLatitude?: true
+  serviceLongitude?: true
   providerPayoutKz?: true
 }
 
@@ -171,6 +226,15 @@ export type BookingMinAggregateInputType = {
   commissionKz?: true
   platformFeeKz?: true
   totalKz?: true
+  agreedBasePriceKz?: true
+  homeSurchargePercent?: true
+  homeSurchargeValue?: true
+  distanceKm?: true
+  appliedTierKm?: true
+  currency?: true
+  serviceAddress?: true
+  serviceLatitude?: true
+  serviceLongitude?: true
   providerPayoutKz?: true
   idempotencyKey?: true
   holdExpiresAt?: true
@@ -198,6 +262,15 @@ export type BookingMaxAggregateInputType = {
   commissionKz?: true
   platformFeeKz?: true
   totalKz?: true
+  agreedBasePriceKz?: true
+  homeSurchargePercent?: true
+  homeSurchargeValue?: true
+  distanceKm?: true
+  appliedTierKm?: true
+  currency?: true
+  serviceAddress?: true
+  serviceLatitude?: true
+  serviceLongitude?: true
   providerPayoutKz?: true
   idempotencyKey?: true
   holdExpiresAt?: true
@@ -225,6 +298,15 @@ export type BookingCountAggregateInputType = {
   commissionKz?: true
   platformFeeKz?: true
   totalKz?: true
+  agreedBasePriceKz?: true
+  homeSurchargePercent?: true
+  homeSurchargeValue?: true
+  distanceKm?: true
+  appliedTierKm?: true
+  currency?: true
+  serviceAddress?: true
+  serviceLatitude?: true
+  serviceLongitude?: true
   providerPayoutKz?: true
   idempotencyKey?: true
   holdExpiresAt?: true
@@ -339,6 +421,15 @@ export type BookingGroupByOutputType = {
   commissionKz: runtime.Decimal
   platformFeeKz: runtime.Decimal
   totalKz: runtime.Decimal
+  agreedBasePriceKz: runtime.Decimal
+  homeSurchargePercent: runtime.Decimal
+  homeSurchargeValue: runtime.Decimal
+  distanceKm: runtime.Decimal | null
+  appliedTierKm: number | null
+  currency: string
+  serviceAddress: string | null
+  serviceLatitude: runtime.Decimal | null
+  serviceLongitude: runtime.Decimal | null
   providerPayoutKz: runtime.Decimal
   idempotencyKey: string | null
   holdExpiresAt: Date | null
@@ -389,6 +480,15 @@ export type BookingWhereInput = {
   commissionKz?: Prisma.DecimalFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz?: Prisma.DecimalFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz?: Prisma.DecimalFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: Prisma.DecimalFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: Prisma.DecimalFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: Prisma.DecimalNullableFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: Prisma.IntNullableFilter<"Booking"> | number | null
+  currency?: Prisma.StringFilter<"Booking"> | string
+  serviceAddress?: Prisma.StringNullableFilter<"Booking"> | string | null
+  serviceLatitude?: Prisma.DecimalNullableFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: Prisma.DecimalNullableFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz?: Prisma.DecimalFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: Prisma.StringNullableFilter<"Booking"> | string | null
   holdExpiresAt?: Prisma.DateTimeNullableFilter<"Booking"> | Date | string | null
@@ -426,6 +526,15 @@ export type BookingOrderByWithRelationInput = {
   commissionKz?: Prisma.SortOrder
   platformFeeKz?: Prisma.SortOrder
   totalKz?: Prisma.SortOrder
+  agreedBasePriceKz?: Prisma.SortOrder
+  homeSurchargePercent?: Prisma.SortOrder
+  homeSurchargeValue?: Prisma.SortOrder
+  distanceKm?: Prisma.SortOrderInput | Prisma.SortOrder
+  appliedTierKm?: Prisma.SortOrderInput | Prisma.SortOrder
+  currency?: Prisma.SortOrder
+  serviceAddress?: Prisma.SortOrderInput | Prisma.SortOrder
+  serviceLatitude?: Prisma.SortOrderInput | Prisma.SortOrder
+  serviceLongitude?: Prisma.SortOrderInput | Prisma.SortOrder
   providerPayoutKz?: Prisma.SortOrder
   idempotencyKey?: Prisma.SortOrderInput | Prisma.SortOrder
   holdExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -467,6 +576,15 @@ export type BookingWhereUniqueInput = Prisma.AtLeast<{
   commissionKz?: Prisma.DecimalFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz?: Prisma.DecimalFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz?: Prisma.DecimalFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: Prisma.DecimalFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: Prisma.DecimalFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: Prisma.DecimalNullableFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: Prisma.IntNullableFilter<"Booking"> | number | null
+  currency?: Prisma.StringFilter<"Booking"> | string
+  serviceAddress?: Prisma.StringNullableFilter<"Booking"> | string | null
+  serviceLatitude?: Prisma.DecimalNullableFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: Prisma.DecimalNullableFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz?: Prisma.DecimalFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   holdExpiresAt?: Prisma.DateTimeNullableFilter<"Booking"> | Date | string | null
   cancelledAt?: Prisma.DateTimeNullableFilter<"Booking"> | Date | string | null
@@ -503,6 +621,15 @@ export type BookingOrderByWithAggregationInput = {
   commissionKz?: Prisma.SortOrder
   platformFeeKz?: Prisma.SortOrder
   totalKz?: Prisma.SortOrder
+  agreedBasePriceKz?: Prisma.SortOrder
+  homeSurchargePercent?: Prisma.SortOrder
+  homeSurchargeValue?: Prisma.SortOrder
+  distanceKm?: Prisma.SortOrderInput | Prisma.SortOrder
+  appliedTierKm?: Prisma.SortOrderInput | Prisma.SortOrder
+  currency?: Prisma.SortOrder
+  serviceAddress?: Prisma.SortOrderInput | Prisma.SortOrder
+  serviceLatitude?: Prisma.SortOrderInput | Prisma.SortOrder
+  serviceLongitude?: Prisma.SortOrderInput | Prisma.SortOrder
   providerPayoutKz?: Prisma.SortOrder
   idempotencyKey?: Prisma.SortOrderInput | Prisma.SortOrder
   holdExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -538,6 +665,15 @@ export type BookingScalarWhereWithAggregatesInput = {
   commissionKz?: Prisma.DecimalWithAggregatesFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz?: Prisma.DecimalWithAggregatesFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz?: Prisma.DecimalWithAggregatesFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: Prisma.DecimalWithAggregatesFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalWithAggregatesFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: Prisma.DecimalWithAggregatesFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: Prisma.DecimalNullableWithAggregatesFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: Prisma.IntNullableWithAggregatesFilter<"Booking"> | number | null
+  currency?: Prisma.StringWithAggregatesFilter<"Booking"> | string
+  serviceAddress?: Prisma.StringNullableWithAggregatesFilter<"Booking"> | string | null
+  serviceLatitude?: Prisma.DecimalNullableWithAggregatesFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: Prisma.DecimalNullableWithAggregatesFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz?: Prisma.DecimalWithAggregatesFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: Prisma.StringNullableWithAggregatesFilter<"Booking"> | string | null
   holdExpiresAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Booking"> | Date | string | null
@@ -561,6 +697,15 @@ export type BookingCreateInput = {
   commissionKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: number | null
+  currency?: string
+  serviceAddress?: string | null
+  serviceLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: string | null
   holdExpiresAt?: Date | string | null
@@ -598,6 +743,15 @@ export type BookingUncheckedCreateInput = {
   commissionKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: number | null
+  currency?: string
+  serviceAddress?: string | null
+  serviceLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: string | null
   holdExpiresAt?: Date | string | null
@@ -627,6 +781,15 @@ export type BookingUpdateInput = {
   commissionKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   holdExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -664,6 +827,15 @@ export type BookingUncheckedUpdateInput = {
   commissionKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   holdExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -697,6 +869,15 @@ export type BookingCreateManyInput = {
   commissionKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: number | null
+  currency?: string
+  serviceAddress?: string | null
+  serviceLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: string | null
   holdExpiresAt?: Date | string | null
@@ -720,6 +901,15 @@ export type BookingUpdateManyMutationInput = {
   commissionKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   holdExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -747,6 +937,15 @@ export type BookingUncheckedUpdateManyInput = {
   commissionKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   holdExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -784,6 +983,15 @@ export type BookingCountOrderByAggregateInput = {
   commissionKz?: Prisma.SortOrder
   platformFeeKz?: Prisma.SortOrder
   totalKz?: Prisma.SortOrder
+  agreedBasePriceKz?: Prisma.SortOrder
+  homeSurchargePercent?: Prisma.SortOrder
+  homeSurchargeValue?: Prisma.SortOrder
+  distanceKm?: Prisma.SortOrder
+  appliedTierKm?: Prisma.SortOrder
+  currency?: Prisma.SortOrder
+  serviceAddress?: Prisma.SortOrder
+  serviceLatitude?: Prisma.SortOrder
+  serviceLongitude?: Prisma.SortOrder
   providerPayoutKz?: Prisma.SortOrder
   idempotencyKey?: Prisma.SortOrder
   holdExpiresAt?: Prisma.SortOrder
@@ -801,6 +1009,13 @@ export type BookingAvgOrderByAggregateInput = {
   commissionKz?: Prisma.SortOrder
   platformFeeKz?: Prisma.SortOrder
   totalKz?: Prisma.SortOrder
+  agreedBasePriceKz?: Prisma.SortOrder
+  homeSurchargePercent?: Prisma.SortOrder
+  homeSurchargeValue?: Prisma.SortOrder
+  distanceKm?: Prisma.SortOrder
+  appliedTierKm?: Prisma.SortOrder
+  serviceLatitude?: Prisma.SortOrder
+  serviceLongitude?: Prisma.SortOrder
   providerPayoutKz?: Prisma.SortOrder
 }
 
@@ -822,6 +1037,15 @@ export type BookingMaxOrderByAggregateInput = {
   commissionKz?: Prisma.SortOrder
   platformFeeKz?: Prisma.SortOrder
   totalKz?: Prisma.SortOrder
+  agreedBasePriceKz?: Prisma.SortOrder
+  homeSurchargePercent?: Prisma.SortOrder
+  homeSurchargeValue?: Prisma.SortOrder
+  distanceKm?: Prisma.SortOrder
+  appliedTierKm?: Prisma.SortOrder
+  currency?: Prisma.SortOrder
+  serviceAddress?: Prisma.SortOrder
+  serviceLatitude?: Prisma.SortOrder
+  serviceLongitude?: Prisma.SortOrder
   providerPayoutKz?: Prisma.SortOrder
   idempotencyKey?: Prisma.SortOrder
   holdExpiresAt?: Prisma.SortOrder
@@ -849,6 +1073,15 @@ export type BookingMinOrderByAggregateInput = {
   commissionKz?: Prisma.SortOrder
   platformFeeKz?: Prisma.SortOrder
   totalKz?: Prisma.SortOrder
+  agreedBasePriceKz?: Prisma.SortOrder
+  homeSurchargePercent?: Prisma.SortOrder
+  homeSurchargeValue?: Prisma.SortOrder
+  distanceKm?: Prisma.SortOrder
+  appliedTierKm?: Prisma.SortOrder
+  currency?: Prisma.SortOrder
+  serviceAddress?: Prisma.SortOrder
+  serviceLatitude?: Prisma.SortOrder
+  serviceLongitude?: Prisma.SortOrder
   providerPayoutKz?: Prisma.SortOrder
   idempotencyKey?: Prisma.SortOrder
   holdExpiresAt?: Prisma.SortOrder
@@ -866,6 +1099,13 @@ export type BookingSumOrderByAggregateInput = {
   commissionKz?: Prisma.SortOrder
   platformFeeKz?: Prisma.SortOrder
   totalKz?: Prisma.SortOrder
+  agreedBasePriceKz?: Prisma.SortOrder
+  homeSurchargePercent?: Prisma.SortOrder
+  homeSurchargeValue?: Prisma.SortOrder
+  distanceKm?: Prisma.SortOrder
+  appliedTierKm?: Prisma.SortOrder
+  serviceLatitude?: Prisma.SortOrder
+  serviceLongitude?: Prisma.SortOrder
   providerPayoutKz?: Prisma.SortOrder
 }
 
@@ -1047,6 +1287,14 @@ export type BookingUncheckedUpdateManyWithoutServiceNestedInput = {
   deleteMany?: Prisma.BookingScalarWhereInput | Prisma.BookingScalarWhereInput[]
 }
 
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
 export type BookingCreateNestedOneWithoutItemsInput = {
   create?: Prisma.XOR<Prisma.BookingCreateWithoutItemsInput, Prisma.BookingUncheckedCreateWithoutItemsInput>
   connectOrCreate?: Prisma.BookingCreateOrConnectWithoutItemsInput
@@ -1147,6 +1395,15 @@ export type BookingCreateWithoutCustomerInput = {
   commissionKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: number | null
+  currency?: string
+  serviceAddress?: string | null
+  serviceLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: string | null
   holdExpiresAt?: Date | string | null
@@ -1182,6 +1439,15 @@ export type BookingUncheckedCreateWithoutCustomerInput = {
   commissionKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: number | null
+  currency?: string
+  serviceAddress?: string | null
+  serviceLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: string | null
   holdExpiresAt?: Date | string | null
@@ -1244,6 +1510,15 @@ export type BookingScalarWhereInput = {
   commissionKz?: Prisma.DecimalFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz?: Prisma.DecimalFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz?: Prisma.DecimalFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: Prisma.DecimalFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: Prisma.DecimalFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: Prisma.DecimalNullableFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: Prisma.IntNullableFilter<"Booking"> | number | null
+  currency?: Prisma.StringFilter<"Booking"> | string
+  serviceAddress?: Prisma.StringNullableFilter<"Booking"> | string | null
+  serviceLatitude?: Prisma.DecimalNullableFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: Prisma.DecimalNullableFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz?: Prisma.DecimalFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: Prisma.StringNullableFilter<"Booking"> | string | null
   holdExpiresAt?: Prisma.DateTimeNullableFilter<"Booking"> | Date | string | null
@@ -1267,6 +1542,15 @@ export type BookingCreateWithoutOrganizationInput = {
   commissionKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: number | null
+  currency?: string
+  serviceAddress?: string | null
+  serviceLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: string | null
   holdExpiresAt?: Date | string | null
@@ -1302,6 +1586,15 @@ export type BookingUncheckedCreateWithoutOrganizationInput = {
   commissionKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: number | null
+  currency?: string
+  serviceAddress?: string | null
+  serviceLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: string | null
   holdExpiresAt?: Date | string | null
@@ -1357,6 +1650,15 @@ export type BookingCreateWithoutProviderInput = {
   commissionKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: number | null
+  currency?: string
+  serviceAddress?: string | null
+  serviceLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: string | null
   holdExpiresAt?: Date | string | null
@@ -1392,6 +1694,15 @@ export type BookingUncheckedCreateWithoutProviderInput = {
   commissionKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: number | null
+  currency?: string
+  serviceAddress?: string | null
+  serviceLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: string | null
   holdExpiresAt?: Date | string | null
@@ -1447,6 +1758,15 @@ export type BookingCreateWithoutServiceInput = {
   commissionKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: number | null
+  currency?: string
+  serviceAddress?: string | null
+  serviceLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: string | null
   holdExpiresAt?: Date | string | null
@@ -1482,6 +1802,15 @@ export type BookingUncheckedCreateWithoutServiceInput = {
   commissionKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: number | null
+  currency?: string
+  serviceAddress?: string | null
+  serviceLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: string | null
   holdExpiresAt?: Date | string | null
@@ -1537,6 +1866,15 @@ export type BookingCreateWithoutItemsInput = {
   commissionKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: number | null
+  currency?: string
+  serviceAddress?: string | null
+  serviceLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: string | null
   holdExpiresAt?: Date | string | null
@@ -1573,6 +1911,15 @@ export type BookingUncheckedCreateWithoutItemsInput = {
   commissionKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: number | null
+  currency?: string
+  serviceAddress?: string | null
+  serviceLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: string | null
   holdExpiresAt?: Date | string | null
@@ -1617,6 +1964,15 @@ export type BookingUpdateWithoutItemsInput = {
   commissionKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   holdExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1653,6 +2009,15 @@ export type BookingUncheckedUpdateWithoutItemsInput = {
   commissionKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   holdExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1681,6 +2046,15 @@ export type BookingCreateWithoutHistoryInput = {
   commissionKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: number | null
+  currency?: string
+  serviceAddress?: string | null
+  serviceLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: string | null
   holdExpiresAt?: Date | string | null
@@ -1717,6 +2091,15 @@ export type BookingUncheckedCreateWithoutHistoryInput = {
   commissionKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: number | null
+  currency?: string
+  serviceAddress?: string | null
+  serviceLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: string | null
   holdExpiresAt?: Date | string | null
@@ -1761,6 +2144,15 @@ export type BookingUpdateWithoutHistoryInput = {
   commissionKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   holdExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1797,6 +2189,15 @@ export type BookingUncheckedUpdateWithoutHistoryInput = {
   commissionKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   holdExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1825,6 +2226,15 @@ export type BookingCreateWithoutProposalInput = {
   commissionKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: number | null
+  currency?: string
+  serviceAddress?: string | null
+  serviceLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: string | null
   holdExpiresAt?: Date | string | null
@@ -1861,6 +2271,15 @@ export type BookingUncheckedCreateWithoutProposalInput = {
   commissionKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: number | null
+  currency?: string
+  serviceAddress?: string | null
+  serviceLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: string | null
   holdExpiresAt?: Date | string | null
@@ -1905,6 +2324,15 @@ export type BookingUpdateWithoutProposalInput = {
   commissionKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   holdExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1941,6 +2369,15 @@ export type BookingUncheckedUpdateWithoutProposalInput = {
   commissionKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   holdExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1969,6 +2406,15 @@ export type BookingCreateWithoutPaymentInput = {
   commissionKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: number | null
+  currency?: string
+  serviceAddress?: string | null
+  serviceLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: string | null
   holdExpiresAt?: Date | string | null
@@ -2005,6 +2451,15 @@ export type BookingUncheckedCreateWithoutPaymentInput = {
   commissionKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: number | null
+  currency?: string
+  serviceAddress?: string | null
+  serviceLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: string | null
   holdExpiresAt?: Date | string | null
@@ -2049,6 +2504,15 @@ export type BookingUpdateWithoutPaymentInput = {
   commissionKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   holdExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2085,6 +2549,15 @@ export type BookingUncheckedUpdateWithoutPaymentInput = {
   commissionKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   holdExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2113,6 +2586,15 @@ export type BookingCreateWithoutCommissionInput = {
   commissionKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: number | null
+  currency?: string
+  serviceAddress?: string | null
+  serviceLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: string | null
   holdExpiresAt?: Date | string | null
@@ -2149,6 +2631,15 @@ export type BookingUncheckedCreateWithoutCommissionInput = {
   commissionKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: number | null
+  currency?: string
+  serviceAddress?: string | null
+  serviceLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: string | null
   holdExpiresAt?: Date | string | null
@@ -2193,6 +2684,15 @@ export type BookingUpdateWithoutCommissionInput = {
   commissionKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   holdExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2229,6 +2729,15 @@ export type BookingUncheckedUpdateWithoutCommissionInput = {
   commissionKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   holdExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2257,6 +2766,15 @@ export type BookingCreateWithoutReviewInput = {
   commissionKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: number | null
+  currency?: string
+  serviceAddress?: string | null
+  serviceLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: string | null
   holdExpiresAt?: Date | string | null
@@ -2293,6 +2811,15 @@ export type BookingUncheckedCreateWithoutReviewInput = {
   commissionKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: number | null
+  currency?: string
+  serviceAddress?: string | null
+  serviceLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: string | null
   holdExpiresAt?: Date | string | null
@@ -2337,6 +2864,15 @@ export type BookingUpdateWithoutReviewInput = {
   commissionKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   holdExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2373,6 +2909,15 @@ export type BookingUncheckedUpdateWithoutReviewInput = {
   commissionKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   holdExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2404,6 +2949,15 @@ export type BookingCreateManyCustomerInput = {
   commissionKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: number | null
+  currency?: string
+  serviceAddress?: string | null
+  serviceLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: string | null
   holdExpiresAt?: Date | string | null
@@ -2427,6 +2981,15 @@ export type BookingUpdateWithoutCustomerInput = {
   commissionKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   holdExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2462,6 +3025,15 @@ export type BookingUncheckedUpdateWithoutCustomerInput = {
   commissionKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   holdExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2494,6 +3066,15 @@ export type BookingUncheckedUpdateManyWithoutCustomerInput = {
   commissionKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   holdExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2520,6 +3101,15 @@ export type BookingCreateManyOrganizationInput = {
   commissionKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: number | null
+  currency?: string
+  serviceAddress?: string | null
+  serviceLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: string | null
   holdExpiresAt?: Date | string | null
@@ -2543,6 +3133,15 @@ export type BookingUpdateWithoutOrganizationInput = {
   commissionKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   holdExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2578,6 +3177,15 @@ export type BookingUncheckedUpdateWithoutOrganizationInput = {
   commissionKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   holdExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2610,6 +3218,15 @@ export type BookingUncheckedUpdateManyWithoutOrganizationInput = {
   commissionKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   holdExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2636,6 +3253,15 @@ export type BookingCreateManyProviderInput = {
   commissionKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: number | null
+  currency?: string
+  serviceAddress?: string | null
+  serviceLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: string | null
   holdExpiresAt?: Date | string | null
@@ -2659,6 +3285,15 @@ export type BookingUpdateWithoutProviderInput = {
   commissionKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   holdExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2694,6 +3329,15 @@ export type BookingUncheckedUpdateWithoutProviderInput = {
   commissionKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   holdExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2726,6 +3370,15 @@ export type BookingUncheckedUpdateManyWithoutProviderInput = {
   commissionKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   holdExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2752,6 +3405,15 @@ export type BookingCreateManyServiceInput = {
   commissionKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz: runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: number | null
+  currency?: string
+  serviceAddress?: string | null
+  serviceLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz: runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: string | null
   holdExpiresAt?: Date | string | null
@@ -2775,6 +3437,15 @@ export type BookingUpdateWithoutServiceInput = {
   commissionKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   holdExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2810,6 +3481,15 @@ export type BookingUncheckedUpdateWithoutServiceInput = {
   commissionKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   holdExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2842,6 +3522,15 @@ export type BookingUncheckedUpdateManyWithoutServiceInput = {
   commissionKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   platformFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  agreedBasePriceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargeValue?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  distanceKm?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  appliedTierKm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serviceLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  serviceLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   providerPayoutKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   holdExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2909,6 +3598,15 @@ export type BookingSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   commissionKz?: boolean
   platformFeeKz?: boolean
   totalKz?: boolean
+  agreedBasePriceKz?: boolean
+  homeSurchargePercent?: boolean
+  homeSurchargeValue?: boolean
+  distanceKm?: boolean
+  appliedTierKm?: boolean
+  currency?: boolean
+  serviceAddress?: boolean
+  serviceLatitude?: boolean
+  serviceLongitude?: boolean
   providerPayoutKz?: boolean
   idempotencyKey?: boolean
   holdExpiresAt?: boolean
@@ -2947,6 +3645,15 @@ export type BookingSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   commissionKz?: boolean
   platformFeeKz?: boolean
   totalKz?: boolean
+  agreedBasePriceKz?: boolean
+  homeSurchargePercent?: boolean
+  homeSurchargeValue?: boolean
+  distanceKm?: boolean
+  appliedTierKm?: boolean
+  currency?: boolean
+  serviceAddress?: boolean
+  serviceLatitude?: boolean
+  serviceLongitude?: boolean
   providerPayoutKz?: boolean
   idempotencyKey?: boolean
   holdExpiresAt?: boolean
@@ -2978,6 +3685,15 @@ export type BookingSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   commissionKz?: boolean
   platformFeeKz?: boolean
   totalKz?: boolean
+  agreedBasePriceKz?: boolean
+  homeSurchargePercent?: boolean
+  homeSurchargeValue?: boolean
+  distanceKm?: boolean
+  appliedTierKm?: boolean
+  currency?: boolean
+  serviceAddress?: boolean
+  serviceLatitude?: boolean
+  serviceLongitude?: boolean
   providerPayoutKz?: boolean
   idempotencyKey?: boolean
   holdExpiresAt?: boolean
@@ -3009,6 +3725,15 @@ export type BookingSelectScalar = {
   commissionKz?: boolean
   platformFeeKz?: boolean
   totalKz?: boolean
+  agreedBasePriceKz?: boolean
+  homeSurchargePercent?: boolean
+  homeSurchargeValue?: boolean
+  distanceKm?: boolean
+  appliedTierKm?: boolean
+  currency?: boolean
+  serviceAddress?: boolean
+  serviceLatitude?: boolean
+  serviceLongitude?: boolean
   providerPayoutKz?: boolean
   idempotencyKey?: boolean
   holdExpiresAt?: boolean
@@ -3018,7 +3743,7 @@ export type BookingSelectScalar = {
   updatedAt?: boolean
 }
 
-export type BookingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "reference" | "customerId" | "providerId" | "organizationId" | "serviceId" | "status" | "startsAt" | "endsAt" | "modality" | "servicePriceKz" | "addonTotalKz" | "travelKz" | "commissionRate" | "commissionKz" | "platformFeeKz" | "totalKz" | "providerPayoutKz" | "idempotencyKey" | "holdExpiresAt" | "cancelledAt" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["booking"]>
+export type BookingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "reference" | "customerId" | "providerId" | "organizationId" | "serviceId" | "status" | "startsAt" | "endsAt" | "modality" | "servicePriceKz" | "addonTotalKz" | "travelKz" | "commissionRate" | "commissionKz" | "platformFeeKz" | "totalKz" | "agreedBasePriceKz" | "homeSurchargePercent" | "homeSurchargeValue" | "distanceKm" | "appliedTierKm" | "currency" | "serviceAddress" | "serviceLatitude" | "serviceLongitude" | "providerPayoutKz" | "idempotencyKey" | "holdExpiresAt" | "cancelledAt" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["booking"]>
 export type BookingInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   customer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   provider?: boolean | Prisma.Booking$providerArgs<ExtArgs>
@@ -3077,6 +3802,15 @@ export type $BookingPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     commissionKz: runtime.Decimal
     platformFeeKz: runtime.Decimal
     totalKz: runtime.Decimal
+    agreedBasePriceKz: runtime.Decimal
+    homeSurchargePercent: runtime.Decimal
+    homeSurchargeValue: runtime.Decimal
+    distanceKm: runtime.Decimal | null
+    appliedTierKm: number | null
+    currency: string
+    serviceAddress: string | null
+    serviceLatitude: runtime.Decimal | null
+    serviceLongitude: runtime.Decimal | null
     providerPayoutKz: runtime.Decimal
     idempotencyKey: string | null
     holdExpiresAt: Date | null
@@ -3534,6 +4268,15 @@ export interface BookingFieldRefs {
   readonly commissionKz: Prisma.FieldRef<"Booking", 'Decimal'>
   readonly platformFeeKz: Prisma.FieldRef<"Booking", 'Decimal'>
   readonly totalKz: Prisma.FieldRef<"Booking", 'Decimal'>
+  readonly agreedBasePriceKz: Prisma.FieldRef<"Booking", 'Decimal'>
+  readonly homeSurchargePercent: Prisma.FieldRef<"Booking", 'Decimal'>
+  readonly homeSurchargeValue: Prisma.FieldRef<"Booking", 'Decimal'>
+  readonly distanceKm: Prisma.FieldRef<"Booking", 'Decimal'>
+  readonly appliedTierKm: Prisma.FieldRef<"Booking", 'Int'>
+  readonly currency: Prisma.FieldRef<"Booking", 'String'>
+  readonly serviceAddress: Prisma.FieldRef<"Booking", 'String'>
+  readonly serviceLatitude: Prisma.FieldRef<"Booking", 'Decimal'>
+  readonly serviceLongitude: Prisma.FieldRef<"Booking", 'Decimal'>
   readonly providerPayoutKz: Prisma.FieldRef<"Booking", 'Decimal'>
   readonly idempotencyKey: Prisma.FieldRef<"Booking", 'String'>
   readonly holdExpiresAt: Prisma.FieldRef<"Booking", 'DateTime'>

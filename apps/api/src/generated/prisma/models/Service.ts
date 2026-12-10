@@ -28,12 +28,14 @@ export type AggregateService = {
 
 export type ServiceAvgAggregateOutputType = {
   priceKz: runtime.Decimal | null
+  homeSurchargePercent: runtime.Decimal | null
   durationMinutes: number | null
   travelFeeKz: runtime.Decimal | null
 }
 
 export type ServiceSumAggregateOutputType = {
   priceKz: runtime.Decimal | null
+  homeSurchargePercent: runtime.Decimal | null
   durationMinutes: number | null
   travelFeeKz: runtime.Decimal | null
 }
@@ -46,6 +48,7 @@ export type ServiceMinAggregateOutputType = {
   name: string | null
   description: string | null
   priceKz: runtime.Decimal | null
+  homeSurchargePercent: runtime.Decimal | null
   durationMinutes: number | null
   serviceMode: string | null
   travelFeeKz: runtime.Decimal | null
@@ -61,6 +64,7 @@ export type ServiceMaxAggregateOutputType = {
   name: string | null
   description: string | null
   priceKz: runtime.Decimal | null
+  homeSurchargePercent: runtime.Decimal | null
   durationMinutes: number | null
   serviceMode: string | null
   travelFeeKz: runtime.Decimal | null
@@ -76,6 +80,7 @@ export type ServiceCountAggregateOutputType = {
   name: number
   description: number
   priceKz: number
+  homeSurchargePercent: number
   durationMinutes: number
   modalities: number
   serviceMode: number
@@ -89,12 +94,14 @@ export type ServiceCountAggregateOutputType = {
 
 export type ServiceAvgAggregateInputType = {
   priceKz?: true
+  homeSurchargePercent?: true
   durationMinutes?: true
   travelFeeKz?: true
 }
 
 export type ServiceSumAggregateInputType = {
   priceKz?: true
+  homeSurchargePercent?: true
   durationMinutes?: true
   travelFeeKz?: true
 }
@@ -107,6 +114,7 @@ export type ServiceMinAggregateInputType = {
   name?: true
   description?: true
   priceKz?: true
+  homeSurchargePercent?: true
   durationMinutes?: true
   serviceMode?: true
   travelFeeKz?: true
@@ -122,6 +130,7 @@ export type ServiceMaxAggregateInputType = {
   name?: true
   description?: true
   priceKz?: true
+  homeSurchargePercent?: true
   durationMinutes?: true
   serviceMode?: true
   travelFeeKz?: true
@@ -137,6 +146,7 @@ export type ServiceCountAggregateInputType = {
   name?: true
   description?: true
   priceKz?: true
+  homeSurchargePercent?: true
   durationMinutes?: true
   modalities?: true
   serviceMode?: true
@@ -241,6 +251,7 @@ export type ServiceGroupByOutputType = {
   name: string
   description: string
   priceKz: runtime.Decimal
+  homeSurchargePercent: runtime.Decimal
   durationMinutes: number
   modalities: string[]
   serviceMode: string
@@ -281,6 +292,7 @@ export type ServiceWhereInput = {
   name?: Prisma.StringFilter<"Service"> | string
   description?: Prisma.StringFilter<"Service"> | string
   priceKz?: Prisma.DecimalFilter<"Service"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFilter<"Service"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFilter<"Service"> | number
   modalities?: Prisma.StringNullableListFilter<"Service">
   serviceMode?: Prisma.StringFilter<"Service"> | string
@@ -293,6 +305,7 @@ export type ServiceWhereInput = {
   organization?: Prisma.XOR<Prisma.OrganizationNullableScalarRelationFilter, Prisma.OrganizationWhereInput> | null
   addons?: Prisma.ServiceAddonListRelationFilter
   bookings?: Prisma.BookingListRelationFilter
+  priceHistory?: Prisma.ServicePriceHistoryListRelationFilter
 }
 
 export type ServiceOrderByWithRelationInput = {
@@ -303,6 +316,7 @@ export type ServiceOrderByWithRelationInput = {
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   priceKz?: Prisma.SortOrder
+  homeSurchargePercent?: Prisma.SortOrder
   durationMinutes?: Prisma.SortOrder
   modalities?: Prisma.SortOrder
   serviceMode?: Prisma.SortOrder
@@ -315,6 +329,7 @@ export type ServiceOrderByWithRelationInput = {
   organization?: Prisma.OrganizationOrderByWithRelationInput
   addons?: Prisma.ServiceAddonOrderByRelationAggregateInput
   bookings?: Prisma.BookingOrderByRelationAggregateInput
+  priceHistory?: Prisma.ServicePriceHistoryOrderByRelationAggregateInput
 }
 
 export type ServiceWhereUniqueInput = Prisma.AtLeast<{
@@ -328,6 +343,7 @@ export type ServiceWhereUniqueInput = Prisma.AtLeast<{
   name?: Prisma.StringFilter<"Service"> | string
   description?: Prisma.StringFilter<"Service"> | string
   priceKz?: Prisma.DecimalFilter<"Service"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFilter<"Service"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFilter<"Service"> | number
   modalities?: Prisma.StringNullableListFilter<"Service">
   serviceMode?: Prisma.StringFilter<"Service"> | string
@@ -340,6 +356,7 @@ export type ServiceWhereUniqueInput = Prisma.AtLeast<{
   organization?: Prisma.XOR<Prisma.OrganizationNullableScalarRelationFilter, Prisma.OrganizationWhereInput> | null
   addons?: Prisma.ServiceAddonListRelationFilter
   bookings?: Prisma.BookingListRelationFilter
+  priceHistory?: Prisma.ServicePriceHistoryListRelationFilter
 }, "id">
 
 export type ServiceOrderByWithAggregationInput = {
@@ -350,6 +367,7 @@ export type ServiceOrderByWithAggregationInput = {
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   priceKz?: Prisma.SortOrder
+  homeSurchargePercent?: Prisma.SortOrder
   durationMinutes?: Prisma.SortOrder
   modalities?: Prisma.SortOrder
   serviceMode?: Prisma.SortOrder
@@ -375,6 +393,7 @@ export type ServiceScalarWhereWithAggregatesInput = {
   name?: Prisma.StringWithAggregatesFilter<"Service"> | string
   description?: Prisma.StringWithAggregatesFilter<"Service"> | string
   priceKz?: Prisma.DecimalWithAggregatesFilter<"Service"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalWithAggregatesFilter<"Service"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntWithAggregatesFilter<"Service"> | number
   modalities?: Prisma.StringNullableListFilter<"Service">
   serviceMode?: Prisma.StringWithAggregatesFilter<"Service"> | string
@@ -389,6 +408,7 @@ export type ServiceCreateInput = {
   name: string
   description: string
   priceKz: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes: number
   modalities?: Prisma.ServiceCreatemodalitiesInput | string[]
   serviceMode?: string
@@ -401,6 +421,7 @@ export type ServiceCreateInput = {
   organization?: Prisma.OrganizationCreateNestedOneWithoutServicesInput
   addons?: Prisma.ServiceAddonCreateNestedManyWithoutServiceInput
   bookings?: Prisma.BookingCreateNestedManyWithoutServiceInput
+  priceHistory?: Prisma.ServicePriceHistoryCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceUncheckedCreateInput = {
@@ -411,6 +432,7 @@ export type ServiceUncheckedCreateInput = {
   name: string
   description: string
   priceKz: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes: number
   modalities?: Prisma.ServiceCreatemodalitiesInput | string[]
   serviceMode?: string
@@ -420,6 +442,7 @@ export type ServiceUncheckedCreateInput = {
   createdAt?: Date | string
   addons?: Prisma.ServiceAddonUncheckedCreateNestedManyWithoutServiceInput
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutServiceInput
+  priceHistory?: Prisma.ServicePriceHistoryUncheckedCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceUpdateInput = {
@@ -427,6 +450,7 @@ export type ServiceUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   priceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   modalities?: Prisma.ServiceUpdatemodalitiesInput | string[]
   serviceMode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -439,6 +463,7 @@ export type ServiceUpdateInput = {
   organization?: Prisma.OrganizationUpdateOneWithoutServicesNestedInput
   addons?: Prisma.ServiceAddonUpdateManyWithoutServiceNestedInput
   bookings?: Prisma.BookingUpdateManyWithoutServiceNestedInput
+  priceHistory?: Prisma.ServicePriceHistoryUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceUncheckedUpdateInput = {
@@ -449,6 +474,7 @@ export type ServiceUncheckedUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   priceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   modalities?: Prisma.ServiceUpdatemodalitiesInput | string[]
   serviceMode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -458,6 +484,7 @@ export type ServiceUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addons?: Prisma.ServiceAddonUncheckedUpdateManyWithoutServiceNestedInput
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutServiceNestedInput
+  priceHistory?: Prisma.ServicePriceHistoryUncheckedUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceCreateManyInput = {
@@ -468,6 +495,7 @@ export type ServiceCreateManyInput = {
   name: string
   description: string
   priceKz: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes: number
   modalities?: Prisma.ServiceCreatemodalitiesInput | string[]
   serviceMode?: string
@@ -482,6 +510,7 @@ export type ServiceUpdateManyMutationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   priceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   modalities?: Prisma.ServiceUpdatemodalitiesInput | string[]
   serviceMode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -499,6 +528,7 @@ export type ServiceUncheckedUpdateManyInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   priceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   modalities?: Prisma.ServiceUpdatemodalitiesInput | string[]
   serviceMode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -526,6 +556,7 @@ export type ServiceCountOrderByAggregateInput = {
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   priceKz?: Prisma.SortOrder
+  homeSurchargePercent?: Prisma.SortOrder
   durationMinutes?: Prisma.SortOrder
   modalities?: Prisma.SortOrder
   serviceMode?: Prisma.SortOrder
@@ -537,6 +568,7 @@ export type ServiceCountOrderByAggregateInput = {
 
 export type ServiceAvgOrderByAggregateInput = {
   priceKz?: Prisma.SortOrder
+  homeSurchargePercent?: Prisma.SortOrder
   durationMinutes?: Prisma.SortOrder
   travelFeeKz?: Prisma.SortOrder
 }
@@ -549,6 +581,7 @@ export type ServiceMaxOrderByAggregateInput = {
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   priceKz?: Prisma.SortOrder
+  homeSurchargePercent?: Prisma.SortOrder
   durationMinutes?: Prisma.SortOrder
   serviceMode?: Prisma.SortOrder
   travelFeeKz?: Prisma.SortOrder
@@ -564,6 +597,7 @@ export type ServiceMinOrderByAggregateInput = {
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   priceKz?: Prisma.SortOrder
+  homeSurchargePercent?: Prisma.SortOrder
   durationMinutes?: Prisma.SortOrder
   serviceMode?: Prisma.SortOrder
   travelFeeKz?: Prisma.SortOrder
@@ -573,6 +607,7 @@ export type ServiceMinOrderByAggregateInput = {
 
 export type ServiceSumOrderByAggregateInput = {
   priceKz?: Prisma.SortOrder
+  homeSurchargePercent?: Prisma.SortOrder
   durationMinutes?: Prisma.SortOrder
   travelFeeKz?: Prisma.SortOrder
 }
@@ -745,6 +780,20 @@ export type ServiceUpdateOneRequiredWithoutAddonsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ServiceUpdateToOneWithWhereWithoutAddonsInput, Prisma.ServiceUpdateWithoutAddonsInput>, Prisma.ServiceUncheckedUpdateWithoutAddonsInput>
 }
 
+export type ServiceCreateNestedOneWithoutPriceHistoryInput = {
+  create?: Prisma.XOR<Prisma.ServiceCreateWithoutPriceHistoryInput, Prisma.ServiceUncheckedCreateWithoutPriceHistoryInput>
+  connectOrCreate?: Prisma.ServiceCreateOrConnectWithoutPriceHistoryInput
+  connect?: Prisma.ServiceWhereUniqueInput
+}
+
+export type ServiceUpdateOneRequiredWithoutPriceHistoryNestedInput = {
+  create?: Prisma.XOR<Prisma.ServiceCreateWithoutPriceHistoryInput, Prisma.ServiceUncheckedCreateWithoutPriceHistoryInput>
+  connectOrCreate?: Prisma.ServiceCreateOrConnectWithoutPriceHistoryInput
+  upsert?: Prisma.ServiceUpsertWithoutPriceHistoryInput
+  connect?: Prisma.ServiceWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ServiceUpdateToOneWithWhereWithoutPriceHistoryInput, Prisma.ServiceUpdateWithoutPriceHistoryInput>, Prisma.ServiceUncheckedUpdateWithoutPriceHistoryInput>
+}
+
 export type ServiceCreateNestedOneWithoutBookingsInput = {
   create?: Prisma.XOR<Prisma.ServiceCreateWithoutBookingsInput, Prisma.ServiceUncheckedCreateWithoutBookingsInput>
   connectOrCreate?: Prisma.ServiceCreateOrConnectWithoutBookingsInput
@@ -766,6 +815,7 @@ export type ServiceCreateWithoutOrganizationInput = {
   name: string
   description: string
   priceKz: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes: number
   modalities?: Prisma.ServiceCreatemodalitiesInput | string[]
   serviceMode?: string
@@ -777,6 +827,7 @@ export type ServiceCreateWithoutOrganizationInput = {
   provider?: Prisma.ProviderCreateNestedOneWithoutServicesInput
   addons?: Prisma.ServiceAddonCreateNestedManyWithoutServiceInput
   bookings?: Prisma.BookingCreateNestedManyWithoutServiceInput
+  priceHistory?: Prisma.ServicePriceHistoryCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceUncheckedCreateWithoutOrganizationInput = {
@@ -786,6 +837,7 @@ export type ServiceUncheckedCreateWithoutOrganizationInput = {
   name: string
   description: string
   priceKz: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes: number
   modalities?: Prisma.ServiceCreatemodalitiesInput | string[]
   serviceMode?: string
@@ -795,6 +847,7 @@ export type ServiceUncheckedCreateWithoutOrganizationInput = {
   createdAt?: Date | string
   addons?: Prisma.ServiceAddonUncheckedCreateNestedManyWithoutServiceInput
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutServiceInput
+  priceHistory?: Prisma.ServicePriceHistoryUncheckedCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceCreateOrConnectWithoutOrganizationInput = {
@@ -834,6 +887,7 @@ export type ServiceScalarWhereInput = {
   name?: Prisma.StringFilter<"Service"> | string
   description?: Prisma.StringFilter<"Service"> | string
   priceKz?: Prisma.DecimalFilter<"Service"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFilter<"Service"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFilter<"Service"> | number
   modalities?: Prisma.StringNullableListFilter<"Service">
   serviceMode?: Prisma.StringFilter<"Service"> | string
@@ -848,6 +902,7 @@ export type ServiceCreateWithoutProviderInput = {
   name: string
   description: string
   priceKz: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes: number
   modalities?: Prisma.ServiceCreatemodalitiesInput | string[]
   serviceMode?: string
@@ -859,6 +914,7 @@ export type ServiceCreateWithoutProviderInput = {
   organization?: Prisma.OrganizationCreateNestedOneWithoutServicesInput
   addons?: Prisma.ServiceAddonCreateNestedManyWithoutServiceInput
   bookings?: Prisma.BookingCreateNestedManyWithoutServiceInput
+  priceHistory?: Prisma.ServicePriceHistoryCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceUncheckedCreateWithoutProviderInput = {
@@ -868,6 +924,7 @@ export type ServiceUncheckedCreateWithoutProviderInput = {
   name: string
   description: string
   priceKz: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes: number
   modalities?: Prisma.ServiceCreatemodalitiesInput | string[]
   serviceMode?: string
@@ -877,6 +934,7 @@ export type ServiceUncheckedCreateWithoutProviderInput = {
   createdAt?: Date | string
   addons?: Prisma.ServiceAddonUncheckedCreateNestedManyWithoutServiceInput
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutServiceInput
+  priceHistory?: Prisma.ServicePriceHistoryUncheckedCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceCreateOrConnectWithoutProviderInput = {
@@ -910,6 +968,7 @@ export type ServiceCreateWithoutCategoryInput = {
   name: string
   description: string
   priceKz: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes: number
   modalities?: Prisma.ServiceCreatemodalitiesInput | string[]
   serviceMode?: string
@@ -921,6 +980,7 @@ export type ServiceCreateWithoutCategoryInput = {
   organization?: Prisma.OrganizationCreateNestedOneWithoutServicesInput
   addons?: Prisma.ServiceAddonCreateNestedManyWithoutServiceInput
   bookings?: Prisma.BookingCreateNestedManyWithoutServiceInput
+  priceHistory?: Prisma.ServicePriceHistoryCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceUncheckedCreateWithoutCategoryInput = {
@@ -930,6 +990,7 @@ export type ServiceUncheckedCreateWithoutCategoryInput = {
   name: string
   description: string
   priceKz: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes: number
   modalities?: Prisma.ServiceCreatemodalitiesInput | string[]
   serviceMode?: string
@@ -939,6 +1000,7 @@ export type ServiceUncheckedCreateWithoutCategoryInput = {
   createdAt?: Date | string
   addons?: Prisma.ServiceAddonUncheckedCreateNestedManyWithoutServiceInput
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutServiceInput
+  priceHistory?: Prisma.ServicePriceHistoryUncheckedCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceCreateOrConnectWithoutCategoryInput = {
@@ -972,6 +1034,7 @@ export type ServiceCreateWithoutAddonsInput = {
   name: string
   description: string
   priceKz: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes: number
   modalities?: Prisma.ServiceCreatemodalitiesInput | string[]
   serviceMode?: string
@@ -983,6 +1046,7 @@ export type ServiceCreateWithoutAddonsInput = {
   provider?: Prisma.ProviderCreateNestedOneWithoutServicesInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutServicesInput
   bookings?: Prisma.BookingCreateNestedManyWithoutServiceInput
+  priceHistory?: Prisma.ServicePriceHistoryCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceUncheckedCreateWithoutAddonsInput = {
@@ -993,6 +1057,7 @@ export type ServiceUncheckedCreateWithoutAddonsInput = {
   name: string
   description: string
   priceKz: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes: number
   modalities?: Prisma.ServiceCreatemodalitiesInput | string[]
   serviceMode?: string
@@ -1001,6 +1066,7 @@ export type ServiceUncheckedCreateWithoutAddonsInput = {
   isActive?: boolean
   createdAt?: Date | string
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutServiceInput
+  priceHistory?: Prisma.ServicePriceHistoryUncheckedCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceCreateOrConnectWithoutAddonsInput = {
@@ -1024,6 +1090,7 @@ export type ServiceUpdateWithoutAddonsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   priceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   modalities?: Prisma.ServiceUpdatemodalitiesInput | string[]
   serviceMode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1035,6 +1102,7 @@ export type ServiceUpdateWithoutAddonsInput = {
   provider?: Prisma.ProviderUpdateOneWithoutServicesNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutServicesNestedInput
   bookings?: Prisma.BookingUpdateManyWithoutServiceNestedInput
+  priceHistory?: Prisma.ServicePriceHistoryUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceUncheckedUpdateWithoutAddonsInput = {
@@ -1045,6 +1113,7 @@ export type ServiceUncheckedUpdateWithoutAddonsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   priceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   modalities?: Prisma.ServiceUpdatemodalitiesInput | string[]
   serviceMode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1053,13 +1122,15 @@ export type ServiceUncheckedUpdateWithoutAddonsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutServiceNestedInput
+  priceHistory?: Prisma.ServicePriceHistoryUncheckedUpdateManyWithoutServiceNestedInput
 }
 
-export type ServiceCreateWithoutBookingsInput = {
+export type ServiceCreateWithoutPriceHistoryInput = {
   id?: string
   name: string
   description: string
   priceKz: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes: number
   modalities?: Prisma.ServiceCreatemodalitiesInput | string[]
   serviceMode?: string
@@ -1071,6 +1142,103 @@ export type ServiceCreateWithoutBookingsInput = {
   provider?: Prisma.ProviderCreateNestedOneWithoutServicesInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutServicesInput
   addons?: Prisma.ServiceAddonCreateNestedManyWithoutServiceInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutServiceInput
+}
+
+export type ServiceUncheckedCreateWithoutPriceHistoryInput = {
+  id?: string
+  providerId?: string | null
+  organizationId?: string | null
+  categoryId: string
+  name: string
+  description: string
+  priceKz: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationMinutes: number
+  modalities?: Prisma.ServiceCreatemodalitiesInput | string[]
+  serviceMode?: string
+  photos?: Prisma.ServiceCreatephotosInput | string[]
+  travelFeeKz?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  isActive?: boolean
+  createdAt?: Date | string
+  addons?: Prisma.ServiceAddonUncheckedCreateNestedManyWithoutServiceInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutServiceInput
+}
+
+export type ServiceCreateOrConnectWithoutPriceHistoryInput = {
+  where: Prisma.ServiceWhereUniqueInput
+  create: Prisma.XOR<Prisma.ServiceCreateWithoutPriceHistoryInput, Prisma.ServiceUncheckedCreateWithoutPriceHistoryInput>
+}
+
+export type ServiceUpsertWithoutPriceHistoryInput = {
+  update: Prisma.XOR<Prisma.ServiceUpdateWithoutPriceHistoryInput, Prisma.ServiceUncheckedUpdateWithoutPriceHistoryInput>
+  create: Prisma.XOR<Prisma.ServiceCreateWithoutPriceHistoryInput, Prisma.ServiceUncheckedCreateWithoutPriceHistoryInput>
+  where?: Prisma.ServiceWhereInput
+}
+
+export type ServiceUpdateToOneWithWhereWithoutPriceHistoryInput = {
+  where?: Prisma.ServiceWhereInput
+  data: Prisma.XOR<Prisma.ServiceUpdateWithoutPriceHistoryInput, Prisma.ServiceUncheckedUpdateWithoutPriceHistoryInput>
+}
+
+export type ServiceUpdateWithoutPriceHistoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  priceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  modalities?: Prisma.ServiceUpdatemodalitiesInput | string[]
+  serviceMode?: Prisma.StringFieldUpdateOperationsInput | string
+  photos?: Prisma.ServiceUpdatephotosInput | string[]
+  travelFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  category?: Prisma.CategoryUpdateOneRequiredWithoutServicesNestedInput
+  provider?: Prisma.ProviderUpdateOneWithoutServicesNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutServicesNestedInput
+  addons?: Prisma.ServiceAddonUpdateManyWithoutServiceNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutServiceNestedInput
+}
+
+export type ServiceUncheckedUpdateWithoutPriceHistoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  providerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  priceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  modalities?: Prisma.ServiceUpdatemodalitiesInput | string[]
+  serviceMode?: Prisma.StringFieldUpdateOperationsInput | string
+  photos?: Prisma.ServiceUpdatephotosInput | string[]
+  travelFeeKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  addons?: Prisma.ServiceAddonUncheckedUpdateManyWithoutServiceNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutServiceNestedInput
+}
+
+export type ServiceCreateWithoutBookingsInput = {
+  id?: string
+  name: string
+  description: string
+  priceKz: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  durationMinutes: number
+  modalities?: Prisma.ServiceCreatemodalitiesInput | string[]
+  serviceMode?: string
+  photos?: Prisma.ServiceCreatephotosInput | string[]
+  travelFeeKz?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  isActive?: boolean
+  createdAt?: Date | string
+  category: Prisma.CategoryCreateNestedOneWithoutServicesInput
+  provider?: Prisma.ProviderCreateNestedOneWithoutServicesInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutServicesInput
+  addons?: Prisma.ServiceAddonCreateNestedManyWithoutServiceInput
+  priceHistory?: Prisma.ServicePriceHistoryCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceUncheckedCreateWithoutBookingsInput = {
@@ -1081,6 +1249,7 @@ export type ServiceUncheckedCreateWithoutBookingsInput = {
   name: string
   description: string
   priceKz: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes: number
   modalities?: Prisma.ServiceCreatemodalitiesInput | string[]
   serviceMode?: string
@@ -1089,6 +1258,7 @@ export type ServiceUncheckedCreateWithoutBookingsInput = {
   isActive?: boolean
   createdAt?: Date | string
   addons?: Prisma.ServiceAddonUncheckedCreateNestedManyWithoutServiceInput
+  priceHistory?: Prisma.ServicePriceHistoryUncheckedCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceCreateOrConnectWithoutBookingsInput = {
@@ -1112,6 +1282,7 @@ export type ServiceUpdateWithoutBookingsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   priceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   modalities?: Prisma.ServiceUpdatemodalitiesInput | string[]
   serviceMode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1123,6 +1294,7 @@ export type ServiceUpdateWithoutBookingsInput = {
   provider?: Prisma.ProviderUpdateOneWithoutServicesNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutServicesNestedInput
   addons?: Prisma.ServiceAddonUpdateManyWithoutServiceNestedInput
+  priceHistory?: Prisma.ServicePriceHistoryUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceUncheckedUpdateWithoutBookingsInput = {
@@ -1133,6 +1305,7 @@ export type ServiceUncheckedUpdateWithoutBookingsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   priceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   modalities?: Prisma.ServiceUpdatemodalitiesInput | string[]
   serviceMode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1141,6 +1314,7 @@ export type ServiceUncheckedUpdateWithoutBookingsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addons?: Prisma.ServiceAddonUncheckedUpdateManyWithoutServiceNestedInput
+  priceHistory?: Prisma.ServicePriceHistoryUncheckedUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceCreateManyOrganizationInput = {
@@ -1150,6 +1324,7 @@ export type ServiceCreateManyOrganizationInput = {
   name: string
   description: string
   priceKz: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes: number
   modalities?: Prisma.ServiceCreatemodalitiesInput | string[]
   serviceMode?: string
@@ -1164,6 +1339,7 @@ export type ServiceUpdateWithoutOrganizationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   priceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   modalities?: Prisma.ServiceUpdatemodalitiesInput | string[]
   serviceMode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1175,6 +1351,7 @@ export type ServiceUpdateWithoutOrganizationInput = {
   provider?: Prisma.ProviderUpdateOneWithoutServicesNestedInput
   addons?: Prisma.ServiceAddonUpdateManyWithoutServiceNestedInput
   bookings?: Prisma.BookingUpdateManyWithoutServiceNestedInput
+  priceHistory?: Prisma.ServicePriceHistoryUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceUncheckedUpdateWithoutOrganizationInput = {
@@ -1184,6 +1361,7 @@ export type ServiceUncheckedUpdateWithoutOrganizationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   priceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   modalities?: Prisma.ServiceUpdatemodalitiesInput | string[]
   serviceMode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1193,6 +1371,7 @@ export type ServiceUncheckedUpdateWithoutOrganizationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addons?: Prisma.ServiceAddonUncheckedUpdateManyWithoutServiceNestedInput
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutServiceNestedInput
+  priceHistory?: Prisma.ServicePriceHistoryUncheckedUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceUncheckedUpdateManyWithoutOrganizationInput = {
@@ -1202,6 +1381,7 @@ export type ServiceUncheckedUpdateManyWithoutOrganizationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   priceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   modalities?: Prisma.ServiceUpdatemodalitiesInput | string[]
   serviceMode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1218,6 +1398,7 @@ export type ServiceCreateManyProviderInput = {
   name: string
   description: string
   priceKz: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes: number
   modalities?: Prisma.ServiceCreatemodalitiesInput | string[]
   serviceMode?: string
@@ -1232,6 +1413,7 @@ export type ServiceUpdateWithoutProviderInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   priceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   modalities?: Prisma.ServiceUpdatemodalitiesInput | string[]
   serviceMode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1243,6 +1425,7 @@ export type ServiceUpdateWithoutProviderInput = {
   organization?: Prisma.OrganizationUpdateOneWithoutServicesNestedInput
   addons?: Prisma.ServiceAddonUpdateManyWithoutServiceNestedInput
   bookings?: Prisma.BookingUpdateManyWithoutServiceNestedInput
+  priceHistory?: Prisma.ServicePriceHistoryUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceUncheckedUpdateWithoutProviderInput = {
@@ -1252,6 +1435,7 @@ export type ServiceUncheckedUpdateWithoutProviderInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   priceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   modalities?: Prisma.ServiceUpdatemodalitiesInput | string[]
   serviceMode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1261,6 +1445,7 @@ export type ServiceUncheckedUpdateWithoutProviderInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addons?: Prisma.ServiceAddonUncheckedUpdateManyWithoutServiceNestedInput
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutServiceNestedInput
+  priceHistory?: Prisma.ServicePriceHistoryUncheckedUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceUncheckedUpdateManyWithoutProviderInput = {
@@ -1270,6 +1455,7 @@ export type ServiceUncheckedUpdateManyWithoutProviderInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   priceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   modalities?: Prisma.ServiceUpdatemodalitiesInput | string[]
   serviceMode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1286,6 +1472,7 @@ export type ServiceCreateManyCategoryInput = {
   name: string
   description: string
   priceKz: runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes: number
   modalities?: Prisma.ServiceCreatemodalitiesInput | string[]
   serviceMode?: string
@@ -1300,6 +1487,7 @@ export type ServiceUpdateWithoutCategoryInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   priceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   modalities?: Prisma.ServiceUpdatemodalitiesInput | string[]
   serviceMode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1311,6 +1499,7 @@ export type ServiceUpdateWithoutCategoryInput = {
   organization?: Prisma.OrganizationUpdateOneWithoutServicesNestedInput
   addons?: Prisma.ServiceAddonUpdateManyWithoutServiceNestedInput
   bookings?: Prisma.BookingUpdateManyWithoutServiceNestedInput
+  priceHistory?: Prisma.ServicePriceHistoryUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceUncheckedUpdateWithoutCategoryInput = {
@@ -1320,6 +1509,7 @@ export type ServiceUncheckedUpdateWithoutCategoryInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   priceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   modalities?: Prisma.ServiceUpdatemodalitiesInput | string[]
   serviceMode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1329,6 +1519,7 @@ export type ServiceUncheckedUpdateWithoutCategoryInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   addons?: Prisma.ServiceAddonUncheckedUpdateManyWithoutServiceNestedInput
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutServiceNestedInput
+  priceHistory?: Prisma.ServicePriceHistoryUncheckedUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceUncheckedUpdateManyWithoutCategoryInput = {
@@ -1338,6 +1529,7 @@ export type ServiceUncheckedUpdateManyWithoutCategoryInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   priceKz?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  homeSurchargePercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   modalities?: Prisma.ServiceUpdatemodalitiesInput | string[]
   serviceMode?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1355,11 +1547,13 @@ export type ServiceUncheckedUpdateManyWithoutCategoryInput = {
 export type ServiceCountOutputType = {
   addons: number
   bookings: number
+  priceHistory: number
 }
 
 export type ServiceCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   addons?: boolean | ServiceCountOutputTypeCountAddonsArgs
   bookings?: boolean | ServiceCountOutputTypeCountBookingsArgs
+  priceHistory?: boolean | ServiceCountOutputTypeCountPriceHistoryArgs
 }
 
 /**
@@ -1386,6 +1580,13 @@ export type ServiceCountOutputTypeCountBookingsArgs<ExtArgs extends runtime.Type
   where?: Prisma.BookingWhereInput
 }
 
+/**
+ * ServiceCountOutputType without action
+ */
+export type ServiceCountOutputTypeCountPriceHistoryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ServicePriceHistoryWhereInput
+}
+
 
 export type ServiceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1395,6 +1596,7 @@ export type ServiceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   name?: boolean
   description?: boolean
   priceKz?: boolean
+  homeSurchargePercent?: boolean
   durationMinutes?: boolean
   modalities?: boolean
   serviceMode?: boolean
@@ -1407,6 +1609,7 @@ export type ServiceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   organization?: boolean | Prisma.Service$organizationArgs<ExtArgs>
   addons?: boolean | Prisma.Service$addonsArgs<ExtArgs>
   bookings?: boolean | Prisma.Service$bookingsArgs<ExtArgs>
+  priceHistory?: boolean | Prisma.Service$priceHistoryArgs<ExtArgs>
   _count?: boolean | Prisma.ServiceCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["service"]>
 
@@ -1418,6 +1621,7 @@ export type ServiceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   name?: boolean
   description?: boolean
   priceKz?: boolean
+  homeSurchargePercent?: boolean
   durationMinutes?: boolean
   modalities?: boolean
   serviceMode?: boolean
@@ -1438,6 +1642,7 @@ export type ServiceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   name?: boolean
   description?: boolean
   priceKz?: boolean
+  homeSurchargePercent?: boolean
   durationMinutes?: boolean
   modalities?: boolean
   serviceMode?: boolean
@@ -1458,6 +1663,7 @@ export type ServiceSelectScalar = {
   name?: boolean
   description?: boolean
   priceKz?: boolean
+  homeSurchargePercent?: boolean
   durationMinutes?: boolean
   modalities?: boolean
   serviceMode?: boolean
@@ -1467,13 +1673,14 @@ export type ServiceSelectScalar = {
   createdAt?: boolean
 }
 
-export type ServiceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "providerId" | "organizationId" | "categoryId" | "name" | "description" | "priceKz" | "durationMinutes" | "modalities" | "serviceMode" | "photos" | "travelFeeKz" | "isActive" | "createdAt", ExtArgs["result"]["service"]>
+export type ServiceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "providerId" | "organizationId" | "categoryId" | "name" | "description" | "priceKz" | "homeSurchargePercent" | "durationMinutes" | "modalities" | "serviceMode" | "photos" | "travelFeeKz" | "isActive" | "createdAt", ExtArgs["result"]["service"]>
 export type ServiceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
   provider?: boolean | Prisma.Service$providerArgs<ExtArgs>
   organization?: boolean | Prisma.Service$organizationArgs<ExtArgs>
   addons?: boolean | Prisma.Service$addonsArgs<ExtArgs>
   bookings?: boolean | Prisma.Service$bookingsArgs<ExtArgs>
+  priceHistory?: boolean | Prisma.Service$priceHistoryArgs<ExtArgs>
   _count?: boolean | Prisma.ServiceCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ServiceIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1495,6 +1702,7 @@ export type $ServicePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     organization: Prisma.$OrganizationPayload<ExtArgs> | null
     addons: Prisma.$ServiceAddonPayload<ExtArgs>[]
     bookings: Prisma.$BookingPayload<ExtArgs>[]
+    priceHistory: Prisma.$ServicePriceHistoryPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1504,6 +1712,7 @@ export type $ServicePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     name: string
     description: string
     priceKz: runtime.Decimal
+    homeSurchargePercent: runtime.Decimal
     durationMinutes: number
     modalities: string[]
     serviceMode: string
@@ -1910,6 +2119,7 @@ export interface Prisma__ServiceClient<T, Null = never, ExtArgs extends runtime.
   organization<T extends Prisma.Service$organizationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Service$organizationArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   addons<T extends Prisma.Service$addonsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Service$addonsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ServiceAddonPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   bookings<T extends Prisma.Service$bookingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Service$bookingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  priceHistory<T extends Prisma.Service$priceHistoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Service$priceHistoryArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ServicePriceHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1946,6 +2156,7 @@ export interface ServiceFieldRefs {
   readonly name: Prisma.FieldRef<"Service", 'String'>
   readonly description: Prisma.FieldRef<"Service", 'String'>
   readonly priceKz: Prisma.FieldRef<"Service", 'Decimal'>
+  readonly homeSurchargePercent: Prisma.FieldRef<"Service", 'Decimal'>
   readonly durationMinutes: Prisma.FieldRef<"Service", 'Int'>
   readonly modalities: Prisma.FieldRef<"Service", 'String[]'>
   readonly serviceMode: Prisma.FieldRef<"Service", 'String'>
@@ -2437,6 +2648,30 @@ export type Service$bookingsArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.BookingScalarFieldEnum | Prisma.BookingScalarFieldEnum[]
+}
+
+/**
+ * Service.priceHistory
+ */
+export type Service$priceHistoryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ServicePriceHistory
+   */
+  select?: Prisma.ServicePriceHistorySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ServicePriceHistory
+   */
+  omit?: Prisma.ServicePriceHistoryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ServicePriceHistoryInclude<ExtArgs> | null
+  where?: Prisma.ServicePriceHistoryWhereInput
+  orderBy?: Prisma.ServicePriceHistoryOrderByWithRelationInput | Prisma.ServicePriceHistoryOrderByWithRelationInput[]
+  cursor?: Prisma.ServicePriceHistoryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ServicePriceHistoryScalarFieldEnum | Prisma.ServicePriceHistoryScalarFieldEnum[]
 }
 
 /**

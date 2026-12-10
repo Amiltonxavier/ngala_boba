@@ -41,6 +41,7 @@ export default function ClientFiltros() {
   const [city, setCity] = useState(filters.city || savedCity);
   const [neighborhood, setNeighborhood] = useState(filters.neighborhood || savedNeighborhood);
   const [radiusKm, setRadiusKm] = useState<number | null>(filters.radiusKm);
+  const [serviceMode, setServiceMode] = useState<"" | "ESTABLISHMENT" | "DOMICILE" | "BOTH">(filters.serviceMode);
   const [locationSeeded, setLocationSeeded] = useState(false);
   useAutomaticLocation();
 
@@ -69,6 +70,7 @@ export default function ClientFiltros() {
       radiusKm,
       latitude: coords?.latitude ?? null,
       longitude: coords?.longitude ?? null,
+      serviceMode,
     });
     backToResults();
   };
@@ -112,6 +114,14 @@ export default function ClientFiltros() {
             autoCapitalize="words"
           />
         </FormStack>
+
+        <Text className="mt-6 text-[17px] font-bold text-ink">Modalidade de atendimento</Text>
+        <View className="mt-3 flex-row flex-wrap gap-2">
+          <Chip label="Todos" active={!serviceMode} onPress={() => setServiceMode("")} />
+          <Chip label="No estabelecimento" active={serviceMode === "ESTABLISHMENT"} onPress={() => setServiceMode("ESTABLISHMENT")} />
+          <Chip label="Ao domicílio" active={serviceMode === "DOMICILE"} onPress={() => setServiceMode("DOMICILE")} />
+          <Chip label="Ambos" active={serviceMode === "BOTH"} onPress={() => setServiceMode("BOTH")} />
+        </View>
 
         <Text className="mt-6 text-[17px] font-bold text-ink">Raio de procura</Text>
         <View className="mt-3 flex-row flex-wrap gap-2">

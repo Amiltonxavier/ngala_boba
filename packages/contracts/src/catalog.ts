@@ -41,6 +41,7 @@ export const createServiceSchema = z.object({
   name: z.string().min(3).max(120),
   description: z.string().min(10).max(2000),
   priceKz: moneySchema.min(100),
+  homeSurchargePercent: z.number().int().min(0).max(100).optional(),
   durationMinutes: z.number().int().min(15).max(480),
   modalities: z.array(modalitySchema).min(1),
   serviceMode: serviceModeSchema.default("ESTABLISHMENT"),

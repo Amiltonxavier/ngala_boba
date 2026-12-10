@@ -5,6 +5,7 @@ import { router } from "expo-router";
 import { designIcons, photoProfessionalImage, type DesignIconName } from "../constants/design/icons";
 import { routeFor } from "../constants/design/routes";
 import { tabSetFor } from "../constants/design/tabs";
+import { useDrawerStore } from "../../store/drawerStore";
 
 /** Shared pieces transcribed from the FigCraft mobile screens. */
 
@@ -290,6 +291,7 @@ export function PersonRow({
   note,
   image,
   onPress,
+  badges,
 }: {
   name: string;
   meta: string;
@@ -297,6 +299,7 @@ export function PersonRow({
   note?: string;
   image?: string | null;
   onPress?: () => void;
+  badges?: Array<"establishment" | "domicile">;
 }) {
   const [imageSource, setImageSource] = React.useState(image ? { uri: image } : photoProfessionalImage);
   React.useEffect(() => setImageSource(image ? { uri: image } : photoProfessionalImage), [image]);
@@ -311,6 +314,18 @@ export function PersonRow({
       <View className="ml-3 flex-1 justify-center">
         <Text className="text-[17px] font-bold text-ink">{name}</Text>
         <Text className="mt-1 text-[13px] text-muted">{meta}</Text>
+        {badges?.length ? (
+          <View className="mt-1 flex-row items-center gap-2">
+            {badges.map((badge) => (
+              <Icon
+                key={badge}
+                name={badge === "establishment" ? "pin" : "home"}
+                size={14}
+                tint="#63716C"
+              />
+            ))}
+          </View>
+        ) : null}
         {rating ? <Text className="mt-1 text-[13px] font-medium text-primary">{rating}</Text> : null}
         {note ? <Text className="mt-1 text-[15px] text-ink">{note}</Text> : null}
       </View>
@@ -479,9 +494,17 @@ export function TabBar({
             accessibilityLabel={
               highlight ? item.label : badge > 0 ? `${item.label}, ${badge} não lidas` : item.label
             }
-            onPress={() =>
-              highlight ? router.push(routeFor(item.code)) : router.replace(routeFor(item.code))
-            }
+            onPress={() => {
+              if (highlight && item.code === "C19") {
+                useDrawerStore.getState().openRequest();
+                return;
+              }
+              if (highlight && item.code === "P07") {
+                useDrawerStore.getState().openService(null);
+                return;
+              }
+              return highlight ? router.push(routeFor(item.code)) : router.replace(routeFor(item.code));
+            }}
             className="flex-1 items-center justify-center py-2"
           >
             {highlight ? (

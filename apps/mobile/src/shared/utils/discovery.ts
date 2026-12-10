@@ -9,6 +9,7 @@ export type DiscoveryFilters = {
   radiusKm: number | null;
   latitude: number | null;
   longitude: number | null;
+  serviceMode: "" | "ESTABLISHMENT" | "DOMICILE" | "BOTH";
 };
 
 /** Keeps the active search but moves it to a newly saved location. */
@@ -35,6 +36,7 @@ export const emptyDiscoveryFilters: DiscoveryFilters = {
   radiusKm: null,
   latitude: null,
   longitude: null,
+  serviceMode: "",
 };
 
 /** Drops empty values so the API only receives active filters. */
@@ -66,6 +68,7 @@ export function activeFilterCount(filters: DiscoveryFilters): number {
   if (filters.city.trim()) count += 1;
   if (filters.neighborhood.trim()) count += 1;
   if (filters.radiusKm !== null) count += 1;
+  if (filters.serviceMode) count += 1;
   return count;
 }
 

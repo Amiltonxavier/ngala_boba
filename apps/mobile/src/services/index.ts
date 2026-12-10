@@ -38,6 +38,7 @@ import type {
   ProviderReview,
   ProviderService,
   ProviderSummary,
+  ProviderTravelConfig,
   ProviderVerification,
   ScheduleException,
   ShareKind,
@@ -96,6 +97,15 @@ export const providersApi = {
     request<ProviderDetail>(`/providers/${encodeURIComponent(id)}`, { method: "PATCH", body: input }),
   services: (id: string) =>
     request<ProviderService[]>(`/providers/${encodeURIComponent(id)}/services`),
+  travelConfig: () => request<ProviderTravelConfig>("/providers/me/travel-config"),
+  upsertTravelConfig: (input: {
+    baseLatitude: number;
+    baseLongitude: number;
+    maxRadiusKm: number;
+    minValueKz: number | null;
+    distanceFactor: number;
+    tiers: Array<{ distanceUpToKm: number; feeKz: number }>;
+  }) => request<ProviderTravelConfig>("/providers/me/travel-config", { method: "PUT", body: input }),
   locations: (id: string, params?: PageParams) =>
     requestPage<ProviderLocation>(`/providers/${encodeURIComponent(id)}/locations${pageQuery(params)}`),
   addLocation: (id: string, input: { label: string; latitude: number; longitude: number }) =>

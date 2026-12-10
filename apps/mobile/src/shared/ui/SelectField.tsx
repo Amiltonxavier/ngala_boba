@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors } from "../../theme/tokens";
+import { Icon } from "../components/design";
 
 export interface SelectOption {
   value: string;
@@ -128,7 +129,7 @@ export function SelectField({
                       >
                         {option.label}
                       </Text>
-                      {isSelected ? <Text className="ml-2 text-[14px] font-bold text-primary">✓</Text> : null}
+                      {isSelected ? <Icon name="check" size={16} tint="#255C4D" /> : null}
                     </Pressable>
                   </View>
                 );

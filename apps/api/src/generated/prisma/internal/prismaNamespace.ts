@@ -416,6 +416,9 @@ export const ModelName = {
   Category: 'Category',
   Service: 'Service',
   ServiceAddon: 'ServiceAddon',
+  ProviderTravelConfig: 'ProviderTravelConfig',
+  ProviderTravelTier: 'ProviderTravelTier',
+  ServicePriceHistory: 'ServicePriceHistory',
   Schedule: 'Schedule',
   ScheduleException: 'ScheduleException',
   TimeBlock: 'TimeBlock',
@@ -455,7 +458,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "userProfile" | "session" | "verificationCode" | "role" | "permission" | "rolePermission" | "geoLocation" | "organization" | "branch" | "organizationMember" | "provider" | "providerCategory" | "providerPortfolio" | "providerVerification" | "providerLocation" | "category" | "service" | "serviceAddon" | "schedule" | "scheduleException" | "timeBlock" | "booking" | "bookingItem" | "bookingStatusHistory" | "serviceRequest" | "serviceRequestImage" | "matchCandidate" | "proposal" | "paymentMethod" | "payment" | "commissionRule" | "commissionRecord" | "review" | "notification" | "notificationDelivery" | "supportTicket" | "shareLink" | "auditLog" | "outboxEvent" | "processedEvent" | "idempotencyRecord" | "file"
+    modelProps: "user" | "userProfile" | "session" | "verificationCode" | "role" | "permission" | "rolePermission" | "geoLocation" | "organization" | "branch" | "organizationMember" | "provider" | "providerCategory" | "providerPortfolio" | "providerVerification" | "providerLocation" | "category" | "service" | "serviceAddon" | "providerTravelConfig" | "providerTravelTier" | "servicePriceHistory" | "schedule" | "scheduleException" | "timeBlock" | "booking" | "bookingItem" | "bookingStatusHistory" | "serviceRequest" | "serviceRequestImage" | "matchCandidate" | "proposal" | "paymentMethod" | "payment" | "commissionRule" | "commissionRecord" | "review" | "notification" | "notificationDelivery" | "supportTicket" | "shareLink" | "auditLog" | "outboxEvent" | "processedEvent" | "idempotencyRecord" | "file"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1862,6 +1865,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.ServiceAddonCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.ServiceAddonCountAggregateOutputType> | number
+        }
+      }
+    }
+    ProviderTravelConfig: {
+      payload: Prisma.$ProviderTravelConfigPayload<ExtArgs>
+      fields: Prisma.ProviderTravelConfigFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ProviderTravelConfigFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProviderTravelConfigPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ProviderTravelConfigFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProviderTravelConfigPayload>
+        }
+        findFirst: {
+          args: Prisma.ProviderTravelConfigFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProviderTravelConfigPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ProviderTravelConfigFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProviderTravelConfigPayload>
+        }
+        findMany: {
+          args: Prisma.ProviderTravelConfigFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProviderTravelConfigPayload>[]
+        }
+        create: {
+          args: Prisma.ProviderTravelConfigCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProviderTravelConfigPayload>
+        }
+        createMany: {
+          args: Prisma.ProviderTravelConfigCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ProviderTravelConfigCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProviderTravelConfigPayload>[]
+        }
+        delete: {
+          args: Prisma.ProviderTravelConfigDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProviderTravelConfigPayload>
+        }
+        update: {
+          args: Prisma.ProviderTravelConfigUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProviderTravelConfigPayload>
+        }
+        deleteMany: {
+          args: Prisma.ProviderTravelConfigDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ProviderTravelConfigUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ProviderTravelConfigUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProviderTravelConfigPayload>[]
+        }
+        upsert: {
+          args: Prisma.ProviderTravelConfigUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProviderTravelConfigPayload>
+        }
+        aggregate: {
+          args: Prisma.ProviderTravelConfigAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateProviderTravelConfig>
+        }
+        groupBy: {
+          args: Prisma.ProviderTravelConfigGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProviderTravelConfigGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ProviderTravelConfigCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProviderTravelConfigCountAggregateOutputType> | number
+        }
+      }
+    }
+    ProviderTravelTier: {
+      payload: Prisma.$ProviderTravelTierPayload<ExtArgs>
+      fields: Prisma.ProviderTravelTierFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ProviderTravelTierFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProviderTravelTierPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ProviderTravelTierFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProviderTravelTierPayload>
+        }
+        findFirst: {
+          args: Prisma.ProviderTravelTierFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProviderTravelTierPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ProviderTravelTierFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProviderTravelTierPayload>
+        }
+        findMany: {
+          args: Prisma.ProviderTravelTierFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProviderTravelTierPayload>[]
+        }
+        create: {
+          args: Prisma.ProviderTravelTierCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProviderTravelTierPayload>
+        }
+        createMany: {
+          args: Prisma.ProviderTravelTierCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ProviderTravelTierCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProviderTravelTierPayload>[]
+        }
+        delete: {
+          args: Prisma.ProviderTravelTierDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProviderTravelTierPayload>
+        }
+        update: {
+          args: Prisma.ProviderTravelTierUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProviderTravelTierPayload>
+        }
+        deleteMany: {
+          args: Prisma.ProviderTravelTierDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ProviderTravelTierUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ProviderTravelTierUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProviderTravelTierPayload>[]
+        }
+        upsert: {
+          args: Prisma.ProviderTravelTierUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProviderTravelTierPayload>
+        }
+        aggregate: {
+          args: Prisma.ProviderTravelTierAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateProviderTravelTier>
+        }
+        groupBy: {
+          args: Prisma.ProviderTravelTierGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProviderTravelTierGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ProviderTravelTierCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProviderTravelTierCountAggregateOutputType> | number
+        }
+      }
+    }
+    ServicePriceHistory: {
+      payload: Prisma.$ServicePriceHistoryPayload<ExtArgs>
+      fields: Prisma.ServicePriceHistoryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ServicePriceHistoryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServicePriceHistoryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ServicePriceHistoryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServicePriceHistoryPayload>
+        }
+        findFirst: {
+          args: Prisma.ServicePriceHistoryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServicePriceHistoryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ServicePriceHistoryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServicePriceHistoryPayload>
+        }
+        findMany: {
+          args: Prisma.ServicePriceHistoryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServicePriceHistoryPayload>[]
+        }
+        create: {
+          args: Prisma.ServicePriceHistoryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServicePriceHistoryPayload>
+        }
+        createMany: {
+          args: Prisma.ServicePriceHistoryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ServicePriceHistoryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServicePriceHistoryPayload>[]
+        }
+        delete: {
+          args: Prisma.ServicePriceHistoryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServicePriceHistoryPayload>
+        }
+        update: {
+          args: Prisma.ServicePriceHistoryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServicePriceHistoryPayload>
+        }
+        deleteMany: {
+          args: Prisma.ServicePriceHistoryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ServicePriceHistoryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ServicePriceHistoryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServicePriceHistoryPayload>[]
+        }
+        upsert: {
+          args: Prisma.ServicePriceHistoryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServicePriceHistoryPayload>
+        }
+        aggregate: {
+          args: Prisma.ServicePriceHistoryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateServicePriceHistory>
+        }
+        groupBy: {
+          args: Prisma.ServicePriceHistoryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ServicePriceHistoryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ServicePriceHistoryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ServicePriceHistoryCountAggregateOutputType> | number
         }
       }
     }
@@ -3897,6 +4122,7 @@ export const ServiceScalarFieldEnum = {
   name: 'name',
   description: 'description',
   priceKz: 'priceKz',
+  homeSurchargePercent: 'homeSurchargePercent',
   durationMinutes: 'durationMinutes',
   modalities: 'modalities',
   serviceMode: 'serviceMode',
@@ -3918,6 +4144,43 @@ export const ServiceAddonScalarFieldEnum = {
 } as const
 
 export type ServiceAddonScalarFieldEnum = (typeof ServiceAddonScalarFieldEnum)[keyof typeof ServiceAddonScalarFieldEnum]
+
+
+export const ProviderTravelConfigScalarFieldEnum = {
+  providerId: 'providerId',
+  baseLatitude: 'baseLatitude',
+  baseLongitude: 'baseLongitude',
+  maxRadiusKm: 'maxRadiusKm',
+  minValueKz: 'minValueKz',
+  distanceFactor: 'distanceFactor',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProviderTravelConfigScalarFieldEnum = (typeof ProviderTravelConfigScalarFieldEnum)[keyof typeof ProviderTravelConfigScalarFieldEnum]
+
+
+export const ProviderTravelTierScalarFieldEnum = {
+  id: 'id',
+  providerId: 'providerId',
+  distanceUpToKm: 'distanceUpToKm',
+  feeKz: 'feeKz'
+} as const
+
+export type ProviderTravelTierScalarFieldEnum = (typeof ProviderTravelTierScalarFieldEnum)[keyof typeof ProviderTravelTierScalarFieldEnum]
+
+
+export const ServicePriceHistoryScalarFieldEnum = {
+  id: 'id',
+  serviceId: 'serviceId',
+  basePriceKz: 'basePriceKz',
+  homeSurchargePercent: 'homeSurchargePercent',
+  serviceMode: 'serviceMode',
+  changedBy: 'changedBy',
+  changedAt: 'changedAt'
+} as const
+
+export type ServicePriceHistoryScalarFieldEnum = (typeof ServicePriceHistoryScalarFieldEnum)[keyof typeof ServicePriceHistoryScalarFieldEnum]
 
 
 export const ScheduleScalarFieldEnum = {
@@ -3973,6 +4236,15 @@ export const BookingScalarFieldEnum = {
   commissionKz: 'commissionKz',
   platformFeeKz: 'platformFeeKz',
   totalKz: 'totalKz',
+  agreedBasePriceKz: 'agreedBasePriceKz',
+  homeSurchargePercent: 'homeSurchargePercent',
+  homeSurchargeValue: 'homeSurchargeValue',
+  distanceKm: 'distanceKm',
+  appliedTierKm: 'appliedTierKm',
+  currency: 'currency',
+  serviceAddress: 'serviceAddress',
+  serviceLatitude: 'serviceLatitude',
+  serviceLongitude: 'serviceLongitude',
   providerPayoutKz: 'providerPayoutKz',
   idempotencyKey: 'idempotencyKey',
   holdExpiresAt: 'holdExpiresAt',
@@ -4561,6 +4833,9 @@ export type GlobalOmitConfig = {
   category?: Prisma.CategoryOmit
   service?: Prisma.ServiceOmit
   serviceAddon?: Prisma.ServiceAddonOmit
+  providerTravelConfig?: Prisma.ProviderTravelConfigOmit
+  providerTravelTier?: Prisma.ProviderTravelTierOmit
+  servicePriceHistory?: Prisma.ServicePriceHistoryOmit
   schedule?: Prisma.ScheduleOmit
   scheduleException?: Prisma.ScheduleExceptionOmit
   timeBlock?: Prisma.TimeBlockOmit

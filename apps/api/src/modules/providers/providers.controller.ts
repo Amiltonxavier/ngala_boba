@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Inject, Req, UseGuards } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, Inject, Req, UseGuards } from "@nestjs/common";
 import type { Request } from "express";
 import {
   createProviderSchema,
@@ -14,6 +14,8 @@ import {
   providerPortfolioUpdateSchema,
   ProviderPortfolioUpdateInput,
   submitVerificationSchema,
+  travelConfigSchema,
+  TravelConfigInput,
 } from "@ngala/contracts";
 import { z } from "zod";
 import { AllowUnverified, Protected } from "../../common/roles.decorator";
@@ -23,6 +25,7 @@ import { ZodValidationPipe } from "../../common/zod-validation.pipe";
 import { paginationQuerySchema } from "../../common/pagination";
 import { UuidPipe } from "../../common/uuid.pipe";
 import { ProvidersService } from "./providers.service";
+import { PricingService } from "../pricing/pricing.service";
 
 const listProvidersQuery = z.object({
   q: z.string().trim().min(1).max(120).optional(),
@@ -40,7 +43,35 @@ const updateProviderSchema = createProviderSchema.partial();
 
 @Controller("providers")
 export class ProvidersController {
-  constructor(@Inject(ProvidersService) private readonly providers: ProvidersService) {}
+  private async requireProviderId(userId: string): Promise<string> {
+    return this.providers.getProviderIdByUserId(userId);
+  }
+  constructor(
+    @Inject(ProvidersService) private readonly providers: ProvidersService,
+    @Inject(PricingService) private readonly pricing: PricingService,
+  ) {}
+
+  @Get("me/travel-config")
+  @Get("me/config-deslocacao")
+  @Protected("provider")
+  getTravelConfig(@CurrentUser() user: AuthUser) {
+    return this.requireProviderId(user.id).then((providerId) =>
+      this.pricing.getTravelConfig(providerId).then((config) =>
+        config ?? { suggested: this.pricing.suggestedTiers() },
+      ),
+    );
+  }
+
+  @Put("me/travel-config")
+  @Put("me/config-deslocacao")
+  @Protected("provider")
+  async upsertTravelConfig(
+    @CurrentUser() user: AuthUser,
+    @Body(new ZodValidationPipe(travelConfigSchema)) body: TravelConfigInput,
+  ) {
+    const providerId = await this.requireProviderId(user.id);
+    return this.pricing.upsertTravelConfig(providerId, body);
+  }
 
   @Get()
   list(@Query(new ZodValidationPipe(listProvidersQuery)) query: z.infer<typeof listProvidersQuery>) {
