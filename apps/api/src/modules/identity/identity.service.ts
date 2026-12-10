@@ -32,7 +32,7 @@ export class IdentityService {
     @Inject(MailService) private readonly mail: MailService,
   ) {}
 
-  async register(input: RegisterInput, ipAddress: string): Promise<{ sentTo: string; expiresAt: Date; devCode?: string }> {
+  async register(input: RegisterInput, ipAddress: string): Promise<{ sentTo: string; expiresAt: string; devCode?: string }> {
     await this.prisma.user.upsert({
       where: { email: input.email },
       create: {
@@ -48,7 +48,7 @@ export class IdentityService {
     return this.requestOtp({ email: input.email }, ipAddress);
   }
 
-  async requestOtp(input: RequestOtpInput, ipAddress: string): Promise<{ sentTo: string; expiresAt: Date; devCode?: string }> {
+  async requestOtp(input: RequestOtpInput, ipAddress: string): Promise<{ sentTo: string; expiresAt: string; devCode?: string }> {
     const user = await this.prisma.user.findUnique({ where: { email: input.email } });
     const now = new Date();
     const requestIpHash = createHmac("sha256", env.JWT_SECRET).update(ipAddress || "unknown").digest("hex");
@@ -90,7 +90,7 @@ export class IdentityService {
     const mailPreviewUrl = user ? await this.mail.sendOtp(input.email, code) : null;
     return {
       sentTo: input.email,
-      expiresAt,
+      expiresAt: expiresAt.toISOString(),
       ...(isDevOtp && user ? { devCode: code } : {}),
       ...(mailPreviewUrl ? { mailPreviewUrl } : {}),
     };

@@ -658,3 +658,12 @@ Segunda execução do runbook num checkout limpo, sem Docker disponível. O obje
 - **Pontos de entrada.** O “+” central da tab bar (C19/P07) e a ligação “Publica um pedido” de C07 passaram a abrir os drawers em vez de navegar. A edição de serviço existente mantém-se através da rota P07.
 - **Verificação.** `pnpm --filter mobile typecheck` só com o erro pré-existente `@expo/vector-icons` em `contact-action.tsx`; `pnpm --filter mobile lint` limpo; `pnpm --filter mobile test` → **168 testes em 28 ficheiros** (todos verdes). `git diff --check` limpo.
 - **Limitações.** Sem inspecção visual em browser/dispositivo e sem testes de componente (o repositório só tem testes de utilitários); o fecho por backdrop repõe o rascunho. Migrações/PostGIS não afectados.
+
+## T76 — Countdown de expiração do OTP e reenvio compacto (10 de Dezembro de 2026)
+
+- **API.** `IdentityService.requestOtp` (e `register`) passam a devolver `expiresAt` em formato ISO 8601 UTC (`expiresAt.toISOString()`), calculado a partir da mesma validade usada na verificação do OTP (`env.OTP_TTL_MINUTES`); o contrato `RequestOtpResponse` já previa `expiresAt: string`.
+- **Mobile/store.** `authFlowStore` ganhou `expiresAt: string | null`; `setChallenge` infere automaticamente o ISO entre os argumentos (compatível com chamadas existentes), mantendo `devCode` e `otpRequestError`.
+- **Mobile/ecrã OTP.** `verify-email/screen.tsx` apresenta o tempo restante (`MM:SS`) derivado exclusivamente de `expiresAt`, com actualização a cada segundo, estado inicial correcto, limpeza do intervalo ao desmontar ou ao trocar de pedido, mensagem de expiração e acção compacta “Reenviar o código” (desactivada enquanto a contagem está activa ou em curso). Após reenvio bem-sucedido, o countdown reinicia com o novo `expiresAt`; falhas mostram mensagem recuperável.
+- **Correcções associadas.** `SafeAreaView` em C14 e C26 passou a ser importado de `react-native-safe-area-context` (erro tipográfico pré-existente com `edges`).
+- **Verificação.** API: `typecheck` limpo e `test` 253 verdes (15 ignorados sem Postgres). Contracts: `build` e `test` 37 verdes. Mobile: `typecheck` apenas com o erro pré-existente `@expo/vector-icons` em `contact-action.tsx`; `lint` limpo; `test` 168 verdes. `git diff --check` limpo.
+- **Limitações.** Sem testes de componente para o ecrã OTP (o repositório só tem testes de utilitários); o countdown não foi exercitado em dispositivo/browser. A mensagem de expiração e a área táctil compacta não foram validadas visualmente.

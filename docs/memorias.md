@@ -54,6 +54,7 @@ pnpm --filter mobile exec expo export --platform web
 - `src/core/providers/AppProviders.tsx` inicializa sessão e disponibiliza React Query.
 - `src/store/sessionStore.ts` usa `localStorage` no browser e `expo-secure-store` em iOS/Android. O `localStorage` não é armazenamento seguro para token numa aplicação web pública; trocar para cookie `httpOnly` ou fechar uma decisão de segurança antes do piloto.
 - Autenticação por e-mail/OTP está em `src/features/auth`. O ecrã OTP usa seis caixas, reenvio e navegação após verificação. `DEV_OTP`/`devCode` são apenas para desenvolvimento/testes; verificar a configuração efectiva do deploy e SMTP antes do piloto.
+- **T76 (10/12/2026).** `requestOtp` devolve agora `expiresAt` em ISO 8601 UTC; o ecrã OTP apresenta countdown derivado desse instante (`MM:SS`), com limpeza do intervalo ao desmontar, mensagem de expiração e acção compacta “Reenviar o código” desactivada durante a contagem. O estado `expiresAt` é guardado em `authFlowStore` e reinicia após reenvio bem-sucedido. Verificação: API typecheck/testes (253), contracts build/testes (37) e mobile typecheck (apenas erro pré-existente `@expo/vector-icons`)/lint/testes (168) verdes.
 
 ## Serviços mobile observados
 

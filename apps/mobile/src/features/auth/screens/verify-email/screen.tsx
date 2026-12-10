@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Text } from "react-native";
+import { useEffect, useState } from "react";
+import { Pressable, Text } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { AppBar, Banner, DesignScreen, Page, SecondaryButton, Title } from "../../../../shared/components/design";
 import { Button, ErrorMessage, FormStack } from "../../../../shared/ui";
@@ -10,16 +10,61 @@ import { useAuthFlowStore } from "../../store/authFlowStore";
 import { useSessionStore } from "../../../../store/sessionStore";
 import { OTP_LENGTH } from "../../constants";
 
+function formatCountdown(milliseconds: number): string {
+  const totalSeconds = Math.max(0, Math.floor(milliseconds / 1000));
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+}
+
 export default function VerifyEmailScreen() {
-  const params = useLocalSearchParams<{ email?: string; next?: string }>();
+  const params = useLocalSearchParams<{ email?: string; next?: string; expiresAt?: string }>();
   const storedEmail = useAuthFlowStore((state) => state.pendingEmail);
+  const storedExpiresAt = useAuthFlowStore((state) => state.expiresAt);
   const email = typeof params.email === "string" ? params.email : storedEmail;
+  const expiresAt = typeof params.expiresAt === "string" ? params.expiresAt : storedExpiresAt;
   const devCode = useAuthFlowStore((state) => state.devCode);
   const otpRequestError = useAuthFlowStore((state) => state.otpRequestError);
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
+  const [remainingMs, setRemainingMs] = useState<number | null>(null);
+  const [expired, setExpired] = useState(false);
+
+  useEffect(() => {
+    if (!expiresAt) {
+      setRemainingMs(null);
+      setExpired(true);
+      return;
+    }
+
+    const target = Date.parse(expiresAt);
+    if (Number.isNaN(target)) {
+      setRemainingMs(null);
+      setExpired(true);
+      return;
+    }
+
+    let interval: ReturnType<typeof setInterval> | null = null;
+    const update = () => {
+      const diff = target - Date.now();
+      if (diff <= 0) {
+        setRemainingMs(0);
+        setExpired(true);
+        if (interval) clearInterval(interval);
+      } else {
+        setRemainingMs(diff);
+        setExpired(false);
+      }
+    };
+
+    update();
+    interval = setInterval(update, 1000);
+    return () => {
+      if (interval) clearInterval(interval);
+    };
+  }, [expiresAt]);
 
   const submit = async () => {
     if (!email) {
@@ -58,7 +103,7 @@ export default function VerifyEmailScreen() {
     setError(null);
     try {
       const response = await authService.requestOtp({ email });
-      useAuthFlowStore.getState().setChallenge(email, response.devCode);
+      useAuthFlowStore.getState().setChallenge(email, response.devCode, response.expiresAt);
       setCode("");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Não foi possível pedir outro código.");
@@ -66,6 +111,8 @@ export default function VerifyEmailScreen() {
       setResending(false);
     }
   };
+
+  const resendDisabled = resending || loading || (remainingMs !== null && remainingMs > 0);
 
   return <DesignScreen>
     <AppBar title="Verificar e-mail" back onBack={() => router.push(routeFor("C03"))} />
@@ -83,8 +130,24 @@ export default function VerifyEmailScreen() {
         </FormStack>
         <ErrorMessage message={otpRequestError} />
         {devCode ? <Banner className="mt-4">Código de desenvolvimento: {devCode}</Banner> : null}
-        <Text className="mt-4 text-[13px] leading-[18px] text-muted">O código expira após alguns minutos. Não o partilhes.</Text>
-        <SecondaryButton label={resending ? "A pedir novo código…" : "Pedir novo código"} className="mt-4" disabled={resending || loading} onPress={resend} />
+        {expiresAt && remainingMs !== null ? (
+          <Text className="mt-4 text-[13px] leading-[18px] text-muted" accessibilityLabel="Tempo restante">
+            Tempo restante: {formatCountdown(remainingMs)}
+          </Text>
+        ) : null}
+        {expired ? (
+          <Text className="mt-2 text-[13px] leading-[18px] text-[#B3261E]">O código expirou. Pede um novo código.</Text>
+        ) : null}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ disabled: resendDisabled }}
+          disabled={resendDisabled}
+          onPress={resend}
+          className="mt-4 self-start rounded-full bg-soft px-4 py-2"
+          style={({ pressed }) => ({ opacity: resendDisabled ? 0.55 : pressed ? 0.88 : 1 })}
+        >
+          <Text className="text-[14px] font-semibold text-primary">Reenviar o código</Text>
+        </Pressable>
       </>}
     </Page>
   </DesignScreen>;

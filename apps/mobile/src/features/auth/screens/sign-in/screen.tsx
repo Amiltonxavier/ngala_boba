@@ -26,7 +26,7 @@ export default function ClientSignInScreen() {
     setError(null);
     try {
       const response = await authService.requestOtp({ email: normalizedEmail });
-      useAuthFlowStore.getState().setChallenge(normalizedEmail, response.devCode);
+      useAuthFlowStore.getState().setChallenge(normalizedEmail, response.devCode, response.expiresAt);
       setEmail("");
       router.push({ pathname: String(routeFor("C05")), params: { email: normalizedEmail, ...(next ? { next } : {}) } });
     } catch (cause) {

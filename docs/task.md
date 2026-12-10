@@ -1466,6 +1466,7 @@ Esta ronda acrescenta melhorias de navegação, autenticação e descoberta ao p
   - O countdown não continua em background lógico após desmontar o ecrã, não cria intervalos duplicados e não depende do relógio de validade calculado no cliente.
   - Testes cobrem código válido, expiração, reenvio, rate limit, resposta sem `expiresAt` e desmontagem do ecrã; `pnpm --filter api typecheck`/`test` e `pnpm --filter mobile typecheck`/`lint`/`test` passam.
 - **Dependências:** T03, T18, T19, T73.
+- **Estado:** concluída a 10 de dezembro de 2026. `requestOtp` devolve `expiresAt` em ISO 8601 UTC; o ecrã OTP apresenta countdown derivado desse instante, com limpeza do intervalo ao desmontar, mensagem de expiração e acção compacta "Reenviar o código" desactivada durante a contagem. Verificação: API typecheck/testes verdes, contracts build/testes verdes, mobile typecheck (apenas erro pré-existente `@expo/vector-icons`), lint e 168 testes verdes.
 
 #### T77 — Página inicial: localização actual, perfil acessível, categorias e Nearby
 
@@ -1515,7 +1516,7 @@ Esta ronda acrescenta melhorias de navegação, autenticação e descoberta ao p
 
 - [x] A criação de serviço abre em drawer e mantém criação/edição funcionais.
 - [x] A criação de pedido abre em drawer e mantém validações e submissão funcionais.
-- [ ] O OTP apresenta countdown derivado de `expiresAt` e permite “Reenviar o código” num botão compacto.
+- [x] O OTP apresenta countdown derivado de `expiresAt` e permite “Reenviar o código” num botão compacto.
 - [x] O cabeçalho do início mostra a localização actual em vez de “ngala boba”.
 - [x] O avatar do cabeçalho abre o Perfil.
 - [x] O início apresenta categorias reais e a secção “Próximo” com resultados próximos reais.
