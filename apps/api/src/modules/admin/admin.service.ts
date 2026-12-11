@@ -1,5 +1,4 @@
 import { Injectable, Inject } from "@nestjs/common";
-import { z } from "zod";
 import { PrismaService } from "../../prisma/prisma.service";
 import { Errors } from "../../common/errors";
 import { AuthUser } from "../../common/auth.guard";
@@ -7,22 +6,11 @@ import { CreateCategoryInput, UpdateCategoryInput } from "@ngala/contracts";
 import { NotificationsService } from "../notifications/notifications.service";
 import { findPage, PaginationQuery } from "../../common/pagination";
 
-export const moderateServiceSchema = z.object({ isActive: z.boolean() }).strict();
-export const updateRoleSchema = z.object({ role: z.enum(["customer", "provider", "admin"]) }).strict();
-export const reviewVerificationSchema = z
-  .object({
-    status: z.enum(["approved", "rejected"]),
-    note: z.string().trim().min(3).max(500).optional(),
-  })
-  .superRefine((value, ctx) => {
-    if (value.status === "rejected" && !value.note) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["note"],
-        message: "Indica o motivo da rejeição.",
-      });
-    }
-  });
+export {
+  moderateServiceSchema,
+  updateRoleSchema,
+  reviewVerificationSchema,
+} from "@ngala/contracts";
 
 @Injectable()
 export class AdminService {

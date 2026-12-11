@@ -1,13 +1,12 @@
 import { useEffect, useState } from "react";
 import { router } from "expo-router";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, Switch, Text, View } from "react-native";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
-import {
-  FormStack,
-  Input,
-  SelectField,
-} from "../../../shared/ui";
+import { useForm, Controller, useFieldArray } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { serviceEditorFormSchema, type ServiceEditorFormInput } from "@ngala/contracts";
+import { FormStack, Input, SelectField } from "../../../shared/ui";
 import { ErrorMessage } from "../../../shared/ui";
 import { catalogApi, filesApi, providersApi } from "../../../services";
 import { useCurrentUser } from "../../auth/hooks/useAuth";
@@ -15,9 +14,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { errorMessage } from "../../../shared/utils/errors";
 import { parseAmountInput, parseMinutesInput } from "../../../shared/utils/services";
 import { SERVICE_MODE_OPTIONS, normalizeServiceMode, serviceModeShortLabel } from "../../../shared/utils/serviceMode";
-import { Title } from "../../../shared/components/design";
-
-type Addon = { name: string; priceKz: string; durationMinutes: string };
 
 export type ServiceEditorProps = {
   serviceId?: string | null;
@@ -31,24 +27,48 @@ export function ServiceEditor({ serviceId = null, providerId: providerIdProp = n
   const me = useCurrentUser();
   const providerId = providerIdProp ?? me.data?.providerId ?? null;
 
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-  const [price, setPrice] = useState("");
-  const [duration, setDuration] = useState("");
-  const [categoryId, setCategoryId] = useState<string | null>(null);
-  const [serviceMode, setServiceMode] = useState<"ESTABLISHMENT" | "DOMICILE" | "BOTH">("ESTABLISHMENT");
-  const [homeSurchargePercent, setHomeSurchargePercent] = useState("0");
-  const [isActive, setIsActive] = useState(true);
-  const [photos, setPhotos] = useState<string[]>([]);
-  const [uploading, setUploading] = useState(false);
-  const [addons, setAddons] = useState<Addon[]>([]);
   const [categories, setCategories] = useState<Array<{ id: string; name: string }>>([]);
   const [categoryLabel, setCategoryLabel] = useState<string | null>(null);
   const [loading, setLoading] = useState(Boolean(serviceId));
   const [loadFailed, setLoadFailed] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+  const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const {
+    control,
+    handleSubmit,
+    setValue,
+    watch,
+    formState: { errors },
+  } = useForm<ServiceEditorFormInput>({
+    resolver: zodResolver(serviceEditorFormSchema),
+    defaultValues: {
+      name: "",
+      description: "",
+      price: "",
+      duration: "",
+      categoryId: null,
+      serviceMode: "ESTABLISHMENT",
+      homeSurchargePercent: "0",
+      isActive: true,
+      photos: [],
+      addons: [],
+    },
+  });
+
+  const { fields: addonFields, append: appendAddon, remove: removeAddon } = useFieldArray({ control, name: "addons" });
+
+  const name = watch("name");
+  const description = watch("description");
+  const price = watch("price");
+  const duration = watch("duration");
+  const categoryId = watch("categoryId");
+  const serviceMode = watch("serviceMode");
+  const homeSurchargePercent = watch("homeSurchargePercent");
+  const isActive = watch("isActive");
+  const photos = watch("photos") ?? [];
 
   useEffect(() => {
     void catalogApi
@@ -83,17 +103,18 @@ export function ServiceEditor({ serviceId = null, providerId: providerIdProp = n
           setError("Serviço não encontrado no teu catálogo.");
           return;
         }
-        setName(service.name);
-        setDescription(service.description);
-        setPrice(String(service.priceKz));
-        setDuration(String(service.durationMinutes));
-        setCategoryId(service.categoryId ?? service.category?.id ?? null);
+        setValue("name", service.name);
+        setValue("description", service.description);
+        setValue("price", String(service.priceKz));
+        setValue("duration", String(service.durationMinutes));
+        setValue("categoryId", service.categoryId ?? service.category?.id ?? null);
         setCategoryLabel(service.category?.name ?? null);
-        setServiceMode(normalizeServiceMode(service.serviceMode));
-        setHomeSurchargePercent(String(service.homeSurchargePercent ?? 0));
-        setIsActive(service.isActive !== false);
-        setPhotos(service.photos ?? []);
-        setAddons(
+        setValue("serviceMode", normalizeServiceMode(service.serviceMode));
+        setValue("homeSurchargePercent", String(service.homeSurchargePercent ?? 0));
+        setValue("isActive", service.isActive !== false);
+        setValue("photos", service.photos ?? []);
+        setValue(
+          "addons",
           service.addons.map((addon) => ({
             name: addon.name,
             priceKz: String(addon.priceKz),
@@ -108,7 +129,7 @@ export function ServiceEditor({ serviceId = null, providerId: providerIdProp = n
       }
     };
     void load();
-  }, [me.isLoading, providerId, reloadKey, serviceId]);
+  }, [me.isLoading, providerId, reloadKey, serviceId, setValue]);
 
   const pickPhoto = async () => {
     setError(null);
@@ -136,7 +157,7 @@ export function ServiceEditor({ serviceId = null, providerId: providerIdProp = n
         mimeType: asset.mimeType,
         file: asset.file,
       });
-      setPhotos((current) => [...current, uploaded.url]);
+      setValue("photos", [...photos, uploaded.url]);
     } catch (cause) {
       setError(errorMessage(cause, "Não foi possível carregar a fotografia."));
     } finally {
@@ -144,18 +165,14 @@ export function ServiceEditor({ serviceId = null, providerId: providerIdProp = n
     }
   };
 
-  const updateAddon = (index: number, patch: Partial<Addon>) => {
-    setAddons((current) => current.map((addon, position) => (position === index ? { ...addon, ...patch } : addon)));
-  };
-
-  const submit = async () => {
-    const priceKz = parseAmountInput(price);
-    const durationMinutes = parseMinutesInput(duration);
-    if (name.trim().length < 3) {
+  const onSubmit = async (values: ServiceEditorFormInput) => {
+    const priceKz = parseAmountInput(values.price);
+    const durationMinutes = parseMinutesInput(values.duration);
+    if (values.name.trim().length < 3) {
       setError("O nome do serviço deve ter pelo menos 3 caracteres.");
       return;
     }
-    if (description.trim().length < 10) {
+    if (values.description.trim().length < 10) {
       setError("Descreve o serviço com pelo menos 10 caracteres.");
       return;
     }
@@ -167,17 +184,17 @@ export function ServiceEditor({ serviceId = null, providerId: providerIdProp = n
       setError("A duração deve estar entre 15 e 480 minutos.");
       return;
     }
-    if (!categoryId) {
+    if (!values.categoryId) {
       setError("Escolhe a categoria do serviço.");
       return;
     }
-    const surcharge = Number(homeSurchargePercent || 0);
-    if (serviceMode !== "ESTABLISHMENT" && (!Number.isInteger(surcharge) || surcharge < 0 || surcharge > 100)) {
+    const surcharge = Number(values.homeSurchargePercent || 0);
+    if (values.serviceMode !== "ESTABLISHMENT" && (!Number.isInteger(surcharge) || surcharge < 0 || surcharge > 100)) {
       setError("O acréscimo ao domicílio deve estar entre 0 e 100%.");
       return;
     }
     const addonInput: Array<{ name: string; priceKz: number; durationMinutes: number }> = [];
-    for (const addon of addons) {
+    for (const addon of values.addons ?? []) {
       const addonPrice = parseAmountInput(addon.priceKz);
       const addonDuration = parseMinutesInput(addon.durationMinutes) ?? 0;
       if (addon.name.trim().length < 2) {
@@ -192,17 +209,17 @@ export function ServiceEditor({ serviceId = null, providerId: providerIdProp = n
     }
 
     const input = {
-      name: name.trim(),
-      description: description.trim(),
-      categoryId,
+      name: values.name.trim(),
+      description: values.description.trim(),
+      categoryId: values.categoryId,
       priceKz,
       durationMinutes,
       modalities: ["salon" as const],
-      serviceMode,
-      homeSurchargePercent: serviceMode === "ESTABLISHMENT" ? 0 : surcharge,
-      photos,
+      serviceMode: values.serviceMode,
+      homeSurchargePercent: values.serviceMode === "ESTABLISHMENT" ? 0 : surcharge,
+      photos: values.photos ?? [],
       addons: addonInput,
-      isActive,
+      isActive: values.isActive,
     };
 
     setSubmitting(true);
@@ -228,84 +245,40 @@ export function ServiceEditor({ serviceId = null, providerId: providerIdProp = n
 
   return (
     <View>
-      <Title>{serviceId ? "Editar serviço" : "Novo serviço"}</Title>
-
       {loading ? <ActivityIndicator className="mt-10" /> : null}
 
       {loading ? null : loadFailed ? (
         <View className="mt-6">
           <ErrorMessage message={error} onRetry={() => setReloadKey((current) => current + 1)} />
           {onCancel ? (
-            <Pressable
-              accessibilityRole="button"
-              onPress={onCancel}
-              className="mt-4 self-start rounded-full bg-soft px-4 py-2"
-            >
+            <Pressable accessibilityRole="button" onPress={onCancel} className="mt-4 self-start rounded-full bg-soft px-4 py-2">
               <Text className="text-[12px] font-semibold text-primary">Voltar</Text>
             </Pressable>
           ) : null}
         </View>
       ) : (
         <FormStack className="mt-5">
-          <Input
-            label="Nome do serviço"
-            value={name}
-            onChangeText={(value) => { setName(value); setError(null); }}
-            placeholder="Ex.: Tranças box braids"
-            autoCapitalize="sentences"
-            maxLength={120}
-          />
-          <Input
-            label="O que está incluído"
-            value={description}
-            onChangeText={(value) => { setDescription(value); setError(null); }}
-            placeholder="Ex.: preparação, material e finalização."
-            autoCapitalize="sentences"
-            multiline
-            maxLength={2000}
-          />
-          <Input
-            label="Preço final · Kz"
-            value={price}
-            onChangeText={(value) => { setPrice(value); setError(null); }}
-            placeholder="Ex.: 18000"
-            keyboardType="number-pad"
-          />
-          <Input
-            label="Duração do serviço (minutos)"
-            value={duration}
-            onChangeText={(value) => { setDuration(value); setError(null); }}
-            placeholder="Ex.: 120"
-            keyboardType="number-pad"
-          />
+          <Controller control={control} name="name" render={({ field: { value, onChange } }) => (
+            <Input label="Nome do serviço" value={value} onChangeText={(v) => { onChange(v); setError(null); }} placeholder="Ex.: Tranças box braids" autoCapitalize="sentences" maxLength={120} error={errors.name?.message} />
+          )} />
+          <Controller control={control} name="description" render={({ field: { value, onChange } }) => (
+            <Input label="O que está incluído" value={value} onChangeText={(v) => { onChange(v); setError(null); }} placeholder="Ex.: preparação, material e finalização." autoCapitalize="sentences" multiline maxLength={2000} error={errors.description?.message} />
+          )} />
+          <Controller control={control} name="price" render={({ field: { value, onChange } }) => (
+            <Input label="Preço final · Kz" value={value} onChangeText={(v) => { onChange(v); setError(null); }} placeholder="Ex.: 18000" keyboardType="number-pad" error={errors.price?.message} />
+          )} />
+          <Controller control={control} name="duration" render={({ field: { value, onChange } }) => (
+            <Input label="Duração do serviço (minutos)" value={value} onChangeText={(v) => { onChange(v); setError(null); }} placeholder="Ex.: 120" keyboardType="number-pad" error={errors.duration?.message} />
+          )} />
 
-          <SelectField
-            label="Categoria"
-            value={categoryId}
-            options={categoryOptions}
-            onSelect={(value) => {
-              setCategoryId(value);
-              setCategoryLabel(categories.find((category) => category.id === value)?.name ?? null);
-              setError(null);
-            }}
-            placeholder="Escolhe a categoria"
-            searchable
-          />
+          <SelectField label="Categoria" value={categoryId} options={categoryOptions} onSelect={(value) => { setValue("categoryId", value); setCategoryLabel(categories.find((category) => category.id === value)?.name ?? null); setError(null); }} placeholder="Escolhe a categoria" searchable />
 
           <View>
             <Text className="mb-2 text-[13px] font-medium text-ink">Onde o serviço acontece</Text>
             <View className="flex-row flex-wrap gap-2">
               {SERVICE_MODE_OPTIONS.map((option) => (
-                <Pressable
-                  key={option.value}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: serviceMode === option.value }}
-                  onPress={() => { setServiceMode(option.value); setError(null); }}
-                  className={`rounded-full px-4 py-2 ${serviceMode === option.value ? "bg-primary" : "border border-line bg-surface"}`}
-                >
-                  <Text className={`text-[13px] font-semibold ${serviceMode === option.value ? "text-surface" : "text-muted"}`}>
-                    {serviceModeShortLabel(option.value)}
-                  </Text>
+                <Pressable key={option.value} accessibilityRole="button" accessibilityState={{ selected: serviceMode === option.value }} onPress={() => { setValue("serviceMode", option.value); setError(null); }} className={`rounded-full px-4 py-2 ${serviceMode === option.value ? "bg-primary" : "border border-line bg-surface"}`}>
+                  <Text className={`text-[13px] font-semibold ${serviceMode === option.value ? "text-surface" : "text-muted"}`}>{serviceModeShortLabel(option.value)}</Text>
                 </Pressable>
               ))}
             </View>
@@ -313,18 +286,10 @@ export function ServiceEditor({ serviceId = null, providerId: providerIdProp = n
 
           {serviceMode !== "ESTABLISHMENT" ? (
             <View>
-              <Input
-                label="Acréscimo ao domicílio · %"
-                value={homeSurchargePercent}
-                onChangeText={(value) => { setHomeSurchargePercent(value); setError(null); }}
-                placeholder="Ex.: 10"
-                keyboardType="number-pad"
-              />
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => router.push("/professional/travel-config")}
-                className="mt-2 self-start"
-              >
+              <Controller control={control} name="homeSurchargePercent" render={({ field: { value, onChange } }) => (
+                <Input label="Acréscimo ao domicílio · %" value={value} onChangeText={(v) => { onChange(v); setError(null); }} placeholder="Ex.: 10" keyboardType="number-pad" error={errors.homeSurchargePercent?.message} />
+              )} />
+              <Pressable accessibilityRole="button" onPress={() => router.push("/professional/travel-config")} className="mt-2 self-start">
                 <Text className="text-[12px] font-semibold text-primary">Configurar deslocação e escalões →</Text>
               </Pressable>
             </View>
@@ -332,103 +297,56 @@ export function ServiceEditor({ serviceId = null, providerId: providerIdProp = n
 
           <View>
             <Text className="mb-2 text-[13px] font-medium text-ink">Fotografias do serviço · opcional</Text>
-            {photos.length ? (
-              <View className="mb-2 flex-row flex-wrap gap-2">
-                {photos.map((photo) => (
-                  <View key={photo} className="relative">
-                    <Image source={{ uri: photo }} className="h-[88px] w-[88px] rounded-[12px]" resizeMode="cover" />
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel="Remover fotografia"
-                      onPress={() => setPhotos((current) => current.filter((item) => item !== photo))}
-                      className="absolute -right-1 -top-1 h-6 w-6 items-center justify-center rounded-full bg-ink"
-                    >
-                      <Text className="text-[13px] font-bold text-surface">×</Text>
-                    </Pressable>
-                  </View>
-                ))}
-              </View>
-            ) : (
-              <Text className="mb-2 text-[12px] leading-[18px] text-muted">
-                Mostra o resultado do serviço. Podes adicionar até 6 fotografias.
-              </Text>
-            )}
-            <Pressable
-              accessibilityRole="button"
-              disabled={uploading || photos.length >= 6}
-              onPress={() => void pickPhoto()}
-              className={`self-start rounded-full bg-soft px-4 py-2 ${uploading || photos.length >= 6 ? "opacity-60" : ""}`}
-            >
-              <Text className="text-[12px] font-semibold text-primary">
-                {uploading ? "A carregar…" : photos.length ? "Adicionar outra fotografia" : "Adicionar fotografia"}
-              </Text>
-            </Pressable>
-          </View>
-
-          <View>
-            <Text className="mb-2 text-[13px] font-medium text-ink">Estado do serviço</Text>
-            <View className="flex-row gap-2">
-              {["Activo", "Pausado"].map((item) => (
-                <Pressable
-                  key={item}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: (isActive ? "Activo" : "Pausado") === item }}
-                  onPress={() => setIsActive(item === "Activo")}
-                  className={`rounded-full px-4 py-2 ${(isActive ? "Activo" : "Pausado") === item ? "bg-primary" : "border border-line bg-surface"}`}
-                >
-                  <Text className={`text-[13px] font-semibold ${(isActive ? "Activo" : "Pausado") === item ? "text-surface" : "text-muted"}`}>
-                    {item}
-                  </Text>
-                </Pressable>
+            <View className="mb-2 flex-row flex-wrap gap-2">
+              <Pressable accessibilityRole="button" disabled={uploading || photos.length >= 6} onPress={() => void pickPhoto()} className={`h-[88px] w-[88px] items-center justify-center rounded-[12px] border-2 border-dashed border-[#9DB8AB] ${uploading || photos.length >= 6 ? "opacity-60" : ""}`}>
+                <Text className="text-[22px] font-bold text-primary">+</Text>
+                <Text className="text-[10px] font-semibold text-primary">Adicionar</Text>
+              </Pressable>
+              {photos.map((photo) => (
+                <View key={photo} className="relative">
+                  <Image source={{ uri: photo }} className="h-[88px] w-[88px] rounded-[12px]" resizeMode="cover" />
+                  <Pressable accessibilityRole="button" accessibilityLabel="Remover fotografia" onPress={() => setValue("photos", photos.filter((item) => item !== photo))} className="absolute -right-1 -top-1 h-6 w-6 items-center justify-center rounded-full bg-ink">
+                    <Text className="text-[13px] font-bold text-surface">×</Text>
+                  </Pressable>
+                </View>
               ))}
             </View>
+            <Text className="mb-2 text-[12px] leading-[18px] text-muted">Mostra o resultado do serviço. Podes adicionar até 6 fotografias.</Text>
+          </View>
+
+          <View className="flex-row items-center justify-between rounded-[14px] bg-soft p-3">
+            <View>
+              <Text className="text-[13px] font-medium text-ink">Serviço activo</Text>
+              <Text className="text-[12px] text-muted">Visível para os clientes</Text>
+            </View>
+            <Switch value={isActive} onValueChange={(value) => setValue("isActive", value)} trackColor={{ false: "#D5CFC4", true: "#24503F" }} />
           </View>
 
           <View>
             <Text className="mb-2 text-[13px] font-medium text-ink">Extras · opcional</Text>
-            {addons.map((addon, index) => (
-              <View key={`addon-${index}`} className="mb-3 rounded-[14px] bg-soft p-3">
-                <Input
-                  label={`Extra ${index + 1}`}
-                  value={addon.name}
-                  onChangeText={(value) => updateAddon(index, { name: value })}
-                  placeholder="Ex.: Tratamento adicional"
-                  autoCapitalize="sentences"
-                />
+            {addonFields.map((field, index) => (
+              <View key={field.id} className="mb-3 rounded-[14px] bg-soft p-3">
+                <Controller control={control} name={`addons.${index}.name`} render={({ field: { value, onChange } }) => (
+                  <Input label={`Extra ${index + 1}`} value={value} onChangeText={(v) => { onChange(v); setError(null); }} placeholder="Ex.: Tratamento adicional" autoCapitalize="sentences" />
+                )} />
                 <View className="mt-2 flex-row gap-2">
                   <View className="flex-1">
-                    <Input
-                      label="Preço · Kz"
-                      value={addon.priceKz}
-                      onChangeText={(value) => updateAddon(index, { priceKz: value })}
-                      placeholder="Ex.: 3000"
-                      keyboardType="number-pad"
-                    />
+                    <Controller control={control} name={`addons.${index}.priceKz`} render={({ field: { value, onChange } }) => (
+                      <Input label="Preço · Kz" value={value} onChangeText={(v) => { onChange(v); setError(null); }} placeholder="Ex.: 3000" keyboardType="number-pad" />
+                    )} />
                   </View>
                   <View className="flex-1">
-                    <Input
-                      label="Minutos"
-                      value={addon.durationMinutes}
-                      onChangeText={(value) => updateAddon(index, { durationMinutes: value })}
-                      placeholder="0"
-                      keyboardType="number-pad"
-                    />
+                    <Controller control={control} name={`addons.${index}.durationMinutes`} render={({ field: { value, onChange } }) => (
+                      <Input label="Minutos" value={value} onChangeText={(v) => { onChange(v); setError(null); }} placeholder="0" keyboardType="number-pad" />
+                    )} />
                   </View>
                 </View>
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => setAddons((current) => current.filter((_, position) => position !== index))}
-                  className="mt-2 self-start py-1"
-                >
+                <Pressable accessibilityRole="button" onPress={() => removeAddon(index)} className="mt-2 self-start py-1">
                   <Text className="text-[12px] font-semibold text-error">Remover extra</Text>
                 </Pressable>
               </View>
             ))}
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => setAddons((current) => [...current, { name: "", priceKz: "", durationMinutes: "0" }])}
-              className="self-start rounded-full bg-soft px-4 py-2"
-            >
+            <Pressable accessibilityRole="button" onPress={() => appendAddon({ name: "", priceKz: "", durationMinutes: "0" })} className="self-start rounded-full bg-soft px-4 py-2">
               <Text className="text-[12px] font-semibold text-primary">Adicionar extra</Text>
             </Pressable>
           </View>
@@ -436,25 +354,13 @@ export function ServiceEditor({ serviceId = null, providerId: providerIdProp = n
           <ErrorMessage message={error} />
           <View className="flex-row gap-2">
             {onCancel ? (
-              <Pressable
-                accessibilityRole="button"
-                onPress={onCancel}
-                disabled={submitting}
-                className="h-[54px] flex-1 items-center justify-center rounded-[14px] bg-soft"
-              >
+              <Pressable accessibilityRole="button" onPress={onCancel} disabled={submitting} className="h-[54px] flex-1 items-center justify-center rounded-[14px] bg-soft">
                 <Text className="text-[16px] font-semibold text-primary">Cancelar</Text>
               </Pressable>
             ) : null}
             <View className="flex-1">
-              <Pressable
-                accessibilityRole="button"
-                disabled={submitting}
-                onPress={() => void submit()}
-                className={`h-[54px] w-full items-center justify-center rounded-[14px] bg-primary ${submitting ? "opacity-60" : ""}`}
-              >
-                <Text className="text-[16px] font-semibold text-surface">
-                  {submitting ? "A guardar…" : "Guardar serviço"}
-                </Text>
+              <Pressable accessibilityRole="button" disabled={submitting || !name?.trim() || !price?.trim() || !duration?.trim() || !categoryId} onPress={() => { void handleSubmit(onSubmit)(); }} className={`h-[54px] w-full items-center justify-center rounded-[14px] bg-primary ${submitting || !name?.trim() || !price?.trim() || !duration?.trim() || !categoryId ? "opacity-60" : ""}`}>
+                <Text className="text-[16px] font-semibold text-surface">{submitting ? "A guardar…" : "Guardar serviço"}</Text>
               </Pressable>
             </View>
           </View>

@@ -9,3 +9,4 @@ export * from "./payments";
 export * from "./reviews";
 export * from "./support";
 export * from "./shares";
+export * from "./admin";

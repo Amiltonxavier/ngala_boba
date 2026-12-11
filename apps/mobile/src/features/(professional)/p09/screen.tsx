@@ -2,6 +2,9 @@ import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { useForm, Controller } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { availabilityFormSchema, type AvailabilityFormInput } from "@ngala/contracts";
 import { AppBar, Banner, Body, Card, DesignScreen, Page, PrimaryButton, SecondaryButton, Segmented, Title } from "../../../shared/components/design";
 import { ErrorMessage, FormStack, Input } from "../../../shared/ui";
 import { routeFor } from "../../../shared/constants/design/routes";
@@ -27,15 +30,35 @@ export default function ProfessionalDisponibilidade() {
   const me = useCurrentUser();
   const providerId = me.data?.providerId ?? null;
 
-  const [scheduleDay, setScheduleDay] = useState(1);
-  const [scheduleStart, setScheduleStart] = useState("08:00");
-  const [scheduleEnd, setScheduleEnd] = useState("12:00");
-  const [exceptionDate, setExceptionDate] = useState("");
-  const [exceptionWorking, setExceptionWorking] = useState(false);
-  const [exceptionStart, setExceptionStart] = useState("10:00");
-  const [exceptionEnd, setExceptionEnd] = useState("12:00");
-  const [zoneId, setZoneId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const {
+    control,
+    watch,
+    setValue,
+    formState: { errors },
+  } = useForm<AvailabilityFormInput>({
+    resolver: zodResolver(availabilityFormSchema),
+    defaultValues: {
+      scheduleDay: 1,
+      scheduleStart: "08:00",
+      scheduleEnd: "12:00",
+      exceptionDate: "",
+      exceptionWorking: false,
+      exceptionStart: "10:00",
+      exceptionEnd: "12:00",
+      zoneId: null,
+    },
+  });
+
+  const scheduleDay = watch("scheduleDay");
+  const scheduleStart = watch("scheduleStart");
+  const scheduleEnd = watch("scheduleEnd");
+  const exceptionDate = watch("exceptionDate");
+  const exceptionWorking = watch("exceptionWorking");
+  const exceptionStart = watch("exceptionStart");
+  const exceptionEnd = watch("exceptionEnd");
+  const zoneId = watch("zoneId");
 
   const schedules = useQuery({
     queryKey: ["provider", "availability", "schedules", providerId],
@@ -96,7 +119,7 @@ export default function ProfessionalDisponibilidade() {
       }),
     onSuccess: () => {
       setError(null);
-      setExceptionDate("");
+      setValue("exceptionDate", "");
       void invalidate("exceptions");
     },
     onError: (cause) => setError(errorMessage(cause, "Não foi possível guardar a excepção.")),
@@ -172,8 +195,8 @@ export default function ProfessionalDisponibilidade() {
 
   useEffect(() => {
     if (zoneId || !zones.data?.length) return;
-    setZoneId(zones.data[0].id);
-  }, [zones.data, zoneId]);
+    setValue("zoneId", zones.data[0].id);
+  }, [zones.data, zoneId, setValue]);
 
   const loading = schedules.isLoading || exceptions.isLoading || blocks.isLoading || locations.isLoading;
 
@@ -187,35 +210,19 @@ export default function ProfessionalDisponibilidade() {
         </Body>
 
         {loading ? <ActivityIndicator className="mt-6" /> : null}
-        {!providerId && !me.isLoading ? (
-          <ErrorMessage message="Ainda não existe perfil profissional nesta conta." />
-        ) : null}
+        {!providerId && !me.isLoading ? <ErrorMessage message="Ainda não existe perfil profissional nesta conta." /> : null}
         {error ? <ErrorMessage message={error} /> : null}
 
         <Text className="mt-6 text-[20px] font-bold text-ink">Horário semanal</Text>
         {schedules.error ? (
-          <ErrorMessage
-            message={errorMessage(schedules.error, "Não foi possível carregar os horários.")}
-            onRetry={() => void schedules.refetch()}
-          />
+          <ErrorMessage message={errorMessage(schedules.error, "Não foi possível carregar os horários.")} onRetry={() => void schedules.refetch()} />
         ) : null}
-        {schedules.data?.length === 0 ? (
-          <Text className="mt-2 text-[13px] text-muted">Ainda não há janelas de atendimento.</Text>
-        ) : null}
+        {schedules.data?.length === 0 ? <Text className="mt-2 text-[13px] text-muted">Ainda não há janelas de atendimento.</Text> : null}
         <View className="mt-3 gap-2">
           {schedules.data?.map((schedule) => (
             <View key={schedule.id} className="flex-row items-center justify-between rounded-[12px] bg-surface px-4 py-3">
-              <Text className="flex-1 text-[14px] text-ink">
-                {scheduleLabel(schedule.dayOfWeek, schedule.startTime, schedule.endTime)}
-              </Text>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Remover ${scheduleLabel(schedule.dayOfWeek, schedule.startTime, schedule.endTime)}`}
-                onPress={() =>
-                  void confirmRemove("Remover esta janela de atendimento?", () => removeSchedule.mutate(schedule.id))
-                }
-                className="ml-3 py-1 web:hover:opacity-80 active:opacity-70"
-              >
+              <Text className="flex-1 text-[14px] text-ink">{scheduleLabel(schedule.dayOfWeek, schedule.startTime, schedule.endTime)}</Text>
+              <Pressable accessibilityRole="button" accessibilityLabel={`Remover ${scheduleLabel(schedule.dayOfWeek, schedule.startTime, schedule.endTime)}`} onPress={() => void confirmRemove("Remover esta janela de atendimento?", () => removeSchedule.mutate(schedule.id))} className="ml-3 py-1 web:hover:opacity-80 active:opacity-70">
                 <Text className="text-[12px] font-semibold text-error">Remover</Text>
               </Pressable>
             </View>
@@ -228,13 +235,7 @@ export default function ProfessionalDisponibilidade() {
             {DAY_SHORT_LABELS.map((label, day) => {
               const selected = day === scheduleDay;
               return (
-                <Pressable
-                  key={label}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected }}
-                  onPress={() => setScheduleDay(day)}
-                  className={`rounded-full px-2 py-2 ${selected ? "bg-primary" : "bg-soft"}`}
-                >
+                <Pressable key={label} accessibilityRole="button" accessibilityState={{ selected }} onPress={() => setValue("scheduleDay", day)} className={`rounded-full px-2 py-2 ${selected ? "bg-primary" : "bg-soft"}`}>
                   <Text className={`text-[11px] font-medium ${selected ? "text-white" : "text-primary"}`}>{label}</Text>
                 </Pressable>
               );
@@ -242,39 +243,27 @@ export default function ProfessionalDisponibilidade() {
           </View>
           <View className="mt-3 flex-row gap-2">
             <View className="flex-1">
-              <Input label="Início" value={scheduleStart} onChangeText={setScheduleStart} placeholder="08:00" />
+              <Controller control={control} name="scheduleStart" render={({ field: { value, onChange } }) => (
+                <Input label="Início" value={value} onChangeText={(v) => { onChange(v); setError(null); }} placeholder="08:00" error={errors.scheduleStart?.message} />
+              )} />
             </View>
             <View className="flex-1">
-              <Input label="Fim" value={scheduleEnd} onChangeText={setScheduleEnd} placeholder="12:00" />
+              <Controller control={control} name="scheduleEnd" render={({ field: { value, onChange } }) => (
+                <Input label="Fim" value={value} onChangeText={(v) => { onChange(v); setError(null); }} placeholder="12:00" error={errors.scheduleEnd?.message} />
+              )} />
             </View>
           </View>
-          <PrimaryButton
-            label={createSchedule.isPending ? "A adicionar…" : "Adicionar horário"}
-            className="mt-3"
-            onPress={addSchedule}
-            disabled={createSchedule.isPending || !providerId}
-          />
+          <PrimaryButton label={createSchedule.isPending ? "A adicionar…" : "Adicionar horário"} className="mt-3" onPress={addSchedule} disabled={createSchedule.isPending || !providerId} />
         </Card>
 
         <Text className="mt-6 text-[20px] font-bold text-ink">Excepções</Text>
-        <Text className="mt-1 text-[13px] leading-[18px] text-muted">
-          Fecha um dia ou define um horário diferente para uma data.
-        </Text>
-        {exceptions.data?.length === 0 ? (
-          <Text className="mt-2 text-[13px] text-muted">Sem excepções marcadas.</Text>
-        ) : null}
+        <Text className="mt-1 text-[13px] leading-[18px] text-muted">Fecha um dia ou define um horário diferente para uma data.</Text>
+        {exceptions.data?.length === 0 ? <Text className="mt-2 text-[13px] text-muted">Sem excepções marcadas.</Text> : null}
         <View className="mt-3 gap-2">
           {exceptions.data?.map((exception) => (
             <View key={exception.id} className="flex-row items-center justify-between rounded-[12px] bg-surface px-4 py-3">
               <Text className="flex-1 text-[14px] text-ink">{exceptionLabel(exception)}</Text>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Remover ${exceptionLabel(exception)}`}
-                onPress={() =>
-                  void confirmRemove("Remover esta excepção?", () => removeException.mutate(exception.id))
-                }
-                className="ml-3 py-1 web:hover:opacity-80 active:opacity-70"
-              >
+              <Pressable accessibilityRole="button" accessibilityLabel={`Remover ${exceptionLabel(exception)}`} onPress={() => void confirmRemove("Remover esta excepção?", () => removeException.mutate(exception.id))} className="ml-3 py-1 web:hover:opacity-80 active:opacity-70">
                 <Text className="text-[12px] font-semibold text-error">Remover</Text>
               </Pressable>
             </View>
@@ -282,87 +271,53 @@ export default function ProfessionalDisponibilidade() {
         </View>
 
         <Card className="mt-4">
-          <Segmented
-            items={["Dia não útil", "Horário especial"]}
-            active={exceptionWorking ? "Horário especial" : "Dia não útil"}
-            onChange={(item) => setExceptionWorking(item === "Horário especial")}
-          />
+          <Segmented items={["Dia não útil", "Horário especial"]} active={exceptionWorking ? "Horário especial" : "Dia não útil"} onChange={(item) => setValue("exceptionWorking", item === "Horário especial")} />
           <FormStack className="mt-3">
-            <Input
-              label="Data"
-              value={exceptionDate}
-              onChangeText={setExceptionDate}
-              placeholder="AAAA-MM-DD"
-            />
+            <Controller control={control} name="exceptionDate" render={({ field: { value, onChange } }) => (
+              <Input label="Data" value={value} onChangeText={(v) => { onChange(v); setError(null); }} placeholder="AAAA-MM-DD" error={errors.exceptionDate?.message} />
+            )} />
             {exceptionWorking ? (
               <View className="flex-row gap-2">
                 <View className="flex-1">
-                  <Input label="Início" value={exceptionStart} onChangeText={setExceptionStart} placeholder="10:00" />
+                  <Controller control={control} name="exceptionStart" render={({ field: { value, onChange } }) => (
+                    <Input label="Início" value={value} onChangeText={(v) => { onChange(v); setError(null); }} placeholder="10:00" error={errors.exceptionStart?.message} />
+                  )} />
                 </View>
                 <View className="flex-1">
-                  <Input label="Fim" value={exceptionEnd} onChangeText={setExceptionEnd} placeholder="12:00" />
+                  <Controller control={control} name="exceptionEnd" render={({ field: { value, onChange } }) => (
+                    <Input label="Fim" value={value} onChangeText={(v) => { onChange(v); setError(null); }} placeholder="12:00" error={errors.exceptionEnd?.message} />
+                  )} />
                 </View>
               </View>
             ) : null}
-            <SecondaryButton
-              label={saveException.isPending ? "A guardar…" : "Guardar excepção"}
-              onPress={addException}
-              disabled={saveException.isPending || !providerId}
-            />
+            <SecondaryButton label={saveException.isPending ? "A guardar…" : "Guardar excepção"} onPress={addException} disabled={saveException.isPending || !providerId} />
           </FormStack>
         </Card>
 
         <Text className="mt-6 text-[20px] font-bold text-ink">Bloqueios</Text>
-        <Text className="mt-1 text-[13px] leading-[18px] text-muted">
-          Períodos privados que impedem novas marcações.
-        </Text>
-        {blocks.data?.length === 0 ? (
-          <Text className="mt-2 text-[13px] text-muted">Sem bloqueios marcados.</Text>
-        ) : null}
+        <Text className="mt-1 text-[13px] leading-[18px] text-muted">Períodos privados que impedem novas marcações.</Text>
+        {blocks.data?.length === 0 ? <Text className="mt-2 text-[13px] text-muted">Sem bloqueios marcados.</Text> : null}
         <View className="mt-3 gap-2">
           {blocks.data?.map((block) => (
             <View key={block.id} className="rounded-[12px] bg-surface px-4 py-3">
               <Text className="text-[14px] text-ink">{blockLabel(block)}</Text>
               {block.reason ? <Text className="mt-1 text-[12px] text-muted">{block.reason}</Text> : null}
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Remover bloqueio de ${blockLabel(block)}`}
-                onPress={() => void confirmRemove("Remover este bloqueio?", () => removeBlock.mutate(block.id))}
-                className="mt-2 self-start py-1 web:hover:opacity-80 active:opacity-70"
-              >
+              <Pressable accessibilityRole="button" accessibilityLabel={`Remover bloqueio de ${blockLabel(block)}`} onPress={() => void confirmRemove("Remover este bloqueio?", () => removeBlock.mutate(block.id))} className="mt-2 self-start py-1 web:hover:opacity-80 active:opacity-70">
                 <Text className="text-[12px] font-semibold text-error">Remover</Text>
               </Pressable>
             </View>
           ))}
         </View>
-        <SecondaryButton
-          label="Criar bloqueio"
-          className="mt-3"
-          onPress={() => router.push(routeFor("P22"))}
-        />
+        <SecondaryButton label="Criar bloqueio" className="mt-3" onPress={() => router.push(routeFor("P22"))} />
 
         <Text className="mt-6 text-[20px] font-bold text-ink">Zonas de atendimento</Text>
-        {locations.error ? (
-          <ErrorMessage
-            message={errorMessage(locations.error, "Não foi possível carregar as zonas.")}
-            onRetry={() => void locations.refetch()}
-          />
-        ) : null}
-        {locations.data?.items.length === 0 ? (
-          <Text className="mt-2 text-[13px] text-muted">Sem zonas. Adiciona pelo menos uma.</Text>
-        ) : null}
+        {locations.error ? <ErrorMessage message={errorMessage(locations.error, "Não foi possível carregar as zonas.")} onRetry={() => void locations.refetch()} /> : null}
+        {locations.data?.items.length === 0 ? <Text className="mt-2 text-[13px] text-muted">Sem zonas. Adiciona pelo menos uma.</Text> : null}
         <View className="mt-3 gap-2">
           {locations.data?.items.map((location) => (
             <View key={location.id} className="flex-row items-center justify-between rounded-[12px] bg-surface px-4 py-3">
               <Text className="flex-1 text-[14px] text-ink">{location.label}</Text>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Remover zona ${location.label}`}
-                onPress={() =>
-                  void confirmRemove(`Remover a zona ${location.label}?`, () => removeLocation.mutate(location.id))
-                }
-                className="ml-3 py-1 web:hover:opacity-80 active:opacity-70"
-              >
+              <Pressable accessibilityRole="button" accessibilityLabel={`Remover zona ${location.label}`} onPress={() => void confirmRemove(`Remover a zona ${location.label}?`, () => removeLocation.mutate(location.id))} className="ml-3 py-1 web:hover:opacity-80 active:opacity-70">
                 <Text className="text-[12px] font-semibold text-error">Remover</Text>
               </Pressable>
             </View>
@@ -372,41 +327,21 @@ export default function ProfessionalDisponibilidade() {
         <Card className="mt-4">
           <Text className="text-[15px] font-semibold text-ink">Adicionar zona</Text>
           {zones.isLoading ? <ActivityIndicator className="mt-3" /> : null}
-          {zones.error ? (
-            <ErrorMessage
-              message={errorMessage(zones.error, "Não foi possível carregar as zonas disponíveis.")}
-              onRetry={() => void zones.refetch()}
-            />
-          ) : null}
+          {zones.error ? <ErrorMessage message={errorMessage(zones.error, "Não foi possível carregar as zonas disponíveis.")} onRetry={() => void zones.refetch()} /> : null}
           <View className="mt-3 flex-row flex-wrap gap-2">
             {zones.data?.map((zone) => {
               const selected = zone.id === zoneId;
               return (
-                <Pressable
-                  key={zone.id}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected }}
-                  onPress={() => setZoneId(zone.id)}
-                  className={`rounded-full px-4 py-2 ${selected ? "bg-primary" : "bg-soft"}`}
-                >
-                  <Text className={`text-[13px] font-medium ${selected ? "text-white" : "text-primary"}`}>
-                    {zone.name}
-                  </Text>
+                <Pressable key={zone.id} accessibilityRole="button" accessibilityState={{ selected }} onPress={() => setValue("zoneId", zone.id)} className={`rounded-full px-4 py-2 ${selected ? "bg-primary" : "bg-soft"}`}>
+                  <Text className={`text-[13px] font-medium ${selected ? "text-white" : "text-primary"}`}>{zone.name}</Text>
                 </Pressable>
               );
             })}
           </View>
-          <PrimaryButton
-            label={addLocation.isPending ? "A adicionar…" : "Adicionar zona"}
-            className="mt-3"
-            onPress={addZone}
-            disabled={addLocation.isPending || !providerId}
-          />
+          <PrimaryButton label={addLocation.isPending ? "A adicionar…" : "Adicionar zona"} className="mt-3" onPress={addZone} disabled={addLocation.isPending || !providerId} />
         </Card>
 
-        <Banner className="mt-4">
-          Os clientes só vêem horários disponíveis. Alterações aqui aplicam-se imediatamente à grelha.
-        </Banner>
+        <Banner className="mt-4">Os clientes só vêem horários disponíveis. Alterações aqui aplicam-se imediatamente à grelha.</Banner>
       </Page>
     </DesignScreen>
   );

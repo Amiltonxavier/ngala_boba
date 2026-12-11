@@ -45,3 +45,24 @@ export const timeBlockInputSchema = z.object({
   reason: z.string().trim().max(200).optional(),
 }).strict();
 export type TimeBlockInput = z.infer<typeof timeBlockInputSchema>;
+
+export const timeBlockFormSchema = z.object({
+  date: dateSchema,
+  fullDay: z.boolean(),
+  startTime: timeSchema,
+  endTime: timeSchema,
+  reason: z.string().trim().max(200).optional(),
+});
+export type TimeBlockFormInput = z.infer<typeof timeBlockFormSchema>;
+
+export const availabilityFormSchema = z.object({
+  scheduleDay: z.number().int().min(0).max(6),
+  scheduleStart: timeSchema,
+  scheduleEnd: timeSchema,
+  exceptionDate: z.string().trim(),
+  exceptionWorking: z.boolean(),
+  exceptionStart: timeSchema,
+  exceptionEnd: timeSchema,
+  zoneId: z.string().nullable(),
+});
+export type AvailabilityFormInput = z.infer<typeof availabilityFormSchema>;

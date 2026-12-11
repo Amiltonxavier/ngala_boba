@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import { ActivityIndicator, View } from "react-native";
+import { useForm, Controller } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { reviewVerificationSchema, type ReviewVerificationInput } from "@ngala/contracts";
 import {
   AppBar,
   Caption,
@@ -21,13 +24,22 @@ export default function AdminPedirCorrecao() {
   const params = useLocalSearchParams<{ id?: string; name?: string }>();
   const id = typeof params.id === "string" ? params.id : "";
   const name = typeof params.name === "string" ? params.name : "";
-  const [message, setMessage] = useState("");
-  const [validationError, setValidationError] = useState<string | null>(null);
+
+  const {
+    control,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<ReviewVerificationInput>({
+    resolver: zodResolver(reviewVerificationSchema),
+    defaultValues: { status: "rejected", note: "" },
+  });
+
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const queryClient = useQueryClient();
 
   const mutation = useMutation({
-    mutationFn: () =>
-      adminApi.reviewVerification(id, { status: "rejected", note: message.trim() }),
+    mutationFn: (values: ReviewVerificationInput) =>
+      adminApi.reviewVerification(id, { status: values.status, note: values.note?.trim() }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["admin"] });
       router.replace({
@@ -37,18 +49,9 @@ export default function AdminPedirCorrecao() {
     },
   });
 
-  const submit = () => {
-    const trimmed = message.trim();
-    if (trimmed.length < 3) {
-      setValidationError("Indica pelo menos 3 caracteres.");
-      return;
-    }
-    if (trimmed.length > 500) {
-      setValidationError("Máximo de 500 caracteres.");
-      return;
-    }
-    setValidationError(null);
-    mutation.mutate();
+  const onSubmit = (values: ReviewVerificationInput) => {
+    setSubmitError(null);
+    mutation.mutate(values);
   };
 
   return (
@@ -56,33 +59,35 @@ export default function AdminPedirCorrecao() {
       <AppBar title="Pedir correcção" back onBack={() => router.push(routeFor("A07"))} />
       <Page>
         <Title>Explica o que falta.</Title>
-        <Caption className="mt-3">
-          A pessoa recebe esta mensagem para corrigir os documentos.
-        </Caption>
+        <Caption className="mt-3">A pessoa recebe esta mensagem para corrigir os documentos.</Caption>
 
         {name ? <Caption className="mt-2 text-ink">{name}</Caption> : null}
 
-        <DesignField
-          className="mt-4"
-          label="Mensagem para o profissional"
-          placeholder="Envia uma fotografia nítida do BI, sem reflexos."
-          value={message}
-          onChangeText={setMessage}
-          error={validationError}
+        <Controller
+          control={control}
+          name="note"
+          render={({ field: { value, onChange } }) => (
+            <DesignField
+              className="mt-4"
+              label="Mensagem para o profissional"
+              placeholder="Envia uma fotografia nítida do BI, sem reflexos."
+              value={value ?? ""}
+              onChangeText={(v) => { onChange(v); setSubmitError(null); }}
+              error={errors.note?.message ?? submitError}
+            />
+          )}
         />
 
         {mutation.error ? (
           <View className="mt-4">
-            <ErrorMessage
-              message={errorMessage(mutation.error, "Não foi possível enviar o pedido.")}
-            />
+            <ErrorMessage message={errorMessage(mutation.error, "Não foi possível enviar o pedido.")} />
           </View>
         ) : null}
 
         <PrimaryButton
           label={mutation.isPending ? "A enviar…" : "Enviar pedido de correcção"}
           className="mt-4"
-          onPress={submit}
+          onPress={handleSubmit(onSubmit)}
           disabled={mutation.isPending || !id}
         />
       </Page>

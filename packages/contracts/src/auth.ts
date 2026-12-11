@@ -40,6 +40,12 @@ export const updateProfileSchema = z.object({
 });
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
 
+export const manualLocationSchema = z.object({
+  city: z.string().trim().min(2).max(80),
+  neighborhood: z.string().trim().min(2).max(80),
+}).strict();
+export type ManualLocationInput = z.infer<typeof manualLocationSchema>;
+
 export const sessionSchema = z.object({
   accessToken: z.string(),
   expiresAt: z.iso.datetime(),

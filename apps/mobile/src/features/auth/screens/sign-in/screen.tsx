@@ -1,71 +1,73 @@
 import { useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
+import { useForm, Controller } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { requestOtpSchema, type RequestOtpInput } from "@ngala/contracts";
 import { AppBar, DesignScreen, Page, SecondaryButton, Title } from "../../../../shared/components/design";
 import { Button, FormStack, Input } from "../../../../shared/ui";
 import { routeFor } from "../../../../shared/constants/design/routes";
 import { authService } from "../../services/authService";
 import { useAuthFlowStore } from "../../store/authFlowStore";
 
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 export default function ClientSignInScreen() {
   const params = useLocalSearchParams<{ next?: string }>();
   const next = typeof params.next === "string" ? params.next : undefined;
-  const [email, setEmail] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
 
-  const submit = async () => {
-    const normalizedEmail = email.trim().toLowerCase();
-    if (!emailPattern.test(normalizedEmail)) {
-      setError("Introduz um endereço de e-mail válido.");
-      return;
-    }
+  const {
+    control,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+    reset,
+  } = useForm<RequestOtpInput>({
+    resolver: zodResolver(requestOtpSchema),
+    defaultValues: { email: "" },
+  });
 
-    setLoading(true);
-    setError(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+
+  const onSubmit = async (values: RequestOtpInput) => {
+    setSubmitError(null);
     try {
-      const response = await authService.requestOtp({ email: normalizedEmail });
-      useAuthFlowStore.getState().setChallenge(normalizedEmail, response.devCode, response.expiresAt);
-      setEmail("");
-      router.push({ pathname: String(routeFor("C05")), params: { email: normalizedEmail, ...(next ? { next } : {}) } });
+      const response = await authService.requestOtp(values);
+      useAuthFlowStore.getState().setChallenge(values.email, response.devCode, response.expiresAt);
+      reset();
+      router.push({ pathname: String(routeFor("C05")), params: { email: values.email, ...(next ? { next } : {}) } });
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Não foi possível pedir o código.");
-    } finally {
-      setLoading(false);
+      setSubmitError(cause instanceof Error ? cause.message : "Não foi possível pedir o código.");
     }
   };
 
-  return <DesignScreen>
-    <AppBar title="Iniciar sessão"
-      back
-      onBack={() => router.push(routeFor("C01"))}
-    />
-    <Page>
-      <Title>Bom ter-te de volta.</Title>
-      <FormStack className="mt-6">
-        <Input
-          label="E-mail"
-          value={email}
-          onChangeText={(value) => { setEmail(value); setError(null); }}
-          placeholder="nome@email.com"
-          keyboardType="email-address"
-          autoComplete="email"
-          returnKeyType="send"
-          onSubmitEditing={submit}
-          error={error}
+  return (
+    <DesignScreen>
+      <AppBar title="Iniciar sessão" back onBack={() => router.push(routeFor("C01"))} />
+      <Page>
+        <Title>Bom ter-te de volta.</Title>
+        <FormStack className="mt-6">
+          <Controller
+            control={control}
+            name="email"
+            render={({ field: { value, onChange } }) => (
+              <Input
+                label="E-mail"
+                value={value}
+                onChangeText={(text) => { onChange(text); setSubmitError(null); }}
+                placeholder="nome@email.com"
+                keyboardType="email-address"
+                autoComplete="email"
+                returnKeyType="send"
+                onSubmitEditing={handleSubmit(onSubmit)}
+                error={errors.email?.message ?? submitError}
+              />
+            )}
+          />
+          <Button title="Receber código" onPress={handleSubmit(onSubmit)} loading={isSubmitting} />
+        </FormStack>
+        <SecondaryButton
+          label="Criar uma conta"
+          className="mt-4"
+          onPress={() => router.push({ pathname: String(routeFor("C04")), params: next ? { next } : {} })}
         />
-        <Button
-          title="Receber código"
-          onPress={submit}
-          loading={loading}
-        />
-      </FormStack>
-      <SecondaryButton
-        label="Criar uma conta"
-        className="mt-4"
-        onPress={() => router.push({ pathname: String(routeFor("C04")), params: next ? { next } : {} })}
-      />
-    </Page>
-  </DesignScreen>;
+      </Page>
+    </DesignScreen>
+  );
 }

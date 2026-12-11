@@ -27,6 +27,7 @@ export type CreateBookingInput = z.infer<typeof createBookingSchema>;
 export const cancelBookingSchema = z.object({
   reason: z.string().min(3).max(500).optional(),
 });
+export type CancelBookingInput = z.infer<typeof cancelBookingSchema>;
 
 export const rescheduleBookingSchema = z.object({
   date: dateSchema,

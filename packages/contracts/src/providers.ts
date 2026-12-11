@@ -86,3 +86,23 @@ export const travelConfigSchema = z.object({
   tiers: z.array(travelTierSchema).min(1),
 }).strict();
 export type TravelConfigInput = z.infer<typeof travelConfigSchema>;
+
+export const travelConfigFormSchema = z.object({
+  baseLatitude: z.string().trim(),
+  baseLongitude: z.string().trim(),
+  maxRadiusKm: z.string().trim(),
+  minValueKz: z.string().trim().optional(),
+  distanceFactor: z.string().trim(),
+  tiers: z.array(z.object({ distanceUpToKm: z.string().trim(), feeKz: z.string().trim() })),
+});
+export type TravelConfigFormInput = z.infer<typeof travelConfigFormSchema>;
+
+export const providerProfileFormSchema = z.object({
+  displayName: z.string().trim(),
+  bio: z.string().trim(),
+  categoryIds: z.array(z.string()),
+  zoneId: z.string().nullable(),
+  radius: z.string().trim(),
+  photoUrl: z.string().nullable().optional(),
+});
+export type ProviderProfileFormInput = z.infer<typeof providerProfileFormSchema>;

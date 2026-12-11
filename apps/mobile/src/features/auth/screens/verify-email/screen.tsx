@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { Pressable, Text } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
+import { useForm, Controller } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { verifyOtpSchema, type VerifyOtpInput } from "@ngala/contracts";
 import { AppBar, Banner, DesignScreen, Page, SecondaryButton, Title } from "../../../../shared/components/design";
 import { Button, ErrorMessage, FormStack } from "../../../../shared/ui";
 import { OtpCodeField } from "../../components/OtpCodeField";
@@ -25,9 +28,24 @@ export default function VerifyEmailScreen() {
   const expiresAt = typeof params.expiresAt === "string" ? params.expiresAt : storedExpiresAt;
   const devCode = useAuthFlowStore((state) => state.devCode);
   const otpRequestError = useAuthFlowStore((state) => state.otpRequestError);
-  const [code, setCode] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+
+  const {
+    control,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+    reset,
+    setValue,
+  } = useForm<VerifyOtpInput>({
+    resolver: zodResolver(verifyOtpSchema),
+    defaultValues: { email: email ?? "", code: "" },
+  });
+
+  // keep email in sync with resolved value
+  useEffect(() => {
+    if (email) setValue("email", email);
+  }, [email, setValue]);
+
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [resending, setResending] = useState(false);
   const [remainingMs, setRemainingMs] = useState<number | null>(null);
   const [expired, setExpired] = useState(false);
@@ -66,20 +84,15 @@ export default function VerifyEmailScreen() {
     };
   }, [expiresAt]);
 
-  const submit = async () => {
+  const onSubmit = async (values: VerifyOtpInput) => {
     if (!email) {
-      setError("Volta ao início de sessão e pede um novo código.");
+      setSubmitError("Volta ao início de sessão e pede um novo código.");
       return;
     }
-    if (code.length !== OTP_LENGTH) {
-      setError("Introduz os seis dígitos do código.");
-      return;
-    }
-    setLoading(true);
-    setError(null);
+    setSubmitError(null);
     try {
-      await authService.verifyOtp({ email, code });
-      setCode("");
+      await authService.verifyOtp(values);
+      reset({ email: email ?? "", code: "" });
       useAuthFlowStore.getState().clearChallenge();
       if (params.next === "provider") {
         router.replace(routeFor("P02"));
@@ -88,9 +101,7 @@ export default function VerifyEmailScreen() {
       const role = useSessionStore.getState().user?.role;
       router.replace(role === "customer" || !role ? routeFor("C07") : homeRouteFor(role));
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Não foi possível confirmar o código.");
-    } finally {
-      setLoading(false);
+      setSubmitError(cause instanceof Error ? cause.message : "Não foi possível confirmar o código.");
     }
   };
 
@@ -100,55 +111,67 @@ export default function VerifyEmailScreen() {
       return;
     }
     setResending(true);
-    setError(null);
+    setSubmitError(null);
     try {
       const response = await authService.requestOtp({ email });
       useAuthFlowStore.getState().setChallenge(email, response.devCode, response.expiresAt);
-      setCode("");
+      reset({ email, code: "" });
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Não foi possível pedir outro código.");
+      setSubmitError(cause instanceof Error ? cause.message : "Não foi possível pedir outro código.");
     } finally {
       setResending(false);
     }
   };
 
-  const resendDisabled = resending || loading || (remainingMs !== null && remainingMs > 0);
+  const resendDisabled = resending || isSubmitting || (remainingMs !== null && remainingMs > 0);
 
-  return <DesignScreen>
-    <AppBar title="Verificar e-mail" back onBack={() => router.push(routeFor("C03"))} />
-    <Page>
-      <Title>Confirma que és tu.</Title>
-      {email ? <Text className="mt-3 text-[15px] leading-[21px] text-muted">Introduz o código de 6 dígitos enviado para {email}.</Text> : null}
+  return (
+    <DesignScreen>
+      <AppBar title="Verificar e-mail" back onBack={() => router.push(routeFor("C03"))} />
+      <Page>
+        <Title>Confirma que és tu.</Title>
+        {email ? <Text className="mt-3 text-[15px] leading-[21px] text-muted">Introduz o código de 6 dígitos enviado para {email}.</Text> : null}
 
-      {!email ? <>
-        <Banner className="mt-5">Não encontrámos o pedido de autenticação. Pede um novo código para continuar.</Banner>
-        <SecondaryButton label="Ir para iniciar sessão" className="mt-4" onPress={() => router.replace(routeFor("C03"))} />
-      </> : <>
-        <FormStack className="mt-6">
-          <OtpCodeField value={code} onChangeText={(value) => { setCode(value); setError(null); }} error={error} />
-          <Button title="Confirmar e continuar" onPress={submit} loading={loading} />
-        </FormStack>
-        <ErrorMessage message={otpRequestError} />
-        {devCode ? <Banner className="mt-4">Código de desenvolvimento: {devCode}</Banner> : null}
-        {expiresAt && remainingMs !== null ? (
-          <Text className="mt-4 text-[13px] leading-[18px] text-muted" accessibilityLabel="Tempo restante">
-            Tempo restante: {formatCountdown(remainingMs)}
-          </Text>
-        ) : null}
-        {expired ? (
-          <Text className="mt-2 text-[13px] leading-[18px] text-[#B3261E]">O código expirou. Pede um novo código.</Text>
-        ) : null}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ disabled: resendDisabled }}
-          disabled={resendDisabled}
-          onPress={resend}
-          className="mt-4 self-start rounded-full bg-soft px-4 py-2"
-          style={({ pressed }) => ({ opacity: resendDisabled ? 0.55 : pressed ? 0.88 : 1 })}
-        >
-          <Text className="text-[14px] font-semibold text-primary">Reenviar o código</Text>
-        </Pressable>
-      </>}
-    </Page>
-  </DesignScreen>;
+        {!email ? (
+          <>
+            <Banner className="mt-5">Não encontrámos o pedido de autenticação. Pede um novo código para continuar.</Banner>
+            <SecondaryButton label="Ir para iniciar sessão" className="mt-4" onPress={() => router.replace(routeFor("C03"))} />
+          </>
+        ) : (
+          <>
+            <FormStack className="mt-6">
+              <Controller
+                control={control}
+                name="code"
+                render={({ field: { value, onChange } }) => (
+                  <OtpCodeField value={value} onChangeText={(v) => { onChange(v); setSubmitError(null); }} error={errors.code?.message ?? submitError} />
+                )}
+              />
+              <Button title="Confirmar e continuar" onPress={handleSubmit(onSubmit)} loading={isSubmitting} />
+            </FormStack>
+            <ErrorMessage message={otpRequestError} />
+            {devCode ? <Banner className="mt-4">Código de desenvolvimento: {devCode}</Banner> : null}
+            {expiresAt && remainingMs !== null ? (
+              <Text className="mt-4 text-[13px] leading-[18px] text-muted" accessibilityLabel="Tempo restante">
+                Tempo restante: {formatCountdown(remainingMs)}
+              </Text>
+            ) : null}
+            {expired ? (
+              <Text className="mt-2 text-[13px] leading-[18px] text-[#B3261E]">O código expirou. Pede um novo código.</Text>
+            ) : null}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ disabled: resendDisabled }}
+              disabled={resendDisabled}
+              onPress={resend}
+              className="mt-4 self-start rounded-full bg-soft px-4 py-2"
+              style={({ pressed }) => ({ opacity: resendDisabled ? 0.55 : pressed ? 0.88 : 1 })}
+            >
+              <Text className="text-[14px] font-semibold text-primary">Reenviar o código</Text>
+            </Pressable>
+          </>
+        )}
+      </Page>
+    </DesignScreen>
+  );
 }

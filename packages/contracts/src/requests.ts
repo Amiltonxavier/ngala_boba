@@ -25,6 +25,15 @@ export const createProposalSchema = z.object({
 }).strict();
 export type CreateProposalInput = z.infer<typeof createProposalSchema>;
 
+export const proposalFormSchema = z.object({
+  priceKz: z.string().trim(),
+  message: z.string().trim(),
+  validUntil: z.string().trim(),
+  startTime: z.string().trim().optional(),
+  duration: z.string().trim(),
+});
+export type ProposalFormInput = z.infer<typeof proposalFormSchema>;
+
 export const proposalStatusSchema = z.enum(["pending", "accepted", "rejected", "expired", "closed"]);
 
 export const serviceRequestStatusSchema = z.enum(["open", "closed"]);

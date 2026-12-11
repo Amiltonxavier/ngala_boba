@@ -3,6 +3,9 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import * as ImagePicker from "expo-image-picker";
+import { useForm, Controller } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { providerProfileFormSchema, type ProviderProfileFormInput } from "@ngala/contracts";
 import {
   AppBar,
   Banner,
@@ -24,16 +27,10 @@ export default function ProfessionalConfigurarPerfil() {
   const params = useLocalSearchParams<{ providerId?: string }>();
   const initialProviderId = typeof params.providerId === "string" ? params.providerId : null;
   const [providerId, setProviderId] = useState<string | null>(initialProviderId);
-  const [displayName, setDisplayName] = useState("");
-  const [bio, setBio] = useState("");
-  const [categoryIds, setCategoryIds] = useState<string[]>([]);
-  const [zoneId, setZoneId] = useState<string | null>(null);
-  const [radius, setRadius] = useState("25");
-  const [photo, setPhoto] = useState<{ url: string; name: string } | null>(null);
   const [categories, setCategories] = useState<CategoryOption[]>([]);
   const [profileCategories, setProfileCategories] = useState<CategoryOption[]>([]);
-  const [neighborhood, setNeighborhood] = useState<string | null>(null);
   const [zones, setZones] = useState<Array<{ id: string; name: string; latitude: number; longitude: number }>>([]);
+  const [neighborhood, setNeighborhood] = useState<string | null>(null);
   const queryClient = useQueryClient();
   const [loadingData, setLoadingData] = useState(true);
   const [loadingProfile, setLoadingProfile] = useState(true);
@@ -41,6 +38,28 @@ export default function ProfessionalConfigurarPerfil() {
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const {
+    control,
+    handleSubmit,
+    setValue,
+    watch,
+    formState: { errors },
+  } = useForm<ProviderProfileFormInput>({
+    resolver: zodResolver(providerProfileFormSchema),
+    defaultValues: {
+      displayName: "",
+      bio: "",
+      categoryIds: [],
+      zoneId: null,
+      radius: "25",
+      photoUrl: null,
+    },
+  });
+
+  const categoryIds = watch("categoryIds");
+  const zoneId = watch("zoneId");
+  const photoUrl = watch("photoUrl");
 
   const loadOptions = async () => {
     setLoadingData(true);
@@ -76,13 +95,13 @@ export default function ProfessionalConfigurarPerfil() {
       if (!id) return;
       const detail = await providersApi.get(id);
       setProviderId(id);
-      setDisplayName(detail.displayName);
-      setBio(detail.bio);
-      setCategoryIds(detail.categories.map((item) => item.category.id));
+      setValue("displayName", detail.displayName);
+      setValue("bio", detail.bio);
+      setValue("categoryIds", detail.categories.map((item) => item.category.id));
       setProfileCategories(detail.categories.map((item) => ({ id: item.category.id, name: item.category.name })));
       setNeighborhood(detail.neighborhood);
-      setRadius(String(Number(detail.serviceRadiusKm ?? 25)));
-      if (detail.photoUrl) setPhoto({ url: detail.photoUrl, name: "Fotografia actual" });
+      setValue("radius", String(Number(detail.serviceRadiusKm ?? 25)));
+      if (detail.photoUrl) setValue("photoUrl", detail.photoUrl);
     } catch (cause) {
       setError(errorMessage(cause, "Não foi possível carregar o teu perfil."));
     } finally {
@@ -93,15 +112,13 @@ export default function ProfessionalConfigurarPerfil() {
   useEffect(() => {
     void loadOptions();
     void loadProfile();
-    // Options load once; the profile is resolved from the route or the session.
   }, []);
 
   useEffect(() => {
-    // The current neighbourhood may only appear after the options load.
     if (zoneId || !neighborhood || zones.length === 0) return;
     const current = zones.find((zone) => zone.name === neighborhood);
-    if (current) setZoneId(current.id);
-  }, [zones, neighborhood, zoneId]);
+    if (current) setValue("zoneId", current.id);
+  }, [zones, neighborhood, zoneId, setValue]);
 
   const pickPhoto = async () => {
     setError(null);
@@ -125,7 +142,7 @@ export default function ProfessionalConfigurarPerfil() {
         mimeType: asset.mimeType,
         file: asset.file,
       });
-      setPhoto({ url: uploaded.url, name: asset.fileName ?? "Fotografia de perfil" });
+      setValue("photoUrl", uploaded.url);
     } catch (cause) {
       setError(errorMessage(cause, "Não foi possível carregar a fotografia."));
     } finally {
@@ -135,23 +152,25 @@ export default function ProfessionalConfigurarPerfil() {
 
   const toggleCategory = (id: string) => {
     setError(null);
-    setCategoryIds((current) =>
+    const current = categoryIds ?? [];
+    setValue(
+      "categoryIds",
       current.includes(id) ? current.filter((value) => value !== id) : [...current, id],
     );
   };
 
-  const submit = async () => {
-    const zone = zones.find((item) => item.id === zoneId);
-    const radiusKm = Number(radius.replace(",", "."));
-    if (displayName.trim().length < 2) {
+  const onSubmit = async (values: ProviderProfileFormInput) => {
+    const zone = zones.find((item) => item.id === values.zoneId);
+    const radiusKm = Number(values.radius.replace(",", "."));
+    if (values.displayName.trim().length < 2) {
       setError("Indica o nome profissional com pelo menos 2 caracteres.");
       return;
     }
-    if (bio.trim().length < 10) {
+    if (values.bio.trim().length < 10) {
       setError("Apresenta o teu trabalho com pelo menos 10 caracteres.");
       return;
     }
-    if (categoryIds.length === 0) {
+    if ((values.categoryIds ?? []).length === 0) {
       setError("Escolhe pelo menos uma especialidade.");
       return;
     }
@@ -165,16 +184,16 @@ export default function ProfessionalConfigurarPerfil() {
     }
 
     const input = {
-      displayName: displayName.trim(),
-      bio: bio.trim(),
-      categoryIds,
+      displayName: values.displayName.trim(),
+      bio: values.bio.trim(),
+      categoryIds: values.categoryIds ?? [],
       city: "Luanda",
       neighborhood: zone.name,
       latitude: zone.latitude,
       longitude: zone.longitude,
       serviceRadiusKm: radiusKm,
       modalities: ["salon" as const],
-      ...(photo ? { photoUrl: photo.url } : {}),
+      ...(values.photoUrl ? { photoUrl: values.photoUrl } : {}),
     };
 
     setSubmitting(true);
@@ -188,10 +207,7 @@ export default function ProfessionalConfigurarPerfil() {
       }
       const provider = await providersApi.create(input);
       await authService.refreshSession();
-      router.replace({
-        pathname: String(routeFor("P03")),
-        params: { providerId: provider.id },
-      });
+      router.replace({ pathname: String(routeFor("P03")), params: { providerId: provider.id } });
     } catch (cause) {
       const code = cause instanceof ApiError ? cause.code : "";
       if (code === "PROVIDER_PROFILE_EXISTS") {
@@ -222,43 +238,22 @@ export default function ProfessionalConfigurarPerfil() {
         {loadingProfile ? <ActivityIndicator className="mt-6" /> : null}
 
         <FormStack className="mt-5">
-          <Input
-            label="Nome profissional"
-            value={displayName}
-            onChangeText={(value) => { setDisplayName(value); setError(null); }}
-            placeholder="Como queres ser apresentado"
-            autoCapitalize="words"
-            maxLength={120}
-          />
-          <Input
-            label="Apresentação"
-            value={bio}
-            onChangeText={(value) => { setBio(value); setError(null); }}
-            placeholder="Conta o que fazes e a tua experiência"
-            autoCapitalize="sentences"
-            multiline
-            maxLength={2000}
-          />
+          <Controller control={control} name="displayName" render={({ field: { value, onChange } }) => (
+            <Input label="Nome profissional" value={value} onChangeText={(v) => { onChange(v); setError(null); }} placeholder="Como queres ser apresentado" autoCapitalize="words" maxLength={120} error={errors.displayName?.message} />
+          )} />
+          <Controller control={control} name="bio" render={({ field: { value, onChange } }) => (
+            <Input label="Apresentação" value={value} onChangeText={(v) => { onChange(v); setError(null); }} placeholder="Conta o que fazes e a tua experiência" autoCapitalize="sentences" multiline maxLength={2000} error={errors.bio?.message} />
+          )} />
 
           <View>
             <Text className="mb-2 text-[13px] font-medium text-ink">Especialidades</Text>
-            {loadingData && categories.length === 0 ? (
-              <ActivityIndicator />
-            ) : (
+            {loadingData && categories.length === 0 ? <ActivityIndicator /> : (
               <View className="flex-row flex-wrap gap-2">
                 {categoryOptions.map((category) => {
-                  const selected = categoryIds.includes(category.id);
+                  const selected = (categoryIds ?? []).includes(category.id);
                   return (
-                    <Pressable
-                      key={category.id}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected }}
-                      onPress={() => toggleCategory(category.id)}
-                      className={`rounded-full px-4 py-2 ${selected ? "bg-primary" : "bg-soft"}`}
-                    >
-                      <Text className={`text-[13px] font-medium ${selected ? "text-white" : "text-primary"}`}>
-                        {category.name}
-                      </Text>
+                    <Pressable key={category.id} accessibilityRole="button" accessibilityState={{ selected }} onPress={() => toggleCategory(category.id)} className={`rounded-full px-4 py-2 ${selected ? "bg-primary" : "bg-soft"}`}>
+                      <Text className={`text-[13px] font-medium ${selected ? "text-white" : "text-primary"}`}>{category.name}</Text>
                     </Pressable>
                   );
                 })}
@@ -268,23 +263,13 @@ export default function ProfessionalConfigurarPerfil() {
 
           <View>
             <Text className="mb-2 text-[13px] font-medium text-ink">Zona onde atendes</Text>
-            {loadingData && zones.length === 0 ? (
-              <ActivityIndicator />
-            ) : (
+            {loadingData && zones.length === 0 ? <ActivityIndicator /> : (
               <View className="flex-row flex-wrap gap-2">
                 {zones.map((zone) => {
                   const selected = zone.id === zoneId;
                   return (
-                    <Pressable
-                      key={zone.id}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected }}
-                      onPress={() => { setZoneId(zone.id); setError(null); }}
-                      className={`rounded-full px-4 py-2 ${selected ? "bg-primary" : "bg-soft"}`}
-                    >
-                      <Text className={`text-[13px] font-medium ${selected ? "text-white" : "text-primary"}`}>
-                        {zone.name}
-                      </Text>
+                    <Pressable key={zone.id} accessibilityRole="button" accessibilityState={{ selected }} onPress={() => { setValue("zoneId", zone.id); setError(null); }} className={`rounded-full px-4 py-2 ${selected ? "bg-primary" : "bg-soft"}`}>
+                      <Text className={`text-[13px] font-medium ${selected ? "text-white" : "text-primary"}`}>{zone.name}</Text>
                     </Pressable>
                   );
                 })}
@@ -292,43 +277,22 @@ export default function ProfessionalConfigurarPerfil() {
             )}
           </View>
 
-          <Input
-            label="Raio de atendimento (km)"
-            value={radius}
-            onChangeText={(value) => { setRadius(value); setError(null); }}
-            keyboardType="number-pad"
-            placeholder="25"
-          />
+          <Controller control={control} name="radius" render={({ field: { value, onChange } }) => (
+            <Input label="Raio de atendimento (km)" value={value} onChangeText={(v) => { onChange(v); setError(null); }} keyboardType="number-pad" placeholder="25" error={errors.radius?.message} />
+          )} />
 
           <View>
             <Text className="mb-2 text-[13px] font-medium text-ink">Fotografia de perfil · opcional</Text>
-            <Pressable
-              accessibilityRole="button"
-              onPress={pickPhoto}
-              disabled={uploadingPhoto}
-              className="h-[55px] items-center justify-center rounded-[12px] border border-line bg-surface web:hover:border-primary"
-            >
-              {uploadingPhoto ? (
-                <ActivityIndicator />
-              ) : (
-                <Text className="text-[14px] font-medium text-primary">
-                  {photo ? photo.name : "Escolher fotografia"}
-                </Text>
-              )}
+            <Pressable accessibilityRole="button" onPress={pickPhoto} disabled={uploadingPhoto} className="h-[55px] items-center justify-center rounded-[12px] border border-line bg-surface web:hover:border-primary">
+              {uploadingPhoto ? <ActivityIndicator /> : <Text className="text-[14px] font-medium text-primary">{photoUrl ? "Fotografia carregada" : "Escolher fotografia"}</Text>}
             </Pressable>
           </View>
 
           <ErrorMessage message={dataError} onRetry={() => void loadOptions()} />
           <ErrorMessage message={error} />
-          <Banner>
-            No MVP o atendimento acontece no teu estabelecimento. Indica a zona onde recebes os clientes.
-          </Banner>
+          <Banner>No MVP o atendimento acontece no teu estabelecimento. Indica a zona onde recebes os clientes.</Banner>
 
-          <PrimaryButton
-            label={editing ? "Guardar alterações" : "Continuar para verificação"}
-            onPress={submit}
-            disabled={submitting || uploadingPhoto || loadingData || loadingProfile}
-          />
+          <PrimaryButton label={editing ? "Guardar alterações" : "Continuar para verificação"} onPress={handleSubmit(onSubmit)} disabled={submitting || uploadingPhoto || loadingData || loadingProfile} />
         </FormStack>
       </Page>
     </DesignScreen>

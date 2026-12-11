@@ -12,6 +12,8 @@ import { useSessionStore } from '../../../store/sessionStore';
 import { smsUrl, telUrl, whatsappContactUrl } from '../../../shared/utils/contact';
 import { showAlert } from '../../../shared/utils/alert';
 import { buildShareText, whatsappShareUrl } from '../../../shared/utils/sharing';
+import { scheduleLabel } from '../../../shared/utils/availability';
+import { serviceModeLabel } from '../../../shared/utils/serviceMode';
 
 export default function ClientAnaManuel() {
   const [imageFailed, setImageFailed] = useState(false);
@@ -64,6 +66,17 @@ export default function ClientAnaManuel() {
       </SafeAreaView>
     );
   }
+
+  const serviceModes = new Set(profile?.services.map((service) => service.serviceMode) ?? []);
+  const attendanceMode =
+    serviceModes.size === 0
+      ? 'No estabelecimento'
+      : serviceModes.has('BOTH') || (serviceModes.has('ESTABLISHMENT') && serviceModes.has('DOMICILE'))
+        ? 'No estabelecimento ou ao domicílio'
+        : serviceModes.has('DOMICILE') && !serviceModes.has('ESTABLISHMENT')
+          ? 'Ao domicílio'
+          : 'No estabelecimento';
+
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#FAF8F4' }} edges={['top']}>
@@ -199,7 +212,7 @@ export default function ClientAnaManuel() {
                       )}
                       <View style={{ flex: 1, justifyContent: 'center' }}>
                         <Text style={{ fontSize: 16, fontWeight: '700', color: '#1B2B24' }}>{service.name}</Text>
-                        <Text style={{ fontSize: 13, color: '#4F5B54', marginTop: 2 }}>{service.durationMinutes} min</Text>
+                        <Text style={{ fontSize: 13, color: '#4F5B54', marginTop: 2 }}>{service.durationMinutes} min · {serviceModeLabel(service.serviceMode)}</Text>
                         <Text style={{ fontSize: 16, fontWeight: '700', color: '#24503F', marginTop: 4 }}>{service.priceKz.toLocaleString('pt-AO')} Kz</Text>
                       </View>
                     </Pressable>
@@ -207,6 +220,45 @@ export default function ClientAnaManuel() {
                 </View>
               </View>
             ) : null}
+
+            {/* Location */}
+            <View style={{ marginTop: 28 }}>
+              <Text style={{ fontSize: 17, fontWeight: '700', color: '#1B2B24', marginBottom: 12 }}>Localização</Text>
+              <View style={{ backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#ECE7DE', borderRadius: 16, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: '#E6EFE9', alignItems: 'center', justifyContent: 'center' }}>
+                  <Icon name='pin' size={20} tint='#24503F' />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 15, fontWeight: '700', color: '#1B2B24' }}>{profile.neighborhood}, {profile.city}</Text>
+                  <Text style={{ fontSize: 13, color: '#4F5B54', marginTop: 2 }}>{attendanceMode}</Text>
+                </View>
+                <Pressable
+                  accessibilityRole='button'
+                  accessibilityLabel='Ver localização no mapa'
+                  onPress={() => router.push({ pathname: '/client/c44', params: { providerId: profile.id } })}
+                  style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: '#E6EFE9', alignItems: 'center', justifyContent: 'center' }}
+                >
+                  <Icon name='pin' size={18} tint='#24503F' />
+                </Pressable>
+              </View>
+            </View>
+
+            {/* Working hours */}
+            <View style={{ marginTop: 28 }}>
+              <Text style={{ fontSize: 17, fontWeight: '700', color: '#1B2B24', marginBottom: 12 }}>Horário de trabalho</Text>
+              <View style={{ backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#ECE7DE', borderRadius: 16, padding: 12 }}>
+                {!profile.schedules?.length ? (
+                  <Text style={{ fontSize: 13, color: '#4F5B54' }}>Horário não definido.</Text>
+                ) : null}
+                <View style={{ gap: 6 }}>
+                  {(profile.schedules ?? []).map((schedule) => (
+                    <Text key={schedule.id} style={{ fontSize: 14, color: '#1B2B24' }}>
+                      {scheduleLabel(schedule.dayOfWeek, schedule.startTime, schedule.endTime)}
+                    </Text>
+                  ))}
+                </View>
+              </View>
+            </View>
 
             {/* Portfolio */}
             {profile.portfolio.length ? (
@@ -286,20 +338,6 @@ export default function ClientAnaManuel() {
                 </View>
               </View>
             ) : null}
-
-            {/* Location */}
-            <View style={{ marginTop: 28 }}>
-              <Text style={{ fontSize: 17, fontWeight: '700', color: '#1B2B24', marginBottom: 12 }}>Localização</Text>
-              <View style={{ backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#ECE7DE', borderRadius: 16, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: '#E6EFE9', alignItems: 'center', justifyContent: 'center' }}>
-                  <Icon name='pin' size={20} tint='#24503F' />
-                </View>
-                <View>
-                  <Text style={{ fontSize: 15, fontWeight: '700', color: '#1B2B24' }}>{profile.neighborhood}, {profile.city}</Text>
-                  <Text style={{ fontSize: 13, color: '#4F5B54', marginTop: 2 }}>Atendimento no estabelecimento</Text>
-                </View>
-              </View>
-            </View>
           </View>
         ) : null}
       </ScrollView>

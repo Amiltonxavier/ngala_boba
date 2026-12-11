@@ -240,6 +240,7 @@ export interface ProviderSummary {
   services: ProviderService[];
   portfolio: ProviderPortfolioItem[];
   locations: ProviderLocation[];
+  schedules?: WeeklySchedule[];
 }
 
 export interface ProviderDetail extends ProviderSummary {

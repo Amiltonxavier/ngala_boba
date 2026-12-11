@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { router } from "expo-router";
 import { ActivityIndicator, Text, View } from "react-native";
+import { useForm, Controller } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { categoryFormSchema, type CategoryFormInput } from "@ngala/contracts";
 import { AppBar, Body, DesignField, DesignScreen, Page, PrimaryButton, RowLink, SecondaryButton, Segmented, Title } from "../../../shared/components/design";
 import { ErrorMessage } from "../../../shared/ui";
 import { routeFor } from "../../../shared/constants/design/routes";
@@ -20,9 +23,22 @@ export default function AdminCategoriasEServicos() {
   const [mode, setMode] = useState<(typeof MODES)[number]>("Categorias");
   const [serviceFilter, setServiceFilter] = useState<(typeof SERVICE_FILTERS)[number]>("Activos");
   const [selected, setSelected] = useState<AdminCategory | null>(null);
-  const [name, setName] = useState("");
-  const [isActive, setIsActive] = useState(true);
-  const [validationError, setValidationError] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+
+  const {
+    control,
+    handleSubmit,
+    setValue,
+    watch,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm<CategoryFormInput>({
+    resolver: zodResolver(categoryFormSchema),
+    defaultValues: { name: "", isActive: true },
+  });
+
+  const name = watch("name");
+  const isActive = watch("isActive");
 
   const categories = usePaginatedQuery<AdminCategory>(
     ["admin", "categories"],
@@ -43,13 +59,13 @@ export default function AdminCategoriasEServicos() {
   };
 
   const saveCategory = useMutation({
-    mutationFn: async () => {
-      const trimmed = name.trim();
+    mutationFn: async (values: CategoryFormInput) => {
+      const trimmed = values.name.trim();
       if (trimmed.length < 2) throw new Error("Indica um nome com pelo menos 2 caracteres.");
       const slug = categorySlug(trimmed);
       if (!slug) throw new Error("O nome não gera um identificador válido.");
-      if (selected) return adminApi.updateCategory(selected.id, { name: trimmed, isActive });
-      const created = await adminApi.createCategory({ name: trimmed, slug, isActive });
+      if (selected) return adminApi.updateCategory(selected.id, { name: trimmed, isActive: values.isActive });
+      const created = await adminApi.createCategory({ name: trimmed, slug, isActive: values.isActive });
       return created;
     },
     onSuccess: () => {
@@ -65,24 +81,22 @@ export default function AdminCategoriasEServicos() {
 
   const resetForm = () => {
     setSelected(null);
-    setName("");
-    setIsActive(true);
-    setValidationError(null);
+    reset({ name: "", isActive: true });
+    setSubmitError(null);
   };
 
   const editCategory = (category: AdminCategory) => {
     setSelected(category);
-    setName(category.name);
-    setIsActive(category.isActive);
-    setValidationError(null);
+    reset({ name: category.name, isActive: category.isActive });
+    setSubmitError(null);
   };
 
-  const submit = () => {
-    setValidationError(null);
-    saveCategory.mutate();
+  const onSubmit = (values: CategoryFormInput) => {
+    setSubmitError(null);
+    saveCategory.mutate(values);
   };
 
-  const formError = validationError ?? (saveCategory.error ? errorMessage(saveCategory.error, "Não foi possível guardar a categoria.") : null);
+  const formError = submitError ?? (saveCategory.error ? errorMessage(saveCategory.error, "Não foi possível guardar a categoria.") : null);
 
   return (
     <DesignScreen>
@@ -105,25 +119,31 @@ export default function AdminCategoriasEServicos() {
                 />
               </View>
             ) : null}
-            <DesignField
-              className="mt-4"
-              label={selected ? `Editar “${selected.name}”` : "Nome da nova categoria"}
-              placeholder="Ex.: Maquilhagem e preparação para eventos"
-              value={name}
-              onChangeText={(value) => { setName(value); setValidationError(null); }}
-              error={formError}
+            <Controller
+              control={control}
+              name="name"
+              render={({ field: { value, onChange } }) => (
+                <DesignField
+                  className="mt-4"
+                  label={selected ? `Editar “${selected.name}”` : "Nome da nova categoria"}
+                  placeholder="Ex.: Maquilhagem e preparação para eventos"
+                  value={value}
+                  onChangeText={(v) => { onChange(v); setSubmitError(null); }}
+                  error={errors.name?.message ?? formError ?? undefined}
+                />
+              )}
             />
             <View className="mt-4">
               <Segmented
                 items={["Activa", "Oculta"]}
                 active={isActive ? "Activa" : "Oculta"}
-                onChange={(value) => setIsActive(value === "Activa")}
+                onChange={(value) => setValue("isActive", value === "Activa")}
               />
             </View>
             <PrimaryButton
               label={saveCategory.isPending ? "A guardar…" : selected ? "Guardar categoria" : "Criar categoria"}
               className="mt-4"
-              onPress={submit}
+              onPress={handleSubmit(onSubmit)}
               disabled={saveCategory.isPending}
             />
             {selected ? <SecondaryButton label="Nova categoria" className="mt-3" onPress={resetForm} /> : null}
@@ -171,20 +191,20 @@ export default function AdminCategoriasEServicos() {
                 />
               </View>
             ) : null}
-            {!services.isLoading && !services.error && services.items.length === 0 ? (
-              <Body className="mt-4 text-muted">Sem serviços neste filtro.</Body>
-            ) : null}
-            <View className="mt-4">
-              {services.items.map((service) => (
+            {services.items.map((service) => (
+              <View key={service.id} className="mt-3">
                 <RowLink
-                  key={service.id}
                   title={service.name}
-                  subtitle={`${service.provider?.displayName ?? "Profissional"} · ${service.category.name} · ${formatKz(Number(service.priceKz))} · ${durationLabel(service.durationMinutes)}`}
-                  right={<Text className={`text-[12px] font-semibold ${service.isActive ? "text-primary" : "text-muted"}`}>{service.isActive ? "Activo" : "Pausado"}</Text>}
-                  onPress={() => toggleService.mutate({ id: service.id, active: !service.isActive })}
+                  subtitle={`${formatKz(Number(service.priceKz))} · ${service.provider?.displayName ?? "Sem profissional"}`}
                 />
-              ))}
-            </View>
+                <View className="mt-2 flex-row gap-2">
+                  <SecondaryButton
+                    label={service.isActive ? "Pausar" : "Activar"}
+                    onPress={() => toggleService.mutate({ id: service.id, active: !service.isActive })}
+                  />
+                </View>
+              </View>
+            ))}
             {services.hasMore ? (
               <RowLink
                 title={services.isFetchingNextPage ? "A carregar…" : "Ver mais serviços"}
@@ -192,10 +212,6 @@ export default function AdminCategoriasEServicos() {
                 onPress={services.loadMore}
               />
             ) : null}
-            {toggleService.error ? (
-              <ErrorMessage message={errorMessage(toggleService.error, "Não foi possível alterar o estado do serviço.")} />
-            ) : null}
-            <Text className="mt-2 text-[12px] text-muted">Tocar num serviço pausa-o ou reactiva-o no catálogo público.</Text>
           </>
         )}
       </Page>

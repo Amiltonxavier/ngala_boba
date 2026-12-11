@@ -3,6 +3,9 @@ import { router, useLocalSearchParams } from "expo-router";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
+import { useForm, Controller } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { providerPortfolioInputSchema, type ProviderPortfolioInput } from "@ngala/contracts";
 import {
   AppBar,
   Banner,
@@ -24,12 +27,23 @@ export default function ProfessionalAdicionarAoPortfolio() {
   const queryClient = useQueryClient();
   const me = useCurrentUser();
   const providerId = me.data?.providerId ?? null;
-  const [caption, setCaption] = useState("");
-  const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(Boolean(itemId));
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const {
+    control,
+    handleSubmit,
+    setValue,
+    watch,
+    formState: { errors, isSubmitting },
+  } = useForm<ProviderPortfolioInput>({
+    resolver: zodResolver(providerPortfolioInputSchema),
+    defaultValues: { imageUrl: "", caption: "" },
+  });
+
+  const imageUrl = watch("imageUrl");
 
   useEffect(() => {
     if (!itemId) {
@@ -52,8 +66,8 @@ export default function ProfessionalAdicionarAoPortfolio() {
           setError("Fotografia não encontrada no portefólio.");
           return;
         }
-        setCaption(item.caption);
-        setImageUrl(item.imageUrl);
+        setValue("caption", item.caption);
+        setValue("imageUrl", item.imageUrl);
       } catch (cause) {
         setError(errorMessage(cause, "Não foi possível carregar a fotografia."));
       } finally {
@@ -61,7 +75,7 @@ export default function ProfessionalAdicionarAoPortfolio() {
       }
     };
     void load();
-  }, [itemId, me.isLoading, providerId]);
+  }, [itemId, me.isLoading, providerId, setValue]);
 
   const pickImage = async () => {
     setError(null);
@@ -85,7 +99,7 @@ export default function ProfessionalAdicionarAoPortfolio() {
         mimeType: asset.mimeType,
         file: asset.file,
       });
-      setImageUrl(uploaded.url);
+      setValue("imageUrl", uploaded.url);
     } catch (cause) {
       setError(errorMessage(cause, "Não foi possível carregar a imagem."));
     } finally {
@@ -93,17 +107,13 @@ export default function ProfessionalAdicionarAoPortfolio() {
     }
   };
 
-  const submit = async () => {
+  const onSubmit = async (values: ProviderPortfolioInput) => {
     if (!providerId) {
       setError("Não foi possível identificar o teu perfil profissional.");
       return;
     }
-    if (!imageUrl) {
+    if (!values.imageUrl) {
       setError("Escolhe a fotografia que queres publicar.");
-      return;
-    }
-    if (caption.trim().length < 2) {
-      setError("Escreve uma legenda com pelo menos 2 caracteres.");
       return;
     }
     setSubmitting(true);
@@ -111,11 +121,11 @@ export default function ProfessionalAdicionarAoPortfolio() {
     try {
       if (itemId) {
         await providersApi.updatePortfolioItem(providerId, itemId, {
-          imageUrl,
-          caption: caption.trim(),
+          imageUrl: values.imageUrl,
+          caption: values.caption.trim(),
         });
       } else {
-        await providersApi.addPortfolioItem(providerId, { imageUrl, caption: caption.trim() });
+        await providersApi.addPortfolioItem(providerId, { imageUrl: values.imageUrl, caption: values.caption.trim() });
       }
       await queryClient.invalidateQueries({ queryKey: ["provider", "portfolio", providerId] });
       await queryClient.invalidateQueries({ queryKey: ["provider", "profile", providerId] });
@@ -129,61 +139,46 @@ export default function ProfessionalAdicionarAoPortfolio() {
 
   return (
     <DesignScreen>
-      <AppBar
-        title={itemId ? "Editar fotografia" : "Adicionar ao portefólio"}
-        back
-        onBack={() => router.push(routeFor("P08"))}
-      />
+      <AppBar title={itemId ? "Editar fotografia" : "Adicionar ao portefólio"} back onBack={() => router.push(routeFor("P08"))} />
       <Page>
         <Title>Mostra o teu melhor.</Title>
 
         {loading ? <ActivityIndicator className="mt-6" /> : null}
 
-        <Pressable
-          accessibilityRole="button"
-          onPress={pickImage}
-          disabled={uploading || submitting}
-          className="mt-4 overflow-hidden rounded-[16px] border border-line bg-soft web:hover:border-primary"
-        >
+        <Pressable accessibilityRole="button" onPress={pickImage} disabled={uploading || submitting} className="mt-4 overflow-hidden rounded-[16px] border border-line bg-soft web:hover:border-primary">
           {imageUrl ? (
             <Image source={{ uri: imageUrl }} style={{ width: "100%", height: 220 }} contentFit="cover" />
           ) : (
             <View className="h-[180px] items-center justify-center">
-              <Text className="text-[14px] font-medium text-primary">
-                {uploading ? "A carregar…" : "Escolher fotografia"}
-              </Text>
+              <Text className="text-[14px] font-medium text-primary">{uploading ? "A carregar…" : "Escolher fotografia"}</Text>
             </View>
           )}
         </Pressable>
         {imageUrl ? (
-          <Pressable
-            accessibilityRole="button"
-            onPress={pickImage}
-            disabled={uploading || submitting}
-            className="mt-2 self-start py-1 web:hover:opacity-80 active:opacity-70"
-          >
+          <Pressable accessibilityRole="button" onPress={pickImage} disabled={uploading || submitting} className="mt-2 self-start py-1 web:hover:opacity-80 active:opacity-70">
             <Text className="text-[12px] font-semibold text-primary underline">Trocar fotografia</Text>
           </Pressable>
         ) : null}
 
         <FormStack className="mt-4">
-          <Input
-            label="Legenda"
-            value={caption}
-            onChangeText={(value) => { setCaption(value); setError(null); }}
-            placeholder="Ex.: Tranças box braids · Acabamento natural"
-            autoCapitalize="sentences"
-            maxLength={200}
+          <Controller
+            control={control}
+            name="caption"
+            render={({ field: { value, onChange } }) => (
+              <Input
+                label="Legenda"
+                value={value}
+                onChangeText={(v) => { onChange(v); setError(null); }}
+                placeholder="Ex.: Tranças box braids · Acabamento natural"
+                autoCapitalize="sentences"
+                maxLength={200}
+                error={errors.caption?.message}
+              />
+            )}
           />
-          <Banner>
-            Ao publicar, confirmas que tens autorização da pessoa fotografada.
-          </Banner>
+          <Banner>Ao publicar, confirmas que tens autorização da pessoa fotografada.</Banner>
           <ErrorMessage message={error} />
-          <PrimaryButton
-            label={itemId ? "Guardar alterações" : "Publicar fotografia"}
-            onPress={submit}
-            disabled={submitting || uploading || loading}
-          />
+          <PrimaryButton label={itemId ? "Guardar alterações" : "Publicar fotografia"} onPress={handleSubmit(onSubmit)} disabled={submitting || uploading || loading} />
         </FormStack>
       </Page>
     </DesignScreen>

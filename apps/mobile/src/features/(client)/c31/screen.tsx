@@ -2,6 +2,9 @@ import { useState } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
+import { useForm, Controller } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { createReviewSchema, type CreateReviewInput } from "@ngala/contracts";
 import { AppBar, Banner, Body, DesignScreen, Page, PrimaryButton, Title } from "../../../shared/components/design";
 import { ErrorMessage, Input } from "../../../shared/ui";
 import { errorMessage } from "../../../shared/utils/errors";
@@ -17,26 +20,37 @@ export default function ClientAvaliarServico() {
   const queryClient = useQueryClient();
   const booking = useApiQuery(["booking", bookingId], () => bookingsApi.get(bookingId!), { enabled: Boolean(bookingId) });
   const data = booking.data;
-  const [rating, setRating] = useState(5);
-  const [comment, setComment] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const available = Boolean(data && canReviewBooking(data.status, Boolean(data.review)));
 
-  const submit = async () => {
-    if (!bookingId || !data || !canReviewBooking(data.status, Boolean(data.review)) || comment.trim().length < 5) {
-      setError("Só podes avaliar uma reserva concluída. Escreve pelo menos 5 caracteres.");
+  const {
+    control,
+    handleSubmit,
+    formState: { errors },
+    setValue,
+    watch,
+  } = useForm<CreateReviewInput>({
+    resolver: zodResolver(createReviewSchema),
+    defaultValues: { bookingId: bookingId ?? "", rating: 5, comment: "" },
+  });
+
+  const rating = watch("rating");
+
+  const onSubmit = async (values: CreateReviewInput) => {
+    if (!bookingId || !data || !canReviewBooking(data.status, Boolean(data.review))) {
+      setSubmitError("Só podes avaliar uma reserva concluída. Escreve pelo menos 5 caracteres.");
       return;
     }
     setLoading(true);
-    setError(null);
+    setSubmitError(null);
     try {
-      await reviewsApi.create({ bookingId, rating, comment: comment.trim() });
+      await reviewsApi.create({ bookingId, rating: values.rating, comment: values.comment.trim() });
       await queryClient.invalidateQueries({ queryKey: ["booking", bookingId] });
       await queryClient.invalidateQueries({ queryKey: ["providers"] });
       router.replace({ pathname: String(routeFor("C26")), params: { bookingId } });
     } catch (cause) {
-      setError(errorMessage(cause, "Não foi possível publicar a avaliação."));
+      setSubmitError(errorMessage(cause, "Não foi possível publicar a avaliação."));
     } finally {
       setLoading(false);
     }
@@ -58,46 +72,36 @@ export default function ClientAvaliarServico() {
           <Banner className="mt-4">
             {data.review
               ? "Esta reserva já foi avaliada."
-              : "A avaliação fica disponível depois de o profissional marcar o serviço como concluído."}
+              : "Só podes avaliar uma reserva concluída."}
           </Banner>
         ) : null}
 
-        {available ? (
-          <>
-            <Text className="mt-6 text-center text-[15px] font-semibold text-ink">Escolhe uma classificação</Text>
-            <View className="mt-2 flex-row justify-center gap-1">
-              {STARS.map((value) => (
-                <Pressable
-                  key={value}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${value} ${value === 1 ? "estrela" : "estrelas"}`}
-                  accessibilityState={{ selected: value <= rating }}
-                  onPress={() => setRating(value)}
-                  className="p-1"
-                >
-                  <Text style={{ color: value <= rating ? "#B85C38" : "#A8A29E", fontSize: 30 }}>★</Text>
-                </Pressable>
-              ))}
-            </View>
-            <Input
-              className="mt-5"
-              label="A tua experiência"
-              value={comment}
-              onChangeText={(value) => { setComment(value); setError(null); }}
-              placeholder="Escreve pelo menos 5 caracteres"
-              multiline
-            />
-            <Banner className="mt-4">Só clientes com serviço concluído podem avaliar.</Banner>
-          </>
-        ) : null}
+        <View className="mt-6 flex-row justify-center gap-2">
+          {STARS.map((star) => (
+            <Pressable key={star} onPress={() => setValue("rating", star, { shouldValidate: true })} accessibilityRole="button" accessibilityLabel={`${star} estrelas`}>
+              <Text className={star <= rating ? "text-[32px] text-primary" : "text-[32px] text-muted"}>★</Text>
+            </Pressable>
+          ))}
+        </View>
+        {errors.rating?.message ? <Text className="mt-2 text-center text-[13px] text-danger">{errors.rating.message}</Text> : null}
 
-        <ErrorMessage message={error} />
-        <PrimaryButton
-          label={loading ? "A publicar…" : "Publicar avaliação"}
-          className="mt-4"
-          disabled={loading || !available || !bookingId || comment.trim().length < 5}
-          onPress={submit}
+        <Controller
+          control={control}
+          name="comment"
+          render={({ field: { value, onChange } }) => (
+            <Input
+              className="mt-4"
+              label="Comentário"
+              value={value}
+              onChangeText={onChange}
+              placeholder="Conta como foi a experiência"
+              multiline
+              error={errors.comment?.message}
+            />
+          )}
         />
+        <ErrorMessage message={submitError} />
+        <PrimaryButton label={loading ? "A publicar…" : "Publicar avaliação"} className="mt-4" disabled={loading || !available} onPress={handleSubmit(onSubmit)} />
       </Page>
     </DesignScreen>
   );

@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import { ActivityIndicator, Text, View } from "react-native";
+import { useForm, Controller } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { updateSupportTicketSchema, type UpdateSupportTicketInput } from "@ngala/contracts";
 import {
   AppBar,
   Banner,
@@ -31,17 +34,28 @@ type DecisionStatus = (typeof DECISIONS)[number]["status"];
 export default function AdminAnalisarDenuncia() {
   const params = useLocalSearchParams<{ id?: string }>();
   const id = typeof params.id === "string" ? params.id : "";
-  const [status, setStatus] = useState<DecisionStatus>("resolved");
-  const [note, setNote] = useState("");
-  const [validationError, setValidationError] = useState<string | null>(null);
+
+  const {
+    control,
+    handleSubmit,
+    setValue,
+    watch,
+    formState: { errors, isSubmitting },
+  } = useForm<UpdateSupportTicketInput>({
+    resolver: zodResolver(updateSupportTicketSchema),
+    defaultValues: { status: "resolved", note: "" },
+  });
+
+  const status = watch("status") as DecisionStatus;
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const queryClient = useQueryClient();
   const ticket = useApiQuery(["admin", "ticket", id], () => adminApi.ticket(id), { enabled: Boolean(id) });
 
   const mutation = useMutation({
-    mutationFn: () =>
+    mutationFn: (values: UpdateSupportTicketInput) =>
       adminApi.updateTicket(id, {
-        status,
-        ...(note.trim() ? { note: note.trim() } : {}),
+        status: values.status,
+        ...(values.note?.trim() ? { note: values.note.trim() } : {}),
       }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["admin", "tickets"] });
@@ -53,20 +67,20 @@ export default function AdminAnalisarDenuncia() {
     },
   });
 
-  const submit = () => {
+  const onSubmit = (values: UpdateSupportTicketInput) => {
     if (!id) {
-      setValidationError("Denúncia inválida.");
+      setSubmitError("Denúncia inválida.");
       return;
     }
-    if (ticketNeedsNote(status) && note.trim().length < 3) {
-      setValidationError("Indica a fundamentação com pelo menos 3 caracteres.");
+    if (ticketNeedsNote(values.status as any) && (values.note?.trim().length ?? 0) < 3) {
+      setSubmitError("Indica a fundamentação com pelo menos 3 caracteres.");
       return;
     }
-    setValidationError(null);
-    mutation.mutate();
+    setSubmitError(null);
+    mutation.mutate(values);
   };
 
-  const error = validationError ?? (mutation.error ? errorMessage(mutation.error, "Não foi possível registar a decisão.") : null);
+  const error = submitError ?? (mutation.error ? errorMessage(mutation.error, "Não foi possível registar a decisão.") : null);
 
   return (
     <DesignScreen>
@@ -75,10 +89,7 @@ export default function AdminAnalisarDenuncia() {
         {ticket.isLoading ? <ActivityIndicator className="mt-4" /> : null}
         {ticket.error ? (
           <View className="mt-4">
-            <ErrorMessage
-              message={errorMessage(ticket.error, "Não foi possível carregar a denúncia.")}
-              onRetry={() => void ticket.refetch()}
-            />
+            <ErrorMessage message={errorMessage(ticket.error, "Não foi possível carregar a denúncia.")} onRetry={() => void ticket.refetch()} />
           </View>
         ) : null}
 
@@ -111,17 +122,23 @@ export default function AdminAnalisarDenuncia() {
               active={DECISIONS.find((decision) => decision.status === status)?.label ?? "Resolvida"}
               onChange={(label) => {
                 const decision = DECISIONS.find((item) => item.label === label);
-                if (decision) setStatus(decision.status);
+                if (decision) setValue("status", decision.status as UpdateSupportTicketInput["status"]);
               }}
             />
 
-            <DesignField
-              className="mt-4"
-              label="Fundamentação interna"
-              placeholder="Descreve a decisão e o que foi comunicado às partes."
-              value={note}
-              onChangeText={(value) => { setNote(value); setValidationError(null); }}
-              error={error}
+            <Controller
+              control={control}
+              name="note"
+              render={({ field: { value, onChange } }) => (
+                <DesignField
+                  className="mt-4"
+                  label="Fundamentação interna"
+                  placeholder="Descreve a decisão e o que foi comunicado às partes."
+                  value={value ?? ""}
+                  onChangeText={(v) => { onChange(v); setSubmitError(null); }}
+                  error={errors.note?.message ?? submitError ?? undefined}
+                />
+              )}
             />
 
             <Banner className="mt-4">
@@ -131,7 +148,7 @@ export default function AdminAnalisarDenuncia() {
             <PrimaryButton
               label={mutation.isPending ? "A registar…" : "Confirmar decisão"}
               className="mt-4"
-              onPress={submit}
+              onPress={handleSubmit(onSubmit)}
               disabled={mutation.isPending || !id}
             />
           </>

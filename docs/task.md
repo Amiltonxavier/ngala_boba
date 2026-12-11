@@ -1535,6 +1535,7 @@ Esta secção concentra o trabalho de "esquadrinhamento" do produto: limar arest
 | Reorganizar a página de perfil do profissional (`C11`) conforme a referência visual | T79 |
 | Remover o glifo `✓` de toda a aplicação e usar o componente de ícone de check (`Icon Check`) em vez de `✓` | T80 |
 | Modalidades de atendimento (Estabelecimento / Domicílio / Ambos) com preço dinâmico por distância | T81 |
+| Auditoria e normalização de todos os formulários com React Hook Form e Zod | T82 |
 
 #### T79 — Reorganizar a página de perfil do profissional (C11)
 
@@ -1626,3 +1627,103 @@ Esta secção concentra o trabalho de "esquadrinhamento" do produto: limar arest
   - Frontend implementado (casos 19–20).
   - `pnpm --filter api typecheck`, `lint` e `test`; `pnpm --filter mobile typecheck`, `lint` e `test` passam.
 - **Dependências:** T21, T59, T68, T69, T75, T77, T79.
+
+#### T82 — Auditoria e normalização de todos os formulários com React Hook Form e Zod
+
+- **Âmbito:** api + mobile + packages/contracts + docs
+- **Descrição:** Auditar e normalizar todos os formulários da aplicação (cliente, profissional e administração), eliminando validações dispersas e a gestão individual de cada campo com `useState`. A tarefa contempla: (1) inventariar todos os formulários existentes, com ficheiro, ecrã e campos; (2) criar e centralizar schemas Zod em `packages/contracts`, reutilizáveis entre frontend e backend sempre que aplicável; (3) no frontend, utilizar obrigatoriamente React Hook Form + `zodResolver` em todos os formulários; (4) no backend, validar obrigatoriamente todos os dados de entrada com Zod; (5) reutilizar os mesmos schemas entre frontend e backend sempre que aplicável; (6) eliminar `useState` individual para cada campo, mantendo apenas estado de UI não relacionado com o valor dos campos (carregamento, visibilidade, etc.); (7) uniformizar mensagens de validação e de erro (códigos/strings consistentes, em português, com `VALIDATION_ERROR` e campo afectado); (8) criar testes para schemas e formulários; (9) actualizar `docs/memorias.md` e `docs/IMPLEMENTATION-LEDGER.md` com o inventário, as decisões e a verificação executada (T57). Regra fundamental: nenhum formulário deve implementar validações dispersas nem gerir individualmente cada campo com `useState`.
+- **Critério de conclusão:**
+  - Inventário completo dos formulários (cliente, profissional, administração) documentado em `docs/memorias.md`, com ficheiro e ecrã.
+  - Todos os schemas Zod dos formulários vivem em `packages/contracts` e são reutilizados no frontend e no backend quando aplicável.
+  - Todos os formulários mobile usam React Hook Form + `zodResolver`; nenhum usa `useState` por campo.
+  - Todos os endpoints que recebem dados validam com Zod e devolvem `VALIDATION_ERROR` com campo em caso de falha.
+  - Mensagens de validação/erro uniformizadas e em português consistente.
+  - Testes de schemas e de formulários passam; `pnpm --filter contracts build`/`test`, `pnpm --filter api typecheck`/`test` e `pnpm --filter mobile typecheck`/`lint`/`test` passam.
+  - `docs/memorias.md` e `docs/IMPLEMENTATION-LEDGER.md` actualizados conforme T57.
+- **Dependências:** T01–T81 (formulários existentes).
+
+#### T83 — Alterar localização em C08 através de drawer
+
+- **Âmbito:** mobile
+- **Descrição:** Substituir a navegação para C06 em C08 por um drawer, com selecção manual de cidade/bairro e a opção “Usar a minha localização actual”. Preservar os filtros e actualizar os resultados após a alteração.
+- **Critério de conclusão:**
+  - O drawer abre em C08 sem navegar para C06.
+  - A selecção manual de cidade/bairro e a opção “Usar a minha localização actual” funcionam.
+  - Os filtros mantêm-se e os resultados actualizam-se após a alteração.
+- **Dependências:** T21.
+
+#### T84 — Corrigir o retorno de C06 para utilizadores autenticados
+
+- **Âmbito:** mobile
+- **Descrição:** Garantir que o botão Voltar em C06 respeita a origem da navegação e, quando não existir histórico válido, encaminha o utilizador autenticado para C07 ou para o destino autenticado adequado. Nunca deve enviá-lo para C05 nem terminar a sessão.
+- **Critério de conclusão:**
+  - O botão Voltar respeita a origem da navegação.
+  - Sem histórico válido, o utilizador autenticado é encaminhado para C07 (ou destino autenticado adequado).
+  - Nunca redirecciona para C05 nem termina a sessão.
+- **Dependências:** T18, T21.
+
+---
+
+### Fase 5 — Redesign da área profissional (UI)
+
+#### T85 — Redesign dos ecrãs profissionais P11, P20, P06 e Novo serviço (modal)
+
+- **Âmbito:** mobile (apenas layout e estilo)
+- **Descrição:** Redesenhar 4 ecrãs da área do profissional, sem alterar lógica, rotas, chamadas à API nem dados. Reutilizar componentes e tokens existentes. Ecrãs: `/professional/p11` (detalhes do pedido), `/professional/p20` (perfil profissional), `/professional/p06` (os meus serviços) e modal “Novo serviço” (mesmo formulário para editar). Especificação visual completa no briefing anexo (tokens, barras fixas, estados, empty states, etc.).
+- **Critério de conclusão:**
+  - Os 4 ecrãs seguem a especificação visual e os tokens indicados.
+  - Nenhuma lógica, rota ou chamada à API é alterada.
+  - `pnpm --filter mobile typecheck` e `lint` passam.
+- **Dependências:** T01, T18, T21, T27.
+
+
+#### Briefing de redesign (T85)
+
+Contexto: App Expo / React Native Web em localhost:8081. Redesenhar 4 ecrãs da área do PROFISSIONAL. Só layout e estilo: não mexer em lógica, rotas, chamadas à API nem em dados. Reutilizar componentes e tokens existentes. Ler primeiro os ficheiros actuais de cada ecrã. Não mexer noutros ecrãs.
+
+Tokens (mapear para o tema existente, se houver): Fundo #FAF8F4 · cartões #FFFFFF com borda 1px #ECE7DE e raio 16 · divisórias #F0ECE4 · texto #1B2B24 · secundário #4F5B54 · verde #24503F · verde claro #E6EFE9 · vermelho #B3261E · fonte DM Sans (ou a actual). Padding lateral 20px, 28px entre secções, títulos de secção 17px bold, título de ecrã 26px bold. Botões 52px de altura e raio 14. Botão pequeno 40px, raio 12, contorno 2px verde. Áreas de toque mínimas de 44px. Contraste mínimo 4.5:1. Usar Pressable com accessibilityRole e accessibilityLabel em botões só com ícone. Respeitar safe area. Em ecrãs largos centrar o conteúdo com maxWidth 480. Se faltar um dado, esconder a secção em vez de mostrar uma caixa vazia.
+
+Barra de acção fixa: quando o ecrã tem acção principal, ela fica fixa no fundo (fundo #FAF8F4, borda superior 1px #ECE7DE, padding 12/20/16) e o scroll ganha paddingBottom para não ficar tapado.
+
+ECRÃ 1: Detalhes do pedido (/professional/p11, GET pedido). Campos: title, status, proposalCount, customer.fullName, category.name, desiredDate, location.neighborhood + city, serviceMode, description, location.latitude/longitude.
+1. Barra superior 56px: voltar + "Detalhes do pedido".
+2. Linha de estado: pílula verde clara com "● Aberto" (status "open"; outros estados com outras cores) à esquerda, "N propostas" à direita (0 → "0 propostas", 1 → "1 proposta").
+3. Título (26px, até 2 linhas). Abaixo: avatar com a inicial do cliente + "Pedido de" + customer.fullName em bold. Abaixo, chip com category.name.
+4. Cartão com 3 linhas de 56px (ícone, rótulo secundário, valor bold à direita): "Data pretendida" → formatar desiredDate como "Ter, 15 dez 2026" (nunca ISO); "Zona" → "Talatona, Luanda"; "Onde" → ESTABLISHMENT = "No estabelecimento", HOME = "Ao domicílio".
+5. "O que o cliente pede": cartão com a descrição (15px, line-height 23, sem aspas).
+6. "Zona do pedido": mapa de 130px de altura com raio 16 e pin na latitude/longitude. Sem controlos de zoom, sem atribuição duplicada. Se o mapa falhar ou faltar a chave (marca de água "API KEY REQUIRED"), esconder o mapa e mostrar só "Talatona, Luanda". Remover os links "Ver no mapa" e "Abrir no mapa". Abaixo, aviso (fundo verde claro, ícone de info, 14px): "A morada exacta é combinada depois de a proposta ser contratada." (só quando serviceMode for ESTABLISHMENT).
+7. Barra fixa com um botão: "Enviar proposta". Remover "Voltar aos pedidos" (a seta do topo já faz isso). Se o pedido já não estiver "open", esconder o botão.
+
+ECRÃ 2: Perfil profissional (/professional/p20)
+1. Cabeçalho "Perfil profissional" alinhado à esquerda, sem seta de voltar (é uma aba).
+2. Identidade: foto 76px circular + nome (24px bold) + "categoria · zona" (14px, secundário). Abaixo, chip "✓ Identidade verificada · Perfil activo" (só os estados verdadeiros). Abaixo, a biografia (15px, secundário).
+3. REMOVER do topo: o texto "Sessão iniciada como…" e o botão grande "Terminar sessão".
+4. UM único cartão com 6 linhas separadas por divisória, cada uma com: quadrado de 40px (raio 12, fundo verde claro) com ícone verde, título 16px bold, subtítulo 13px secundário, seta à direita. Ordem e subtítulos: Notificações ("N não lidas" ou "Sem novas", com selo vermelho com o número), Editar apresentação e foto, Serviços e preços ("N serviços activos"), Configurar deslocação, Portfólio ("N fotografias"), Verificação e documentos.
+5. Nota pequena (13px, secundário): "O teu perfil é mostrado aos clientes tal como o completaste."
+6. No fim do scroll: link de texto "Terminar sessão" (vermelho #B3261E, 15px bold, altura 48) centrado, com o email por baixo (12px, secundário). Deve pedir confirmação antes de sair.
+7. Barra de abas inferior: manter a existente (Início, Agenda, +, Pedidos, Perfil), com "Perfil" activo em verde e bold.
+
+ECRÃ 3: Os meus serviços (/professional/p06, GET serviços). Campos: name, priceKz, durationMinutes, serviceMode, isActive, photos[0], addons.length.
+1. Cabeçalho "Os meus serviços". Linha com título "O teu catálogo" (26px) e "N serviços activos" (14px, secundário) à esquerda; botão "+ Novo" (verde preenchido, 40px, raio 12) à direita, que abre o ecrã Novo serviço.
+2. Lista vertical de cartões (gap 12, padding 12). Em cada um: miniatura 80x80 (raio 12, photos[0]; sem foto → ícone neutro) à esquerda; à direita nome (16px bold), preço (17px bold, verde, formatar "22 000 Kz" com espaço de milhares), "duração · modalidade" (13px, secundário). Duração: 150 → "2 h 30 min", 120 → "2 h", 45 → "45 min". Modalidade: ESTABLISHMENT = "No estabelecimento", HOME = "Ao domicílio", BOTH = "Estabelecimento e domicílio". Se addons.length > 0, chip pequeno "+ N extra(s)".
+3. Rodapé do cartão, separado por divisória: botão "Editar" (contorno, 40px) à esquerda; à direita o texto "Activo" (verde bold) ou "Pausado" (cinza) + interruptor ligado a isActive (substitui o botão "Pausar"). Ao mudar o interruptor, usar a mesma chamada que o "Pausar" usava.
+4. Cartão "Gerir portfólio / Mostra resultados do teu trabalho" com ícone e seta, mantendo a acção.
+5. Estado vazio (sem serviços): mensagem curta + botão "Criar o primeiro serviço".
+6. Barra de abas inferior com "Início" activo.
+
+ECRÃ 4: Novo serviço (modal / bottom sheet, mesmo formulário para editar)
+1. Cabeçalho: botão X à esquerda + título "Novo serviço" (editar: "Editar serviço"). REMOVER o título duplicado "Novo serviço" que aparece abaixo.
+2. Campos em coluna, gap 16, rótulo 14px bold por cima, input de 52px, raio 12, borda 1px #D5CFC4, placeholder #6B746E:
+   - Nome do serviço (placeholder "Ex.: Tranças box braids")
+   - Grelha de 2 colunas: "Preço final" (sufixo "Kz" dentro do campo, teclado numérico) e "Duração" (sufixo "min", teclado numérico)
+   - Categoria (select com seta)
+   - O que está incluído (multilinha, 96px)
+   - Onde o serviço acontece: seletor segmentado de 3 opções ("No estabelecimento" mais largo, "Ao domicílio", "Ambos"); activo = fundo verde e texto branco, inactivo = branco com borda
+   - Fotografias · opcional · até 6: grelha de 3 colunas com quadrados; primeiro é o botão tracejado (borda 2px #9DB8AB) com "+ Adicionar"; fotos adicionadas têm um X pequeno para remover
+   - Extras · opcional: cartão com ícone "+", "Adicionar extra" e dica "Ex.: Hidratação · 2 000 Kz · 15 min". Extras já adicionados aparecem como linhas com nome, preço e duração
+   - Estado: cartão com "Serviço activo / Visível para os clientes" e interruptor (substitui o par de botões Activo/Pausado)
+3. Barra fixa no fundo: "Cancelar" (fundo verde claro, texto verde) + "Guardar serviço" (verde preenchido, mais largo). Validação: mostrar o erro por baixo do campo em #B3261E (13px), nunca só com a cor. O botão fica desactivado enquanto nome, preço, duração e categoria estiverem vazios. Se houver alterações por guardar, pedir confirmação ao cancelar.
+
+Referência visual: https://claude.ai/artifact/LsTvpQYf1SWSmsLfEqHNgb (artboards "Pro · …")
+
+No fim, lista os ficheiros alterados e o que mudou em cada ecrã.

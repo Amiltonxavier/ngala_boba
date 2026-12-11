@@ -232,6 +232,7 @@ export class ProvidersService {
         categories: { include: { category: true } },
         portfolio: { orderBy: [{ createdAt: "desc" }, { id: "desc" }] },
         locations: { orderBy: [{ label: "asc" }, { id: "asc" }] },
+        schedules: { where: { isActive: true }, orderBy: [{ dayOfWeek: "asc" }, { startTime: "asc" }] },
         services: {
           where: {
             isActive: true,

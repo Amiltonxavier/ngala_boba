@@ -285,9 +285,11 @@ export async function seedDemoVolume(prisma: PrismaClient): Promise<void> {
         userId,
         city: "Luanda",
         neighborhood,
+        locationConsentAt: new Date(),
+        locationSource: "manual",
         avatarUrl: portraitPhoto(email, 400),
       },
-      update: { avatarUrl: portraitPhoto(email, 400) },
+      update: { avatarUrl: portraitPhoto(email, 400), locationConsentAt: new Date(), locationSource: "manual" },
     });
     customerIds.push(userId);
   }
@@ -328,9 +330,11 @@ export async function seedDemoVolume(prisma: PrismaClient): Promise<void> {
         userId,
         city: "Luanda",
         neighborhood,
+        locationConsentAt: new Date(),
+        locationSource: "manual",
         avatarUrl: portraitPhoto(email, 400),
       },
-      update: { avatarUrl: portraitPhoto(email, 400) },
+      update: { avatarUrl: portraitPhoto(email, 400), locationConsentAt: new Date(), locationSource: "manual" },
     });
 
     await prisma.provider.upsert({

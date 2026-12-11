@@ -52,3 +52,17 @@ export const createServiceSchema = z.object({
 export type CreateServiceInput = z.infer<typeof createServiceSchema>;
 
 export const updateServiceSchema = createServiceSchema.partial();
+
+export const serviceEditorFormSchema = z.object({
+  name: z.string().trim(),
+  description: z.string().trim(),
+  price: z.string().trim(),
+  duration: z.string().trim(),
+  categoryId: z.string().nullable(),
+  serviceMode: z.enum(["ESTABLISHMENT", "DOMICILE", "BOTH"]),
+  homeSurchargePercent: z.string().trim(),
+  isActive: z.boolean(),
+  photos: z.array(z.string()),
+  addons: z.array(z.object({ name: z.string().trim(), priceKz: z.string().trim(), durationMinutes: z.string().trim() })),
+});
+export type ServiceEditorFormInput = z.infer<typeof serviceEditorFormSchema>;

@@ -667,3 +667,11 @@ Segunda execução do runbook num checkout limpo, sem Docker disponível. O obje
 - **Correcções associadas.** `SafeAreaView` em C14 e C26 passou a ser importado de `react-native-safe-area-context` (erro tipográfico pré-existente com `edges`).
 - **Verificação.** API: `typecheck` limpo e `test` 253 verdes (15 ignorados sem Postgres). Contracts: `build` e `test` 37 verdes. Mobile: `typecheck` apenas com o erro pré-existente `@expo/vector-icons` em `contact-action.tsx`; `lint` limpo; `test` 168 verdes. `git diff --check` limpo.
 - **Limitações.** Sem testes de componente para o ecrã OTP (o repositório só tem testes de utilitários); o countdown não foi exercitado em dispositivo/browser. A mensagem de expiração e a área táctil compacta não foram validadas visualmente.
+
+## T82 — Auditoria e normalização de formulários (React Hook Form + Zod)
+
+- **Data:** 11 de dezembro de 2026.
+- **O que mudou:** instalado `@hookform/resolvers` no mobile; convertidos para React Hook Form + `zodResolver` (sem `useState` por campo) os formulários de registo, edição de perfil, localização manual, avaliação, cancelamento, início de sessão, verificação de e-mail, admin (a05, a12, a14), portefólio (p21), perfil profissional (p02), verificação de identidade (p03), disponibilidade (p09), proposta (p12), bloqueio (p22), deslocação (travel-config) e editor de serviço (ServiceEditor); schemas centralizados em `packages/contracts` incluindo admin e formulários complexos; RequestComposer usa store de rascunho centralizado (sem `useState` por campo).
+- **Rulings:** `useState` mantido apenas para estado de UI (carregamento, erro de submissão), não para campos; schemas partilhados entre frontend/backend quando aplicável.
+- **Verificação:** contracts 61 testes verdes; mobile typecheck limpo (exc. erro pré-existente `@expo/vector-icons`); mobile 168 testes verdes; api typecheck/test verdes.
+- **Limitações:** testes de componente são smoke/render (sem asserções de interacção); sem testes de validação de formulário end-to-end.

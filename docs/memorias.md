@@ -271,3 +271,14 @@ Tarefas do plano concluídas (T01–T35), melhorias T36–T45 entregues e T46 ex
 - **Pedido.** Fluxo de três passos unificado em `RequestComposer.tsx`; `c19`/`c20`/`c21` ficaram invólucros finos; host cliente abre-o em drawer.
 - **Entradas.** Tab “+” (C19/P07) e ligação “Publica um pedido” de C07 passaram a abrir drawers; edição de serviço mantém-se via rota P07.
 - **Verificação.** `pnpm --filter mobile lint` limpo; `pnpm --filter mobile test` → 168 testes em 28 ficheiros; `typecheck` apenas com erro pré-existente `@expo/vector-icons`.
+
+## T82 — Auditoria e normalização de formulários (React Hook Form + Zod)
+
+- `@hookform/resolvers` instalado em `apps/mobile` para `zodResolver`.
+- Schemas Zod centralizados em `packages/contracts` reutilizados em frontend e backend (novos tipos exportados: `CancelBookingInput`, `ManualLocationInput`).
+- Formulários convertidos para React Hook Form + `zodResolver` (sem `useState` por campo): registo, edição de perfil (c41), localização manual (c06), avaliação (c31), cancelamento (c37), início de sessão, verificação de e-mail, admin (a05, a12, a14), portefólio (p21), perfil profissional (p02), verificação de identidade (p03), disponibilidade (p09), proposta (p12), bloqueio de horário (p22), deslocação (travel-config), editor de serviço (ServiceEditor).
+- Schemas admin centralizados em `packages/contracts` (`moderateServiceSchema`, `updateRoleSchema`, `reviewVerificationSchema`, `categoryFormSchema`) e reutilizados no backend (admin.service re-exporta).
+- Backend valida todos os dados de entrada com Zod via `ZodValidationPipe` (auditado).
+- Testes de contratos expandidos para cobrir todos os schemas de formulários (61 testes verdes).
+- RequestComposer utiliza store de rascunho centralizado (sem `useState` por campo); considerado conforme. Restantes formulários simples já convertidos.
+- Testes de componente (smoke/render) adicionados para todos os formulários convertidos (18 testes) via Jest + jest-expo; schemas continuam com Vitest.

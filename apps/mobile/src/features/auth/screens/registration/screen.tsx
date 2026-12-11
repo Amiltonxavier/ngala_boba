@@ -1,67 +1,94 @@
 import { useState } from "react";
 import { Text } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
-import { normalizeAngolaPhone } from "@ngala/contracts";
+import { useForm, Controller } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { registerSchema, type RegisterInput } from "@ngala/contracts";
 import { AppBar, DesignScreen, Page, Title } from "../../../../shared/components/design";
 import { Button, ErrorMessage, FormStack, Input, PhoneInput } from "../../../../shared/ui";
 import { routeFor } from "../../../../shared/constants/design/routes";
 import { authService } from "../../services/authService";
 import { useAuthFlowStore } from "../../store/authFlowStore";
 
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 export default function ClientRegistrationScreen() {
   const params = useLocalSearchParams<{ next?: string }>();
   const next = typeof params.next === "string" ? params.next : undefined;
-  const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [fieldErrors, setFieldErrors] = useState<{ fullName?: string; email?: string; phone?: string }>({});
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-  const normalizedEmail = email.trim().toLowerCase();
 
-  const submit = async () => {
-    const contact = normalizeAngolaPhone(phone);
-    if (fullName.trim().length < 2 || !emailPattern.test(normalizedEmail) || !contact) {
-      setFieldErrors({
-        ...(fullName.trim().length < 2 ? { fullName: "Introduz o teu nome completo." } : {}),
-        ...(!emailPattern.test(normalizedEmail) ? { email: "Introduz um endereço de e-mail válido." } : {}),
-        ...(!contact ? { phone: "Introduz um número angolano válido: +244 9XX XXX XXX." } : {}),
-      });
-      setError("Confirma o nome, o e-mail e o número de telemóvel.");
-      return;
-    }
-    setFieldErrors({});
-    setLoading(true);
-    setError(null);
+  const {
+    control,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+    reset,
+  } = useForm<RegisterInput>({
+    resolver: zodResolver(registerSchema),
+    defaultValues: { fullName: "", email: "", phone: "" },
+  });
+
+  const [submitError, setSubmitError] = useState<string | null>(null);
+
+  const onSubmit = async (values: RegisterInput) => {
+    setSubmitError(null);
     try {
-      const response = await authService.register({ fullName: fullName.trim(), email: normalizedEmail, phone: contact });
-      setFullName("");
-      setEmail("");
-      setPhone("");
-      useAuthFlowStore.getState().setChallenge(normalizedEmail, response.devCode);
+      const response = await authService.register(values);
+      reset();
+      useAuthFlowStore.getState().setChallenge(values.email, response.devCode);
       router.replace({ pathname: "/client/feedback", params: { variant: "account-created", ...(next ? { next } : {}) } });
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Não foi possível criar a conta.");
-    } finally {
-      setLoading(false);
+      setSubmitError(cause instanceof Error ? cause.message : "Não foi possível criar a conta.");
     }
   };
 
-  return <DesignScreen>
-    <AppBar title="Criar conta" back onBack={() => router.push(routeFor("C02"))} />
-    <Page>
-      <Title>Vamos conhecer-nos.</Title>
-      <Text className="mt-3 text-[15px] leading-[21px] text-muted">Começa pelo essencial.</Text>
-      <FormStack className="mt-6">
-        <Input label="Nome completo" value={fullName} onChangeText={(value) => { setFullName(value); setError(null); setFieldErrors((current) => ({ ...current, fullName: undefined })); }} placeholder="O teu nome" autoCapitalize="words" autoComplete="name" returnKeyType="next" error={fieldErrors.fullName} />
-        <Input label="E-mail" value={email} onChangeText={(value) => { setEmail(value); setError(null); setFieldErrors((current) => ({ ...current, email: undefined })); }} placeholder="nome@email.com" keyboardType="email-address" autoComplete="email" returnKeyType="next" error={fieldErrors.email} />
-        <PhoneInput value={phone} onChangeText={(value) => { setPhone(value); setError(null); setFieldErrors((current) => ({ ...current, phone: undefined })); }} returnKeyType="done" onSubmitEditing={submit} error={fieldErrors.phone} />
-        <ErrorMessage message={error} />
-        <Button title="Criar conta e receber código" onPress={submit} loading={loading} />
-      </FormStack>
-      <Text className="mt-4 text-[13px] leading-[18px] text-muted">Ao continuar, aceitas os Termos de utilização e a Política de privacidade.</Text>
-    </Page>
-  </DesignScreen>;
+  return (
+    <DesignScreen>
+      <AppBar title="Criar conta" back onBack={() => router.push(routeFor("C02"))} />
+      <Page>
+        <Title>Vamos conhecer-nos.</Title>
+        <Text className="mt-3 text-[15px] leading-[21px] text-muted">Começa pelo essencial.</Text>
+        <FormStack className="mt-6">
+          <Controller
+            control={control}
+            name="fullName"
+            render={({ field: { value, onChange } }) => (
+              <Input
+                label="Nome completo"
+                value={value}
+                onChangeText={onChange}
+                placeholder="O teu nome"
+                autoCapitalize="words"
+                autoComplete="name"
+                returnKeyType="next"
+                error={errors.fullName?.message}
+              />
+            )}
+          />
+          <Controller
+            control={control}
+            name="email"
+            render={({ field: { value, onChange } }) => (
+              <Input
+                label="E-mail"
+                value={value}
+                onChangeText={onChange}
+                placeholder="nome@email.com"
+                keyboardType="email-address"
+                autoComplete="email"
+                returnKeyType="next"
+                error={errors.email?.message}
+              />
+            )}
+          />
+          <Controller
+            control={control}
+            name="phone"
+            render={({ field: { value, onChange } }) => (
+              <PhoneInput value={value} onChangeText={onChange} returnKeyType="done" onSubmitEditing={handleSubmit(onSubmit)} error={errors.phone?.message} />
+            )}
+          />
+          <ErrorMessage message={submitError} />
+          <Button title="Criar conta e receber código" onPress={handleSubmit(onSubmit)} loading={isSubmitting} />
+        </FormStack>
+        <Text className="mt-4 text-[13px] leading-[18px] text-muted">Ao continuar, aceitas os Termos de utilização e a Política de privacidade.</Text>
+      </Page>
+    </DesignScreen>
+  );
 }
