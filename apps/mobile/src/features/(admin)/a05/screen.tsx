@@ -145,7 +145,7 @@ export default function AdminCategoriasEServicos() {
               label={saveCategory.isPending ? "A guardar…" : selected ? "Guardar categoria" : "Criar categoria"}
               className="mt-4"
               onPress={handleSubmit(onSubmit)}
-              disabled={saveCategory.isPending}
+              disabled={saveCategory.isPending} loading={saveCategory.isPending}
             />
             {selected ? <SecondaryButton label="Nova categoria" className="mt-3" onPress={resetForm} /> : null}
             <Text className="mt-3 text-[12px] text-muted">

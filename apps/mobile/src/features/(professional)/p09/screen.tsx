@@ -253,7 +253,7 @@ export default function ProfessionalDisponibilidade() {
               )} />
             </View>
           </View>
-          <PrimaryButton label={createSchedule.isPending ? "A adicionar…" : "Adicionar horário"} className="mt-3" onPress={addSchedule} disabled={createSchedule.isPending || !providerId} />
+          <PrimaryButton label={createSchedule.isPending ? "A adicionar…" : "Adicionar horário"} className="mt-3" onPress={addSchedule} loading={createSchedule.isPending} disabled={createSchedule.isPending || !providerId} />
         </Card>
 
         <Text className="mt-6 text-[20px] font-bold text-ink">Excepções</Text>
@@ -338,7 +338,7 @@ export default function ProfessionalDisponibilidade() {
               );
             })}
           </View>
-          <PrimaryButton label={addLocation.isPending ? "A adicionar…" : "Adicionar zona"} className="mt-3" onPress={addZone} disabled={addLocation.isPending || !providerId} />
+          <PrimaryButton label={addLocation.isPending ? "A adicionar…" : "Adicionar zona"} className="mt-3" onPress={addZone} loading={addLocation.isPending} disabled={addLocation.isPending || !providerId} />
         </Card>
 
         <Banner className="mt-4">Os clientes só vêem horários disponíveis. Alterações aqui aplicam-se imediatamente à grelha.</Banner>

@@ -77,7 +77,7 @@ export default function ClientResultados() {
             rating={
               provider.rating === null
                 ? "Ainda sem avaliações"
-                : `★ ${provider.rating.toLocaleString("pt-AO")} (${provider.reviewCount})${provider.isVerified ? " · Verificado" : ""}`
+                : `${provider.rating.toLocaleString("pt-AO")} (${provider.reviewCount})${provider.isVerified ? " · Verificado" : ""}`
             }
             note={provider.minPriceKz !== null ? `Desde ${provider.minPriceKz.toLocaleString("pt-AO")} Kz` : undefined}
             image={provider.photoUrl}
@@ -88,7 +88,7 @@ export default function ClientResultados() {
           <SecondaryButton
             label={providers.isFetchingNextPage ? "A carregar…" : "Carregar mais"}
             className="mt-2"
-            disabled={providers.isFetchingNextPage}
+            loading={providers.isFetchingNextPage}
             onPress={providers.loadMore}
           />
         ) : null}

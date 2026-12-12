@@ -196,7 +196,7 @@ export default function ProfessionalCriarProposta() {
 
             <ErrorMessage message={submitError} />
             <Banner>A cliente vê o valor, o horário e a mensagem. A proposta expira no fim do dia de validade e não pode ser enviada duas vezes.</Banner>
-            <PrimaryButton label={create.isPending ? "A enviar…" : "Enviar proposta"} onPress={handleSubmit(onSubmit)} disabled={create.isPending || !request.data} />
+            <PrimaryButton label={create.isPending ? "A enviar…" : "Enviar proposta"} onPress={handleSubmit(onSubmit)} loading={create.isPending} disabled={create.isPending || !request.data} />
           </FormStack>
         ) : null}
 

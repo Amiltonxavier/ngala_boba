@@ -3,7 +3,7 @@ import { router } from "expo-router";
 import { Pressable, Switch, Text, View } from "react-native";
 import { SkeletonList } from "../../../shared/components/Skeleton";
 import { Image } from "expo-image";
-import { AppBar, Body, DesignScreen, Page, Title } from "../../../shared/components/design";
+import { AppBar, Body, DesignScreen, Page, Title, Icon } from "../../../shared/components/design";
 import { ErrorMessage } from "../../../shared/ui";
 import { routeFor } from "../../../shared/constants/design/routes";
 import { catalogApi, providersApi } from "../../../services";
@@ -137,7 +137,7 @@ export default function ProfessionalOsMeusServicos() {
               <Text className="text-[15px] font-bold text-ink">Gerir portfólio</Text>
               <Text className="text-[13px] text-muted">Mostra resultados do teu trabalho</Text>
             </View>
-            <Text className="text-[20px] text-muted">›</Text>
+            <Icon name="back" size={20} tint="#63716C" style={{ transform: [{ rotate: "180deg" }] }} />
           </View>
           <Pressable accessibilityRole="button" onPress={() => router.push(routeFor("P08"))} className="mt-3 h-[40px] items-center justify-center rounded-[12px] bg-soft">
             <Text className="text-[13px] font-semibold text-primary">Abrir portfólio</Text>

@@ -120,7 +120,7 @@ export default function AdminAnalisarVerificacao() {
                   label={approveMutation.isPending ? "A aprovar…" : "Aprovar verificação"}
                   className="mt-4"
                   onPress={() => approveMutation.mutate()}
-                  disabled={approveMutation.isPending}
+                  disabled={approveMutation.isPending} loading={approveMutation.isPending}
                 />
                 <SecondaryButton
                   label="Pedir correcção"

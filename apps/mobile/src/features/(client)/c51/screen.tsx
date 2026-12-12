@@ -67,7 +67,7 @@ export default function ClientReagendarReserva() {
       <View className="mt-4 flex-row flex-wrap gap-2">{times.map((time) => <Pressable key={time} accessibilityRole="button" accessibilityState={{ selected: selectedTime === time }} onPress={() => setSelectedTime(time)} className={`rounded-[12px] px-4 py-3 ${selectedTime === time ? "bg-primary" : "bg-soft"}`}><Text className={selectedTime === time ? "font-semibold text-surface" : "font-semibold text-ink"}>{time}</Text></Pressable>)}</View>
       <ErrorMessage message={error} />
       <Banner className="mt-4">O horário actual mantém-se até a alteração ser guardada.</Banner>
-      <PrimaryButton label={loading ? "A guardar…" : "Confirmar novo horário"} className="mt-4" disabled={loading || !selectedTime || booking.isLoading || !details} onPress={confirm} />
+      <PrimaryButton label={loading ? "A guardar…" : "Confirmar novo horário"} className="mt-4" loading={loading} disabled={loading || !selectedTime || booking.isLoading || !details} onPress={confirm} />
       <SecondaryButton label="Manter horário actual" className="mt-3" disabled={loading} onPress={() => router.back()} />
     </Page>
   </DesignScreen>;

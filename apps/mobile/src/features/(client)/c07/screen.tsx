@@ -213,7 +213,7 @@ export default function ClientNgalaBoba() {
               rating={
                 provider.rating === null
                   ? "Ainda sem avaliações"
-                  : `★ ${provider.rating.toLocaleString("pt-AO")} (${provider.reviewCount})${provider.isVerified ? " · Verificado" : ""}`
+                  : `${provider.rating.toLocaleString("pt-AO")} (${provider.reviewCount})${provider.isVerified ? " · Verificado" : ""}`
               }
               note={provider.minPriceKz !== null ? `Desde ${provider.minPriceKz.toLocaleString("pt-AO")} Kz` : undefined}
               image={provider.photoUrl}

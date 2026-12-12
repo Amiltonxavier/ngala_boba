@@ -376,7 +376,7 @@ export default function ClientCompararPropostas() {
                             <Text className="ml-2 text-[12px] font-semibold text-muted">{proposalStatusLabel(proposal.status)}</Text>
                           </View>
                           <Text className="mt-2 text-[13px] text-muted">
-                            {rating === null ? "Ainda sem avaliações" : `★ ${rating.toLocaleString("pt-AO")}`} ·{" "}
+                            {rating === null ? "Ainda sem avaliações" : `${rating.toLocaleString("pt-AO")}`} ·{" "}
                             {proposalScheduleLabel(proposal)}
                           </Text>
                           <Text className="mt-2 text-[18px] font-bold text-primary">

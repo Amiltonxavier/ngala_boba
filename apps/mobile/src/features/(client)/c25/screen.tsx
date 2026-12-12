@@ -51,7 +51,7 @@ export default function ClientAsMinhasReservas() {
         {bookings.hasMore ? <SecondaryButton
           label={bookings.isFetchingNextPage ? "A carregar…" : "Carregar mais"}
           className="mt-1"
-          disabled={bookings.isFetchingNextPage}
+          loading={bookings.isFetchingNextPage}
           onPress={bookings.loadMore}
         /> : null}
       </Page>

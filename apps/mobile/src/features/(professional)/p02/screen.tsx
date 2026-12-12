@@ -300,7 +300,7 @@ export default function ProfessionalConfigurarPerfil() {
           <ErrorMessage message={error} />
           
 
-          <PrimaryButton label={editing ? "Guardar alterações" : "Continuar para verificação"} onPress={handleSubmit(onSubmit)} disabled={submitting || uploadingPhoto || loadingData || loadingProfile} />
+          <PrimaryButton label={editing ? "Guardar alterações" : "Continuar para verificação"} onPress={handleSubmit(onSubmit)} loading={submitting} disabled={submitting || uploadingPhoto || loadingData || loadingProfile} />
         </FormStack>
       </Page>
     </DesignScreen>

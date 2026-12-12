@@ -198,7 +198,7 @@ export default function ClientDetalhesDaReserva() {
                 <View style={{ marginTop: 28 }}>
                   <Text style={{ fontSize: 17, fontWeight: '700', color: '#1B2B24', marginBottom: 12 }}>A tua avaliação</Text>
                   <View style={{ backgroundColor: '#FFFFFF', borderRadius: 16, padding: 16 }}>
-                    <Text style={{ fontSize: 16, fontWeight: '600', color: '#1B2B24' }}>{'★'.repeat(review.rating)}</Text>
+                    <View style={{ flexDirection: "row" }}>{Array.from({ length: review.rating }).map((_, i) => <Icon key={i} name="star" size={16} tint="#E0A526" />)}</View>
                     <Text style={{ marginTop: 8, fontSize: 14, lineHeight: 20, color: '#4F5B54' }}>{review.comment}</Text>
                   </View>
                 </View>

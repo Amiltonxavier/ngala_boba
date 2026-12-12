@@ -320,3 +320,39 @@ Tarefas do plano concluídas (T01–T35), melhorias T36–T45 entregues e T46 ex
 - **Tiles estáticos.** `mapTiles`/tiles CARTO deixaram de ser usados em runtime (permanecem apenas como código morto em `map.ts`/`map.test.ts`); as restantes utilidades (`toCoordinates`, `locationDescription`, `externalMapUrl`) mantêm-se.
 - **Documentação.** Configuração nativa (iOS/Android) e variáveis de ambiente (`GOOGLE_MAPS_API_KEY_IOS`, `GOOGLE_MAPS_API_KEY_ANDROID`) documentadas em `docs/user-account.md`.
 - **Verificação.** `pnpm --filter mobile typecheck` apenas erro pré-existente `contact-action.tsx`; `lint` apenas erro pré-existente `p20/screen.tsx`; `test` 18 suites/168 testes passaram; `expo export --platform web` concluiu.
+
+## T47 — E-mail real em desenvolvimento (Nodemailer + Ethereal, template único) (13 de Dezembro de 2026)
+
+- **Objectivo.** Enviar OTP por e-mail real em desenvolvimento, com template único e URL de pré-visualização.
+- **Implementação.** `EmailService` (Nodemailer, STARTTLS 587, TLS directo 465), `MailService`, template único `buildAccessMail`, `mailPreviewUrl` na resposta. `DEV_OTP=false` no `.env` local.
+- **Verificação.** `pnpm --filter api typecheck` OK; `test` → 269 passed, 15 skipped. Verificado ao vivo com Ethereal.
+
+## T98 — Skeleton em ecrãs de listagem/detalhe (13 de Dezembro de 2026)
+
+- **Objectivo.** Substituir spinners por skeleton em listagens/detalhe.
+- **Implementação.** `Skeleton`/`SkeletonList` aplicado em ~45 ecrãs.
+- **Verificação.** `pnpm --filter mobile typecheck` apenas erro pré-existente; `test` → 18 suites/168 testes verdes.
+
+## T99 — Expiração e renovação de pedidos (13 de Dezembro de 2026)
+
+- **Objectivo.** Expiração lazy 7 dias, propostas → expired, notificação request_expired, fecho manual.
+- **Implementação.** `expireRequests`, `POST /requests/:id/close`. Renovação = novo pedido.
+- **Verificação.** `pnpm --filter api typecheck` OK; `test` → 269 passed, 15 skipped.
+
+## T63 — Opções do mapa (13 de Dezembro de 2026)
+
+- **Objectivo.** Melhorar LocationMap com zoom/scroll, Recentrar, legenda, atribuição.
+- **Implementação.** `LocationMap` (native + web) com zoom/scroll, "Recentrar", legenda, atribuição "© OpenStreetMap · © CARTO", estado vazio.
+- **Verificação.** `pnpm --filter mobile typecheck` apenas erro pré-existente; `test` → 18 suites/168 testes verdes.
+
+## T64 — Spinner dentro de todos os botões que carregam algo (13 de Dezembro de 2026)
+
+- **Objectivo.** Adicionar loading aos botões base.
+- **Implementação.** `PrimaryButton`/`SecondaryButton`/`GhostButton` ganharam `loading`/`loadingLabel` com `ActivityIndicator`. ~20 botões actualizados. "Carregar mais" usa `loading={isFetchingNextPage}`.
+- **Verificação.** `pnpm --filter mobile typecheck` apenas erro pré-existente; `test` → 18 suites/168 testes verdes.
+
+## T66 — Ícones reais em vez de glifos ✓/★/› (13 de Dezembro de 2026)
+
+- **Objectivo.** Substituir glifos por ícones reais.
+- **Implementação.** `Icon` ganhou prop `style`. Todos os `★` e `›` substituídos por ícones `star` e `back` (rotacionado). Zero glifos restantes.
+- **Verificação.** `pnpm --filter mobile typecheck` apenas erro pré-existente; `test` → 18 suites/168 testes verdes.

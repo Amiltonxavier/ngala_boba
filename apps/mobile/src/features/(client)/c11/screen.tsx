@@ -151,7 +151,7 @@ export default function ClientAnaManuel() {
                 {profile.categories.map((item) => item.category.name).join(' · ')}
               </Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 6, flexWrap: 'wrap' }}>
-                <Text style={{ fontSize: 14, color: '#E0A526' }}>★</Text>
+                <Icon name="star" size={14} tint="#E0A526" />
                 <Text style={{ fontSize: 14, fontWeight: '600', color: '#1B2B24', marginLeft: 4 }}>
                   {profile.rating !== null ? profile.rating.toLocaleString('pt-AO') : '—'}
                 </Text>
@@ -332,7 +332,7 @@ export default function ClientAnaManuel() {
                   <Text style={{ fontSize: 34, fontWeight: '700', color: '#1B2B24' }}>
                     {profile.rating !== null ? profile.rating.toLocaleString('pt-AO') : '—'}
                   </Text>
-                  <Text style={{ fontSize: 18, color: '#E0A526', marginTop: 4 }}>★★★★★</Text>
+                  <View style={{ flexDirection: "row", marginTop: 4 }}><Icon name="star" size={16} tint="#E0A526" /><Icon name="star" size={16} tint="#E0A526" /><Icon name="star" size={16} tint="#E0A526" /><Icon name="star" size={16} tint="#E0A526" /><Icon name="star" size={16} tint="#E0A526" /></View>
                   <Text style={{ fontSize: 13, color: '#4F5B54', marginTop: 4 }}>
                     Baseado em {profile.reviewCount} {profile.reviewCount === 1 ? 'avaliação' : 'avaliações'}
                   </Text>

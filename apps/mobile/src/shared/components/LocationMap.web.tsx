@@ -31,6 +31,7 @@ export function LocationMap({ location, title = "Local do serviço", className =
           Mapa indisponível sem coordenadas do local. Usa a zona indicada acima.
         </Text>
       )}
+      <Text className="mt-2 text-[11px] text-muted">© OpenStreetMap · © CARTO</Text>
     </View>
   );
 }

@@ -309,7 +309,7 @@ export function RequestComposer({ initialStep = 1, onSuccess, onCancel }: Reques
       <Banner className="mt-3">Os profissionais vêem a zona e os detalhes do serviço. A aplicação não pede a tua morada.</Banner>
       <ErrorMessage message={error} />
       <View className="mt-4 gap-3">
-        <PrimaryButton label="Publicar pedido gratuito" onPress={submit} disabled={loading || !draft.categoryId} />
+        <PrimaryButton label="Publicar pedido gratuito" onPress={submit} loading={loading} disabled={loading || !draft.categoryId} />
         <SecondaryButton label="Editar detalhes" onPress={() => setStep(1)} disabled={loading} />
         {onCancel ? <SecondaryButton label="Cancelar" onPress={handleCancel} disabled={loading} /> : null}
       </View>

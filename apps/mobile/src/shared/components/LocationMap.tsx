@@ -1,4 +1,5 @@
 import { Linking, Platform, Pressable, Text, View } from "react-native";
+import { useRef } from "react";
 import MapView, { Marker, PROVIDER_DEFAULT } from "react-native-maps";
 import { locationDescription, toCoordinates, type MapLocation } from "../utils/map";
 
@@ -13,6 +14,15 @@ const MAP_HEIGHT = 200;
 export function LocationMap({ location, title = "Local do serviço", className = "" }: LocationMapProps) {
   const service = toCoordinates(location?.latitude, location?.longitude);
   const description = locationDescription(location);
+  const mapRef = useRef<MapView>(null);
+
+  const recenter = () => {
+    if (!service || !mapRef.current) return;
+    mapRef.current.animateToRegion(
+      { latitude: service.latitude, longitude: service.longitude, latitudeDelta: 0.01, longitudeDelta: 0.01 },
+      300,
+    );
+  };
 
   if (!service) {
     return (
@@ -22,6 +32,7 @@ export function LocationMap({ location, title = "Local do serviço", className =
         <Text className="mt-2 text-[13px] leading-[19px] text-muted">
           Mapa indisponível sem coordenadas do local. Usa a zona indicada acima.
         </Text>
+        <Text className="mt-2 text-[11px] text-muted">© OpenStreetMap · © CARTO</Text>
       </View>
     );
   }
@@ -52,6 +63,7 @@ export function LocationMap({ location, title = "Local do serviço", className =
         style={{ width: "100%", height: MAP_HEIGHT }}
       >
         <MapView
+          ref={mapRef}
           provider={PROVIDER_DEFAULT}
           style={{ flex: 1 }}
           initialRegion={{
@@ -60,8 +72,8 @@ export function LocationMap({ location, title = "Local do serviço", className =
             latitudeDelta: 0.01,
             longitudeDelta: 0.01,
           }}
-          scrollEnabled={false}
-          zoomEnabled={false}
+          scrollEnabled
+          zoomEnabled
           pitchEnabled={false}
           rotateEnabled={false}
         >
@@ -72,11 +84,19 @@ export function LocationMap({ location, title = "Local do serviço", className =
         </MapView>
       </View>
       {description ? <Text className="mt-2 text-[14px] leading-[20px] text-muted">{description}</Text> : null}
-      <View className="mt-2">
+      <View className="mt-2 flex-row items-center gap-3">
+        <Pressable accessibilityRole="button" onPress={recenter} className="self-start">
+          <Text className="text-[14px] font-semibold text-primary">Recentrar</Text>
+        </Pressable>
         <Pressable accessibilityRole="link" onPress={openExternalMap} className="self-start">
           <Text className="text-[14px] font-semibold text-primary">Abrir no mapa</Text>
         </Pressable>
       </View>
+      <View className="mt-1 flex-row items-center gap-2">
+        <View className="h-2.5 w-2.5 rounded-full bg-primary" />
+        <Text className="text-[11px] text-muted">Local do serviço</Text>
+      </View>
+      <Text className="mt-1 text-[11px] text-muted">© OpenStreetMap · © CARTO</Text>
     </View>
   );
 }

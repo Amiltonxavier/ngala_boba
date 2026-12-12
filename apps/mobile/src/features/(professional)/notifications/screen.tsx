@@ -2,7 +2,7 @@ import { Text, View } from "react-native";
 import { SkeletonList } from "../../../shared/components/Skeleton";
 import { router } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { AppBar, Banner, DesignScreen, Eyebrow, Page, RowLink, SecondaryButton, Title } from "../../../shared/components/design";
+import { AppBar, Banner, DesignScreen, Eyebrow, Page, RowLink, SecondaryButton, Title, Icon } from "../../../shared/components/design";
 import { ErrorMessage } from "../../../shared/ui";
 import { errorMessage } from "../../../shared/utils/errors";
 import {
@@ -33,7 +33,7 @@ function NotificationRow({
       right={
         <View className="flex-row items-center gap-2">
           {!item.isRead ? <View className="h-2.5 w-2.5 rounded-full bg-primary" /> : null}
-          <Text className="text-[24px] leading-[24px] text-muted">›</Text>
+          <Icon name="back" size={20} tint="#63716C" style={{ transform: [{ rotate: "180deg" }] }} />
         </View>
       }
     />
@@ -123,7 +123,7 @@ export default function ProfessionalNotificacoes() {
           <SecondaryButton
             label={notifications.isFetchingNextPage ? "A carregar…" : "Carregar mais"}
             className="mt-1"
-            disabled={notifications.isFetchingNextPage}
+            loading={notifications.isFetchingNextPage}
             onPress={notifications.loadMore}
           />
         ) : null}

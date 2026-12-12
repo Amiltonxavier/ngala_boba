@@ -2,7 +2,7 @@ import { useState } from "react";
 import { router } from "expo-router";
 import { Text, View } from "react-native";
 import { SkeletonList } from "../../../shared/components/Skeleton";
-import { AppBar, Banner, Body, Card, DesignScreen, Page, RowLink, Segmented, Title } from "../../../shared/components/design";
+import { AppBar, Banner, Body, Card, DesignScreen, Page, RowLink, Segmented, Title, Icon } from "../../../shared/components/design";
 import { ErrorMessage } from "../../../shared/ui";
 import { routeFor } from "../../../shared/constants/design/routes";
 import { adminApi, type AdminBookingRow, type AdminRequestRow } from "../../../services";
@@ -76,7 +76,7 @@ export default function AdminReservasDaPlataforma() {
                     <Text className="flex-1 pr-3 text-[13px] font-semibold text-primary">
                       {booking.reference} · {bookingStatusLabel(booking.status)}
                     </Text>
-                    <Text className="text-[24px] leading-[24px] text-muted">›</Text>
+                    <Icon name="back" size={20} tint="#63716C" style={{ transform: [{ rotate: "180deg" }] }} />
                   </View>
                   <Text className="mt-2 text-[15px] text-ink">
                     {booking.customer?.fullName ?? "Cliente"} → {booking.provider?.displayName ?? "Profissional"}

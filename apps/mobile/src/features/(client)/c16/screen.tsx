@@ -74,7 +74,7 @@ export default function ClientResumoReserva() {
       </> : null}
       {expired ? <Banner className="mt-4">Este horário já passou. Volta atrás e escolhe outro horário.</Banner> : null}
       <ErrorMessage message={error} />
-      <PrimaryButton label={loading ? "A criar reserva…" : "Confirmar reserva"} className="mt-5" disabled={loading || !canSubmit} onPress={confirmBooking} />
+      <PrimaryButton label={loading ? "A criar reserva…" : "Confirmar reserva"} className="mt-5" loading={loading} disabled={loading || !canSubmit} onPress={confirmBooking} />
     </Page>
   </DesignScreen>;
 }

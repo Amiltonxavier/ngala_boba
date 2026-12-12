@@ -932,6 +932,7 @@ Regras específicas desta iteração:
   - Credenciais SMTP não estão no repositório; `.env.example` e `docker-compose` recebem os valores por variável.
   - Falha de SMTP devolve `EMAIL_DELIVERY_FAILED` (503) sem expor credenciais em logs.
 - **Dependências:** T37.
+- **Estado:** concluída a 13 de dezembro de 2026.
 
 #### T48 — Povoar completamente as tabelas do MVP com dados coerentes
 
@@ -1209,6 +1210,7 @@ T62–T70 registam os pedidos desta ronda: modo de atendimento no serviço/pedid
   - A posição actual não é enviada para a API nem guardada; o serviço continua a mostrar a zona e não coordenadas exactas.
   - `pnpm --filter mobile typecheck`/`lint`/`test` passam, com testes de raio/centro e do estado vazio.
 - **Dependências:** T41, T50, T53, T60, T61, T70.
+- **Estado:** concluída a 13 de dezembro de 2026.
 
 #### T64 — Spinner dentro de todos os botões que carregam algo
 
@@ -1221,6 +1223,7 @@ T62–T70 registam os pedidos desta ronda: modo de atendimento no serviço/pedid
   - Nenhum botão fica sem feedback visual enquanto espera a API; os rótulos “A carregar…” deixam de ser a única indicação.
   - `pnpm --filter mobile typecheck`/`lint`/`test` passam, com teste do botão em `loading`.
 - **Dependências:** T37, T41, T45, T46, T47, T57.
+- **Estado:** concluída a 13 de dezembro de 2026.
 
 #### T65 — Reserva: horas passadas do próprio dia desactivadas
 
@@ -1245,6 +1248,7 @@ T62–T70 registam os pedidos desta ronda: modo de atendimento no serviço/pedid
   - Textos e dados não mudam; os JSON de referência de design ficam intactos.
   - `pnpm --filter mobile typecheck`/`lint`/`test` passam.
 - **Dependências:** T37, T41, T45, T57.
+- **Estado:** concluída a 13 de dezembro de 2026.
 
 #### T67 — Remover o separador `·` e usar quebra de linha
 
@@ -1916,6 +1920,7 @@ T87–T96 corrigem problemas reportados em uso nesta ronda. Executam-se por orde
   - Spinner mantido em login/envio de formulário/acções pontuais.
   - `pnpm --filter mobile typecheck`, `lint` e `test` passam.
 - **Dependências:** T19.
+- **Estado:** concluída a 13 de dezembro de 2026.
 
 #### T99 — Expiração e renovação de pedidos
 
@@ -1927,6 +1932,7 @@ T87–T96 corrigem problemas reportados em uso nesta ronda. Executam-se por orde
   - Propostas pendentes do pedido expirado passam a `expired`.
   - `pnpm --filter api test` passa.
 - **Dependências:** T11, T14.
+- **Estado:** concluída a 13 de dezembro de 2026.
 
 #### T100 — Notificação "a caminho" e estado in_progress
 

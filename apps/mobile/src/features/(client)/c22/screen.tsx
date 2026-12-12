@@ -142,7 +142,7 @@ export default function ClientOsMeusPedidos() {
                     <Text numberOfLines={2} style={{ flex: 1, fontSize: 17, fontWeight: "700", color: "#1B2B24" }}>
                       {request.title}
                     </Text>
-                    <Text style={{ fontSize: 20, color: "#4F5B54" }}>›</Text>
+                    <Icon name="back" size={20} tint="#4F5B54" style={{ transform: [{ rotate: "180deg" }] }} />
                   </View>
 
                   {/* Line 2 chip */}
@@ -188,7 +188,7 @@ export default function ClientOsMeusPedidos() {
                               {proposalCount === 1 ? "1 proposta" : `${proposalCount} propostas`}
                             </Text>
                           </View>
-                          <Text style={{ fontSize: 14, fontWeight: "700", color: "#24503F" }}>Ver propostas ›</Text>
+                          <Text style={{ fontSize: 14, fontWeight: "700", color: "#24503F" }}>Ver propostas</Text>
                         </>
                       )
                     ) : (
@@ -205,7 +205,7 @@ export default function ClientOsMeusPedidos() {
           {activeRequests.hasMore ? (
             <Pressable
               accessibilityRole="button"
-              disabled={activeRequests.isFetchingNextPage}
+             
               onPress={activeRequests.loadMore}
               style={{
                 marginTop: 12,

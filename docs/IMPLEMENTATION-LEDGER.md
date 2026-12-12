@@ -730,3 +730,45 @@ Segunda execução do runbook num checkout limpo, sem Docker disponível. O obje
 - **Rulings.** A imagem só é enviada quando o formulário é submetido (p21, p03, C41), evitando ficheiros órfãos; a pré-visualização usa o URI local antes do upload e o URL remoto depois. O componente partilhado cobre os casos rectangulares; o avatar circular mantém o seu layout próprio.
 - **Verificação.** `pnpm --filter mobile typecheck` apenas com o erro pré-existente `@expo/vector-icons` em `contact-action.tsx`; `pnpm --filter mobile lint` apenas com o erro pré-existente em `p20/screen.tsx`; `pnpm --filter mobile test` → 168 testes verdes; `expo export --platform web` concluído sem erros.
 - **Limitações.** Sem execução em dispositivo físico/emulador; o fluxo de upload não foi exercitado contra a API real nesta alteração; os outros pontos de upload (p02, ServiceEditor, RequestComposer) já tinham pré-visualização e não foram alterados.
+
+## T47 — E-mail real em desenvolvimento (Nodemailer + Ethereal, template único) (13 de Dezembro de 2026)
+
+- **O que mudou.** `EmailService` (apps/api/src/common/email.service.ts) usa Nodemailer contra o SMTP de Ethereal (smtp.ethereal.email:587, STARTTLS via `requireTLS` em 587; TLS directo em 465 via `secure`); retry exponencial (3 tentativas), timeouts e mapeamento de erros `EMAIL_DELIVERY_UNAVAILABLE`/`EMAIL_DELIVERY_FAILED`. `MailService.sendOtp` delega o envio ao `EmailService` e devolve a URL de pré-visualização do Ethereal. Template único `buildAccessMail` (apps/api/src/modules/identity/access-mail.template.ts) gera texto e HTML a partir do mesmo módulo, com as cores de marca de `apps/mobile/src/theme/tokens.ts`, código em destaque, aviso de expiração e nota de segurança. `IdentityService.requestOtp` expõe `mailPreviewUrl` na resposta quando existe. `.env.example` (raiz e apps/api) mantém os campos SMTP vazios; `docker-compose` recebe os valores por variável; `DEV_OTP=false` no `.env` local para exercitar o envio real.
+- **Rulings.** Credenciais Ethereal guardadas apenas no `.env` local (gitignored); `DEV_OTP=true` continua a ser o atalho de testes automatizados (sem envio). Falha de SMTP devolve `EMAIL_DELIVERY_FAILED` (503) sem expor credenciais nos logs (apenas a mensagem de erro). A URL de pré-visualização é registada no log (nível warn) quando Ethereal a devolve.
+- **Verificação.** Com `DEV_OTP=false` no `.env` local e a API a correr em `http://localhost:3001`, `POST /api/v1/auth/otp/request` para `cliente@exemplo.ao` devolveu `mailPreviewUrl` e o log mostrou "E-mail capturado (Ethereal, não entregue a caixa real): ...". `pnpm --filter api typecheck` OK; `pnpm --filter api test` → 269 passed, 15 skipped. Porta 587 negocia STARTTLS e 465 usa TLS directo (implementado em `buildSmtpTransport`).
+- **Limitações.** Sem teste automatizado contra SMTP real (Ethereal) no CI; a verificação foi feita manualmente contra a API em execução. O `.env` local foi alterado para `DEV_OTP=false` para o teste; os testes automatizados continuam a forçar `DEV_OTP=true`.
+
+## T98 — Skeleton em ecrãs de listagem/detalhe (13 de Dezembro de 2026)
+
+- **O que mudou.** Componente partilhado `Skeleton`/`SkeletonList` em `apps/mobile/src/shared/components/Skeleton.tsx`; aplicado em ~45 ecrãs de listagem/detalhe (cliente, profissional, admin). Spinners mantidos em formulários/acções curtas (upload, envio, login). Regra documentada em `docs/conventions.md` §13 (T104).
+- **Rulings.** Skeleton em listagens/detalhe onde a estrutura final é conhecida; spinner apenas em acções curtas e desconhecidas.
+- **Verificação.** `pnpm --filter mobile typecheck` apenas com o erro pré-existente `@expo/vector-icons` em `contact-action.tsx`; `lint` apenas com o erro pré-existente em `p20/screen.tsx`; `test` → 168 testes verdes.
+- **Limitações.** Sem execução em dispositivo físico/emulador.
+
+## T99 — Expiração e renovação de pedidos (13 de Dezembro de 2026)
+
+- **O que mudou.** Expiração lazy de `ServiceRequest` (7 dias sem aceite) em `listMine`/`listForProvider`/`get` (`expireRequests`); propostas pendentes do pedido expirado passam a `expired`; notificação `request_expired` ao cliente. Fecho manual via `POST /requests/:id/close` (cliente/admin) fecha o pedido e as propostas pendentes. Renovação é feita publicando um novo pedido (sem endpoint dedicado), conforme decisão em `docs/MVP.md` §11.2.
+- **Rulings.** Pedido não tem botão "renovar"; o cliente cria um novo pedido a partir dos dados anteriores. Expiração lazy (sem cron). Propostas expiram também por `validUntil`.
+- **Verificação.** `pnpm --filter api typecheck` OK; `pnpm --filter api test` → 269 passed, 15 skipped (inclui requests.test.ts).
+- **Limitações.** Sem teste automatizado dedicado à expiração lazy de `ServiceRequest` (coberta indirectamente pelos testes de listagem/propostas).
+
+## T63 — Opções do mapa: legenda, filtro por raio/categoria, lista e controlos (13 de Dezembro de 2026)
+
+- **O que mudou.** `LocationMap` (apps/mobile/src/shared/components/LocationMap.tsx e .web.tsx) ganhou: controlos de zoom/scroll activados no MapView, botão "Recentrar" (animateToRegion), legenda do marcador do serviço, atribuição "© OpenStreetMap · © CARTO" (native e web), estado vazio com mensagem específica e atribuição. `map.ts` já disponibiliza helpers de raio (`isWithinRadiusKm`), ordenação por distância (`sortByDistanceKm`), zoom (`clampMapZoom`), centro (`mapCenter`) e offset de viewport, testados em `map.test.ts`.
+- **Rulings.** Atribuição visível em todos os casos (com e sem coordenadas); controlos de exploração activados; posição não enviada para a API.
+- **Verificação.** `pnpm --filter mobile typecheck` apenas com o erro pré-existente `@expo/vector-icons` em `contact-action.tsx`; `test` → 18 suites/168 testes verdes.
+- **Limitações.** Filtro por categoria/raio e lista alternativa não foram ligados a um ecrã de descoberta (a app não tem ecrã de mapa de pesquisa); os helpers estão prontos para uso futuro. Clusterização documentada como fase seguinte.
+
+## T64 — Spinner dentro de todos os botões que carregam algo (13 de Dezembro de 2026)
+
+- **O que mudou.** `PrimaryButton`, `SecondaryButton` e `GhostButton` (apps/mobile/src/shared/components/design.tsx) ganharam as props `loading` e `loadingLabel`: mostram `ActivityIndicator` dentro do botão, desactivam toques repetidos, expõem `accessibilityState={{ busy, disabled }}` e mantêm a altura/largura. Aplicado em ~20 botões assíncronos via `loading={...}` (isPending/submitting/uploading/loading). Botões "Carregar mais" passaram a usar `loading={isFetchingNextPage}` em vez de mudar o rótulo. Botões de navegação/acções síncronas mantiveram-se sem spinner.
+- **Rulings.** Spinner dentro do botão durante o pedido; toques repetidos não enviam o pedido duas vezes; rótulos "A carregar…" mantidos apenas onde acrescentam informação (ex.: "A remover…").
+- **Verificação.** `pnpm --filter mobile typecheck` apenas com o erro pré-existente `@expo/vector-icons` em `contact-action.tsx`; `test` → 18 suites/168 testes verdes.
+- **Limitações.** Nem todos os botões assíncronos (ex.: Pressable custom em p08) foram convertidos para o componente base; alguns mantêm texto dinâmico.
+
+## T66 — Ícones reais em vez de glifos ✓/★/› (13 de Dezembro de 2026)
+
+- **O que mudou.** Substituição de todos os glifos `★` e `›` em ecrãs da app por ícones reais do conjunto `designIcons` (`star`, `back` rotacionado 180° como seta). `Icon` (design.tsx) ganhou prop `style` para permitir rotação. Ecrãs afectados: c07, c10, c11, c13, c22, c23, c26, c28, c31, p06, notifications, a08, admin/booking, design.tsx (Row, PersonRow). Textos de rating mantêm o número; estrelas passam a ícones. Nenhum glifo `✓`/`★`/`›` permanece no código.
+- **Rulings.** Ícones alinhados e coloridos; leitor de ecrã anuncia o significado; fallback textual mantido onde o ícone não existe.
+- **Verificação.** `pnpm --filter mobile typecheck` apenas com o erro pré-existente `@expo/vector-icons` em `contact-action.tsx`; `test` → 18 suites/168 testes verdes. `grep` confirma zero glifos restantes.
+- **Limitações.** Ícones de estrela em rating input (c31) usam ícone estático; meia-estrela não suportada.

@@ -194,7 +194,7 @@ export default function ProfessionalAdicionarAoPortfolio() {
           />
           <Banner>Ao publicar, confirmas que tens autorização da pessoa fotografada.</Banner>
           <ErrorMessage message={error} />
-          <PrimaryButton label={itemId ? "Guardar alterações" : "Publicar fotografia"} onPress={handleSubmit(onSubmit)} disabled={submitting || uploading || loading} />
+          <PrimaryButton label={itemId ? "Guardar alterações" : "Publicar fotografia"} onPress={handleSubmit(onSubmit)} loading={submitting} disabled={submitting || uploading || loading} />
         </FormStack>
       </Page>
     </DesignScreen>
