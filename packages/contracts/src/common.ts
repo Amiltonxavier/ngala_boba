@@ -56,9 +56,12 @@ export const bookingStatusSchema = z.enum([
   "pending",
   "confirmed",
   "in_progress",
+  "awaiting_confirmation",
   "completed",
   "cancelled",
   "expired",
+  "disputed",
+  "no_show",
 ]);
 export type BookingStatus = z.infer<typeof bookingStatusSchema>;
 

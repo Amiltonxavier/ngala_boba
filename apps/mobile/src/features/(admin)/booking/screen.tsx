@@ -1,5 +1,6 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { ActivityIndicator, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { SkeletonList } from "../../../shared/components/Skeleton";
 import {
   AppBar,
   Banner,
@@ -59,7 +60,7 @@ export default function AdminDetalheDaReserva() {
     <DesignScreen>
       <AppBar title="Detalhe da reserva" back onBack={() => router.push(routeFor("A08"))} />
       <Page>
-        {booking.isLoading ? <ActivityIndicator className="mt-5" /> : null}
+        {booking.isLoading ? <View className="mt-5"><SkeletonList rows={3} /></View> : null}
         <ErrorMessage
           message={
             booking.error

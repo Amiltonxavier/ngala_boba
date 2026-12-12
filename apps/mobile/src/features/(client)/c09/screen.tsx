@@ -1,4 +1,5 @@
-import { ActivityIndicator, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { SkeletonList } from "../../../shared/components/Skeleton";
 import { router } from "expo-router";
 import { AppBar, DesignScreen, Page, RowLink, Title } from "../../../shared/components/design";
 import { ErrorMessage } from "../../../shared/ui";
@@ -37,7 +38,7 @@ export default function ClientCategorias() {
           {filters.q ? `Pesquisa: “${filters.q}”` : "Todas as categorias"}
           {where ? ` · ${where}` : ""}
         </Text>
-        {categories.isLoading ? <ActivityIndicator className="mt-5" /> : null}
+        {categories.isLoading ? <View className="mt-5"><SkeletonList rows={2} /></View> : null}
         <ErrorMessage
           message={categories.error ? errorMessage(categories.error, "Não foi possível carregar as categorias.") : null}
           onRetry={() => void categories.refetch()}

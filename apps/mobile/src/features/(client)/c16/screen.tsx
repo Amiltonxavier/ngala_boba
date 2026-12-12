@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActivityIndicator, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { AppBar, Banner, Card, DesignScreen, Eyebrow, Page, PrimaryButton, Title } from "../../../shared/components/design";
 import { bookingsApi, catalogApi } from "../../../services";
@@ -10,6 +10,7 @@ import { useNow } from "../../../shared/hooks/useNow";
 import { slotHasPassed } from "../../../shared/utils/availability";
 import { routeFor } from "../../../shared/constants/design/routes";
 import { ApiError } from "../../../shared/utils/envelope";
+import { Skeleton } from "../../../shared/components/Skeleton";
 import { errorMessage } from "../../../shared/utils/errors";
 
 export default function ClientResumoReserva() {
@@ -51,7 +52,13 @@ export default function ClientResumoReserva() {
     <Page>
       <Eyebrow>RESERVA · PASSO 2 DE 2</Eyebrow>
       <Title className="mt-4">Está tudo certo?</Title>
-      {service.isLoading ? <ActivityIndicator className="mt-4" /> : null}
+      {service.isLoading ? (
+        <View className="mt-4 gap-3">
+          <Skeleton height={20} width="60%" />
+          <Skeleton height={14} width="40%" />
+          <Skeleton height={80} />
+        </View>
+      ) : null}
       <ErrorMessage message={service.error instanceof Error ? service.error.message : null} onRetry={() => void service.refetch()} />
       {service.data ? <>
         <View className="mt-5"><Card>

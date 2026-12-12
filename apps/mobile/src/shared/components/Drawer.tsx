@@ -25,26 +25,61 @@ export function Drawer({
       onRequestClose={onClose}
       statusBarTranslucent
     >
-      <View className="flex-1 justify-end bg-black/45">
-        <Pressable accessibilityRole="button" accessibilityLabel="Fechar" onPress={onClose} className="flex-1" />
-        <SafeAreaView edges={["bottom"]} className="max-h-[92%] rounded-t-[24px] bg-canvas">
-          <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} className="flex-1">
-            <View className="flex-row items-center justify-between px-5 pb-2 pt-4">
-              {title ? <Text className="text-[17px] font-bold text-ink">{title}</Text> : <View />}
+      <View style={{ flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.45)" }}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Fechar"
+          onPress={onClose}
+          style={{ flex: 1 }}
+        />
+        <SafeAreaView
+          edges={["bottom"]}
+          style={{
+            maxHeight: "92%",
+            width: "100%",
+            borderTopLeftRadius: 24,
+            borderTopRightRadius: 24,
+            backgroundColor: "#FAF8F4",
+          }}
+        >
+          <KeyboardAvoidingView
+            behavior={Platform.OS === "ios" ? "padding" : Platform.OS === "android" ? "height" : undefined}
+            style={{ flex: 1 }}
+            keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 0}
+          >
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+                paddingHorizontal: 20,
+                paddingTop: 16,
+                paddingBottom: 8,
+              }}
+            >
+              {title ? <Text style={{ fontSize: 17, fontWeight: "700", color: "#1B2B24" }}>{title}</Text> : <View />}
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Fechar"
                 onPress={onClose}
-                className="h-10 w-10 items-center justify-center rounded-full bg-soft"
+                style={{
+                  width: 40,
+                  height: 40,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  borderRadius: 20,
+                  backgroundColor: "#E6EFE9",
+                }}
               >
-                <Text className="text-[18px] font-bold text-primary">×</Text>
+                <Text style={{ fontSize: 18, fontWeight: "700", color: "#24503F" }}>×</Text>
               </Pressable>
             </View>
             <ScrollView
-              className="px-5"
-              contentContainerStyle={{ paddingBottom: 24 + insets.bottom }}
+              style={{ flex: 1 }}
+              contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 24 + insets.bottom }}
               keyboardShouldPersistTaps="handled"
               showsVerticalScrollIndicator={false}
+              automaticallyAdjustKeyboardInsets={Platform.OS === "ios"}
             >
               {children}
             </ScrollView>

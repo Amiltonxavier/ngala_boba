@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
+import { SkeletonList } from "../../../shared/components/Skeleton";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { Icon } from "../../../shared/components/design";
@@ -9,7 +10,6 @@ import { routeFor } from "../../../shared/constants/design/routes";
 import { requestsApi } from "../../../services";
 import { usePaginatedQuery } from "../../../shared/hooks/usePaginatedQuery";
 import { useSessionStore } from "../../../store/sessionStore";
-import { useDrawerStore } from "../../../store/drawerStore";
 
 const tabs = ["Em aberto", "Concluídos"] as const;
 
@@ -85,11 +85,6 @@ export default function ClientOsMeusPedidos() {
                     alignItems: "center",
                     justifyContent: "center",
                     backgroundColor: selected ? "#FFFFFF" : "transparent",
-                    shadowColor: selected ? "#000" : undefined,
-                    shadowOffset: selected ? { width: 0, height: 1 } : undefined,
-                    shadowOpacity: selected ? 0.08 : undefined,
-                    shadowRadius: selected ? 2 : undefined,
-                    elevation: selected ? 1 : 0,
                   }}
                 >
                   <Text
@@ -106,7 +101,7 @@ export default function ClientOsMeusPedidos() {
             })}
           </View>
 
-          {activeRequests.isLoading ? <ActivityIndicator style={{ marginTop: 20 }} /> : null}
+          {activeRequests.isLoading ? <View style={{ marginTop: 20 }}><SkeletonList rows={3} /></View> : null}
 
           <ErrorMessage
             message={activeRequests.error ? errorMessage(activeRequests.error, "Não foi possível carregar os pedidos.") : null}
@@ -124,23 +119,6 @@ export default function ClientOsMeusPedidos() {
               <Text style={{ fontSize: 15, fontWeight: "600", color: "#4F5B54", textAlign: "center" }}>
                 {status === "open" ? "Ainda não tens pedidos em aberto" : "Ainda não tens pedidos concluídos"}
               </Text>
-              {status === "open" ? (
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => useDrawerStore.getState().openRequest()}
-                  style={{
-                    marginTop: 16,
-                    height: 48,
-                    paddingHorizontal: 24,
-                    borderRadius: 12,
-                    backgroundColor: "#24503F",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Text style={{ fontSize: 15, fontWeight: "700", color: "#FFFFFF" }}>Criar pedido</Text>
-                </Pressable>
-              ) : null}
             </View>
           ) : null}
 
@@ -148,7 +126,6 @@ export default function ClientOsMeusPedidos() {
             {items.map((request) => {
               const proposalCount = request._count.proposals;
               const hasProposals = proposalCount >= 1;
-              const cardBorder = hasProposals && status === "open" ? "#9DB8AB" : "#ECE7DE";
               return (
                 <Pressable
                   key={request.id}
@@ -156,8 +133,6 @@ export default function ClientOsMeusPedidos() {
                   onPress={() => router.push({ pathname: String(routeFor("C23")), params: { requestId: request.id } })}
                   style={{
                     backgroundColor: "#FFFFFF",
-                    borderWidth: 1,
-                    borderColor: cardBorder,
                     borderRadius: 16,
                     padding: 16,
                   }}
@@ -196,8 +171,6 @@ export default function ClientOsMeusPedidos() {
                     style={{
                       marginTop: 14,
                       paddingTop: 12,
-                      borderTopWidth: 1,
-                      borderTopColor: "#F0ECE4",
                       flexDirection: "row",
                       alignItems: "center",
                       justifyContent: "space-between",

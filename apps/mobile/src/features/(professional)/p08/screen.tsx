@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
+import { SkeletonList } from "../../../shared/components/Skeleton";
 import { Image } from "expo-image";
 import {
   AppBar,
@@ -46,7 +47,7 @@ export default function ProfessionalOMeuPortfolio() {
         <Title>Deixa o trabalho falar.</Title>
         <Body className="mt-3 text-muted">Usa apenas imagens tuas e com consentimento.</Body>
 
-        {me.isLoading || portfolio.isLoading ? <ActivityIndicator className="mt-6" /> : null}
+        {me.isLoading || portfolio.isLoading ? <View className="mt-6"><SkeletonList rows={3} /></View> : null}
 
         {!providerId && !me.isLoading ? (
           <ErrorMessage message="Ainda não existe perfil profissional nesta conta." />

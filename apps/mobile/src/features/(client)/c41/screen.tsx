@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import { Text, View } from "react-native";
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { Image } from "expo-image";
+import * as ImagePicker from "expo-image-picker";
 import { router } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useForm, Controller } from "react-hook-form";
@@ -9,6 +11,8 @@ import { AppBar, Avatar, DesignScreen, Page, SecondaryButton, Title } from "../.
 import { Button, ErrorMessage, FormStack, Input, PhoneInput } from "../../../shared/ui";
 import { errorMessage } from "../../../shared/utils/errors";
 import { authService } from "../../auth/services/authService";
+import { filesApi } from "../../../services";
+import type { UploadableFile } from "../../../shared/utils/upload";
 import { useApiQuery } from "../../../shared/hooks/useApiQuery";
 import { useSessionStore } from "../../../store/sessionStore";
 import { routeFor } from "../../../shared/constants/design/routes";
@@ -34,6 +38,9 @@ export default function ClientEditarPerfil() {
   });
 
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [pickedAvatar, setPickedAvatar] = useState<UploadableFile | null>(null);
+  const [avatarCleared, setAvatarCleared] = useState(false);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
 
   useEffect(() => {
     if (!profile.data) return;
@@ -46,9 +53,53 @@ export default function ClientEditarPerfil() {
     });
   }, [profile.data, reset]);
 
+  const pickAvatar = async () => {
+    setSubmitError(null);
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) {
+      setSubmitError("Precisas de autorizar o acesso às fotografias para escolher uma imagem.");
+      return;
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images"],
+      allowsEditing: true,
+      quality: 0.8,
+    });
+    if (result.canceled || !result.assets[0]) return;
+    const asset = result.assets[0];
+    setAvatarCleared(false);
+    setPickedAvatar({
+      uri: asset.uri,
+      name: asset.fileName,
+      mimeType: asset.mimeType,
+      file: asset.file,
+    });
+  };
+
+  const removeAvatar = () => {
+    setPickedAvatar(null);
+    setAvatarCleared(true);
+  };
+
   const save = async (values: UpdateProfileInput) => {
     if (!token) { setSubmitError("Inicia sessão para editar o teu perfil."); return; }
     setSubmitError(null);
+    let avatarUrl: string | null | undefined = profile.data?.avatarUrl ?? null;
+    if (avatarCleared) {
+      avatarUrl = null;
+    } else if (pickedAvatar) {
+      setUploadingAvatar(true);
+      try {
+        const uploaded = await filesApi.upload(pickedAvatar);
+        avatarUrl = uploaded.url;
+      } catch (cause) {
+        setSubmitError(errorMessage(cause, "Não foi possível carregar a fotografia."));
+        return;
+      } finally {
+        setUploadingAvatar(false);
+      }
+    }
+    // if user removed preview? we don't track removal separately; allow clearing by setting null only if explicitly removed
     try {
       const updated = await authService.updateProfile({
         fullName: (values.fullName ?? "").trim() || undefined,
@@ -56,6 +107,7 @@ export default function ClientEditarPerfil() {
         city: values.city?.trim() ? values.city.trim() : null,
         neighborhood: values.neighborhood?.trim() ? values.neighborhood.trim() : null,
         locationSource: "manual",
+        avatarUrl,
       });
       queryClient.setQueryData(["auth", "me"], updated);
       const currentUser = useSessionStore.getState().user;
@@ -92,12 +144,31 @@ export default function ClientEditarPerfil() {
         <Title>Os teus dados.</Title>
         {profile.isLoading ? <Text className="mt-4 text-[13px] text-muted">A carregar o perfil…</Text> : null}
         <View className="mt-5 flex-row items-center">
-          <Avatar name={profile.data?.fullName ?? sessionUser?.fullName ?? "?"} size={56} uri={profile.data?.avatarUrl ?? null} />
-          <Text className="ml-4 flex-1 text-[13px] leading-[18px] text-muted">
-            {profile.data?.avatarUrl
-              ? "A tua fotografia de perfil está associada a esta conta."
-              : "A tua conta ainda não tem fotografia de perfil."}
-          </Text>
+          {(() => {
+            const previewUri = avatarCleared ? null : (pickedAvatar?.uri ?? profile.data?.avatarUrl ?? null);
+            if (previewUri) {
+              return <Image source={{ uri: previewUri }} style={{ width: 56, height: 56, borderRadius: 28 }} contentFit="cover" />;
+            }
+            return <Avatar name={profile.data?.fullName ?? sessionUser?.fullName ?? "?"} size={56} uri={null} />;
+          })()}
+          <View className="ml-4 flex-1 gap-2">
+            <Text className="text-[13px] leading-[18px] text-muted">
+              {avatarCleared || (!pickedAvatar && !profile.data?.avatarUrl)
+                ? "A tua conta ainda não tem fotografia de perfil."
+                : "A tua fotografia de perfil está associada a esta conta."}
+            </Text>
+            <View className="flex-row gap-3">
+              <Pressable accessibilityRole="button" onPress={pickAvatar} disabled={uploadingAvatar} className="py-1 web:hover:opacity-80 active:opacity-70">
+                <Text className="text-[12px] font-semibold text-primary">{pickedAvatar ? "Trocar" : "Escolher fotografia"}</Text>
+              </Pressable>
+              {(pickedAvatar || profile.data?.avatarUrl) && !avatarCleared ? (
+                <Pressable accessibilityRole="button" onPress={removeAvatar} disabled={uploadingAvatar} className="py-1 web:hover:opacity-80 active:opacity-70">
+                  <Text className="text-[12px] font-semibold text-error">Remover</Text>
+                </Pressable>
+              ) : null}
+            </View>
+            {uploadingAvatar ? <ActivityIndicator /> : null}
+          </View>
         </View>
         <Text className="mt-4 text-[13px] leading-[18px] text-muted">E-mail · {profile.data?.email ?? sessionUser?.email ?? ""}</Text>
         {missingPhone ? (

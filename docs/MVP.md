@@ -163,7 +163,7 @@ A entrega deve assegurar:
 - Consentimento de localização com escolha guardada, revogação e alternativa manual.
 - Partilha controlada de perfis e pedidos, com links opacos, expiração e revogação.
 - Upload e validação de imagens de referência e de áudio, com dono e visibilidade definidos.
-- Mapa estático do local acordado, acessível também em texto.
+- Mapa estático do local acordado, acessível também em texto, implementado com `react-native-maps` (biblioteca obrigatória para toda a aplicação; ver T105).
 - Base de dados em Docker com PostGIS e seed de teste documentado.
 
 ## 9. Fora do âmbito do MVP
@@ -214,6 +214,98 @@ O MVP considera-se entregue quando:
 - [x] A reserva e a proposta aceite mostram o local acordado num mapa estático e em texto.
 - [ ] O recurso de áudio acordado pode ser enviado e reproduzido.
 - [ ] A base arranca em Docker com PostGIS, migrations e seed, e as contas de teste estão em `docs/user-account.md`.
+
+---
+
+## 11. Comportamento esperado dos fluxos (clarificações)
+
+Esta secção responde às perguntas operacionais que o MVP não explicitava, de modo a que o comportamento da aplicação seja inequívoco para cliente, profissional e administração.
+
+### 11.1. Depois de uma proposta ser aceite
+
+- O cliente aceita uma proposta pendente e válida.
+- A aplicação cria uma **reserva** com estado `confirmed` (a proposta já foi validada quanto a disponibilidade, preço e duração).
+- O pedido (`ServiceRequest`) passa a `closed` e as restantes propostas pendentes passam a `closed`.
+- O profissional recebe a notificação `proposal_accepted` com o identificador da reserva.
+- A reserva segue o mesmo ciclo de vida das reservas directas: acompanhamento, conclusão pelo profissional, avaliação pelo cliente.
+- O cliente pode cancelar/reagendar enquanto o estado for `pending`/`confirmed` (sujeito à janela de cancelamento gratuito).
+
+### 11.2. Expiração e renovação de pedidos/propostas
+
+- **Proposta:** tem `validUntil`; ao expirar passa a `expired` (lazy, na próxima leitura) e deixa de poder ser aceite; o cliente é informado.
+- **Pedido:** não expira automaticamente no MVP; o cliente pode fechá-lo manualmente (cancelar pedido). A renovação é feita publicando um novo pedido (não há "renovar" automático).
+- **Reserva pendente (hold):** expira aos 15 minutos se não for confirmada pelo profissional, libertando o horário.
+
+### 11.3. Dados de registo e autenticação
+
+- No MVP o registo recolhe **e-mail, nome completo e telefone** (validado/normalizado para `+2449XXXXXXXX`). **Não** recolhe género nem data de nascimento.
+- A autenticação é **apenas por código OTP por e-mail**. Autenticação social (Google/Apple/Facebook) **não** faz parte do MVP.
+- A criação de conta de profissional cria sempre uma conta `customer` com `role` posteriormente alterado após submissão/aprovação da verificação (ver T05/T18).
+
+### 11.4. Como saber de um novo pedido / novo serviço
+
+- **Profissional:** recebe notificação in-app `request_published` quando é candidato elegível; consulta o inbox em `GET /requests/inbox` (paginado). Não há push remoto no MVP.
+- **Cliente:** recebe notificação in-app quando recebe uma proposta (`proposal_received`) e quando a reserva é confirmada/concluída; consulta `C28`.
+- A app não usa polling em background; as notificações são carregadas ao abrir o ecrã e após acções relevantes.
+
+### 11.5. Atraso, no-show e reclamação
+
+- Se o profissional não comparecer no horário combinado, o cliente pode **cancelar** a reserva (enquanto `pending`/`confirmed`) e **abrir uma denúncia** (`SupportTicket`) com descrição.
+- A avaliação (`Review`) só é possível após o serviço estar `completed`; não existe avaliação de "não realizado".
+- O MVP **não** tem fluxo automático de compensação/reembolso; a denúncia é tratada manualmente pela administração.
+
+### 11.6. Conclusão do serviço: quem termina e como evitar fraude
+
+- **Apenas o profissional** (ou admin) pode chamar `complete` (transição `confirmed`/`in_progress` → `completed`).
+- O cliente **não** pode marcar a conclusão; evita que o cliente fraudulamente declare concluído sem pagamento.
+- Mitigações contra fraude do profissional: (a) o cliente pode cancelar antes da conclusão; (b) o cliente pode abrir denúncia; (c) a avaliação é pública e afecta a reputação; (d) a administração consulta o histórico de estados.
+- O MVP **não** implementa confirmação dupla (cliente confirma recepção) nem temporizador automático; fica como melhoria futura (ver T97).
+
+### 11.7. Conflito de horários e concorrência
+
+- Reservar um horário já ocupado devolve `409 BOOKING_SLOT_UNAVAILABLE`.
+- Duas tentativas simultâneas no mesmo intervalo: a transacção com `assertBookingAvailability` garante que apenas uma sucede; a outra recebe 409.
+- A janela de disponibilidade considera horários semanais, excepções, bloqueios e reservas activas (`pending`/`confirmed`/`in_progress`).
+
+### 11.8. Estados de carregamento (spinner vs skeleton)
+
+- **Spinner** é usado quando o conteúdo final é desconhecido ou a operação é curta (login, envio de formulário, acções pontuais).
+- **Skeleton** deve ser usado em ecrãs de listagem/detalhe onde a estrutura é conhecida (home, perfil, histórico, inbox) para reduzir percepção de espera. A inconsistência actual é uma melhoria de UX (ver T98).
+
+### 11.9. Atendimento ao domicílio e contagem de tempo
+
+- O MVP permite apenas modalidade **`salon`** (no estabelecimento). O atendimento ao domicílio foi removido do âmbito (ver §9, fora do MVP).
+- Os campos `serviceMode` (`ESTABLISHMENT`/`HOME`/`BOTH`), `travelKz`, `distanceKm` e `homeSurcharge*` existem no schema mas **não** são usados no fluxo do MVP.
+- Quando (futuro) existir atendimento ao domicílio, a contagem de tempo do serviço começa no momento em que o profissional marca "início" (não na deslocação); a deslocação é cobrada à parte (`travelKz`) e não conta para a duração do serviço.
+
+### 11.10. Cancelamento de reserva
+
+- Cliente ou profissional podem cancelar enquanto o estado for `pending` ou `confirmed`.
+- Cancelamento gratuito até `CANCEL_HOURS` antes do início; fora dessa janela pode haver penalidade operacional (manual).
+- Após `completed` não é possível cancelar.
+
+### 11.11. Notificações e descoberta de novos pedidos
+
+- Ver §11.4. Adicionalmente: a app não recebe push em background; o utilizador deve abrir a app para ver notificações. O contador de não lidas é actualizado ao carregar `C28`/ecrã do profissional.
+
+## 12. Perguntas em aberto para decisão de produto
+
+As seguintes perguntas ainda não têm resposta no MVP e devem ser decididas antes de implementação:
+
+1. O pedido deve ter data de expiração automática? Se sim, quantos dias?
+2. Deve existir "renovar pedido" ou apenas criar um novo?
+3. O registo deve recolher género e data de nascimento? → **Decisão:** Não. Apenas e-mail, nome e telefone (ver §11.3).
+4. A autenticação social é desejável no MVP? → **Decisão:** Não. Apenas OTP por e-mail (ver §11.3).
+5. Deve existir confirmação dupla de conclusão? → **Decisão:** Sim, implementado (T97): `complete` → `awaiting_confirmation`, cliente confirma/contesta, auto-complete em 24h.
+6. Em caso de no-show do profissional, deve haver reembolso/compensação automática? → **Decisão:** Não. Apenas denúncia manual + no-show flag (T101).
+7. A deslocação deve contar para o tempo total esperado do serviço? → **Decisão:** Separada (ver §11.9); atendimento ao domicílio fora do MVP.
+8. Deve existir temporizador/contagem decrescente visível? → **Decisão:** Não no MVP; apenas estado `in_progress` (T100).
+9. Quem pode terminar em caso de desacordo (mediação)? → **Decisão:** Administração trata via `SupportTicket` (T13).
+10. Deve existir rastreamento em tempo real da deslocação? → **Decisão:** Não (fora do MVP, ver §9).
+11. Como o cliente sabe que o profissional está a caminho? → **Decisão:** Notificação `booking_started` (T100).
+12. Deve existir chat/mensagens? → **Decisão:** Não (fora do MVP, ver §9).
+13. Os ecrãs de listagem devem usar skeleton em vez de spinner? → **Decisão:** Sim, skeleton em listagens/detalhe, spinner em acções (T98/T104).
+14. O áudio como anexo (T42) deve ser implementado? → **Pendente** de decisão de produto.
 
 ---
 

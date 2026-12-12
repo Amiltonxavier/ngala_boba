@@ -184,9 +184,20 @@ export const bookingsApi = {
       method: "POST",
       body: reason ? { reason } : {},
     }),
+  /** Professional-only: confirmed → in_progress ("a caminho" / iniciado). */
+  start: (id: string) =>
+    request<BookingCore>(`/bookings/${encodeURIComponent(id)}/start`, { method: "POST" }),
   /** Professional-only: confirmed/in_progress → completed, unlocking the review. */
   complete: (id: string) =>
     request<BookingCore>(`/bookings/${encodeURIComponent(id)}/complete`, { method: "POST" }),
+  /** Customer confirms reception of the service → completed. */
+  confirmCompletion: (id: string) =>
+    request<BookingCore>(`/bookings/${encodeURIComponent(id)}/confirm-completion`, { method: "POST" }),
+  /** Customer contests the completion → disputed. */
+  dispute: (id: string, reason?: string) =>
+    request<BookingCore>(`/bookings/${encodeURIComponent(id)}/dispute`, { method: "POST", body: reason ? { reason } : {} }),
+  noShow: (id: string, reason?: string) =>
+    request<BookingCore>(`/bookings/${encodeURIComponent(id)}/no-show`, { method: "POST", body: reason ? { reason } : {} }),
 };
 
 export interface RequestInboxItem {
@@ -207,6 +218,7 @@ export const requestsApi = {
     request<Proposal>(`/requests/${encodeURIComponent(id)}/proposals`, { method: "POST", body: input }),
   acceptProposal: (id: string) => request<BookingCore>(`/proposals/${encodeURIComponent(id)}/accept`, { method: "POST" }),
   rejectProposal: (id: string) => request<Proposal>(`/proposals/${encodeURIComponent(id)}/reject`, { method: "POST" }),
+  close: (id: string) => request<ServiceRequestDetail>(`/requests/${encodeURIComponent(id)}/close`, { method: "POST" }),
   proposalsSent: (params?: PageParams) => requestPage<Proposal>(`/proposals${pageQuery(params)}`),
 };
 

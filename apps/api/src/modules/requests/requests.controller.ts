@@ -101,4 +101,10 @@ export class RequestsController {
   reject(@CurrentUser() user: AuthUser, @Param("id", UuidPipe) id: string) {
     return this.requests.rejectProposal(user, id);
   }
+
+  @Post("requests/:id/close")
+  @Protected("customer", "admin")
+  close(@CurrentUser() user: AuthUser, @Param("id", UuidPipe) id: string) {
+    return this.requests.close(user, id);
+  }
 }

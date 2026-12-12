@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { router } from "expo-router";
-import { ActivityIndicator, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { SkeletonList } from "../../../shared/components/Skeleton";
 import { AppBar, Body, DesignField, DesignScreen, Page, PrimaryButton, RowLink, Segmented, Title } from "../../../shared/components/design";
 import { ErrorMessage } from "../../../shared/ui";
 import { routeFor } from "../../../shared/constants/design/routes";
@@ -50,7 +51,7 @@ export default function AdminUtilizadores() {
           />
         </View>
 
-        {users.isLoading ? <ActivityIndicator className="mt-5" /> : null}
+        {users.isLoading ? <View className="mt-5"><SkeletonList rows={4} /></View> : null}
 
         {users.error ? (
           <View className="mt-4">

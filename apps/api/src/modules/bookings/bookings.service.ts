@@ -265,9 +265,9 @@ export class BookingsService {
       ...(filters.status
         ? { status: filters.status }
         : filters.view === "upcoming"
-          ? { status: { in: ["pending", "confirmed", "in_progress"] } }
+          ? { status: { in: ["pending", "confirmed", "in_progress", "awaiting_confirmation"] } }
           : filters.view === "history"
-            ? { status: { in: ["completed", "cancelled", "expired"] } }
+            ? { status: { in: ["completed", "cancelled", "expired", "disputed", "no_show"] } }
             : {}),
       ...(dayStart
         ? { startsAt: { gte: dayStart, lt: new Date(dayStart.getTime() + 24 * 3_600_000) } }
@@ -374,6 +374,9 @@ export class BookingsService {
     if (!(await this.canManage(actorFor(user), booking))) throw Errors.forbidden();
     if (!["pending", "confirmed"].includes(booking.status)) {
       throw Errors.bookingNotCancellable();
+    }
+    if (!reason || !reason.trim()) {
+      throw Errors.validation("O motivo do cancelamento é obrigatório.");
     }
 
     const updated = await this.prisma.$transaction(async (tx) => {
@@ -497,6 +500,49 @@ export class BookingsService {
     return this.serialize(updated);
   }
 
+  async start(user: AuthUser, id: string) {
+    const booking = await this.prisma.booking.findUnique({ where: { id } });
+    if (!booking) throw Errors.notFound("Reserva");
+    if (!(await this.canManage(user, booking)) || (user.role !== "provider" && user.role !== "admin")) {
+      throw Errors.forbidden();
+    }
+    if (booking.status !== "confirmed") {
+      throw Errors.bookingNotCompletable();
+    }
+    const updated = await this.prisma.$transaction(async (tx) => {
+      const result = await tx.booking.update({
+        where: { id },
+        data: { status: "in_progress" },
+      });
+      await tx.bookingStatusHistory.create({
+        data: { bookingId: id, fromStatus: booking.status, toStatus: "in_progress" },
+      });
+      await tx.auditLog.create({
+        data: {
+          actorId: user.id,
+          action: "booking.started",
+          entityType: "booking",
+          entityId: id,
+          metadata: { fromStatus: booking.status, toStatus: "in_progress" },
+        },
+      });
+      await tx.outboxEvent.create({
+        data: { aggregateType: "booking", aggregateId: id, eventType: "booking.started", payload: { bookingId: id } },
+      });
+      await this.notifications.notify(tx, {
+        userId: booking.customerId,
+        actorId: user.id,
+        type: "booking_started",
+        title: "Serviço iniciado",
+        body: "O profissional iniciou o serviço.",
+        data: { bookingId: id },
+        dedupeKey: `booking_started:${id}:${booking.customerId}`,
+      });
+      return result;
+    });
+    return this.serialize(updated);
+  }
+
   async complete(user: AuthUser, id: string) {
     const booking = await this.prisma.booking.findUnique({ where: { id } });
     if (!booking) throw Errors.notFound("Reserva");
@@ -509,10 +555,47 @@ export class BookingsService {
     const updated = await this.prisma.$transaction(async (tx) => {
       const result = await tx.booking.update({
         where: { id },
+        data: { status: "awaiting_confirmation" },
+      });
+      await tx.bookingStatusHistory.create({
+        data: { bookingId: id, fromStatus: booking.status, toStatus: "awaiting_confirmation" },
+      });
+      await tx.auditLog.create({
+        data: {
+          actorId: user.id,
+          action: "booking.awaiting_confirmation",
+          entityType: "booking",
+          entityId: id,
+          metadata: { fromStatus: booking.status, toStatus: "awaiting_confirmation" },
+        },
+      });
+      await this.notifications.notify(tx, {
+        userId: booking.customerId,
+        actorId: user.id,
+        type: "booking_awaiting_confirmation",
+        title: "Confirma a conclusão do serviço",
+        body: "O profissional marcou o serviço como concluído. Confirma ou contesta dentro de 24 horas.",
+        data: { bookingId: id },
+        dedupeKey: `booking_awaiting_confirmation:${id}:${booking.customerId}`,
+      });
+      return result;
+    });
+    return this.serialize(updated);
+  }
+
+  /** Customer confirms reception of the service → completed, unlocking review. */
+  async confirmCompletion(user: AuthUser, id: string) {
+    const booking = await this.prisma.booking.findUnique({ where: { id } });
+    if (!booking) throw Errors.notFound("Reserva");
+    if (user.id !== booking.customerId && user.role !== "admin") throw Errors.forbidden();
+    if (booking.status !== "awaiting_confirmation") throw Errors.bookingNotCompletable();
+    const updated = await this.prisma.$transaction(async (tx) => {
+      const result = await tx.booking.update({
+        where: { id },
         data: { status: "completed", completedAt: new Date() },
       });
       await tx.bookingStatusHistory.create({
-        data: { bookingId: id, fromStatus: booking.status, toStatus: "completed" },
+        data: { bookingId: id, fromStatus: "awaiting_confirmation", toStatus: "completed" },
       });
       await tx.auditLog.create({
         data: {
@@ -520,17 +603,118 @@ export class BookingsService {
           action: "booking.completed",
           entityType: "booking",
           entityId: id,
-          metadata: { fromStatus: booking.status, toStatus: "completed" },
+          metadata: { fromStatus: "awaiting_confirmation", toStatus: "completed" },
+        },
+      });
+      await this.notifications.notify(tx, {
+        userId: booking.providerId ? (await tx.provider.findUnique({ where: { id: booking.providerId }, select: { userId: true } }))?.userId ?? "" : "",
+        actorId: user.id,
+        type: "booking_completed",
+        title: "Serviço confirmado",
+        body: "O cliente confirmou a conclusão do serviço.",
+        data: { bookingId: id },
+        dedupeKey: `booking_completed:${id}:${booking.customerId}`,
+      });
+      return result;
+    });
+    return this.serialize(updated);
+  }
+
+  /** Customer contests the completion → disputed, opens a support ticket. */
+  async disputeCompletion(user: AuthUser, id: string, reason?: string) {
+    const booking = await this.prisma.booking.findUnique({ where: { id } });
+    if (!booking) throw Errors.notFound("Reserva");
+    if (user.id !== booking.customerId && user.role !== "admin") throw Errors.forbidden();
+    if (booking.status !== "awaiting_confirmation") throw Errors.bookingNotCompletable();
+    const note = reason ?? "Cliente contestou a conclusão do serviço.";
+    const updated = await this.prisma.$transaction(async (tx) => {
+      const result = await tx.booking.update({
+        where: { id },
+        data: { status: "disputed" },
+      });
+      await tx.bookingStatusHistory.create({
+        data: { bookingId: id, fromStatus: "awaiting_confirmation", toStatus: "disputed", note },
+      });
+      await tx.auditLog.create({
+        data: {
+          actorId: user.id,
+          action: "booking.disputed",
+          entityType: "booking",
+          entityId: id,
+          metadata: { fromStatus: "awaiting_confirmation", toStatus: "disputed", reason: note },
+        },
+      });
+      await tx.supportTicket.create({
+        data: {
+          userId: user.id,
+          subject: `Contestação de reserva ${booking.reference}`,
+          description: note,
+          status: "open",
+        },
+      });
+      const providerUserId = booking.providerId
+        ? (await tx.provider.findUnique({ where: { id: booking.providerId }, select: { userId: true } }))?.userId
+        : null;
+      if (providerUserId) {
+        await this.notifications.notify(tx, {
+          userId: providerUserId,
+          actorId: user.id,
+          type: "booking_disputed",
+          title: "Conclusão contestada",
+          body: `O cliente contestou a conclusão da reserva ${booking.reference}.`,
+          data: { bookingId: id },
+          dedupeKey: `booking_disputed:${id}:${providerUserId}`,
+        });
+      }
+      return result;
+    });
+    return this.serialize(updated);
+  }
+
+  /** Marks a booking as no-show (client did not attend) and opens a support ticket. */
+  async markNoShow(user: AuthUser, id: string, reason?: string) {
+    const booking = await this.prisma.booking.findUnique({ where: { id } });
+    if (!booking) throw Errors.notFound("Reserva");
+    if (!(await this.canManage(user, booking)) || (user.role !== "provider" && user.role !== "admin")) {
+      throw Errors.forbidden();
+    }
+    if (!["confirmed", "in_progress", "awaiting_confirmation"].includes(booking.status)) {
+      throw Errors.bookingNotCancellable();
+    }
+    const note = reason ?? "Cliente não compareceu.";
+    const updated = await this.prisma.$transaction(async (tx) => {
+      const result = await tx.booking.update({
+        where: { id },
+        data: { status: "no_show" },
+      });
+      await tx.bookingStatusHistory.create({
+        data: { bookingId: id, fromStatus: booking.status, toStatus: "no_show", note },
+      });
+      await tx.auditLog.create({
+        data: {
+          actorId: user.id,
+          action: "booking.no_show",
+          entityType: "booking",
+          entityId: id,
+          metadata: { fromStatus: booking.status, toStatus: "no_show", reason: note },
+        },
+      });
+      await tx.supportTicket.create({
+        data: {
+          userId: booking.customerId,
+          subject: `No-show na reserva ${booking.reference}`,
+          description: note,
+          status: "open",
         },
       });
       await this.notifications.notify(tx, {
         userId: booking.customerId,
         actorId: user.id,
-        type: "booking_completed",
-        title: "Serviço concluído",
-        body: "Já podes avaliar o teu serviço.",
+        type: "booking_no_show",
+        title: "No-show registado",
+        body: `Foi registado um não-comparecimento na reserva ${booking.reference}.`,
         data: { bookingId: id },
-        dedupeKey: `booking_completed:${id}:${booking.customerId}`,
+        dedupeKey: `booking_no_show:${id}:${booking.customerId}`,
       });
       return result;
     });

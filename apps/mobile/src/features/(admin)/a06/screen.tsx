@@ -1,5 +1,6 @@
 import { router } from "expo-router";
-import { ActivityIndicator, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { SkeletonList } from "../../../shared/components/Skeleton";
 import { AppBar, Body, Banner, DesignScreen, Page, RowLink, Title } from "../../../shared/components/design";
 import { ErrorMessage } from "../../../shared/ui";
 import { routeFor } from "../../../shared/constants/design/routes";
@@ -24,7 +25,7 @@ export default function AdminVerificacoes() {
           {queue.data ? pendingVerificationsLabel(queue.total) : "Processos pendentes de análise."}
         </Body>
 
-        {queue.isLoading ? <ActivityIndicator className="mt-5" /> : null}
+        {queue.isLoading ? <View className="mt-5"><SkeletonList rows={3} /></View> : null}
 
         {queue.error ? (
           <View className="mt-4">

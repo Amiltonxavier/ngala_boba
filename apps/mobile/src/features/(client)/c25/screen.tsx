@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { ActivityIndicator, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { Skeleton, SkeletonList } from "../../../shared/components/Skeleton";
 import { router } from "expo-router";
 import { AppBar, Banner, Card, DesignScreen, Page, SecondaryButton, Segmented, Title } from "../../../shared/components/design";
 import { routeFor } from "../../../shared/constants/design/routes";
@@ -28,7 +29,7 @@ export default function ClientAsMinhasReservas() {
           <Segmented items={[...views]} active={active} onChange={(item) => setActive(item as (typeof views)[number])} />
         </View>
 
-        {bookings.isLoading ? <ActivityIndicator className="mt-5" /> : null}
+        {bookings.isLoading ? <View className="mt-5"><SkeletonList rows={3} /></View> : null}
         <ErrorMessage
           message={bookings.error ? errorMessage(bookings.error, "Não foi possível carregar as reservas.") : null}
           onRetry={() => void bookings.refetch()}

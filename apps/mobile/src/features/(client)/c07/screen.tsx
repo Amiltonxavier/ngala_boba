@@ -1,4 +1,5 @@
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
+import { SkeletonList } from "../../../shared/components/Skeleton";
 import { router } from "expo-router";
 import {
   Avatar,
@@ -157,7 +158,7 @@ export default function ClientNgalaBoba() {
         <View className="mt-6">
           <SectionTitle>Categorias</SectionTitle>
           <View className="mt-4 flex-row flex-wrap justify-between">
-            {categories.isLoading ? <ActivityIndicator /> : null}
+            {categories.isLoading ? <View><SkeletonList rows={2} /></View> : null}
             {categories.data?.map((category) => (
               <CategoryCard
                 key={category.id}
@@ -188,7 +189,7 @@ export default function ClientNgalaBoba() {
           </Banner>
         ) : null}
         <View className="mt-4">
-          {providers.isLoading ? <ActivityIndicator /> : null}
+          {providers.isLoading ? <View><SkeletonList rows={3} /></View> : null}
           <ErrorMessage
             message={providers.error ? errorMessage(providers.error, "Não foi possível carregar os profissionais.") : null}
             onRetry={() => void providers.refetch()}

@@ -1,20 +1,25 @@
-import { HttpStatus, Injectable, Logger } from "@nestjs/common";
-import { createTransport, getTestMessageUrl } from "nodemailer";
+import { HttpStatus, Injectable, Inject, Logger } from "@nestjs/common";
 import { env, isDevOtp } from "../../config/env";
 import { AppError } from "../../common/errors";
+import { EmailService } from "../../common/email.service";
 import { buildAccessMail } from "./access-mail.template";
 
 @Injectable()
 export class MailService {
   private readonly logger = new Logger("Mail");
 
+  constructor(
+    @Inject(EmailService) private readonly email: EmailService,
+    private readonly devOtp: boolean = isDevOtp,
+  ) {}
+
   async sendOtp(email: string, code: string): Promise<string | null> {
-    if (isDevOtp) {
+    if (this.devOtp) {
       this.logger.warn("DEV_OTP activo; código disponibilizado na resposta da API.");
       return null;
     }
 
-    if (!env.SMTP_HOST) {
+    if (!this.email.isConfigured()) {
       throw new AppError(
         "EMAIL_DELIVERY_UNAVAILABLE",
         "O envio de e-mail está temporariamente indisponível.",
@@ -22,37 +27,13 @@ export class MailService {
       );
     }
 
-    const transport = createTransport({
-      host: env.SMTP_HOST,
-      port: env.SMTP_PORT,
-      secure: env.SMTP_PORT === 465,
-      // Port 587 upgrades to TLS through STARTTLS.
-      requireTLS: env.SMTP_PORT === 587,
-      auth: env.SMTP_USER ? { user: env.SMTP_USER, pass: env.SMTP_PASSWORD } : undefined,
-      // Fail fast instead of hanging a request thread when SMTP is unreachable.
-      connectionTimeout: 10_000,
-      greetingTimeout: 10_000,
-      socketTimeout: 15_000,
-    });
-
     const mail = buildAccessMail(code, env.OTP_TTL_MINUTES);
-    try {
-      const info = await transport.sendMail({ from: env.MAIL_FROM, to: email, ...mail });
-      const previewUrl = getTestMessageUrl(info) || null;
-      if (previewUrl) {
-        this.logger.warn(`E-mail capturado (Ethereal, não entregue a caixa real): ${previewUrl}`);
-      } else {
-        this.logger.log(`Código OTP enviado por e-mail para ${email}.`);
-      }
-      return previewUrl;
-    } catch (error) {
-      const reason = error instanceof Error ? error.message : String(error);
-      this.logger.error(`Falha ao enviar o código OTP por SMTP: ${reason}`);
-      throw new AppError(
-        "EMAIL_DELIVERY_FAILED",
-        "Não foi possível enviar o código de acesso. Tenta novamente mais tarde.",
-        HttpStatus.SERVICE_UNAVAILABLE,
-      );
-    }
+    const result = await this.email.send({
+      to: email,
+      subject: mail.subject,
+      text: mail.text,
+      html: mail.html,
+    });
+    return result.previewUrl;
   }
 }

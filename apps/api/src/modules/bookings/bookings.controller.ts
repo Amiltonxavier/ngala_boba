@@ -87,9 +87,41 @@ export class BookingsController {
     return this.bookings.reschedule(user, id, body.date, body.startTime);
   }
 
+  @Post(":id/start")
+  @Protected("provider", "admin")
+  start(@CurrentUser() user: AuthUser, @Param("id", UuidPipe) id: string) {
+    return this.bookings.start(user, id);
+  }
+
   @Post(":id/complete")
   @Protected("provider", "admin")
   complete(@CurrentUser() user: AuthUser, @Param("id", UuidPipe) id: string) {
     return this.bookings.complete(user, id);
+  }
+
+  @Post(":id/confirm-completion")
+  @Protected("customer", "admin")
+  confirmCompletion(@CurrentUser() user: AuthUser, @Param("id", UuidPipe) id: string) {
+    return this.bookings.confirmCompletion(user, id);
+  }
+
+  @Post(":id/dispute")
+  @Protected("customer", "admin")
+  dispute(
+    @CurrentUser() user: AuthUser,
+    @Param("id", UuidPipe) id: string,
+    @Body(new ZodValidationPipe(cancelBookingSchema)) body: z.infer<typeof cancelBookingSchema>,
+  ) {
+    return this.bookings.disputeCompletion(user, id, body.reason);
+  }
+
+  @Post(":id/no-show")
+  @Protected("provider", "admin")
+  noShow(
+    @CurrentUser() user: AuthUser,
+    @Param("id", UuidPipe) id: string,
+    @Body(new ZodValidationPipe(cancelBookingSchema)) body: z.infer<typeof cancelBookingSchema>,
+  ) {
+    return this.bookings.markNoShow(user, id, body.reason);
   }
 }

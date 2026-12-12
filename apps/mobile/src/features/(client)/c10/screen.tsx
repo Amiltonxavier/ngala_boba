@@ -1,4 +1,5 @@
-import { ActivityIndicator, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { SkeletonList } from "../../../shared/components/Skeleton";
 import { router } from "expo-router";
 import { AppBar, Banner, DesignScreen, Page, PersonRow, RowLink, SecondaryButton, Title } from "../../../shared/components/design";
 import { ErrorMessage } from "../../../shared/ui";
@@ -54,7 +55,7 @@ export default function ClientResultados() {
           />
         </View>
 
-        {providers.isLoading ? <ActivityIndicator className="mt-4" /> : null}
+        {providers.isLoading ? <View className="mt-4"><SkeletonList rows={3} /></View> : null}
         <ErrorMessage
           message={providers.error ? errorMessage(providers.error, "Não foi possível carregar os profissionais.") : null}
           onRetry={() => void providers.refetch()}

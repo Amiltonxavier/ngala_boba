@@ -82,3 +82,85 @@ export function ErrorMessage({ message, onRetry, retryLabel = "Tentar novamente"
     </Pressable> : null}
   </View>;
 }
+
+export function MoneyInput({ label, value, onChangeText, presets = [1000, 2000, 5000, 10000, 15000, 20000], error }: {
+  label: string;
+  value: string;
+  onChangeText: (value: string) => void;
+  presets?: number[];
+  error?: string | null;
+}) {
+  const raw = (value ?? "").replace(/\D/g, "");
+  const display = raw.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  return (
+    <View className="gap-2">
+      <Text className="text-[13px] font-medium text-ink">{label}</Text>
+      <View className="flex-row flex-wrap gap-2">
+        {presets.map((preset) => (
+          <Pressable
+            key={preset}
+            accessibilityRole="button"
+            onPress={() => onChangeText(String(preset))}
+            className={`rounded-full px-3 py-1 ${raw === String(preset) ? "bg-primary" : "bg-soft"}`}
+          >
+            <Text className={`text-[12px] font-semibold ${raw === String(preset) ? "text-surface" : "text-primary"}`}>
+              {preset.toLocaleString("pt-PT").replace(/,/g, " ")} Kz
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+      <TextInput
+        value={display}
+        onChangeText={(text) => onChangeText(text.replace(/\D/g, ""))}
+        placeholder="0"
+        keyboardType="number-pad"
+        className={`h-[55px] rounded-[12px] bg-surface px-4 text-[15px] text-ink ${error ? "border-2 border-error" : "border border-line"}`}
+      />
+      {error ? <Text accessibilityRole="alert" className="text-[12px] leading-[16px] text-error">{error}</Text> : null}
+    </View>
+  );
+}
+
+export function MinutesInput({ label, value, onChangeText, presets = [15, 30, 45, 60, 90, 120], error }: {
+  label: string;
+  value: string;
+  onChangeText: (value: string) => void;
+  presets?: number[];
+  error?: string | null;
+}) {
+  const raw = (value ?? "").replace(/\D/g, "");
+  const num = Number(raw || 0);
+  const hours = Math.floor(num / 60);
+  const mins = num % 60;
+  const conversion = num > 0 ? (hours > 0 ? `${hours} h${mins > 0 ? ` ${mins} min` : ""}` : `${mins} min`) : "";
+  return (
+    <View className="gap-2">
+      <Text className="text-[13px] font-medium text-ink">{label}</Text>
+      <View className="flex-row flex-wrap gap-2">
+        {presets.map((preset) => (
+          <Pressable
+            key={preset}
+            accessibilityRole="button"
+            onPress={() => onChangeText(String(preset))}
+            className={`rounded-full px-3 py-1 ${raw === String(preset) ? "bg-primary" : "bg-soft"}`}
+          >
+            <Text className={`text-[12px] font-semibold ${raw === String(preset) ? "text-surface" : "text-primary"}`}>
+              {preset} min
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+      <View className="flex-row items-center gap-3">
+        <TextInput
+          value={raw}
+          onChangeText={(text) => onChangeText(text.replace(/\D/g, ""))}
+          placeholder="0"
+          keyboardType="number-pad"
+          className={`h-[55px] flex-1 rounded-[12px] bg-surface px-4 text-[15px] text-ink ${error ? "border-2 border-error" : "border border-line"}`}
+        />
+        {conversion ? <Text className="text-[13px] font-semibold text-muted">{conversion}</Text> : null}
+      </View>
+      {error ? <Text accessibilityRole="alert" className="text-[12px] leading-[16px] text-error">{error}</Text> : null}
+    </View>
+  );
+}

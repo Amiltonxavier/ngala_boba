@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
-import { ActivityIndicator, Image, Text, View } from "react-native";
+import { Image, Text, View } from "react-native";
+import { SkeletonList } from "../../../shared/components/Skeleton";
 import {
   AppBar,
   Banner,
@@ -60,7 +61,7 @@ export default function AdminAnalisarVerificacao() {
     <DesignScreen>
       <AppBar title="Analisar verificação" back onBack={() => router.push(routeFor("A06"))} />
       <Page>
-        {verification.isLoading ? <ActivityIndicator className="mt-4" /> : null}
+        {verification.isLoading ? <View className="mt-4"><SkeletonList rows={3} /></View> : null}
 
         {error ? (
           <View className="mt-4">

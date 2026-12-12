@@ -1,4 +1,5 @@
-import { ActivityIndicator, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { SkeletonList } from "../../../shared/components/Skeleton";
 import { router, useLocalSearchParams } from "expo-router";
 import { AppBar, Banner, Card, DesignScreen, Page, PrimaryButton, Title } from "../../../shared/components/design";
 import { bookingsApi } from "../../../services";
@@ -16,7 +17,7 @@ export default function ClientReservaCriada() {
   return <DesignScreen>
     <AppBar title="Reserva criada" back onBack={() => router.replace(routeFor("C25"))} />
     <Page>
-      {booking.isLoading ? <ActivityIndicator className="mt-5" /> : null}
+      {booking.isLoading ? <View className="mt-5"><SkeletonList rows={3} /></View> : null}
       <ErrorMessage message={booking.error ? errorMessage(booking.error, "Não foi possível carregar a reserva.") : (!bookingId ? "A reserva não foi identificada." : null)} onRetry={() => void booking.refetch()} />
       {data ? <>
         <Banner>

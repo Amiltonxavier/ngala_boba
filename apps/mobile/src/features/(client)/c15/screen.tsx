@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
+import { SkeletonList } from "../../../shared/components/Skeleton";
 import { router, useLocalSearchParams } from "expo-router";
 import { AppBar, Banner, DesignScreen, Eyebrow, Page, PrimaryButton, Title } from "../../../shared/components/design";
 import { Input, ErrorMessage } from "../../../shared/ui";
@@ -34,7 +35,7 @@ export default function ClientDataHorario() {
     <Page>
       <Eyebrow>RESERVA · PASSO 1 DE 2</Eyebrow>
       <Title className="mt-4">Quando te dá jeito?</Title>
-      {service.isLoading ? <ActivityIndicator className="mt-4" /> : null}
+      {service.isLoading ? <View className="mt-4"><SkeletonList rows={2} /></View> : null}
       <ErrorMessage message={service.error ? errorMessage(service.error, "Não foi possível carregar o serviço.") : null} onRetry={() => void service.refetch()} />
       <Text className="mt-3 text-[15px] text-muted">
         {service.data?.name ?? "Serviço seleccionado"}
@@ -42,7 +43,7 @@ export default function ClientDataHorario() {
       </Text>
       <Input className="mt-5" label="Data" value={date} onChangeText={setDate} placeholder="AAAA-MM-DD" />
       <ErrorMessage message={!dateIsValid(date) ? "Indica uma data válida no formato AAAA-MM-DD." : dateHasPassed(date, now) ? "Esta data já passou. Escolhe hoje ou um dia futuro." : null} />
-      {slots.isLoading ? <ActivityIndicator className="mt-5" /> : null}
+      {slots.isLoading ? <View className="mt-5"><SkeletonList rows={3} /></View> : null}
       <ErrorMessage message={slots.error ? errorMessage(slots.error, "Não foi possível carregar os horários.") : null} onRetry={() => void slots.refetch()} />
       {!slots.isLoading && !slots.error && slotList.length === 0 ? <Banner className="mt-4">Não existem horários disponíveis nesta data. Escolhe outro dia.</Banner> : null}
       <View className="mt-4 flex-row flex-wrap gap-2">

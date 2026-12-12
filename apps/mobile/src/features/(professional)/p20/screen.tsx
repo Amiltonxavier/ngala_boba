@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useState } from "react";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import {
   AppBar,
   Avatar,
@@ -20,6 +20,7 @@ import { useApiQuery } from "../../../shared/hooks/useApiQuery";
 import { errorMessage } from "../../../shared/utils/errors";
 import { unreadCountLabel } from "../../../shared/utils/notifications";
 import { useSessionStore } from "../../../store/sessionStore";
+import { Skeleton, SkeletonList } from "../../../shared/components/Skeleton";
 import { signedOutRoute } from "../../../shared/utils/session";
 import { confirmAction } from "../../../shared/utils/confirm";
 import { showAlert } from "../../../shared/utils/alert";
@@ -57,7 +58,14 @@ export default function ProfessionalPerfilProfissional() {
     <DesignScreen>
       <AppBar title="Perfil profissional" />
       <Page>
-        {me.isLoading || profile.isLoading ? <ActivityIndicator /> : null}
+        {me.isLoading || profile.isLoading ? (
+          <View className="gap-3">
+            <Skeleton height={76} width={76} borderRadius={38} />
+            <Skeleton height={24} width="60%" />
+            <Skeleton height={14} width="40%" />
+            <SkeletonList rows={4} />
+          </View>
+        ) : null}
         {!providerId && !me.isLoading ? (
           <ErrorMessage message="Ainda não existe perfil profissional nesta conta." onRetry={() => void me.refetch()} />
         ) : null}
@@ -98,11 +106,6 @@ export default function ProfessionalPerfilProfissional() {
                 title="Editar apresentação e foto"
                 subtitle="Dados, especialidades e zona"
                 onPress={() => router.push({ pathname: String(routeFor("P02")), params: { providerId: provider.id } })}
-              />
-              <RowLink
-                title="Serviços e preços"
-                subtitle={`${provider.services.length} ${provider.services.length === 1 ? "serviço activo" : "serviços activos"}`}
-                onPress={() => router.push(routeFor("P06"))}
               />
               <RowLink
                 title="Configurar deslocação"

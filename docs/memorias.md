@@ -9,7 +9,7 @@
 - A estrutura mobile activa inclui `src/app`, `src/assets`, `src/core`, `src/features`, `src/services`, `src/shared`, `src/store` e `src/theme`. O Expo Router reconheceu `src/app` como raiz no export web.
 - As telas são de estados mistos: há fluxos cliente ligados à API, mas várias telas de cliente e profissional continuam estáticas ou usam conteúdo de demonstração. A administração tem `A01`–`A03`, `A05`–`A09`, `A11`–`A14` e `A16` ligados à API (T32/T33); `A04`, `A10` e `A15` continuam fora do MVP. Consultar `MVP.md` para o escopo autorizado e os gates; não inferir que as telas restantes estão integradas.
 - Camada de dados mobile (T19): `requestPage` preserva o `meta: { nextCursor, total }` do envelope e `usePaginatedQuery` acumula páginas com `items`, `total`, `hasMore` e `loadMore`. Os tipos de resposta da API vivem em `services/types.ts`; `BookingSummary`/`BookingDetail`, `ProviderSummary`/`ProviderDetail`, `ServiceSummary`, `ServiceRequestSummary`/`ServiceRequestDetail` e `Proposal` substituem os casts locais nos ecrãs. Falhas de rede mostram `ErrorMessage` com acção “Tentar novamente”.
-- Perfil e sessão do cliente (T20): `GET /auth/me` devolve `phone`, `city`, `neighborhood` e `avatarUrl`; `C29` lê esse perfil (avatar com fallback de iniciais), `C41` grava por `PATCH /auth/me` e actualiza a cache e o nome na sessão, e `C30` ficou apenas com o atalho para notificações e o logout real. Campos opcionais podem ser limpos enviando `null`. Editar a fotografia de perfil continua pendente: não há selector/upload de imagem no mobile até à T26.
+- Perfil e sessão do cliente (T20): `GET /auth/me` devolve `phone`, `city`, `neighborhood` e `avatarUrl`; `C29` lê esse perfil (avatar com fallback de iniciais), `C41` grava por `PATCH /auth/me` e actualiza a cache e o nome na sessão, e `C30` ficou apenas com o atalho para notificações e o logout real. Campos opcionais podem ser limpos enviando `null`. A edição da fotografia de perfil passou a estar disponível em `C41` (T94): escolher, pré-visualizar, remover e enviar via `filesApi.upload`, gravando `avatarUrl` em `PATCH /auth/me`.
 - Descoberta, pesquisa e filtros (T21): `C07` mostra profissionais aprovados da API (foto, categorias, preço e `providerId`), `C08` envia texto e localização, `C09` preserva a pesquisa ao escolher categoria, `C10` pagina os resultados de `GET /providers`, e `C33` — reactivada na allowlist e em `app/client/c33.tsx` — aplica e limpa categoria, cidade/bairro e raio. O estado partilhado vive em `useDiscoveryStore` e nos helpers puros de `shared/utils/discovery.ts`; o raio só é enviado quando a zona tem coordenadas em `GET /geography`. `C11` passou a mostrar o portefólio real e `C13` continua a paginar avaliações.
 - Reserva, histórico e avaliação (T22): `C15`/`C16` criam a reserva com idempotência e erros de conflito claros; `C18` e `C26` apresentam o estado real em português, o pagamento registado e a avaliação; `C25` separa “Próximas” e “Histórico” com paginação; `C37` cancela e `C51` reagenda com slots reais. Para reservas de proposta (sem `serviceId`), `C51` usa o novo `GET /availability/bookings/:bookingId/slots`, autenticado e calculado com a duração gravada na reserva; `C31` só avalia reservas `completed` sem avaliação e invalida as caches da reserva e dos profissionais.
 - Pedidos e propostas do cliente (T23): `GET /requests` aceita `status=open|closed` e `C22` usa esse filtro nas abas “Em aberto”/“Concluídos”. `C19`–`C21` publicam com categoria, descrição, localização (pré-preenchida a partir de `C06`), data e modalidade `salon`, e `C23` mostra todas as propostas com `message`, preço, horário/duração, reputação, validade e estado; só propostas `pending` de pedidos `open` abrem `C43`. `C43` traduz `PROPOSAL_EXPIRED`/`PROPOSAL_CLOSED` e conflitos de horário, invalida pedidos/reservas e abre `C46` com a contratação confirmada.
@@ -282,3 +282,41 @@ Tarefas do plano concluídas (T01–T35), melhorias T36–T45 entregues e T46 ex
 - Testes de contratos expandidos para cobrir todos os schemas de formulários (61 testes verdes).
 - RequestComposer utiliza store de rascunho centralizado (sem `useState` por campo); considerado conforme. Restantes formulários simples já convertidos.
 - Testes de componente (smoke/render) adicionados para todos os formulários convertidos (18 testes) via Jest + jest-expo; schemas continuam com Vitest.
+
+## T86 — Aplicar as migrations pendentes e validar o arranque da API (11 de dezembro de 2026)
+
+- **Objectivo.** Resolver o bloqueio do guard de migrations (`A base de dados está atrasada: 7 migration(s) por aplicar`) sem `db push` e sem alterar ficheiros de migration.
+- **Diagnóstico.** A base de desenvolvimento tinha *drift* face ao histórico: `share_links`, `request_images` e `service_photos` já estavam totalmente aplicadas mas não registadas; `profile_location_consent` tinha as colunas mas faltava o `UPDATE` de dados; `service_mode` e `travel_pricing` tinham colunas/tabelas em falta; `user_phone_unique` estava falhada por `42P07` (índice `User_phone_key` já existia).
+- **Correcção.** DDL idempotente (`ADD COLUMN IF NOT EXISTS`, `CREATE TABLE/INDEX IF NOT EXISTS`) apenas para as peças em falta, `UPDATE` de consentimento para perfis existentes (118) e `prisma migrate resolve --applied` para as 7 migrations.
+- **Verificação.** `db:status` = “Database schema is up to date!” (14 migrations); `prisma validate`/`generate` OK; API arrancou com `Schema em dia: 14 migrations aplicadas.`; `GET /api/v1/categories` e `GET /api/v1/providers` → 200; `pnpm --filter api typecheck` limpo; `pnpm --filter api test` → 253 verdes, 15 ignorados.
+- **Limitação.** Só a base PGlite de desenvolvimento; `migrate deploy` em PostgreSQL/PostGIS real e entrypoint Docker não foram exercitados.
+
+## Serviço de e-mail (11 de Dezembro de 2026)
+
+- Novo `EmailService` reutilizável (`apps/api/src/common/email.service.ts`) com validação de configuração, retry exponencial (3 tentativas), timeouts SMTP, logging e mapeamento de erros (`EMAIL_DELIVERY_UNAVAILABLE`/`EMAIL_DELIVERY_FAILED`), exposto via `EmailModule` global.
+- `MailService` (OTP) passou a delegar o envio ao `EmailService`; interface `sendOtp` mantida.
+- Testes: `test/email.service.test.ts` (6) e `test/mail.service.test.ts` (4). Suite completa: 263 testes verdes.
+- Único ponto de envio de e-mail actual: OTP. Serviço pronto para alertas de proximidade (T88) e outros fluxos.
+
+## T88 — Alertas de proximidade de reserva (11 de Dezembro de 2026)
+
+- Novo `BookingRemindersService` (bookings) cria notificações in-app e envia e-mail nos marcos 1 dia (reservas feitas com dias de antecedência) e 1h/30min/15min (reservas feitas a horas), para cliente e profissional.
+- Idempotência por `dedupeKey` (reserva + marco + destinatário); reservas canceladas/concluídas excluídas.
+- Scheduler interno desactivado em testes; `runOnce(now)` disponível para execução manual/testes.
+- Testes: `test/booking-reminders.test.ts` (6). Suite completa: 269 testes verdes.
+
+## T92 — Campos não visíveis quando o teclado está aberto (12 de Dezembro de 2026)
+
+- `DesignScreen` (shared/components/design.tsx) passou a envolver o `ScrollView` num `KeyboardAvoidingView` (padding no iOS, height no Android) com `keyboardShouldPersistTaps="handled"` e `automaticallyAdjustKeyboardInsets` no iOS, mantendo o scroll e o padding inferior de safe area.
+- `Drawer` (shared/components/Drawer.tsx) passou a usar o mesmo comportamento no Android (`height`) e activa `automaticallyAdjustKeyboardInsets` no iOS no `ScrollView` interno.
+- Com isto, os formulários principais (serviço, pedido, perfil, proposta) mantêm o campo focado visível acima do teclado; em web o browser gere o scroll.
+- Verificação: `pnpm --filter mobile test` → 168 testes verdes; `typecheck` apenas com o erro pré-existente `@expo/vector-icons` em `contact-action.tsx`; `lint` com o erro pré-existente em `p20/screen.tsx`.
+
+## T105 — Migração obrigatória para react-native-maps (12 de Dezembro de 2026)
+
+- **Instalação.** `react-native-maps@1.29.11` (versão recomendada para Expo SDK 58) instalado em `apps/mobile`; plugin `react-native-maps` adicionado a `apps/mobile/app.json`.
+- **Componente.** `shared/components/LocationMap.tsx` reescrito com `MapView` + `Marker` (mapa estático, sem rastreamento em tempo real): marcador do local acordado, scroll/zoom/pitch/rotate desactivados, fallback em texto + link "Abrir no mapa" quando não há coordenadas ou em web.
+- **Ecrãs.** Inline tiles removidos de `p15` e `c26`, que passaram a usar `LocationMap`; os restantes ecrãs (admin request/booking, p11, c23, c44) já usavam `LocationMap`.
+- **Tiles estáticos.** `mapTiles`/tiles CARTO deixaram de ser usados em runtime (permanecem apenas como código morto em `map.ts`/`map.test.ts`); as restantes utilidades (`toCoordinates`, `locationDescription`, `externalMapUrl`) mantêm-se.
+- **Documentação.** Configuração nativa (iOS/Android) e variáveis de ambiente (`GOOGLE_MAPS_API_KEY_IOS`, `GOOGLE_MAPS_API_KEY_ANDROID`) documentadas em `docs/user-account.md`.
+- **Verificação.** `pnpm --filter mobile typecheck` apenas erro pré-existente `contact-action.tsx`; `lint` apenas erro pré-existente `p20/screen.tsx`; `test` 18 suites/168 testes passaram; `expo export --platform web` concluiu.

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { router } from "expo-router";
-import { ActivityIndicator, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { SkeletonList } from "../../../shared/components/Skeleton";
 import { AppBar, Banner, Body, Card, DesignScreen, Page, RowLink, Segmented, Title } from "../../../shared/components/design";
 import { ErrorMessage } from "../../../shared/ui";
 import { routeFor } from "../../../shared/constants/design/routes";
@@ -53,7 +54,7 @@ export default function AdminReservasDaPlataforma() {
                 onChange={(value) => setBookingFilter(value as (typeof BOOKING_FILTERS)[number])}
               />
             </View>
-            {bookings.isLoading ? <ActivityIndicator className="mt-5" /> : null}
+            {bookings.isLoading ? <View className="mt-5"><SkeletonList rows={3} /></View> : null}
             {bookings.error ? (
               <View className="mt-4">
                 <ErrorMessage
@@ -102,7 +103,7 @@ export default function AdminReservasDaPlataforma() {
                 onChange={(value) => setRequestFilter(value as (typeof REQUEST_FILTERS)[number])}
               />
             </View>
-            {requests.isLoading ? <ActivityIndicator className="mt-5" /> : null}
+            {requests.isLoading ? <View className="mt-5"><SkeletonList rows={3} /></View> : null}
             {requests.error ? (
               <View className="mt-4">
                 <ErrorMessage

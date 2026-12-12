@@ -3,6 +3,8 @@ import { router, useLocalSearchParams } from "expo-router";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
+import { ImagePreview } from "../../../shared/components/ImagePreview";
+import type { UploadableFile } from "../../../shared/utils/upload";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { providerPortfolioInputSchema, type ProviderPortfolioInput } from "@ngala/contracts";
@@ -29,6 +31,7 @@ export default function ProfessionalAdicionarAoPortfolio() {
   const providerId = me.data?.providerId ?? null;
   const [loading, setLoading] = useState(Boolean(itemId));
   const [uploading, setUploading] = useState(false);
+  const [picked, setPicked] = useState<UploadableFile | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -91,20 +94,17 @@ export default function ProfessionalAdicionarAoPortfolio() {
     });
     if (result.canceled || !result.assets[0]) return;
     const asset = result.assets[0];
-    setUploading(true);
-    try {
-      const uploaded = await filesApi.upload({
-        uri: asset.uri,
-        name: asset.fileName,
-        mimeType: asset.mimeType,
-        file: asset.file,
-      });
-      setValue("imageUrl", uploaded.url);
-    } catch (cause) {
-      setError(errorMessage(cause, "Não foi possível carregar a imagem."));
-    } finally {
-      setUploading(false);
-    }
+    setPicked({
+      uri: asset.uri,
+      name: asset.fileName,
+      mimeType: asset.mimeType,
+      file: asset.file,
+    });
+  };
+
+  const removeImage = () => {
+    setPicked(null);
+    setValue("imageUrl", "");
   };
 
   const onSubmit = async (values: ProviderPortfolioInput) => {
@@ -112,7 +112,22 @@ export default function ProfessionalAdicionarAoPortfolio() {
       setError("Não foi possível identificar o teu perfil profissional.");
       return;
     }
-    if (!values.imageUrl) {
+    let imageUrl = values.imageUrl;
+    if (picked) {
+      setUploading(true);
+      setError(null);
+      try {
+        const uploaded = await filesApi.upload(picked);
+        imageUrl = uploaded.url;
+        setValue("imageUrl", uploaded.url);
+      } catch (cause) {
+        setError(errorMessage(cause, "Não foi possível carregar a imagem."));
+        return;
+      } finally {
+        setUploading(false);
+      }
+    }
+    if (!imageUrl) {
       setError("Escolhe a fotografia que queres publicar.");
       return;
     }
@@ -121,11 +136,11 @@ export default function ProfessionalAdicionarAoPortfolio() {
     try {
       if (itemId) {
         await providersApi.updatePortfolioItem(providerId, itemId, {
-          imageUrl: values.imageUrl,
+          imageUrl,
           caption: values.caption.trim(),
         });
       } else {
-        await providersApi.addPortfolioItem(providerId, { imageUrl: values.imageUrl, caption: values.caption.trim() });
+        await providersApi.addPortfolioItem(providerId, { imageUrl, caption: values.caption.trim() });
       }
       await queryClient.invalidateQueries({ queryKey: ["provider", "portfolio", providerId] });
       await queryClient.invalidateQueries({ queryKey: ["provider", "profile", providerId] });
@@ -145,20 +160,21 @@ export default function ProfessionalAdicionarAoPortfolio() {
 
         {loading ? <ActivityIndicator className="mt-6" /> : null}
 
-        <Pressable accessibilityRole="button" onPress={pickImage} disabled={uploading || submitting} className="mt-4 overflow-hidden rounded-[16px] border border-line bg-soft web:hover:border-primary">
-          {imageUrl ? (
-            <Image source={{ uri: imageUrl }} style={{ width: "100%", height: 220 }} contentFit="cover" />
-          ) : (
+        {picked || imageUrl ? (
+          <ImagePreview
+            uri={picked?.uri ?? imageUrl}
+            height={220}
+            uploading={uploading}
+            onReplace={uploading || submitting ? undefined : pickImage}
+            onRemove={uploading || submitting ? undefined : removeImage}
+          />
+        ) : (
+          <Pressable accessibilityRole="button" onPress={pickImage} disabled={uploading || submitting} className="mt-4 overflow-hidden rounded-[16px] border border-line bg-soft web:hover:border-primary">
             <View className="h-[180px] items-center justify-center">
               <Text className="text-[14px] font-medium text-primary">{uploading ? "A carregar…" : "Escolher fotografia"}</Text>
             </View>
-          )}
-        </Pressable>
-        {imageUrl ? (
-          <Pressable accessibilityRole="button" onPress={pickImage} disabled={uploading || submitting} className="mt-2 self-start py-1 web:hover:opacity-80 active:opacity-70">
-            <Text className="text-[12px] font-semibold text-primary underline">Trocar fotografia</Text>
           </Pressable>
-        ) : null}
+        )}
 
         <FormStack className="mt-4">
           <Controller

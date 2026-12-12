@@ -6,6 +6,7 @@ Registo das falhas que voltaram a usar os ecrãs e da recolha de causa raiz.
 |---|------------|-----------------|------|-----------|--------|
 | 1 | 2026-12-06 00:24 | `GET /api/v1/providers` (listagem de profissionais; abre na pesquisa) | `PrismaClientKnownRequestError` — `The column 'Service.serviceMode' does not exist in the current database` → `500 INTERNAL_ERROR` (`requestId=439cfed7-39bc-48bc-86bb-50e3a3ccbe2e`) | 🔴 bloqueante | **A corrigir** (ver abaixo) |
 | 4 | 2026-12-10 08:44 | Mobile (arranque/pedido à API) | `Não foi possível ligar ao servidor. Verifica a tua ligação à internet e o host configurado em EXPO_PUBLIC_API_URL.` (falha de `fetch` no `httpClient`) | 🔴 bloqueante | **Corrigido/diagnosticado** (T78) |
+| 5 | 2026-12-11 | Arranque da API (`pnpm --filter api dev`) | Guard de migrations: `A base de dados está atrasada: 7 migration(s) por aplicar` — a API não arranca | 🔴 bloqueante | **Corrigido** (T86) |
 
 ## 1. Erro 1 — `GET /api/v1/providers` a 500: coluna `Service.serviceMode` inexistente
 
@@ -230,3 +231,64 @@ Conclusão: a falha era operacional (API/base de dados não arrancadas), não um
 - **Causa raiz:** base de dados de desenvolvimento inactiva (serviço `db:dev` não arrancado), não erro de configuração do cliente mobile nem de `DATABASE_URL`.
 - **Resolução:** iniciar `pnpm db:dev` (PGlite) e só depois `pnpm --filter api dev`; confirmar com `curl` a `http://localhost:3000/api/v1/categories` (200). Ver secções 6.5 e 6.6.
 - **Tarefa associada:** T78 (diagnóstico e documentação). Sem alteração de código de produto.
+
+## 7. Erro 5 — API não arranca: base de dados atrasada em 7 migrations (11 de dezembro de 2026)
+
+### 7.1 Log recebido
+
+```
+api:dev: {"level":"error","time":1797023403665,"pid":11026,"hostname":"AmiltonXavier","pending":["20261130000000_user_phone_unique","20261130010000_share_links","20261130020000_request_images","20261201000000_profile_location_consent","20261204000000_service_photos","20261205000000_service_mode","20261210000000_travel_pricing"],"msg":"A base de dados está atrasada: 7 migration(s) por aplicar.\n  - 20261130000000_user_phone_unique\n  - 20261130010000_share_links\n  - 20261130020000_request_images\n  - 20261201000000_profile_location_consent\n  - 20261204000000_service_photos\n  - 20261205000000_service_mode\n  - 20261210000000_travel_pricing\n\nA API não arranca com o schema desactualizado, porque o Prisma só falha\nno primeiro pedido que usa a coluna em falta.\nAplica-as com `pnpm --filter api db:migrate` e confirma com\n`pnpm --filter api db:status`.\nPara arrancar sem esta verificação (testes/ferramentas que criam a base\npor outro caminho), define SKIP_MIGRATION_CHECK=1."}
+```
+
+### 7.2 O que o log mostra
+
+- O processo da API aborta no **arranque**, antes de aceitar pedidos: o guard de migrations (`src/prisma/migration-guard.ts`, introduzido na T72) comparou o histórico `_prisma_migrations` da base com `apps/api/prisma/migrations` e encontrou **7 migrations por aplicar**.
+- Não há stack de Prisma nem `requestId`: a falha é anterior ao primeiro pedido e é intencional. O objectivo do guard é precisamente transformar o antigo `500` tardio (`The column ... does not exist`) num erro accionável à saída.
+- As pendentes incluem `20261205000000_service_mode` (o mesmo tipo de avaria da T71) e a mais recente `20261210000000_travel_pricing` (preço dinâmico por distância).
+- `pid`/`hostname` identificam o processo (`11026` em `AmiltonXavier`); o `time` é epoch em milissegundos.
+
+### 7.3 Causa raiz provável
+
+A base a que a API se liga (`DATABASE_URL` de `apps/api/.env`, `postgres@127.0.0.1:55432/postgres`) está **atrasada face ao histórico de migrations** — as migrations foram criadas/versionadas, mas não aplicadas nessa base. É o cenário que a T72 passou a bloquear de forma explícita; não é um defeito de código nem de schema.
+
+Hipóteses a confirmar na execução:
+
+1. Base de desenvolvimento recriada/limpa (data dir PGlite novo) sem correr `db:migrate` nem reconciliar o histórico — ver T71/T74.
+2. Migrations novas (`travel_pricing` e afins) commitadas depois de a base local ter sido migrada pela última vez.
+3. Base criada por `db push`/outro caminho, sem `_prisma_migrations` — nesse caso o guard conta todas como pendentes e é preciso reconciliar o histórico, não forçar `db push`.
+
+### 7.4 Correção
+
+1. Garantir a base a correr: `pnpm db:dev` (PGlite em `127.0.0.1:55432`) — o script só abre o socket, não migra.
+2. Aplicar o histórico: `pnpm --filter api db:migrate` (`prisma migrate deploy`). **Não** usar `db push` para alinhar.
+3. Confirmar: `pnpm --filter api db:status` → “Database schema is up to date!”.
+4. Se uma migration falhar porque o objecto já existe (coluna/tabela/índice criados por `db push`), tratar caso a caso: se o efeito já está presente e verificado no catálogo (`information_schema`/`pg_indexes`), reconciliar com `prisma migrate resolve --applied <migration>`; se estiver parcial, tornar o SQL idempotente (`IF NOT EXISTS`) sem perder dados e confirmar que corre de zero numa base limpa. Registar a decisão no `docs/IMPLEMENTATION-LEDGER.md` e aqui, como em T53/T54/T71.
+5. Se `20261130000000_user_phone_unique` falhar por telefones duplicados, corrigir os dados antes de aplicar — nunca remover nem ignorar a restrição.
+6. Arrancar a API (`pnpm --filter api dev`) e validar a listagem e os ecrãs que dependem de `serviceMode`/`travel_pricing`.
+
+`SKIP_MIGRATION_CHECK=1` existe para testes/ferramentas que criam a base por outro caminho, **não** para esconder uma base atrasada em desenvolvimento.
+
+### 7.5 Verificação
+
+- Antes: o log lista 7 pendentes e a API não abre o socket.
+- Depois: `pnpm --filter api db:status` = “Database schema is up to date!”; a API arranca e `GET /api/v1/providers` devolve 200 com `serviceMode`; `GET /api/v1/categories` responde 200.
+- `pnpm --filter api typecheck` e `pnpm --filter api test` passam.
+
+### 7.6 Tarefa associada
+
+- **T86** em `docs/task.md` — aplicar as 7 migrations pendentes, confirmar `db:status` e validar a API. Sem alteração de código de produto (o guard T72 já funciona como previsto).
+
+### 7.7 Execução da T86 (11 de dezembro de 2026)
+
+**Resultado:** corrigido — `Database schema is up to date!` e a API arranca normalmente.
+
+- **Estado da base (`db:status`):** 6 migrations pendentes (`share_links`, `request_images`, `profile_location_consent`, `service_photos`, `service_mode`, `travel_pricing`) e 1 falhada (`user_phone_unique`).
+- **Causa real:** *drift* entre a base e o histórico — parte dos objectos das migrations já existia (criada por `db push`), parte faltava. Não bastava correr `db:migrate`: as migrations colidiriam com objectos existentes.
+- **Reconciliação (sem `db push`, sem alterar ficheiros de migration):**
+  - `share_links`, `request_images`, `service_photos`: efeito já completo (tabelas/índices/FKs/colunas verificados no catálogo) → `prisma migrate resolve --applied`.
+  - `profile_location_consent`: colunas presentes; aplicado o `UPDATE` de dados que a migration faria (`locationConsentAt`/`locationSource='manual'` para perfis com cidade/bairro) → `resolve --applied`. 118 perfis ficaram com consentimento.
+  - `service_mode`: `Service.serviceMode` e `ServiceRequest.serviceMode` em falta → `ADD COLUMN IF NOT EXISTS` e `resolve --applied`.
+  - `travel_pricing`: colunas de `Service`/`Booking` e tabelas `ProviderTravelConfig`, `ProviderTravelTier`, `ServicePriceHistory` em falta → DDL idempotente e `resolve --applied`.
+  - `user_phone_unique`: falhou por `42P07` (`User_phone_key` já existia); índice único verificado → `resolve --applied`.
+- **Verificação:** `pnpm --filter api db:status` = “Database schema is up to date!” (14 migrations); `prisma validate`/`generate` OK; API arrancou com o log `Schema em dia: 14 migrations aplicadas.`; `GET /api/v1/categories` e `GET /api/v1/providers` → **200**; `pnpm --filter api typecheck` limpo; `pnpm --filter api test` → **253 passed, 15 skipped**.
+- **Limitação:** apenas a base de desenvolvimento (PGlite) foi validada; não foi executado `migrate deploy` num PostgreSQL/PostGIS real nem o entrypoint Docker.

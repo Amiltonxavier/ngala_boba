@@ -1,4 +1,5 @@
-import { ActivityIndicator, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { SkeletonList } from "../../../shared/components/Skeleton";
 import { router } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { AppBar, Banner, DesignScreen, Eyebrow, Page, RowLink, SecondaryButton, Title } from "../../../shared/components/design";
@@ -69,7 +70,7 @@ export default function ClientNotificacoes() {
         ) : null}
 
         {!token ? <Banner className="mt-4">Inicia sessão para consultar as tuas notificações.</Banner> : null}
-        {notifications.isLoading ? <ActivityIndicator className="mt-5" /> : null}
+        {notifications.isLoading ? <View className="mt-5"><SkeletonList rows={4} /></View> : null}
         <ErrorMessage
           message={
             notifications.error

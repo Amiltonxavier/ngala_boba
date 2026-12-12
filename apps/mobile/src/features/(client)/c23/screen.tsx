@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { ActivityIndicator, Linking, Pressable, ScrollView, Share, Text, View } from "react-native";
+import { Linking, Pressable, ScrollView, Share, Text, View } from "react-native";
+import { SkeletonList } from "../../../shared/components/Skeleton";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
@@ -132,7 +133,7 @@ export default function ClientCompararPropostas() {
             <View style={{ width: 44, height: 44 }} />
           </View>
 
-          {request.isLoading ? <ActivityIndicator style={{ marginTop: 20 }} /> : null}
+          {request.isLoading ? <View style={{ marginTop: 20 }}><SkeletonList rows={3} /></View> : null}
 
           <ErrorMessage
             message={
@@ -179,8 +180,6 @@ export default function ClientCompararPropostas() {
               <View
                 style={{
                   backgroundColor: "#FFFFFF",
-                  borderWidth: 1,
-                  borderColor: "#ECE7DE",
                   borderRadius: 16,
                   paddingVertical: 4,
                   paddingHorizontal: 16,
@@ -196,7 +195,6 @@ export default function ClientCompararPropostas() {
                       alignItems: "center",
                       justifyContent: "space-between",
                       borderTopWidth: index === 0 ? 0 : 1,
-                      borderTopColor: "#F0ECE4",
                     }}
                   >
                     <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
@@ -219,8 +217,6 @@ export default function ClientCompararPropostas() {
                     style={{
                       marginTop: 20,
                       backgroundColor: "#FFFFFF",
-                      borderWidth: 1,
-                      borderColor: "#ECE7DE",
                       borderRadius: 16,
                       paddingVertical: 28,
                       paddingHorizontal: 24,
@@ -279,7 +275,6 @@ export default function ClientCompararPropostas() {
                         height: 52,
                         borderRadius: 14,
                         borderWidth: 2,
-                        borderColor: "#24503F",
                         backgroundColor: "#FFFFFF",
                         flexDirection: "row",
                         alignItems: "center",
@@ -320,8 +315,6 @@ export default function ClientCompararPropostas() {
                         <View
                           style={{
                             backgroundColor: "#FFFFFF",
-                            borderWidth: 1,
-                            borderColor: "#ECE7DE",
                             borderRadius: 16,
                             paddingVertical: 4,
                             paddingHorizontal: 16,
@@ -336,7 +329,6 @@ export default function ClientCompararPropostas() {
                                 alignItems: "center",
                                 justifyContent: "space-between",
                                 borderTopWidth: index === 0 ? 0 : 1,
-                                borderTopColor: "#F0ECE4",
                               }}
                             >
                               <Text style={{ flex: 1, fontSize: 13, color: "#4F5B54", marginRight: 12 }}>

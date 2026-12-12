@@ -1,4 +1,5 @@
-import { ActivityIndicator, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { SkeletonList } from "../../../shared/components/Skeleton";
 import { router, useLocalSearchParams } from "expo-router";
 import { AppBar, Banner, Card, DesignScreen, Page, PrimaryButton, SecondaryButton, Title } from "../../../shared/components/design";
 import { providersApi } from "../../../services";
@@ -16,7 +17,7 @@ export default function ClientAvaliacoesProfissional() {
   return <DesignScreen>
     <AppBar title="Avaliações" back onBack={() => router.back()} />
     <Page>
-      {provider.isLoading ? <ActivityIndicator className="mt-5" /> : null}
+      {provider.isLoading ? <View className="mt-5"><SkeletonList rows={3} /></View> : null}
       <ErrorMessage
         message={provider.error ? errorMessage(provider.error, "Não foi possível carregar o profissional.") : (!providerId ? "Abre esta página a partir do perfil de um profissional." : null)}
         onRetry={() => void provider.refetch()}
@@ -27,7 +28,7 @@ export default function ClientAvaliacoesProfissional() {
         <Banner className="mt-4">As avaliações são publicadas apenas após a conclusão de uma reserva.</Banner>
         {profile.portfolio.length === 0 ? <Banner className="mt-3">O portefólio não está disponível nesta versão.</Banner> : null}
       </> : null}
-      {reviews.isLoading ? <ActivityIndicator className="mt-4" /> : null}
+      {reviews.isLoading ? <View className="mt-4"><SkeletonList rows={3} /></View> : null}
       <ErrorMessage
         message={reviews.error ? errorMessage(reviews.error, "Não foi possível carregar as avaliações.") : null}
         onRetry={() => void reviews.refetch()}
