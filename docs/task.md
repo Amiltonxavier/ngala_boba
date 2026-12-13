@@ -947,6 +947,7 @@ Regras específicas desta iteração:
   - Os endpoints de listagem devolvem dados suficientes para testar paginação, filtros e estados; nenhuma conta de demonstração fica activa em produção.
   - `pnpm --filter api typecheck`/`test` passam e o seed é validado numa base limpa e numa base já utilizada.
 - **Dependências:** T43, T44, T45.
+- **Estado:** concluída a 13 de dezembro de 2026.
 
 ### Checklist da iteração
 
@@ -1525,7 +1526,7 @@ Esta ronda acrescenta melhorias de navegação, autenticação e descoberta ao p
 - [x] O avatar do cabeçalho abre o Perfil.
 - [x] O início apresenta categorias reais e a secção “Próximo” com resultados próximos reais.
 - [x] T69 foi validada: “Terminar sessão” no fundo do Perfil e secção “Localização” dentro do Perfil.
-- [ ] T48/T44 foram executadas com seed relacional, idempotente e com volume suficiente, preservando contas existentes.
+- [x] T48/T44 foram executadas com seed relacional, idempotente e com volume suficiente, preservando contas existentes.
 - [x] `docs/memorias.md` e `docs/IMPLEMENTATION-LEDGER.md` foram actualizados conforme T57/T78.
 
 ---

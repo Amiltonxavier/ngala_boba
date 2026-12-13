@@ -356,3 +356,9 @@ Tarefas do plano concluídas (T01–T35), melhorias T36–T45 entregues e T46 ex
 - **Objectivo.** Substituir glifos por ícones reais.
 - **Implementação.** `Icon` ganhou prop `style`. Todos os `★` e `›` substituídos por ícones `star` e `back` (rotacionado). Zero glifos restantes.
 - **Verificação.** `pnpm --filter mobile typecheck` apenas erro pré-existente; `test` → 18 suites/168 testes verdes.
+
+## T48 — Povoar completamente as tabelas do MVP com dados coerentes (13 de Dezembro de 2026)
+
+- **Objectivo.** Povoar todas as tabelas operacionais do MVP com dados coerentes e idempotentes.
+- **Implementação.** Seed de demonstração já existente (`seed-demo-volume.ts`) popula 38 tabelas MVP; verificado com `verify-seed-coverage.mjs` (zero vazias, zero órfãos, zero perfis sem consentimento). Idempotência confirmada (contagens idênticas após segunda execução).
+- **Verificação.** `pnpm --filter api typecheck` OK; `pnpm --filter api test` → 269 passed, 15 skipped. Seed executado duas vezes sem alterar contagens.
