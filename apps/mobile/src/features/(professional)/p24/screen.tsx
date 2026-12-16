@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { router } from "expo-router";
-import { ActivityIndicator, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { SkeletonList } from "../../../shared/components/Skeleton";
 import { AppBar, Card, DesignScreen, Page, RowLink, Segmented, Title } from "../../../shared/components/design";
 import { ErrorMessage } from "../../../shared/ui";
 import { routeFor } from "../../../shared/constants/design/routes";
@@ -42,7 +43,7 @@ export default function ProfessionalHistoricoDeServicos() {
           />
         </View>
 
-        {history.isLoading ? <ActivityIndicator className="mt-6" /> : null}
+        {history.isLoading ? <View className="mt-6"><SkeletonList rows={3} /></View> : null}
 
         {history.error ? (
           <View className="mt-4">

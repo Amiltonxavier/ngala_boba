@@ -1,5 +1,5 @@
 import React from "react";
-import { Image, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { designIcons, photoProfessionalImage, type DesignIconName } from "../constants/design/icons";
@@ -13,15 +13,17 @@ export function Icon({
   name,
   size = 24,
   tint,
+  style,
 }: {
   name: DesignIconName;
   size?: number;
   tint?: string;
+  style?: React.ComponentProps<typeof Image>["style"];
 }) {
   return (
     <Image
       source={designIcons[name]}
-      style={{ width: size, height: size, tintColor: tint }}
+      style={[{ width: size, height: size, tintColor: tint }, style]}
       resizeMode="contain"
     />
   );
@@ -31,13 +33,21 @@ export function DesignScreen({ children }: { children: React.ReactNode }) {
   const insets = useSafeAreaInsets();
   return (
     <SafeAreaView className="flex-1 bg-canvas" edges={["top"]}>
-      <ScrollView
-        className="flex-1"
-        contentContainerStyle={{ paddingBottom: 24 + insets.bottom }}
-        showsVerticalScrollIndicator={false}
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : Platform.OS === "android" ? "height" : undefined}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 0}
       >
-        {children}
-      </ScrollView>
+        <ScrollView
+          className="flex-1"
+          contentContainerStyle={{ paddingBottom: 24 + insets.bottom }}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets={Platform.OS === "ios"}
+        >
+          {children}
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -149,22 +159,28 @@ export function PrimaryButton({
   onPress,
   className = "",
   disabled = false,
+  loading = false,
+  loadingLabel,
 }: {
   label: string;
   onPress?: () => void;
   className?: string;
   disabled?: boolean;
+  loading?: boolean;
+  loadingLabel?: string;
 }) {
+  const busy = disabled || loading;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled }}
-      disabled={disabled}
+      accessibilityState={{ busy, disabled: busy }}
+      disabled={busy}
       onPress={onPress}
-      style={({ pressed }) => ({ opacity: disabled ? 0.55 : pressed ? 0.88 : 1, transform: [{ scale: pressed && !disabled ? 0.99 : 1 }] })}
-      className={`h-[54px] w-full items-center justify-center rounded-[14px] bg-primary px-5 web:hover:bg-primary-dark active:bg-primary-dark ${className}`}
+      style={({ pressed }) => ({ opacity: busy ? 0.55 : pressed ? 0.88 : 1, transform: [{ scale: pressed && !busy ? 0.99 : 1 }] })}
+      className={`h-[54px] w-full flex-row items-center justify-center gap-2 rounded-[14px] bg-primary px-5 web:hover:bg-primary-dark active:bg-primary-dark ${className}`}
     >
-      <Text className="text-[16px] font-semibold text-surface">{label}</Text>
+      {loading ? <ActivityIndicator color="#FAF9F6" /> : null}
+      <Text className="text-[16px] font-semibold text-surface">{loading && loadingLabel ? loadingLabel : label}</Text>
     </Pressable>
   );
 }
@@ -174,22 +190,28 @@ export function SecondaryButton({
   onPress,
   className = "",
   disabled = false,
+  loading = false,
+  loadingLabel,
 }: {
   label: string;
   onPress?: () => void;
   className?: string;
   disabled?: boolean;
+  loading?: boolean;
+  loadingLabel?: string;
 }) {
+  const busy = disabled || loading;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled }}
-      disabled={disabled}
+      accessibilityState={{ busy, disabled: busy }}
+      disabled={busy}
       onPress={onPress}
-      style={({ pressed }) => ({ opacity: disabled ? 0.55 : pressed ? 0.88 : 1, transform: [{ scale: pressed && !disabled ? 0.99 : 1 }] })}
-      className={`h-[54px] w-full items-center justify-center rounded-[14px] bg-soft px-5 web:hover:bg-primary-light active:bg-primary-light ${className}`}
+      style={({ pressed }) => ({ opacity: busy ? 0.55 : pressed ? 0.88 : 1, transform: [{ scale: pressed && !busy ? 0.99 : 1 }] })}
+      className={`h-[54px] w-full flex-row items-center justify-center gap-2 rounded-[14px] bg-soft px-5 web:hover:bg-primary-light active:bg-primary-light ${className}`}
     >
-      <Text className="text-[16px] font-semibold text-primary">{label}</Text>
+      {loading ? <ActivityIndicator color="#255C4D" /> : null}
+      <Text className="text-[16px] font-semibold text-primary">{loading && loadingLabel ? loadingLabel : label}</Text>
     </Pressable>
   );
 }
@@ -198,14 +220,19 @@ export function GhostButton({
   label,
   onPress,
   className = "",
+  loading = false,
+  loadingLabel,
 }: {
   label: string;
   onPress?: () => void;
   className?: string;
+  loading?: boolean;
+  loadingLabel?: string;
 }) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => ({ opacity: pressed ? 0.72 : 1 })} className={`h-[44px] items-center justify-center web:hover:opacity-80 active:opacity-70 ${className}`}>
-      <Text className="text-[15px] font-semibold text-primary">{label}</Text>
+    <Pressable accessibilityRole="button" accessibilityState={{ busy: loading }} disabled={loading} onPress={onPress} style={({ pressed }) => ({ opacity: loading ? 0.55 : pressed ? 0.72 : 1 })} className={`h-[44px] flex-row items-center justify-center gap-2 web:hover:opacity-80 active:opacity-70 ${className}`}>
+      {loading ? <ActivityIndicator color="#255C4D" /> : null}
+      <Text className="text-[15px] font-semibold text-primary">{loading && loadingLabel ? loadingLabel : label}</Text>
     </Pressable>
   );
 }
@@ -265,7 +292,7 @@ export function RowLink({
         <Text className="text-[16px] font-semibold text-ink">{title}</Text>
         {subtitle ? <Text className="mt-1 text-[13px] text-muted">{subtitle}</Text> : null}
       </View>
-      {right ?? (onPress ? <Text className="text-[24px] leading-[24px] text-muted">›</Text> : null)}
+      {right ?? (onPress ? <Icon name="back" size={20} tint="#63716C" style={{ transform: [{ rotate: "180deg" }] }} /> : null)}
     </>
   );
   const rowClassName = `mb-3 flex-row items-center rounded-[20px] bg-surface p-4 ${onPress ? "web:hover:bg-soft active:bg-soft" : ""} ${className}`;
@@ -329,7 +356,7 @@ export function PersonRow({
         {rating ? <Text className="mt-1 text-[13px] font-medium text-primary">{rating}</Text> : null}
         {note ? <Text className="mt-1 text-[15px] text-ink">{note}</Text> : null}
       </View>
-      {onPress ? <Text className="ml-2 text-[24px] leading-[24px] text-muted">›</Text> : null}
+      {onPress ? <Icon name="back" size={20} tint="#63716C" style={{ transform: [{ rotate: "180deg" }] }} /> : null}
     </>
   );
   const rowClassName = "mb-3 flex-row items-center rounded-[20px] bg-surface p-4";

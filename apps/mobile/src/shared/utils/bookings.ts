@@ -5,9 +5,12 @@ const STATUS_LABELS: Record<BookingStatus, string> = {
   pending: "Aguarda confirmação",
   confirmed: "Confirmada",
   in_progress: "Em curso",
+  awaiting_confirmation: "Aguarda confirmação do cliente",
   completed: "Concluída",
+  disputed: "Contestada",
   cancelled: "Cancelada",
   expired: "Expirada",
+  no_show: "Não compareceu",
 };
 
 export function bookingStatusLabel(status: BookingStatus | string): string {

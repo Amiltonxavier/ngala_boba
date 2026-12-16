@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { Image } from "expo-image";
+import { ImagePreview } from "../../../shared/components/ImagePreview";
 import * as ImagePicker from "expo-image-picker";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -88,6 +90,8 @@ export default function ProfessionalVerificarIdentidade() {
     });
   };
 
+  const removeDocument = () => setPicked(null);
+
   const onSubmit = async (values: SubmitVerificationInput) => {
     if (!providerId) {
       setSubmitError("Não encontrámos o teu perfil profissional.");
@@ -127,7 +131,7 @@ export default function ProfessionalVerificarIdentidade() {
 
   return (
     <DesignScreen>
-      <AppBar title="Verificar identidade" back onBack={() => router.push(routeFor("P02"))} />
+      <AppBar title="Verificar identidade" back onBack={() => router.push(routeFor("P20"))} />
       <Page>
         <Title>Mais confiança, para todos.</Title>
         <Text className="mt-3 text-[15px] leading-[21px] text-muted">
@@ -174,6 +178,16 @@ export default function ProfessionalVerificarIdentidade() {
                 {picked ? `${picked.name} · Pronto a enviar` : "Toca para escolher ou fotografar"}
               </Text>
             </Pressable>
+            {picked ? (
+              <View className="mt-3">
+                <ImagePreview
+                  uri={picked.uri}
+                  height={160}
+                  onReplace={uploading ? undefined : pickDocument}
+                  onRemove={uploading ? undefined : removeDocument}
+                />
+              </View>
+            ) : null}
 
             <Banner className="mt-4">
               Usamos estes dados apenas para validar a tua identidade e proteger a comunidade.

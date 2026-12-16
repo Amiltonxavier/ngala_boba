@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { router } from "expo-router";
-import { ActivityIndicator, Text, View } from "react-native";
-import { AppBar, Banner, Body, Card, DesignScreen, Page, RowLink, Segmented, Title } from "../../../shared/components/design";
+import { Text, View } from "react-native";
+import { SkeletonList } from "../../../shared/components/Skeleton";
+import { AppBar, Banner, Body, Card, DesignScreen, Page, RowLink, Segmented, Title, Icon } from "../../../shared/components/design";
 import { ErrorMessage } from "../../../shared/ui";
 import { routeFor } from "../../../shared/constants/design/routes";
 import { adminApi, type AdminBookingRow, type AdminRequestRow } from "../../../services";
@@ -53,7 +54,7 @@ export default function AdminReservasDaPlataforma() {
                 onChange={(value) => setBookingFilter(value as (typeof BOOKING_FILTERS)[number])}
               />
             </View>
-            {bookings.isLoading ? <ActivityIndicator className="mt-5" /> : null}
+            {bookings.isLoading ? <View className="mt-5"><SkeletonList rows={3} /></View> : null}
             {bookings.error ? (
               <View className="mt-4">
                 <ErrorMessage
@@ -75,7 +76,7 @@ export default function AdminReservasDaPlataforma() {
                     <Text className="flex-1 pr-3 text-[13px] font-semibold text-primary">
                       {booking.reference} · {bookingStatusLabel(booking.status)}
                     </Text>
-                    <Text className="text-[24px] leading-[24px] text-muted">›</Text>
+                    <Icon name="back" size={20} tint="#63716C" style={{ transform: [{ rotate: "180deg" }] }} />
                   </View>
                   <Text className="mt-2 text-[15px] text-ink">
                     {booking.customer?.fullName ?? "Cliente"} → {booking.provider?.displayName ?? "Profissional"}
@@ -102,7 +103,7 @@ export default function AdminReservasDaPlataforma() {
                 onChange={(value) => setRequestFilter(value as (typeof REQUEST_FILTERS)[number])}
               />
             </View>
-            {requests.isLoading ? <ActivityIndicator className="mt-5" /> : null}
+            {requests.isLoading ? <View className="mt-5"><SkeletonList rows={3} /></View> : null}
             {requests.error ? (
               <View className="mt-4">
                 <ErrorMessage

@@ -1,16 +1,7 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { ActivityIndicator, Text, View } from "react-native";
-import {
-  AppBar,
-  Banner,
-  Body,
-  Caption,
-  Card,
-  DesignScreen,
-  Page,
-  PrimaryButton,
-  Title,
-} from "../../../shared/components/design";
+import { Text, View } from "react-native";
+import { SkeletonList } from "../../../shared/components/Skeleton";
+import { AppBar, Banner, Body, Caption, Card, DesignScreen, Icon, Page, PrimaryButton, Title } from "../../../shared/components/design";
 import { ErrorMessage } from "../../../shared/ui";
 import { LocationMap } from "../../../shared/components/LocationMap";
 import { routeFor } from "../../../shared/constants/design/routes";
@@ -59,7 +50,7 @@ export default function AdminDetalheDaReserva() {
     <DesignScreen>
       <AppBar title="Detalhe da reserva" back onBack={() => router.push(routeFor("A08"))} />
       <Page>
-        {booking.isLoading ? <ActivityIndicator className="mt-5" /> : null}
+        {booking.isLoading ? <View className="mt-5"><SkeletonList rows={3} /></View> : null}
         <ErrorMessage
           message={
             booking.error
@@ -191,7 +182,7 @@ export default function AdminDetalheDaReserva() {
               <>
                 <Text className="mt-3 text-[15px] font-semibold text-ink">Avaliação</Text>
                 <Card className="mt-2">
-                  <Text className="text-[16px] text-primary">{"★".repeat(data.review.rating)}</Text>
+                  <View style={{ flexDirection: "row" }}>{Array.from({ length: data.review.rating }).map((_, i) => <Icon key={i} name="star" size={16} tint="#255C4D" />)}</View>
                   <Caption className="mt-1">{data.review.comment}</Caption>
                 </Card>
               </>

@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { ActivityIndicator, Image, Linking, Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
+import { SkeletonList } from "../../../shared/components/Skeleton";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -15,7 +15,7 @@ import {
 } from "../../../shared/utils/bookings";
 import { formatKz } from "../../../shared/utils/services";
 import { confirmAction } from "../../../shared/utils/confirm";
-import { externalMapUrl, locationDescription, mapTiles, toCoordinates } from "../../../shared/utils/map";
+import { LocationMap } from "../../../shared/components/LocationMap";
 import { routeFor } from "../../../shared/constants/design/routes";
 
 function moneyRows(booking: BookingDetail): [string, string][] {
@@ -72,12 +72,13 @@ export default function ProfessionalDetalhesDaReserva() {
     onSuccess: refresh,
   });
   const complete = useMutation({ mutationFn: () => bookingsApi.complete(bookingId as string), onSuccess: refresh });
+  const start = useMutation({ mutationFn: () => bookingsApi.start(bookingId as string), onSuccess: refresh });
   const cancel = useMutation({
     mutationFn: () => bookingsApi.cancel(bookingId as string),
     onSuccess: refresh,
   });
-  const busy = confirm.isPending || reject.isPending || complete.isPending || cancel.isPending;
-  const actionError = confirm.error ?? reject.error ?? complete.error ?? cancel.error;
+  const busy = confirm.isPending || reject.isPending || complete.isPending || start.isPending || cancel.isPending;
+  const actionError = confirm.error ?? reject.error ?? complete.error ?? start.error ?? cancel.error;
 
   const askReject = async () => {
     if (await confirmAction("Recusar esta reserva? O cliente será notificado.", { title: "Recusar reserva", confirmLabel: "Recusar", destructive: true })) {
@@ -96,8 +97,6 @@ export default function ProfessionalDetalhesDaReserva() {
   };
 
   const detail = booking.data;
-  const [tilesFailed, setTilesFailed] = useState(false);
-  const service = detail?.location ? toCoordinates(detail.location.latitude, detail.location.longitude) : null;
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: "#FAF8F4" }} edges={["top"]}>
@@ -127,7 +126,7 @@ export default function ProfessionalDetalhesDaReserva() {
             <ErrorMessage message="Não foi possível identificar a reserva." />
           ) : null}
 
-          {booking.isLoading ? <ActivityIndicator style={{ marginTop: 20 }} /> : null}
+          {booking.isLoading ? <View style={{ marginTop: 20 }}><SkeletonList rows={3} /></View> : null}
 
           <ErrorMessage
             message={
@@ -170,7 +169,7 @@ export default function ProfessionalDetalhesDaReserva() {
               </View>
 
               {/* Summary card */}
-              <View style={{ backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#ECE7DE", borderRadius: 16, paddingVertical: 4, paddingHorizontal: 16, marginTop: 20 }}>
+              <View style={{ backgroundColor: "#FFFFFF", borderRadius: 16, paddingVertical: 4, paddingHorizontal: 16, marginTop: 20 }}>
                 {[
                   { icon: "calendar" as const, label: "Data", value: formatBookingDate(detail.date) },
                   { icon: "calendar" as const, label: "Horário", value: `${detail.startTime} – ${detail.endTime}` },
@@ -188,7 +187,7 @@ export default function ProfessionalDetalhesDaReserva() {
               </View>
 
               {/* Money breakdown */}
-              <View style={{ backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#ECE7DE", borderRadius: 16, paddingVertical: 4, paddingHorizontal: 16, marginTop: 16 }}>
+              <View style={{ backgroundColor: "#FFFFFF", borderRadius: 16, paddingVertical: 4, paddingHorizontal: 16, marginTop: 16 }}>
                 {moneyRows(detail).map(([label, value], index) => (
                   <View key={label} style={{ height: 56, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderTopWidth: index === 0 ? 0 : 1, borderTopColor: "#F0ECE4" }}>
                     <Text style={{ fontSize: 14, color: "#4F5B54" }}>{label}</Text>
@@ -201,7 +200,7 @@ export default function ProfessionalDetalhesDaReserva() {
               {detail.payment ? (
                 <View style={{ marginTop: 28 }}>
                   <Text style={{ fontSize: 17, fontWeight: "700", color: "#1B2B24", marginBottom: 12 }}>Pagamento</Text>
-                  <View style={{ backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#ECE7DE", borderRadius: 16, padding: 16 }}>
+                  <View style={{ backgroundColor: "#FFFFFF", borderRadius: 16, padding: 16 }}>
                     <Text style={{ fontSize: 14, color: "#4F5B54" }}>
                       {detail.payment.method} · {detail.payment.status}
                     </Text>
@@ -223,44 +222,7 @@ export default function ProfessionalDetalhesDaReserva() {
               {/* Location */}
               {detail.location ? (
                 <View style={{ marginTop: 28 }}>
-                  <Text style={{ fontSize: 17, fontWeight: "700", color: "#1B2B24", marginBottom: 12 }}>Local do serviço</Text>
-                  {service && !tilesFailed ? (
-                    <View style={{ height: 140, borderRadius: 16, overflow: "hidden", backgroundColor: "#E6EFE9", position: "relative" }}>
-                      {mapTiles(service, 480, 140).map((tile) => (
-                        <Image
-                          key={tile.key}
-                          source={{ uri: tile.url }}
-                          style={{ position: "absolute", left: tile.left, top: tile.top, width: 256, height: 256 }}
-                          resizeMode="cover"
-                          onError={() => setTilesFailed(true)}
-                        />
-                      ))}
-                      <View pointerEvents="none" style={{ position: "absolute", left: 480 / 2 - 9, top: 140 / 2 - 18, alignItems: "center" }}>
-                        <View style={{ width: 18, height: 18, borderRadius: 9, borderWidth: 2, borderColor: "#FFFFFF", backgroundColor: "#24503F" }} />
-                      </View>
-                      <Text style={{ position: "absolute", right: 8, bottom: 8, fontSize: 9, color: "#4F5B54", backgroundColor: "rgba(255,255,255,0.9)", paddingHorizontal: 4, borderRadius: 4 }}>
-                        © OpenStreetMap · © CARTO
-                      </Text>
-                    </View>
-                  ) : null}
-                  <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 12, gap: 12 }}>
-                    <View style={{ flex: 1 }}>
-                      <Text style={{ fontSize: 15, fontWeight: "700", color: "#1B2B24" }}>{detail.location.label ?? detail.providerName}</Text>
-                      <Text style={{ fontSize: 13, color: "#4F5B54", marginTop: 2 }}>
-                        {locationDescription(detail.location)}
-                      </Text>
-                    </View>
-                    {service ? (
-                      <Pressable
-                        accessibilityRole="button"
-                        accessibilityLabel="Abrir no mapa"
-                        onPress={() => void Linking.openURL(externalMapUrl(service))}
-                        style={{ height: 44, paddingHorizontal: 16, borderRadius: 12, borderWidth: 2, borderColor: "#24503F", alignItems: "center", justifyContent: "center" }}
-                      >
-                        <Text style={{ fontSize: 14, fontWeight: "600", color: "#24503F" }}>Abrir no mapa</Text>
-                      </Pressable>
-                    ) : null}
-                  </View>
+                  <LocationMap location={detail.location} />
                 </View>
               ) : null}
 
@@ -289,7 +251,7 @@ export default function ProfessionalDetalhesDaReserva() {
       </ScrollView>
 
       {detail && (detail.status === "pending" || detail.status === "confirmed" || detail.status === "in_progress") ? (
-        <View style={{ position: "absolute", bottom: 0, left: 0, right: 0, backgroundColor: "#FAF8F4", borderTopWidth: 1, borderTopColor: "#ECE7DE", paddingHorizontal: 20, paddingTop: 12, paddingBottom: 16 }}>
+        <View style={{ position: "absolute", bottom: 0, left: 0, right: 0, backgroundColor: "#FAF8F4", borderTopColor: "#ECE7DE", paddingHorizontal: 20, paddingTop: 12, paddingBottom: 16 }}>
           <View style={{ width: "100%", maxWidth: 480, alignSelf: "center", flexDirection: "row", gap: 12 }}>
             {detail.status === "pending" ? (
               <>
@@ -320,6 +282,19 @@ export default function ProfessionalDetalhesDaReserva() {
 
             {detail.status === "confirmed" || detail.status === "in_progress" ? (
               <>
+                {detail.status === "confirmed" ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Iniciar serviço"
+                    disabled={busy}
+                    onPress={() => start.mutate()}
+                    style={{ flex: 1, height: 52, borderRadius: 14, backgroundColor: busy ? "#9DB8AB" : "#24503F", alignItems: "center", justifyContent: "center" }}
+                  >
+                    <Text style={{ fontSize: 15, fontWeight: "700", color: "#FFFFFF" }}>
+                      {start.isPending ? "A iniciar…" : "Iniciar serviço"}
+                    </Text>
+                  </Pressable>
+                ) : null}
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel="Concluir serviço"

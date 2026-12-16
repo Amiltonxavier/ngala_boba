@@ -1,6 +1,6 @@
 import { Text, View } from "react-native";
 import { router } from "expo-router";
-import { ActivityIndicator } from "react-native";
+import { SkeletonList } from "../../../shared/components/Skeleton";
 import { AppBar, Body, DesignScreen, Page, RowLink, Title } from "../../../shared/components/design";
 import { SignOutButton } from "../../../shared/components/SignOutButton";
 import { routeFor } from "../../../shared/constants/design/routes";
@@ -27,7 +27,7 @@ export default function AdminOperacoes() {
         <Title>A plataforma, em dia.</Title>
         <Body className="mt-4 text-muted">{new Date().toLocaleDateString("pt-AO", { day: "numeric", month: "short", year: "numeric" })} · Luanda</Body>
 
-        {overview.isLoading ? <ActivityIndicator className="mt-4" /> : null}
+        {overview.isLoading ? <View className="mt-4"><SkeletonList rows={3} /></View> : null}
         {overview.error ? (
           <View className="mt-4">
             <ErrorMessage

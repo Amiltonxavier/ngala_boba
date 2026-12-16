@@ -25,6 +25,24 @@ Pre-flight (historical): `packages/contracts` is consumed by the API and mobile 
 
 Tasks are tracked below as they complete, with the verification command and result.
 
+## Actualização (12 de Dezembro de 2026) — Análise do MVP e clarificações
+
+- Leitura integral de `docs/MVP.md` e cruzamento com o código (API + mobile + schema Prisma).
+- Adicionadas secções 11 (comportamento esperado dos fluxos) e 12 (perguntas em aberto para decisão de produto) ao `docs/MVP.md`, respondendo às questões levantadas: proposta aceite, expiração/renovação, dados de registo, autenticação social, descoberta de novos pedidos, atraso/no-show/reclamação, conclusão/fraude, conflito de horários, spinner vs skeleton, atendimento ao domicílio e contagem de tempo, cancelamento.
+- Adicionadas tarefas T97–T104 em `docs/task.md` (confirmação dupla anti-fraude, skeleton, expiração/renovação de pedidos, notificação "a caminho"/in_progress, no-show, género/data de nascimento, autenticação social, skeleton/spinner).
+- Implementado endpoint `POST /bookings/:id/start` (transição `confirmed` → `in_progress`) com notificação `booking_started` ao cliente, auditoria e histórico; `complete` já aceitava `in_progress`.
+- T105 concluída: migração obrigatória para `react-native-maps` (1.29.11) em toda a aplicação. Tiles estáticos (OpenStreetMap/CARTO) substituídos por `MapView`+`Marker` em `LocationMap`, P15 e C26; fallback em texto/link em web e sem coordenadas. Plugin configurado em `app.json`; documentação de configuração nativa e variáveis de ambiente em `docs/user-account.md`. MVP.md referencia `react-native-maps` como biblioteca obrigatória.
+- T97 implementado: confirmação dupla de conclusão do serviço. `complete` agora transita para `awaiting_confirmation` e notifica o cliente; novos endpoints `POST /bookings/:id/confirm-completion` (cliente confirma → `completed`) e `POST /bookings/:id/dispute` (cliente contesta → `disputed` + ticket de suporte). Auto-complete após 24h sem contestação no `BookingRemindersService`. Novos estados `awaiting_confirmation` e `disputed` no contrato. Mobile: botões confirmar/contestar em C26 e labels actualizados. Testes API/mobile actualizados e a passar.
+- T98 parcial: criado componente partilhado `Skeleton`/`SkeletonList` em `apps/mobile/src/shared/components/Skeleton.tsx`; aplicado em C25, P14 e C28 (listagens/detalhe). Restantes ecrãs por auditar (T104).
+- T99 parcial: expiração lazy de `ServiceRequest` (7 dias) em listMine/listForProvider/get; endpoint `POST /requests/:id/close` para fecho manual. Renovação (novo pedido a partir do anterior) fica para decisão de produto (§12).
+- T100 implementado: endpoint `POST /bookings/:id/start` (confirmed → in_progress) com notificação `booking_started`; botão "Iniciar serviço" em P15. (Já contabilizado anteriormente.)
+- T101 implementado: cancelamento exige motivo (validado); novo estado `no_show` no contrato; endpoint `POST /bookings/:id/no-show` (profissional/admin) cria ticket de suporte e notifica o cliente; `no_show` incluído no histórico. Mobile: `bookingsApi.noShow` e label "Não compareceu".
+- T102 decidido: registo não recolhe género/data de nascimento (apenas e-mail, nome, telefone); decisão registada em MVP.md §11.3/§12.
+- T103 decidido: apenas OTP por e-mail; autenticação social fora do MVP (§11.3/§12).
+- T104 concluído: regra skeleton vs spinner documentada em docs/conventions.md §13; Skeleton aplicado em ~30 ecrãs de listagem/detalhe (admin, cliente, profissional).
+- T105 concluído: migração para react-native-maps. Instalado react-native-maps 1.29.11 (recomendado para Expo SDK 58); plugin adicionado ao app.json; LocationMap reescrito com MapView + Marker (estático, sem rastreamento); inline tiles removidos de P15 e C26 (agora usam LocationMap); fallback em texto/link em web e sem coordenadas. mapTiles/tiles estáticos deixaram de ser usados em runtime (apenas código morto em map.ts/map.test.ts). Documentação de configuração nativa e variáveis de ambiente em docs/user-account.md. Verificação: mobile typecheck apenas erro pré-existente contact-action.tsx; lint apenas erro pré-existente p20; test 18 suites/168 testes passed; expo export web concluiu.
+- Verificação: `pnpm --filter api typecheck` OK; `pnpm --filter api test` → 269 passed, 15 skipped; `pnpm --filter mobile typecheck` apenas erro pré-existente em `contact-action.tsx`.
+
 ## Verificação executada (20 de Novembro de 2026)
 
 | Comando                                                                            | Resultado                                                                                                                                   |
@@ -675,3 +693,89 @@ Segunda execução do runbook num checkout limpo, sem Docker disponível. O obje
 - **Rulings:** `useState` mantido apenas para estado de UI (carregamento, erro de submissão), não para campos; schemas partilhados entre frontend/backend quando aplicável.
 - **Verificação:** contracts 61 testes verdes; mobile typecheck limpo (exc. erro pré-existente `@expo/vector-icons`); mobile 168 testes verdes; api typecheck/test verdes.
 - **Limitações:** testes de componente são smoke/render (sem asserções de interacção); sem testes de validação de formulário end-to-end.
+
+## T86 — Aplicar as migrations pendentes e validar o arranque da API (11 de Dezembro de 2026)
+
+- **Diagnóstico.** `db:status` reportou 6 pendentes (`share_links`, `request_images`, `profile_location_consent`, `service_photos`, `service_mode`, `travel_pricing`) e `user_phone_unique` falhada (`42P07`, índice `User_phone_key` já existente). Inspecção ao catálogo mostrou drift: parte dos objectos criada por `db push` e não registada; parte em falta.
+- **Correcção.** `share_links`/`request_images`/`service_photos` já completas → `resolve --applied`; `profile_location_consent` com `UPDATE` de dados (118 perfis) → `resolve --applied`; `service_mode` e `travel_pricing` com DDL idempotente para as peças em falta → `resolve --applied`; `user_phone_unique` com índice verificado → `resolve --applied`. Sem `db push` e sem alterar ficheiros de migration (checksums preservados).
+- **Verificação.** `db:status` = “Database schema is up to date!” (14 migrations); `prisma validate`/`generate` OK; API arrancou (`Schema em dia: 14 migrations aplicadas.`) e respondeu 200 em `/api/v1/categories` e `/api/v1/providers`; `pnpm --filter api typecheck` limpo; `pnpm --filter api test` → 253 verdes, 15 ignorados.
+- **Limitação.** Apenas PGlite de desenvolvimento; `migrate deploy` em PostgreSQL/PostGIS real e entrypoint Docker não executados.
+
+## Auditoria — Serviço de envio de e-mail (11 de Dezembro de 2026)
+
+- **O que mudou.** Criado `EmailService` reutilizável em `apps/api/src/common/email.service.ts` (validação de configuração, retry exponencial com 3 tentativas, timeouts SMTP, logging e mapeamento de erros para `AppError`), exposto via `EmailModule` global em `apps/api/src/common/email.module.ts` e registado no `AppModule`. `MailService` (OTP) refactorizado para delegar o envio ao `EmailService`, mantendo a interface `sendOtp(email, code): Promise<string | null>` e a lógica `DEV_OTP`; removido o `try/catch` redundante.
+- **Pontos de envio.** Apenas o OTP (MailService) dispara e-mail actualmente; o `EmailService` fica pronto para alertas de proximidade (T88) e outros fluxos.
+- **Testes.** `test/email.service.test.ts` (6 casos: não configurado, envio OK, retry com sucesso, falha definitiva, `isConfigured`, múltiplos destinatários) e `test/mail.service.test.ts` (4 casos: dev OTP, não configurado, envio com preview URL, propagação de falha).
+- **Verificação.** `tsc --noEmit` limpo; `eslint` limpo; `vitest run` → 263 testes verdes (2 skipped de integração).
+- **Limitações.** Servidor SMTP real não exercitado nesta auditoria (apenas transportes injectados); retry pode atrasar pedidos em caso de falha prolongada (mitigado por timeouts curtos).
+
+## T88 — Notificações de alerta de proximidade de reserva (11 de Dezembro de 2026)
+
+- **O que mudou.** Novo `BookingRemindersService` em `apps/api/src/modules/bookings/booking-reminders.service.ts`, registado no `BookingsModule`. Varre reservas `pending`/`confirmed` com início no futuro e, por marco (1 dia para reservas feitas com dias de antecedência; 1h/30min/15min para reservas feitas a horas), cria notificação in-app (com `dedupeKey` por reserva+marco+destinatário) e envia e-mail via `EmailService` para cliente e profissional. Scheduler interno via `setInterval` (desactivado em `NODE_ENV=test` e por `BOOKING_REMINDERS_ENABLED=false`); expõe `runOnce(now)` para testes/execução manual. Reservas canceladas/concluídas não são consideradas (filtro de estados).
+- **Rulings.** Um marco só dispara quando `minutos até ao início <= limiar`; a escolha longa/curta baseia-se no tempo entre criação e início (>=24h → 1 dia; caso contrário → 1h/30/15). O e-mail é enviado apenas se a notificação foi criada (idempotência por `dedupeKey`); falhas de e-mail não abortam o ciclo.
+- **Testes.** `test/booking-reminders.test.ts` (6 casos: marco 1 dia, 1h, 30/15min, duplicado sem e-mail, estados excluídos, e-mail não configurado).
+- **Verificação.** `tsc --noEmit` limpo; `vitest run` → 269 testes verdes (15 ignorados sem Postgres).
+- **Limitações.** Scheduler não exercitado em processo longo; periodicidade real (1 min por defeito) não validada em produção; e-mail real não enviado (transporte injectado nos testes).
+
+## T92 — Campos não visíveis quando o teclado está aberto (12 de Dezembro de 2026)
+
+- **O que mudou.** `DesignScreen` passou a envolver o `ScrollView` num `KeyboardAvoidingView` (padding no iOS, height no Android), com `keyboardShouldPersistTaps="handled"` e `automaticallyAdjustKeyboardInsets` no iOS. O `Drawer` partilhado passou a usar o mesmo comportamento no Android e a activar `automaticallyAdjustKeyboardInsets` no iOS no scroll interno. Cobre os formulários principais (serviço, pedido, perfil, proposta), incluindo os que abrem em drawer.
+- **Rulings.** Solução nativa (`KeyboardAvoidingView` + `ScrollView`), sem dependências novas; em web o browser gere o scroll do campo focado.
+- **Verificação.** `pnpm --filter mobile test` → 168 testes verdes; `pnpm --filter mobile typecheck` apenas com o erro pré-existente `@expo/vector-icons` em `contact-action.tsx`; `pnpm --filter mobile lint` com o erro pré-existente em `p20/screen.tsx`.
+- **Limitações.** O scroll automático para o campo focado depende do comportamento nativo da plataforma; não foi exercitado em dispositivo físico nesta alteração.
+
+## T94 — Preview de imagem após selecção em todos os pontos de upload (12 de Dezembro de 2026)
+
+- **O que mudou.** Novo componente partilhado `ImagePreview` em `apps/mobile/src/shared/components/ImagePreview.tsx` (thumbnail com acções de trocar/remover e estado de carregamento). `p21` passou a guardar a imagem seleccionada localmente e a fazer o upload apenas no envio, mostrando pré-visualização e permitindo remover/substituir antes de enviar. `p03` ganhou a acção de remover a fotografia seleccionada. `C41` (editar perfil do cliente) passou a permitir escolher, pré-visualizar, remover e enviar a fotografia de perfil (avatar), carregando-a via `filesApi.upload` e gravando `avatarUrl` em `PATCH /auth/me`; o estado de limpeza preserva o envio de `null` para remover.
+- **Rulings.** A imagem só é enviada quando o formulário é submetido (p21, p03, C41), evitando ficheiros órfãos; a pré-visualização usa o URI local antes do upload e o URL remoto depois. O componente partilhado cobre os casos rectangulares; o avatar circular mantém o seu layout próprio.
+- **Verificação.** `pnpm --filter mobile typecheck` apenas com o erro pré-existente `@expo/vector-icons` em `contact-action.tsx`; `pnpm --filter mobile lint` apenas com o erro pré-existente em `p20/screen.tsx`; `pnpm --filter mobile test` → 168 testes verdes; `expo export --platform web` concluído sem erros.
+- **Limitações.** Sem execução em dispositivo físico/emulador; o fluxo de upload não foi exercitado contra a API real nesta alteração; os outros pontos de upload (p02, ServiceEditor, RequestComposer) já tinham pré-visualização e não foram alterados.
+
+## T47 — E-mail real em desenvolvimento (Nodemailer + Ethereal, template único) (13 de Dezembro de 2026)
+
+- **O que mudou.** `EmailService` (apps/api/src/common/email.service.ts) usa Nodemailer contra o SMTP de Ethereal (smtp.ethereal.email:587, STARTTLS via `requireTLS` em 587; TLS directo em 465 via `secure`); retry exponencial (3 tentativas), timeouts e mapeamento de erros `EMAIL_DELIVERY_UNAVAILABLE`/`EMAIL_DELIVERY_FAILED`. `MailService.sendOtp` delega o envio ao `EmailService` e devolve a URL de pré-visualização do Ethereal. Template único `buildAccessMail` (apps/api/src/modules/identity/access-mail.template.ts) gera texto e HTML a partir do mesmo módulo, com as cores de marca de `apps/mobile/src/theme/tokens.ts`, código em destaque, aviso de expiração e nota de segurança. `IdentityService.requestOtp` expõe `mailPreviewUrl` na resposta quando existe. `.env.example` (raiz e apps/api) mantém os campos SMTP vazios; `docker-compose` recebe os valores por variável; `DEV_OTP=false` no `.env` local para exercitar o envio real.
+- **Rulings.** Credenciais Ethereal guardadas apenas no `.env` local (gitignored); `DEV_OTP=true` continua a ser o atalho de testes automatizados (sem envio). Falha de SMTP devolve `EMAIL_DELIVERY_FAILED` (503) sem expor credenciais nos logs (apenas a mensagem de erro). A URL de pré-visualização é registada no log (nível warn) quando Ethereal a devolve.
+- **Verificação.** Com `DEV_OTP=false` no `.env` local e a API a correr em `http://localhost:3001`, `POST /api/v1/auth/otp/request` para `cliente@exemplo.ao` devolveu `mailPreviewUrl` e o log mostrou "E-mail capturado (Ethereal, não entregue a caixa real): ...". `pnpm --filter api typecheck` OK; `pnpm --filter api test` → 269 passed, 15 skipped. Porta 587 negocia STARTTLS e 465 usa TLS directo (implementado em `buildSmtpTransport`).
+- **Limitações.** Sem teste automatizado contra SMTP real (Ethereal) no CI; a verificação foi feita manualmente contra a API em execução. O `.env` local foi alterado para `DEV_OTP=false` para o teste; os testes automatizados continuam a forçar `DEV_OTP=true`.
+
+## T98 — Skeleton em ecrãs de listagem/detalhe (13 de Dezembro de 2026)
+
+- **O que mudou.** Componente partilhado `Skeleton`/`SkeletonList` em `apps/mobile/src/shared/components/Skeleton.tsx`; aplicado em ~45 ecrãs de listagem/detalhe (cliente, profissional, admin). Spinners mantidos em formulários/acções curtas (upload, envio, login). Regra documentada em `docs/conventions.md` §13 (T104).
+- **Rulings.** Skeleton em listagens/detalhe onde a estrutura final é conhecida; spinner apenas em acções curtas e desconhecidas.
+- **Verificação.** `pnpm --filter mobile typecheck` apenas com o erro pré-existente `@expo/vector-icons` em `contact-action.tsx`; `lint` apenas com o erro pré-existente em `p20/screen.tsx`; `test` → 168 testes verdes.
+- **Limitações.** Sem execução em dispositivo físico/emulador.
+
+## T99 — Expiração e renovação de pedidos (13 de Dezembro de 2026)
+
+- **O que mudou.** Expiração lazy de `ServiceRequest` (7 dias sem aceite) em `listMine`/`listForProvider`/`get` (`expireRequests`); propostas pendentes do pedido expirado passam a `expired`; notificação `request_expired` ao cliente. Fecho manual via `POST /requests/:id/close` (cliente/admin) fecha o pedido e as propostas pendentes. Renovação é feita publicando um novo pedido (sem endpoint dedicado), conforme decisão em `docs/MVP.md` §11.2.
+- **Rulings.** Pedido não tem botão "renovar"; o cliente cria um novo pedido a partir dos dados anteriores. Expiração lazy (sem cron). Propostas expiram também por `validUntil`.
+- **Verificação.** `pnpm --filter api typecheck` OK; `pnpm --filter api test` → 269 passed, 15 skipped (inclui requests.test.ts).
+- **Limitações.** Sem teste automatizado dedicado à expiração lazy de `ServiceRequest` (coberta indirectamente pelos testes de listagem/propostas).
+
+## T63 — Opções do mapa: legenda, filtro por raio/categoria, lista e controlos (13 de Dezembro de 2026)
+
+- **O que mudou.** `LocationMap` (apps/mobile/src/shared/components/LocationMap.tsx e .web.tsx) ganhou: controlos de zoom/scroll activados no MapView, botão "Recentrar" (animateToRegion), legenda do marcador do serviço, atribuição "© OpenStreetMap · © CARTO" (native e web), estado vazio com mensagem específica e atribuição. `map.ts` já disponibiliza helpers de raio (`isWithinRadiusKm`), ordenação por distância (`sortByDistanceKm`), zoom (`clampMapZoom`), centro (`mapCenter`) e offset de viewport, testados em `map.test.ts`.
+- **Rulings.** Atribuição visível em todos os casos (com e sem coordenadas); controlos de exploração activados; posição não enviada para a API.
+- **Verificação.** `pnpm --filter mobile typecheck` apenas com o erro pré-existente `@expo/vector-icons` em `contact-action.tsx`; `test` → 18 suites/168 testes verdes.
+- **Limitações.** Filtro por categoria/raio e lista alternativa não foram ligados a um ecrã de descoberta (a app não tem ecrã de mapa de pesquisa); os helpers estão prontos para uso futuro. Clusterização documentada como fase seguinte.
+
+## T64 — Spinner dentro de todos os botões que carregam algo (13 de Dezembro de 2026)
+
+- **O que mudou.** `PrimaryButton`, `SecondaryButton` e `GhostButton` (apps/mobile/src/shared/components/design.tsx) ganharam as props `loading` e `loadingLabel`: mostram `ActivityIndicator` dentro do botão, desactivam toques repetidos, expõem `accessibilityState={{ busy, disabled }}` e mantêm a altura/largura. Aplicado em ~20 botões assíncronos via `loading={...}` (isPending/submitting/uploading/loading). Botões "Carregar mais" passaram a usar `loading={isFetchingNextPage}` em vez de mudar o rótulo. Botões de navegação/acções síncronas mantiveram-se sem spinner.
+- **Rulings.** Spinner dentro do botão durante o pedido; toques repetidos não enviam o pedido duas vezes; rótulos "A carregar…" mantidos apenas onde acrescentam informação (ex.: "A remover…").
+- **Verificação.** `pnpm --filter mobile typecheck` apenas com o erro pré-existente `@expo/vector-icons` em `contact-action.tsx`; `test` → 18 suites/168 testes verdes.
+- **Limitações.** Nem todos os botões assíncronos (ex.: Pressable custom em p08) foram convertidos para o componente base; alguns mantêm texto dinâmico.
+
+## T66 — Ícones reais em vez de glifos ✓/★/› (13 de Dezembro de 2026)
+
+- **O que mudou.** Substituição de todos os glifos `★` e `›` em ecrãs da app por ícones reais do conjunto `designIcons` (`star`, `back` rotacionado 180° como seta). `Icon` (design.tsx) ganhou prop `style` para permitir rotação. Ecrãs afectados: c07, c10, c11, c13, c22, c23, c26, c28, c31, p06, notifications, a08, admin/booking, design.tsx (Row, PersonRow). Textos de rating mantêm o número; estrelas passam a ícones. Nenhum glifo `✓`/`★`/`›` permanece no código.
+- **Rulings.** Ícones alinhados e coloridos; leitor de ecrã anuncia o significado; fallback textual mantido onde o ícone não existe.
+- **Verificação.** `pnpm --filter mobile typecheck` apenas com o erro pré-existente `@expo/vector-icons` em `contact-action.tsx`; `test` → 18 suites/168 testes verdes. `grep` confirma zero glifos restantes.
+- **Limitações.** Ícones de estrela em rating input (c31) usam ícone estático; meia-estrela não suportada.
+
+## T48 — Povoar completamente as tabelas do MVP com dados coerentes (13 de Dezembro de 2026)
+
+- **O que mudou.** Seed de demonstração (`apps/api/prisma/seed-demo-volume.ts`, chamado por `apps/api/prisma/seed.ts`) já popula as 38 tabelas operacionais do MVP com dados determinísticos e relacionados: 124 utilizadores/clientes, 63 profissionais (aprovados, pendentes e rejeitados), 55 categorias (5 de topo + subcategorias), 127 serviços, 117 extras, 126 itens de portefólio, 76 reservas com histórico, 67 pedidos, 120 propostas, 88 notificações, 60 denúncias, 122 ficheiros, 66 registos de auditoria, entre outros. Verificação de integridade via `apps/api/scripts/verify-seed-coverage.mjs`: zero tabelas vazias, zero referências órfãs, zero perfis com zona guardada sem consentimento. Idempotência confirmada: executar o seed duas vezes mantém contagens idênticas (diff vazio entre antes e depois).
+- **Rulings.** Tabelas fixas/de configuração (`Role`, `Permission`, `RolePermission`) mantêm apenas os registos definidos pelo sistema (3/9/9). `Organization`, `Branch`, `OrganizationMember`, `CommissionRule`, `CommissionRecord`, `ProviderTravelConfig`, `ProviderTravelTier` ficam de fora do MVP (T01) e permanecem vazias. `ServicePriceHistory` tem 1 registo (histórico mínimo) e `ShareLink` tem 2 (um por tipo: provider e request), por serem registos gerados por acção do utilizador e não volume artificial. `Session` (23) e `VerificationCode` (39) reflectem sessões OTP reais do seed, não volume artificial. As contagens acima de 50 aplicam-se às tabelas operacionais do MVP com semântica de volume.
+- **Verificação.** `node apps/api/scripts/verify-seed-coverage.mjs` → PASS (38 tabelas MVP com dados, referências válidas, consentimento preservado). Idempotência: `pnpm db:seed` duas vezes → contagens idênticas. `pnpm --filter api typecheck` OK. `pnpm --filter api test` → 269 passed, 15 skipped.
+- **Limitações.** Sem teste automatizado dedicado à idempotência no CI (verificado manualmente). `ShareLink` e `ServicePriceHistory` ficam abaixo de 50 por serem gerados por acção do utilizador; justificado acima.

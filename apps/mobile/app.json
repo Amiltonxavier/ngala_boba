@@ -16,6 +16,7 @@
         }
       ],
       "expo-font",
+      "react-native-maps",
       [
         "expo-location",
         {

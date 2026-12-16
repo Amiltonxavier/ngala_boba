@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
+import { SkeletonList } from "../../../shared/components/Skeleton";
 import { router, useLocalSearchParams } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createReviewSchema, type CreateReviewInput } from "@ngala/contracts";
-import { AppBar, Banner, Body, DesignScreen, Page, PrimaryButton, Title } from "../../../shared/components/design";
+import { AppBar, Banner, Body, DesignScreen, Page, PrimaryButton, Title, Icon } from "../../../shared/components/design";
 import { ErrorMessage, Input } from "../../../shared/ui";
 import { errorMessage } from "../../../shared/utils/errors";
 import { canReviewBooking } from "../../../shared/utils/bookings";
@@ -61,7 +62,7 @@ export default function ClientAvaliarServico() {
       <AppBar title="Avaliar serviço" back onBack={() => router.back()} />
       <Page>
         <Title>Como foi o teu cuidado?</Title>
-        {booking.isLoading ? <ActivityIndicator className="mt-4" /> : null}
+        {booking.isLoading ? <View className="mt-4"><SkeletonList rows={3} /></View> : null}
         <ErrorMessage
           message={booking.error ? errorMessage(booking.error, "Não foi possível carregar a reserva.") : (!bookingId ? "A reserva não foi identificada." : null)}
           onRetry={() => void booking.refetch()}
@@ -79,7 +80,7 @@ export default function ClientAvaliarServico() {
         <View className="mt-6 flex-row justify-center gap-2">
           {STARS.map((star) => (
             <Pressable key={star} onPress={() => setValue("rating", star, { shouldValidate: true })} accessibilityRole="button" accessibilityLabel={`${star} estrelas`}>
-              <Text className={star <= rating ? "text-[32px] text-primary" : "text-[32px] text-muted"}>★</Text>
+              <Icon name="star" size={32} tint={star <= rating ? "#255C4D" : "#63716C"} />
             </Pressable>
           ))}
         </View>
@@ -101,7 +102,7 @@ export default function ClientAvaliarServico() {
           )}
         />
         <ErrorMessage message={submitError} />
-        <PrimaryButton label={loading ? "A publicar…" : "Publicar avaliação"} className="mt-4" disabled={loading || !available} onPress={handleSubmit(onSubmit)} />
+        <PrimaryButton label={loading ? "A publicar…" : "Publicar avaliação"} className="mt-4" loading={loading} disabled={loading || !available} onPress={handleSubmit(onSubmit)} />
       </Page>
     </DesignScreen>
   );

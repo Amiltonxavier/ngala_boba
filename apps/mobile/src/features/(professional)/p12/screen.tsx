@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ActivityIndicator, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { SkeletonList } from "../../../shared/components/Skeleton";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { proposalFormSchema, type ProposalFormInput } from "@ngala/contracts";
@@ -150,7 +151,7 @@ export default function ProfessionalCriarProposta() {
       <Page>
         <Title>Uma proposta transparente.</Title>
 
-        {request.isLoading || proposals.isLoading ? <ActivityIndicator className="mt-6" /> : null}
+        {request.isLoading || proposals.isLoading ? <View className="mt-6"><SkeletonList rows={3} /></View> : null}
 
         {request.error ? <ErrorMessage message={errorMessage(request.error, "Não foi possível carregar o pedido.")} onRetry={() => void request.refetch()} /> : null}
         {proposals.error ? <ErrorMessage message={errorMessage(proposals.error, "Não foi possível verificar propostas anteriores.")} onRetry={() => void proposals.refetch()} /> : null}
@@ -195,7 +196,7 @@ export default function ProfessionalCriarProposta() {
 
             <ErrorMessage message={submitError} />
             <Banner>A cliente vê o valor, o horário e a mensagem. A proposta expira no fim do dia de validade e não pode ser enviada duas vezes.</Banner>
-            <PrimaryButton label={create.isPending ? "A enviar…" : "Enviar proposta"} onPress={handleSubmit(onSubmit)} disabled={create.isPending || !request.data} />
+            <PrimaryButton label={create.isPending ? "A enviar…" : "Enviar proposta"} onPress={handleSubmit(onSubmit)} loading={create.isPending} disabled={create.isPending || !request.data} />
           </FormStack>
         ) : null}
 

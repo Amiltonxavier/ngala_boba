@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
+import { SkeletonList } from "../../../shared/components/Skeleton";
 import { router, useLocalSearchParams } from "expo-router";
 import { AppBar, Banner, DesignScreen, Page, PrimaryButton, SecondaryButton, Title } from "../../../shared/components/design";
 import { availabilityApi, bookingsApi } from "../../../services";
@@ -55,18 +56,18 @@ export default function ClientReagendarReserva() {
     <AppBar title="Reagendar reserva" back onBack={() => router.back()} />
     <Page>
       <Title>Escolhe um novo horário.</Title>
-      {booking.isLoading ? <ActivityIndicator className="mt-4" /> : null}
+      {booking.isLoading ? <View className="mt-4"><SkeletonList rows={3} /></View> : null}
       <ErrorMessage message={booking.error ? errorMessage(booking.error, "Não foi possível carregar a reserva.") : null} onRetry={() => void booking.refetch()} />
       {details ? <Banner className="mt-4">{details.serviceName} · Actual: {details.date} às {details.startTime}</Banner> : null}
       <Input className="mt-4" label="Nova data" value={date} onChangeText={setDate} placeholder="AAAA-MM-DD" />
       <ErrorMessage message={date && !dateIsValid(date) ? "Indica uma data válida no formato AAAA-MM-DD." : date && dateHasPassed(date, now) ? "Esta data já passou. Escolhe hoje ou um dia futuro." : null} />
-      {slots.isLoading ? <ActivityIndicator className="mt-4" /> : null}
+      {slots.isLoading ? <View className="mt-4"><SkeletonList rows={3} /></View> : null}
       <ErrorMessage message={slots.error ? errorMessage(slots.error, "Não foi possível carregar os horários.") : null} onRetry={() => void slots.refetch()} />
       {!slots.isLoading && date && times.length === 0 ? <Banner className="mt-4">Não existem horários disponíveis nesta data.</Banner> : null}
       <View className="mt-4 flex-row flex-wrap gap-2">{times.map((time) => <Pressable key={time} accessibilityRole="button" accessibilityState={{ selected: selectedTime === time }} onPress={() => setSelectedTime(time)} className={`rounded-[12px] px-4 py-3 ${selectedTime === time ? "bg-primary" : "bg-soft"}`}><Text className={selectedTime === time ? "font-semibold text-surface" : "font-semibold text-ink"}>{time}</Text></Pressable>)}</View>
       <ErrorMessage message={error} />
       <Banner className="mt-4">O horário actual mantém-se até a alteração ser guardada.</Banner>
-      <PrimaryButton label={loading ? "A guardar…" : "Confirmar novo horário"} className="mt-4" disabled={loading || !selectedTime || booking.isLoading || !details} onPress={confirm} />
+      <PrimaryButton label={loading ? "A guardar…" : "Confirmar novo horário"} className="mt-4" loading={loading} disabled={loading || !selectedTime || booking.isLoading || !details} onPress={confirm} />
       <SecondaryButton label="Manter horário actual" className="mt-3" disabled={loading} onPress={() => router.back()} />
     </Page>
   </DesignScreen>;

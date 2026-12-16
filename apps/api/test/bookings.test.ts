@@ -487,13 +487,22 @@ describe("BookingsService lifecycle", () => {
 
     prisma.booking.findUnique.mockResolvedValue(bookingRow({ status: "confirmed" }));
     await expect(service.complete(providerActor, "booking-1")).resolves.toMatchObject({
+      status: "awaiting_confirmation",
+    });
+    expect(prisma.notification.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ type: "booking_awaiting_confirmation" }),
+    });
+    expect(prisma.auditLog.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ action: "booking.awaiting_confirmation", entityId: "booking-1" }),
+    });
+
+    // Customer confirms reception → completed.
+    prisma.booking.findUnique.mockResolvedValue(bookingRow({ status: "awaiting_confirmation" }));
+    await expect(service.confirmCompletion(customer, "booking-1")).resolves.toMatchObject({
       status: "completed",
     });
     expect(prisma.notification.create).toHaveBeenCalledWith({
       data: expect.objectContaining({ type: "booking_completed" }),
-    });
-    expect(prisma.auditLog.create).toHaveBeenCalledWith({
-      data: expect.objectContaining({ action: "booking.completed", entityId: "booking-1" }),
     });
   });
 
@@ -570,7 +579,7 @@ describe("BookingsService lifecycle", () => {
     await service.list(customer, { view: "upcoming" }, { limit: 20 });
     expect(prisma.booking.findMany).toHaveBeenLastCalledWith(
       expect.objectContaining({
-        where: { customerId: "customer-1", status: { in: ["pending", "confirmed", "in_progress"] } },
+        where: { customerId: "customer-1", status: { in: ["pending", "confirmed", "in_progress", "awaiting_confirmation"] } },
         orderBy: [{ startsAt: "asc" }, { id: "asc" }],
       }),
     );
@@ -578,7 +587,7 @@ describe("BookingsService lifecycle", () => {
     await service.list(customer, { view: "history" }, { limit: 20 });
     expect(prisma.booking.findMany).toHaveBeenLastCalledWith(
       expect.objectContaining({
-        where: { customerId: "customer-1", status: { in: ["completed", "cancelled", "expired"] } },
+        where: { customerId: "customer-1", status: { in: ["completed", "cancelled", "expired", "disputed", "no_show"] } },
         orderBy: [{ startsAt: "desc" }, { id: "desc" }],
       }),
     );

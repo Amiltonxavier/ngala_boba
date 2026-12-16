@@ -900,3 +900,9 @@ Sempre que existir mais de uma forma de resolver um problema, preferir a soluç�
 6. É fácil de compreender e manter.
 
 **Escrever código simples, organizado, reutilizável e previsível deve ser uma prioridade em todas as funcionalidades do projecto.**
+## 13. Estados de carregamento (skeleton vs spinner)
+
+- **Skeleton** (`shared/components/Skeleton.tsx`) é usado em ecrãs de listagem e detalhe onde a estrutura final é conhecida (home, perfil, histórico, inbox, notificações, reservas, pedidos, administração). Reduz a percepção de espera e evita saltos de layout.
+- **Spinner** (`ActivityIndicator`) é reservado para operações curtas e desconhecidas (login, envio de formulário, acções pontuais, upload de ficheiros).
+- Toda a lista paginada mostra `SkeletonList` durante o carregamento inicial e mantém o spinner apenas no botão "Carregar mais".
+- Componentes de estado (vazio/erro) usam `Banner`/`ErrorMessage`, nunca dados de demonstração.

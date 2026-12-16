@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import {
   AppBar,
   Banner,
@@ -14,6 +14,7 @@ import {
 import { ErrorMessage } from "../../../shared/ui";
 import { RequestImages } from "../../../shared/components/RequestImages";
 import { LocationMap } from "../../../shared/components/LocationMap";
+import { Skeleton, SkeletonList } from "../../../shared/components/Skeleton";
 import { routeFor } from "../../../shared/constants/design/routes";
 import { requestsApi } from "../../../services";
 import { errorMessage } from "../../../shared/utils/errors";
@@ -42,7 +43,13 @@ export default function ProfessionalDetalhesDoPedido() {
   });
   const ownProposal = proposals.data?.items[0] ?? null;
   const loading = request.isLoading || proposals.isLoading;
-  const back = () => router.push(routeFor("P10"));
+  const back = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.push(routeFor("P10"));
+    }
+  };
 
   const desiredDateLabel = request.data
     ? new Date(request.data.desiredDate).toLocaleDateString("pt-PT", {
@@ -59,7 +66,15 @@ export default function ProfessionalDetalhesDoPedido() {
       <Page>
         {!requestId ? <ErrorMessage message="Pedido inválido. Volta à lista e escolhe um pedido." /> : null}
 
-        {loading && requestId ? <ActivityIndicator className="mt-6" /> : null}
+        {loading && requestId ? (
+          <View className="mt-6 gap-3">
+            <Skeleton height={20} width="60%" />
+            <Skeleton height={14} width="40%" />
+            <Skeleton height={80} />
+            <Skeleton height={140} />
+            <SkeletonList rows={3} />
+          </View>
+        ) : null}
 
         {request.error ? (
           <ErrorMessage message={errorMessage(request.error, "Não foi possível carregar o pedido.")} onRetry={() => void request.refetch()} />

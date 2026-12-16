@@ -6,7 +6,7 @@ import * as ImagePicker from "expo-image-picker";
 import { useForm, Controller, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { serviceEditorFormSchema, type ServiceEditorFormInput } from "@ngala/contracts";
-import { FormStack, Input, SelectField } from "../../../shared/ui";
+import { FormStack, Input, MoneyInput, MinutesInput, SelectField } from "../../../shared/ui";
 import { ErrorMessage } from "../../../shared/ui";
 import { catalogApi, filesApi, providersApi } from "../../../services";
 import { useCurrentUser } from "../../auth/hooks/useAuth";
@@ -265,10 +265,10 @@ export function ServiceEditor({ serviceId = null, providerId: providerIdProp = n
             <Input label="O que está incluído" value={value} onChangeText={(v) => { onChange(v); setError(null); }} placeholder="Ex.: preparação, material e finalização." autoCapitalize="sentences" multiline maxLength={2000} error={errors.description?.message} />
           )} />
           <Controller control={control} name="price" render={({ field: { value, onChange } }) => (
-            <Input label="Preço final · Kz" value={value} onChangeText={(v) => { onChange(v); setError(null); }} placeholder="Ex.: 18000" keyboardType="number-pad" error={errors.price?.message} />
+            <MoneyInput label="Preço final · Kz" value={value} onChangeText={(v) => { onChange(v); setError(null); }} error={errors.price?.message} />
           )} />
           <Controller control={control} name="duration" render={({ field: { value, onChange } }) => (
-            <Input label="Duração do serviço (minutos)" value={value} onChangeText={(v) => { onChange(v); setError(null); }} placeholder="Ex.: 120" keyboardType="number-pad" error={errors.duration?.message} />
+            <MinutesInput label="Duração do serviço (minutos)" value={value} onChangeText={(v) => { onChange(v); setError(null); }} error={errors.duration?.message} />
           )} />
 
           <SelectField label="Categoria" value={categoryId} options={categoryOptions} onSelect={(value) => { setValue("categoryId", value); setCategoryLabel(categories.find((category) => category.id === value)?.name ?? null); setError(null); }} placeholder="Escolhe a categoria" searchable />

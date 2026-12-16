@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
-import { ActivityIndicator, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import {
   AppBar,
   Banner,
@@ -17,6 +17,7 @@ import { routeFor } from "../../../shared/constants/design/routes";
 import { providersApi } from "../../../services";
 import { authService } from "../../auth/services/authService";
 import { errorMessage } from "../../../shared/utils/errors";
+import { Skeleton, SkeletonList } from "../../../shared/components/Skeleton";
 import {
   documentTypeLabel,
   latestVerification,
@@ -39,7 +40,11 @@ export default function ProfessionalPerfilEmAnalise() {
       <DesignScreen>
         <AppBar title="Perfil em análise" />
         <Page>
-          <ActivityIndicator />
+          <View className="gap-3">
+            <Skeleton height={20} width="60%" />
+            <Skeleton height={14} width="40%" />
+            <SkeletonList rows={3} />
+          </View>
         </Page>
       </DesignScreen>
     );

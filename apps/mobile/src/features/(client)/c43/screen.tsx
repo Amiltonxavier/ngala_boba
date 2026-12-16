@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { ActivityIndicator, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { SkeletonList } from "../../../shared/components/Skeleton";
 import { router, useLocalSearchParams } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { AppBar, Banner, Card, DesignScreen, Page, PrimaryButton, Title } from "../../../shared/components/design";
@@ -56,7 +57,7 @@ export default function ClientContratarProposta() {
       <AppBar title="Aceitar proposta" back onBack={() => router.back()} />
       <Page>
         <Title>Confirma a contratação.</Title>
-        {request.isLoading ? <ActivityIndicator className="mt-5" /> : null}
+        {request.isLoading ? <View className="mt-5"><SkeletonList rows={3} /></View> : null}
         <ErrorMessage
           message={request.error ? errorMessage(request.error, "Não foi possível carregar a proposta.") : null}
           onRetry={() => void request.refetch()}

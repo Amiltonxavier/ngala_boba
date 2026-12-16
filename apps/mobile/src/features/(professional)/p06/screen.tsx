@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
-import { ActivityIndicator, Pressable, Switch, Text, View } from "react-native";
+import { Pressable, Switch, Text, View } from "react-native";
+import { SkeletonList } from "../../../shared/components/Skeleton";
 import { Image } from "expo-image";
-import { AppBar, Body, DesignScreen, Page, Title } from "../../../shared/components/design";
+import { AppBar, Body, DesignScreen, Page, Title, Icon } from "../../../shared/components/design";
 import { ErrorMessage } from "../../../shared/ui";
 import { routeFor } from "../../../shared/constants/design/routes";
 import { catalogApi, providersApi } from "../../../services";
@@ -54,7 +55,7 @@ export default function ProfessionalOsMeusServicos() {
           </Pressable>
         </View>
 
-        {me.isLoading || services.isLoading ? <ActivityIndicator className="mt-6" /> : null}
+        {me.isLoading || services.isLoading ? <View className="mt-6"><SkeletonList rows={3} /></View> : null}
 
         {!providerId && !me.isLoading ? <ErrorMessage message="Ainda não existe perfil profissional nesta conta." /> : null}
 
@@ -130,13 +131,13 @@ export default function ProfessionalOsMeusServicos() {
         <View className="mt-3 rounded-[16px] bg-surface p-4">
           <View className="flex-row items-center gap-3">
             <View className="h-10 w-10 items-center justify-center rounded-[12px] bg-soft">
-              <Text className="text-[18px]">🖼</Text>
+              <Text className="text-[18px]"></Text>
             </View>
             <View className="flex-1">
               <Text className="text-[15px] font-bold text-ink">Gerir portfólio</Text>
               <Text className="text-[13px] text-muted">Mostra resultados do teu trabalho</Text>
             </View>
-            <Text className="text-[20px] text-muted">›</Text>
+            <Icon name="back" size={20} tint="#63716C" style={{ transform: [{ rotate: "180deg" }] }} />
           </View>
           <Pressable accessibilityRole="button" onPress={() => router.push(routeFor("P08"))} className="mt-3 h-[40px] items-center justify-center rounded-[12px] bg-soft">
             <Text className="text-[13px] font-semibold text-primary">Abrir portfólio</Text>

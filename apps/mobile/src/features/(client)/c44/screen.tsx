@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
+import { SkeletonList } from "../../../shared/components/Skeleton";
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Location from 'expo-location';
@@ -62,7 +63,7 @@ export default function ClientProviderLocation() {
       <DesignScreen>
         <Page>
           <Title>Localização do profissional</Title>
-          {provider.isLoading || locations.isLoading ? <ActivityIndicator style={{ marginTop: 20 }} /> : null}
+          {provider.isLoading || locations.isLoading ? <View style={{ marginTop: 20 }}><SkeletonList rows={3} /></View> : null}
           <ErrorMessage message={provider.error instanceof Error ? provider.error.message : locations.error instanceof Error ? locations.error.message : null} />
           {mapLocation ? <LocationMap location={mapLocation} title='Local exacto' /> : null}
           <View style={{ marginTop: 16, gap: 8 }}>

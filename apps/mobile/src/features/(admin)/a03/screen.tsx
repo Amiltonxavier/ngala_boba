@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { router } from "expo-router";
-import { ActivityIndicator, View } from "react-native";
+import { View } from "react-native";
+import { SkeletonList } from "../../../shared/components/Skeleton";
 import { AppBar, Body, DesignField, DesignScreen, Page, PrimaryButton, PersonRow, RowLink, Title } from "../../../shared/components/design";
 import { ErrorMessage } from "../../../shared/ui";
 import { routeFor } from "../../../shared/constants/design/routes";
@@ -37,7 +38,7 @@ export default function AdminProfissionais() {
           onPress={() => setQuery(search)}
         />
 
-        {professionals.isLoading ? <ActivityIndicator className="mt-5" /> : null}
+        {professionals.isLoading ? <View className="mt-5"><SkeletonList rows={3} /></View> : null}
 
         {professionals.error ? (
           <View className="mt-4">

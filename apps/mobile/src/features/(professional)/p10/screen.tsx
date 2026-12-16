@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { router } from "expo-router";
-import { ActivityIndicator, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { SkeletonList } from "../../../shared/components/Skeleton";
 import { Image } from "expo-image";
 import { AppBar, Banner, Card, DesignScreen, Page, RowLink, Segmented, Title } from "../../../shared/components/design";
 import { ErrorMessage } from "../../../shared/ui";
@@ -48,10 +49,10 @@ export default function ProfessionalPedidosNaTuaZona() {
         </View>
 
         {segment === "Disponíveis" && inbox.isLoading ? (
-          <ActivityIndicator className="mt-6" />
+          <View className="mt-6"><SkeletonList rows={3} /></View>
         ) : null}
         {segment === "Minhas propostas" && sent.isLoading ? (
-          <ActivityIndicator className="mt-6" />
+          <View className="mt-6"><SkeletonList rows={3} /></View>
         ) : null}
 
         {segment === "Disponíveis" && inbox.error ? (

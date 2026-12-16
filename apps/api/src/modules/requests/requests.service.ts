@@ -178,7 +178,40 @@ export class RequestsService {
     });
   }
 
+  /** Lazily expires open requests whose desired date is more than 7 days in the past. */
+  private async expireRequests(filter: { customerId?: string; providerId?: string } = {}) {
+    const repo = (this.prisma as { serviceRequest?: { updateMany?: unknown; findMany?: unknown } }).serviceRequest;
+    if (!repo || typeof repo.updateMany !== "function") return;
+    const cutoff = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+    const where = {
+      status: "open",
+      desiredDate: { lt: cutoff },
+      ...(filter.customerId ? { customerId: filter.customerId } : {}),
+    };
+    const expired =
+      typeof repo.findMany === "function"
+        ? await (repo.findMany as (args: unknown) => Promise<Array<{ id: string; customerId: string; title: string }>>)({
+            where,
+            select: { id: true, customerId: true, title: true },
+          })
+        : [];
+    await (repo.updateMany as (args: unknown) => Promise<unknown>)({ where, data: { status: "expired" } });
+    // Expire pending proposals of those requests and notify customers (best-effort).
+    for (const request of expired) {
+      await this.prisma.proposal.updateMany({ where: { requestId: request.id, status: "pending" }, data: { status: "expired" } });
+      await this.notifications.notify(this.prisma as never, {
+        userId: request.customerId,
+        type: "request_expired",
+        title: "Pedido expirado",
+        body: `O teu pedido "${request.title}" expirou por falta de aceite.`,
+        data: { requestId: request.id },
+        dedupeKey: `request_expired:${request.id}:${request.customerId}`,
+      });
+    }
+  }
+
   async listMine(user: AuthUser, query: PaginationQuery & { status?: "open" | "closed" }) {
+    await this.expireRequests({ customerId: user.id });
     const where = { customerId: user.id, ...(query.status ? { status: query.status } : {}) };
     const page = await findPage(
       query,
@@ -199,6 +232,7 @@ export class RequestsService {
   }
 
   async listForProvider(user: AuthUser, pagination: PaginationQuery) {
+    await this.expireRequests();
     const provider = await this.prisma.provider.findUnique({ where: { userId: user.id } });
     const providerId = provider?.id ?? "00000000-0000-0000-0000-000000000000";
     const page = await findPage(
@@ -234,6 +268,7 @@ export class RequestsService {
   }
 
   async get(user: AuthUser, id: string) {
+    await this.expireRequests();
     await this.expireProposals({ requestId: id });
     const request = await this.prisma.serviceRequest.findUnique({
       where: { id },
@@ -446,6 +481,19 @@ export class RequestsService {
       },
       user.id,
     );
+  }
+
+  async close(user: AuthUser, id: string) {
+    const request = await this.prisma.serviceRequest.findUnique({ where: { id } });
+    if (!request) throw Errors.notFound("Pedido");
+    if (request.customerId !== user.id && user.role !== "admin") throw Errors.forbidden();
+    if (request.status !== "open") throw Errors.proposalClosed();
+    const updated = await this.prisma.$transaction(async (tx) => {
+      const result = await tx.serviceRequest.update({ where: { id }, data: { status: "closed" }, include: requestImagesInclude });
+      await tx.proposal.updateMany({ where: { requestId: id, status: "pending" }, data: { status: "closed" } });
+      return result;
+    });
+    return serializeRequest(updated);
   }
 
   async rejectProposal(user: AuthUser, proposalId: string) {

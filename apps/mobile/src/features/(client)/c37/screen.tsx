@@ -56,7 +56,7 @@ export default function ClientCancelarReserva() {
         />
         <ErrorMessage message={submitError} />
         <SecondaryButton label="Manter reserva" className="mt-4" disabled={loading} onPress={() => router.back()} />
-        <PrimaryButton label={loading ? "A cancelar…" : "Confirmar cancelamento"} className="mt-3" disabled={loading || !bookingId || booking.isLoading || Boolean(booking.error)} onPress={handleSubmit(cancel)} />
+        <PrimaryButton label={loading ? "A cancelar…" : "Confirmar cancelamento"} className="mt-3" loading={loading} disabled={loading || !bookingId || booking.isLoading || Boolean(booking.error)} onPress={handleSubmit(cancel)} />
       </Page>
     </DesignScreen>
   );

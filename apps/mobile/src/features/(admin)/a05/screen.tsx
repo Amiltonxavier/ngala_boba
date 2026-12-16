@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { router } from "expo-router";
-import { ActivityIndicator, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { SkeletonList } from "../../../shared/components/Skeleton";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { categoryFormSchema, type CategoryFormInput } from "@ngala/contracts";
@@ -110,7 +111,7 @@ export default function AdminCategoriasEServicos() {
 
         {mode === "Categorias" ? (
           <>
-            {categories.isLoading ? <ActivityIndicator className="mt-5" /> : null}
+            {categories.isLoading ? <View className="mt-5"><SkeletonList rows={2} /></View> : null}
             {categories.error ? (
               <View className="mt-4">
                 <ErrorMessage
@@ -144,7 +145,7 @@ export default function AdminCategoriasEServicos() {
               label={saveCategory.isPending ? "A guardar…" : selected ? "Guardar categoria" : "Criar categoria"}
               className="mt-4"
               onPress={handleSubmit(onSubmit)}
-              disabled={saveCategory.isPending}
+              disabled={saveCategory.isPending} loading={saveCategory.isPending}
             />
             {selected ? <SecondaryButton label="Nova categoria" className="mt-3" onPress={resetForm} /> : null}
             <Text className="mt-3 text-[12px] text-muted">
@@ -182,7 +183,7 @@ export default function AdminCategoriasEServicos() {
                 onChange={(value) => setServiceFilter(value as (typeof SERVICE_FILTERS)[number])}
               />
             </View>
-            {services.isLoading ? <ActivityIndicator className="mt-5" /> : null}
+            {services.isLoading ? <View className="mt-5"><SkeletonList rows={3} /></View> : null}
             {services.error ? (
               <View className="mt-4">
                 <ErrorMessage

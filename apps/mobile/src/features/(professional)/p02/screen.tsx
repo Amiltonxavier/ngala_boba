@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { Skeleton } from "../../../shared/components/Skeleton";
+import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -235,7 +237,13 @@ export default function ProfessionalConfigurarPerfil() {
           {editing ? "As alterações aparecem no teu perfil público." : "1 de 3 · Dados profissionais"}
         </Text>
 
-        {loadingProfile ? <ActivityIndicator className="mt-6" /> : null}
+        {loadingProfile ? (
+          <View className="mt-6 gap-3">
+            <Skeleton height={20} width="60%" />
+            <Skeleton height={14} width="40%" />
+            <Skeleton height={80} />
+          </View>
+        ) : null}
 
         <FormStack className="mt-5">
           <Controller control={control} name="displayName" render={({ field: { value, onChange } }) => (
@@ -284,15 +292,15 @@ export default function ProfessionalConfigurarPerfil() {
           <View>
             <Text className="mb-2 text-[13px] font-medium text-ink">Fotografia de perfil · opcional</Text>
             <Pressable accessibilityRole="button" onPress={pickPhoto} disabled={uploadingPhoto} className="h-[55px] items-center justify-center rounded-[12px] border border-line bg-surface web:hover:border-primary">
-              {uploadingPhoto ? <ActivityIndicator /> : <Text className="text-[14px] font-medium text-primary">{photoUrl ? "Fotografia carregada" : "Escolher fotografia"}</Text>}
+              {uploadingPhoto ? <ActivityIndicator /> : photoUrl ? <Image source={{ uri: photoUrl }} style={{ width: 64, height: 64, borderRadius: 32 }} contentFit="cover" /> : <Text className="text-[14px] font-medium text-primary">Escolher fotografia</Text>}
             </Pressable>
           </View>
 
           <ErrorMessage message={dataError} onRetry={() => void loadOptions()} />
           <ErrorMessage message={error} />
-          <Banner>No MVP o atendimento acontece no teu estabelecimento. Indica a zona onde recebes os clientes.</Banner>
+          
 
-          <PrimaryButton label={editing ? "Guardar alterações" : "Continuar para verificação"} onPress={handleSubmit(onSubmit)} disabled={submitting || uploadingPhoto || loadingData || loadingProfile} />
+          <PrimaryButton label={editing ? "Guardar alterações" : "Continuar para verificação"} onPress={handleSubmit(onSubmit)} loading={submitting} disabled={submitting || uploadingPhoto || loadingData || loadingProfile} />
         </FormStack>
       </Page>
     </DesignScreen>

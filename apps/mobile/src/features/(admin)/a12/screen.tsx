@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
-import { ActivityIndicator, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { SkeletonList } from "../../../shared/components/Skeleton";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { updateSupportTicketSchema, type UpdateSupportTicketInput } from "@ngala/contracts";
@@ -86,7 +87,7 @@ export default function AdminAnalisarDenuncia() {
     <DesignScreen>
       <AppBar title="Analisar denúncia" back onBack={() => router.push(routeFor("A09"))} />
       <Page>
-        {ticket.isLoading ? <ActivityIndicator className="mt-4" /> : null}
+        {ticket.isLoading ? <View className="mt-4"><SkeletonList rows={3} /></View> : null}
         {ticket.error ? (
           <View className="mt-4">
             <ErrorMessage message={errorMessage(ticket.error, "Não foi possível carregar a denúncia.")} onRetry={() => void ticket.refetch()} />

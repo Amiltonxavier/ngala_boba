@@ -1,5 +1,6 @@
 import { router } from "expo-router";
-import { ActivityIndicator, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { SkeletonList } from "../../../shared/components/Skeleton";
 import { AppBar, Body, DesignScreen, Eyebrow, Page, RowLink, Stat, Title } from "../../../shared/components/design";
 import { ErrorMessage } from "../../../shared/ui";
 import { routeFor } from "../../../shared/constants/design/routes";
@@ -21,7 +22,7 @@ export default function AdminRelatorios() {
         <Title>Decisões com contexto.</Title>
         <Eyebrow className="mt-3">Operação actual · Luanda</Eyebrow>
 
-        {report.isLoading ? <ActivityIndicator className="mt-5" /> : null}
+        {report.isLoading ? <View className="mt-5"><SkeletonList rows={4} /></View> : null}
         {report.error ? (
           <View className="mt-4">
             <ErrorMessage

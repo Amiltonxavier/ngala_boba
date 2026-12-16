@@ -126,6 +126,37 @@ ADMIN_EMAIL=operacao@exemplo.ao pnpm --filter api admin:grant
 
 A promoção fica registada em `GET /api/v1/admin/audit` como `admin.granted`.
 
+## Mapas (react-native-maps)
+
+A aplicação usa `react-native-maps` (biblioteca obrigatória) para mostrar o local acordado de cada reserva/pedido. No Expo Go não é necessária configuração adicional; para builds nativas (EAS/standalone) é preciso fornecer as chaves da Google Maps:
+
+- Variáveis de ambiente (build time, via `app.config.js` ou EAS secrets):
+  - `GOOGLE_MAPS_API_KEY_IOS` — chave da Google Maps para iOS (Maps SDK for iOS).
+  - `GOOGLE_MAPS_API_KEY_ANDROID` — chave da Google Maps para Android (Maps SDK for Android).
+- Configuração no `app.json` (plugin):
+  ```json
+  {
+    "expo": {
+      "plugins": [
+        [
+          "react-native-maps",
+          {
+            "iosGoogleMapsApiKey": "${GOOGLE_MAPS_API_KEY_IOS}",
+            "androidGoogleMapsApiKey": "${GOOGLE_MAPS_API_KEY_ANDROID}"
+          }
+        ]
+      ]
+    }
+  }
+  ```
+- Passos nativos:
+  1. Criar projecto na Google Cloud Console e activar "Maps SDK for Android" e "Maps SDK for iOS".
+  2. Restringir cada chave por pacote/bundle id (`com.ngalaboba.app` / `com.ngalaboba.app`) e por SHA-1 (Android).
+  3. Definir as variáveis de ambiente no EAS (`eas secret:create`) ou no CI.
+  4. Rebuild da app (`eas build`) após alterar as chaves.
+- Sem chave, o iOS usa Apple Maps (sem chave) e o Android mostra o mapa cinzento; o fallback em texto e o link "Abrir no mapa" continuam a funcionar.
+- O mapa é estático: não há rastreamento em tempo real nem envio da posição para a API (MVP).
+
 ## Segurança
 
 - `DEV_OTP=true` apenas em desenvolvimento: devolve o código na resposta e escreve-o no servidor. Nunca usar em piloto ou produção.

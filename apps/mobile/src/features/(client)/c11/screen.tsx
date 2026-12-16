@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ActivityIndicator, Image, Linking, Platform, Pressable, ScrollView, Share, Text, View } from 'react-native';
+import { Image, Linking, Platform, Pressable, ScrollView, Share, Text, View } from 'react-native';
+import { SkeletonList } from "../../../shared/components/Skeleton";
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon } from '../../../shared/components/design';
@@ -106,7 +107,7 @@ export default function ClientAnaManuel() {
           </Pressable>
         </View>
 
-        {provider.isLoading ? <ActivityIndicator style={{ marginTop: 20 }} /> : null}
+        {provider.isLoading ? <View style={{ marginTop: 20 }}><SkeletonList rows={3} /></View> : null}
         <ErrorMessage message={provider.error instanceof Error ? provider.error.message : null} onRetry={() => void provider.refetch()} />
 
         {profile ? (
@@ -150,7 +151,7 @@ export default function ClientAnaManuel() {
                 {profile.categories.map((item) => item.category.name).join(' · ')}
               </Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 6, flexWrap: 'wrap' }}>
-                <Text style={{ fontSize: 14, color: '#E0A526' }}>★</Text>
+                <Icon name="star" size={14} tint="#E0A526" />
                 <Text style={{ fontSize: 14, fontWeight: '600', color: '#1B2B24', marginLeft: 4 }}>
                   {profile.rating !== null ? profile.rating.toLocaleString('pt-AO') : '—'}
                 </Text>
@@ -203,7 +204,7 @@ export default function ClientAnaManuel() {
                       key={service.id}
                       accessibilityRole='button'
                       onPress={() => router.push({ pathname: String(routeFor('C14')), params: { serviceId: service.id, providerId: profile.id } })}
-                      style={{ flexDirection: 'row', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#ECE7DE', borderRadius: 16, padding: 10, gap: 12 }}
+                      style={{ flexDirection: 'row', backgroundColor: '#FFFFFF', borderRadius: 16, padding: 10, gap: 12 }}
                     >
                       {service.photos[0] ? (
                         <Image source={{ uri: service.photos[0] }} style={{ width: 76, height: 76, borderRadius: 12 }} resizeMode='cover' />
@@ -224,7 +225,7 @@ export default function ClientAnaManuel() {
             {/* Location */}
             <View style={{ marginTop: 28 }}>
               <Text style={{ fontSize: 17, fontWeight: '700', color: '#1B2B24', marginBottom: 12 }}>Localização</Text>
-              <View style={{ backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#ECE7DE', borderRadius: 16, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <View style={{ backgroundColor: '#FFFFFF', borderRadius: 16, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                 <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: '#E6EFE9', alignItems: 'center', justifyContent: 'center' }}>
                   <Icon name='pin' size={20} tint='#24503F' />
                 </View>
@@ -246,7 +247,7 @@ export default function ClientAnaManuel() {
             {/* Working hours */}
             <View style={{ marginTop: 28 }}>
               <Text style={{ fontSize: 17, fontWeight: '700', color: '#1B2B24', marginBottom: 12 }}>Horário de trabalho</Text>
-              <View style={{ backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#ECE7DE', borderRadius: 16, padding: 12 }}>
+              <View style={{ backgroundColor: '#FFFFFF', borderRadius: 16, padding: 12 }}>
                 {!profile.schedules?.length ? (
                   <Text style={{ fontSize: 13, color: '#4F5B54' }}>Horário não definido.</Text>
                 ) : null}
@@ -297,7 +298,7 @@ export default function ClientAnaManuel() {
             {/* Trust & safety */}
             <View style={{ marginTop: 28 }}>
               <Text style={{ fontSize: 17, fontWeight: '700', color: '#1B2B24', marginBottom: 12 }}>Confiança e segurança</Text>
-              <View style={{ backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#ECE7DE', borderRadius: 16, padding: 12 }}>
+              <View style={{ backgroundColor: '#FFFFFF', borderRadius: 16, padding: 12 }}>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
                   {[
                     { label: 'Identidade verificada', ok: profile.isVerified },
@@ -327,11 +328,11 @@ export default function ClientAnaManuel() {
                     <Text style={{ fontSize: 14, fontWeight: '600', color: '#24503F' }}>Ver avaliações</Text>
                   </Pressable>
                 </View>
-                <View style={{ backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#ECE7DE', borderRadius: 16, padding: 16, alignItems: 'center' }}>
+                <View style={{ backgroundColor: '#FFFFFF', borderRadius: 16, padding: 16, alignItems: 'center' }}>
                   <Text style={{ fontSize: 34, fontWeight: '700', color: '#1B2B24' }}>
                     {profile.rating !== null ? profile.rating.toLocaleString('pt-AO') : '—'}
                   </Text>
-                  <Text style={{ fontSize: 18, color: '#E0A526', marginTop: 4 }}>★★★★★</Text>
+                  <View style={{ flexDirection: "row", marginTop: 4 }}><Icon name="star" size={16} tint="#E0A526" /><Icon name="star" size={16} tint="#E0A526" /><Icon name="star" size={16} tint="#E0A526" /><Icon name="star" size={16} tint="#E0A526" /><Icon name="star" size={16} tint="#E0A526" /></View>
                   <Text style={{ fontSize: 13, color: '#4F5B54', marginTop: 4 }}>
                     Baseado em {profile.reviewCount} {profile.reviewCount === 1 ? 'avaliação' : 'avaliações'}
                   </Text>
@@ -344,7 +345,7 @@ export default function ClientAnaManuel() {
 
       {/* Fixed bottom action bar */}
       {contactPhone ? (
-        <View style={{ position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: '#FAF8F4', borderTopWidth: 1, borderTopColor: '#ECE7DE', paddingHorizontal: 20, paddingTop: 12, paddingBottom: 16, flexDirection: 'row', gap: 12 }}>
+        <View style={{ position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: '#FAF8F4', borderTopColor: '#ECE7DE', paddingHorizontal: 20, paddingTop: 12, paddingBottom: 16, flexDirection: 'row', gap: 12 }}>
           <Pressable
             accessibilityRole='button'
             accessibilityLabel='Ligar'
@@ -365,7 +366,7 @@ export default function ClientAnaManuel() {
             accessibilityRole='button'
             accessibilityLabel='Enviar mensagem'
             onPress={() => void openContact('sms', smsUrl(contactPhone, contactMessage, Platform.OS === 'ios' ? 'ios' : 'android'))}
-            style={{ width: 52, height: 52, borderRadius: 14, borderWidth: 1, borderColor: '#ECE7DE', backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}
+            style={{ width: 52, height: 52, borderRadius: 14, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}
           >
             <Icon name='chat' size={22} tint='#24503F' />
           </Pressable>

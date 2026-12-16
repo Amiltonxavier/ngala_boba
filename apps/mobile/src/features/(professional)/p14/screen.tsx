@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { router } from "expo-router";
-import { ActivityIndicator, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { SkeletonList } from "../../../shared/components/Skeleton";
 import { AppBar, Banner, Card, DesignScreen, Page, RowLink, SecondaryButton, Segmented, Title } from "../../../shared/components/design";
 import { ErrorMessage } from "../../../shared/ui";
 import { routeFor } from "../../../shared/constants/design/routes";
@@ -42,7 +43,7 @@ export default function ProfessionalAMinhaAgenda() {
           />
         </View>
 
-        {agenda.isLoading ? <ActivityIndicator className="mt-6" /> : null}
+        {agenda.isLoading ? <View className="mt-6"><SkeletonList rows={3} /></View> : null}
 
         {agenda.error ? (
           <View className="mt-4">

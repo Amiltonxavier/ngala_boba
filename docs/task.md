@@ -3,7 +3,7 @@
 **Produto:** Ngala boba  
 **Referência funcional única:** `docs/MVP.md`  
 **Auditoria:** 26 de novembro de 2026  
-**Actualização:** 6 de dezembro de 2026 (T37–T44; T44 leva o seed a mais de 50 registos por tabela; T49–T57, T58–T61 e T62–T70 registam as correcções reportadas em uso; T71–T72 tratam o 500 de `GET /api/v1/providers` por base desactualizada; T73 regista a falha de entrega do e-mail OTP; T74 torna accionável o arranque sobre base sem histórico de migrations)
+**Actualização:** 6 de dezembro de 2026 (T37–T44; T44 leva o seed a mais de 50 registos por tabela; T49–T57, T58–T61 e T62–T70 registam as correcções reportadas em uso; T71–T72 tratam o 500 de `GET /api/v1/providers` por base desactualizada; T73 regista a falha de entrega do e-mail OTP; T74 torna accionável o arranque sobre base sem histórico de migrations; T79–T85 cobrem o esquadrinhamento de produto; T86 aplica as 7 migrations pendentes reportadas a 11 de dezembro de 2026)
 **Âmbito auditado:** `apps/api`, `apps/mobile`, `packages/contracts`, `packages/shared`, `apps/api/prisma`
 
 > Este documento é o plano de execução. Nenhuma tarefa abaixo foi implementada durante a auditoria.
@@ -932,6 +932,7 @@ Regras específicas desta iteração:
   - Credenciais SMTP não estão no repositório; `.env.example` e `docker-compose` recebem os valores por variável.
   - Falha de SMTP devolve `EMAIL_DELIVERY_FAILED` (503) sem expor credenciais em logs.
 - **Dependências:** T37.
+- **Estado:** concluída a 13 de dezembro de 2026.
 
 #### T48 — Povoar completamente as tabelas do MVP com dados coerentes
 
@@ -946,6 +947,7 @@ Regras específicas desta iteração:
   - Os endpoints de listagem devolvem dados suficientes para testar paginação, filtros e estados; nenhuma conta de demonstração fica activa em produção.
   - `pnpm --filter api typecheck`/`test` passam e o seed é validado numa base limpa e numa base já utilizada.
 - **Dependências:** T43, T44, T45.
+- **Estado:** concluída a 13 de dezembro de 2026.
 
 ### Checklist da iteração
 
@@ -1209,6 +1211,7 @@ T62–T70 registam os pedidos desta ronda: modo de atendimento no serviço/pedid
   - A posição actual não é enviada para a API nem guardada; o serviço continua a mostrar a zona e não coordenadas exactas.
   - `pnpm --filter mobile typecheck`/`lint`/`test` passam, com testes de raio/centro e do estado vazio.
 - **Dependências:** T41, T50, T53, T60, T61, T70.
+- **Estado:** concluída a 13 de dezembro de 2026.
 
 #### T64 — Spinner dentro de todos os botões que carregam algo
 
@@ -1221,6 +1224,7 @@ T62–T70 registam os pedidos desta ronda: modo de atendimento no serviço/pedid
   - Nenhum botão fica sem feedback visual enquanto espera a API; os rótulos “A carregar…” deixam de ser a única indicação.
   - `pnpm --filter mobile typecheck`/`lint`/`test` passam, com teste do botão em `loading`.
 - **Dependências:** T37, T41, T45, T46, T47, T57.
+- **Estado:** concluída a 13 de dezembro de 2026.
 
 #### T65 — Reserva: horas passadas do próprio dia desactivadas
 
@@ -1245,6 +1249,7 @@ T62–T70 registam os pedidos desta ronda: modo de atendimento no serviço/pedid
   - Textos e dados não mudam; os JSON de referência de design ficam intactos.
   - `pnpm --filter mobile typecheck`/`lint`/`test` passam.
 - **Dependências:** T37, T41, T45, T57.
+- **Estado:** concluída a 13 de dezembro de 2026.
 
 #### T67 — Remover o separador `·` e usar quebra de linha
 
@@ -1521,7 +1526,7 @@ Esta ronda acrescenta melhorias de navegação, autenticação e descoberta ao p
 - [x] O avatar do cabeçalho abre o Perfil.
 - [x] O início apresenta categorias reais e a secção “Próximo” com resultados próximos reais.
 - [x] T69 foi validada: “Terminar sessão” no fundo do Perfil e secção “Localização” dentro do Perfil.
-- [ ] T48/T44 foram executadas com seed relacional, idempotente e com volume suficiente, preservando contas existentes.
+- [x] T48/T44 foram executadas com seed relacional, idempotente e com volume suficiente, preservando contas existentes.
 - [x] `docs/memorias.md` e `docs/IMPLEMENTATION-LEDGER.md` foram actualizados conforme T57/T78.
 
 ---
@@ -1727,3 +1732,328 @@ ECRÃ 4: Novo serviço (modal / bottom sheet, mesmo formulário para editar)
 Referência visual: https://claude.ai/artifact/LsTvpQYf1SWSmsLfEqHNgb (artboards "Pro · …")
 
 No fim, lista os ficheiros alterados e o que mudou em cada ecrã.
+
+---
+
+## 14. Erro reportado em uso (11 de dezembro de 2026) — base de dados atrasada: 7 migrations por aplicar
+
+Registo de origem: `docs/error.md` (secção 7). Sintoma: a API não arranca; o guard de migrations aborta com `A base de dados está atrasada: 7 migration(s) por aplicar` e lista as pendentes.
+
+| Item do `error.md` | Tarefa |
+| --- | --- |
+| Aplicar as 7 migrations pendentes e validar a API | T86 |
+| Prevenir a repetição: guard de migrations no arranque | T72 (já concluída, actuou como previsto) |
+
+**Regra desta secção:** a correcção é operacional. Não altera regras de negócio, contratos nem o payload da listagem. Não usar `db push` para alinhar; se uma migration falhar por objecto já existente, reconciliar o histórico e registar a decisão no `docs/IMPLEMENTATION-LEDGER.md` e em `docs/error.md`, como em T53/T54/T71. Ao concluir, actualizar `docs/memorias.md`, o ledger e a linha de “Estado” de `docs/error.md` (T57).
+
+#### T86 — Aplicar as 7 migrations pendentes e validar o arranque da API
+
+- **Âmbito:** api (prisma), infra, docs
+- **Origem:** registo em `docs/error.md` (2026-12-11, secção 7) — `pnpm --filter api dev` abortou com o guard de migrations da T72 e as pendentes `20261130000000_user_phone_unique`, `20261130010000_share_links`, `20261130020000_request_images`, `20261201000000_profile_location_consent`, `20261204000000_service_photos`, `20261205000000_service_mode`, `20261210000000_travel_pricing`.
+- **Descrição:** Confirmar a base em uso (`DATABASE_URL` de `apps/api/.env`, `postgres@127.0.0.1:55432/postgres`), garantir que está a correr (`pnpm db:dev`) e aplicar o histórico com `pnpm --filter api db:migrate` (`prisma migrate deploy`). **Não** usar `prisma db push` para alinhar. Se uma migration falhar porque o objecto já existe (coluna/tabela/índice criados fora do histórico), decidir caso a caso: se o efeito já está presente e verificado no catálogo (`information_schema`/`pg_indexes`), reconciliar com `prisma migrate resolve --applied <migration>`; se estiver parcialmente aplicado, tornar o SQL idempotente (`ADD COLUMN IF NOT EXISTS`, `CREATE TABLE/INDEX IF NOT EXISTS`) sem perder dados e confirmar que corre de zero numa base limpa. Se `20261130000000_user_phone_unique` falhar por telefones duplicados, corrigir os dados antes de a aplicar — nunca remover ou ignorar a restrição. Depois: `prisma generate`/`prisma validate`, arrancar a API e validar a listagem e os ecrãs que dependem de `serviceMode`/`travel_pricing`. Registar em `docs/error.md` a decisão tomada para cada migration reconciliada.
+- **Critério de conclusão:**
+  - `pnpm --filter api db:status` devolve “Database schema is up to date!” contra a base de `apps/api/.env`, sem pendentes.
+  - As colunas de `serviceMode` (T71) e de `travel_pricing` existem na base; `prisma validate`/`prisma generate` passam.
+  - A API arranca sem o erro do guard; `GET /api/v1/providers` devolve **200** com a lista real e `GET /api/v1/categories` responde 200.
+  - Nenhuma migration foi escondida com `db push`; toda a reconciliação ficou registada no ledger e em `docs/error.md`, com justificação de ausência de perda de dados.
+  - `pnpm --filter api typecheck` e `pnpm --filter api test` passam (a suite de integração continua a exigir `TEST_DATABASE_URL`).
+- **Dependências:** T71, T72, T74.
+- **Estado:** concluída a 11 de dezembro de 2026. A base tinha *drift*: 3 migrations já totalmente aplicadas (`share_links`, `request_images`, `service_photos`), 1 parcial (`profile_location_consent`), 2 com peças em falta (`service_mode`, `travel_pricing`) e `user_phone_unique` falhada por índice já existente. Aplicadas as peças em falta com DDL idempotente e reconciliado o histórico com `prisma migrate resolve --applied` (sem `db push`, sem alterar ficheiros de migration). `db:status` = “Database schema is up to date!” (14 migrations); API arranca com `Schema em dia: 14 migrations aplicadas.`; `GET /categories` e `GET /providers` = 200; `typecheck` limpo; `test` 253 verdes (15 ignorados). Ver `docs/error.md` secção 7.7. Limitação: só PGlite de desenvolvimento, sem `migrate deploy` em PostGIS real.
+
+---
+
+## 15. Novas correcções reportadas em uso (11 de dezembro de 2026)
+
+T87–T96 corrigem problemas reportados em uso nesta ronda. Executam-se por ordem de ID, cada uma sem regressões nos fluxos já verificados. **Regra de registo:** ao concluir qualquer tarefa desta secção, actualizar `docs/memorias.md` e `docs/IMPLEMENTATION-LEDGER.md` com o que mudou, os rulings e a verificação executada — T57 — e só depois marcar a tarefa como concluída.
+
+| Pedido | Tarefa |
+| --- | --- |
+| Remover sombras e cores de borda de todos os componentes | T87 |
+| Notificações de alerta de proximidade de reserva (profissional e cliente) com e-mail | T88 |
+| Remover botão "Criar pedido" da tela de pedidos | T89 |
+| Body do drawer não aparece no mobile | T90 |
+| Input inteligente para valores monetários | T91 |
+| Campos não visíveis quando o teclado está aberto | T92 |
+| Upload de imagem ao criar serviço falha (ligação ao servidor) | T93 |
+| Preview de imagem após selecção em todos os pontos de upload | T94 |
+| Input de minutos com valores por defeito e conversão para horas | T95 |
+| Popular a base de dados com até 500 registos coerentes | T96 |
+
+#### T87 — Remover sombras e cores de borda de todos os componentes
+
+- **Âmbito:** mobile (principal), `shared/components`, `shared/ui`
+- **Descrição:** Auditoria visual completa da aplicação: nenhum componente deve usar sombras (`shadowColor`, `shadowOffset`, `shadowOpacity`, `shadowRadius`, `elevation`) nem cor de borda decorativa (`borderColor`) em cartões, botões, inputs, modais, drawers, tab bar, cabeçalhos e listas. O modelo de referência é a secção "Categorias" da página inicial do cliente, onde os cartões não têm sombra nem cor de borda. Remover essas propriedades de todos os componentes e substituir, quando necessário, por superfícies planas com fundo e separadores subtis. Não alterar layout, rotas nem funcionalidade; apenas estilo. Garantir consistência em iOS, Android e web, e actualizar testes/snapshots de componentes afectados.
+- **Critério de conclusão:**
+  - Pesquisa por `shadow`/`elevation`/`borderColor` decorativo não devolve ocorrências em componentes da app (excepto tokens necessários e componentes legados documentados).
+  - Os cartões da secção "Categorias" da home e os restantes cartões seguem o modelo sem sombra nem borda colorida.
+  - `pnpm --filter mobile typecheck`, `lint` e `test` passam.
+- **Dependências:** nenhuma (transversal).
+
+#### T88 — Notificações de alerta de proximidade de reserva (profissional e cliente) com e-mail
+
+- **Âmbito:** api (notificações/mail), mobile, jobs/cron
+- **Descrição:** Quando uma reserva se aproxima, disparar alertas para o profissional e para o cliente. Regras: se a reserva foi feita com dias de antecedência, avisar quando faltar 1 dia; se foi marcada a horas, disparar quando faltar 1h, 30min e 15min, incluindo envio de e-mail. Implementar verificação periódica (cron/job) ou cálculo por leitura que cria notificações in-app e envia e-mail nos marcos definidos. Garantir idempotência por reserva + marco (sem duplicados), respeitar estados (reserva cancelada ou concluída não gera alertas) e registar auditoria quando aplicável. Documentar a periodicidade e a margem de antecedência.
+- **Critério de conclusão:**
+  - Reserva feita com 2 dias de antecedência gera notificação + e-mail 1 dia antes.
+  - Reserva feita a 2h gera alertas a 1h, 30min e 15min (in-app + e-mail).
+  - Reserva cancelada ou concluída não gera alertas.
+  - Nenhum marco gera duplicados; testes cobrem os marcos e os estados.
+  - `pnpm --filter api typecheck` e `test` passam.
+- **Dependências:** T10, T14, T47.
+
+#### T89 — Remover botão "Criar pedido" da tela de pedidos
+
+- **Âmbito:** mobile
+- **Descrição:** Na tela de pedidos (`C22`) remover o botão "Criar pedido", uma vez que a criação passou a ser feita pelo item "+" central do menu do cliente (T49). Garantir que não fica nenhuma entrada duplicada para `C19` e que o estado vazio continua a explicar o que é um pedido, com acção secundária se necessário. Não alterar rotas nem o fluxo de criação.
+- **Critério de conclusão:**
+  - `C22` não apresenta o botão "Criar pedido" nem outra entrada duplicada para `C19`.
+  - O item "+" central continua a abrir a criação de pedido.
+  - `pnpm --filter mobile typecheck`, `lint` e `test` passam.
+- **Dependências:** T49.
+
+#### T90 — Body do drawer não aparece no mobile
+
+- **Âmbito:** mobile, `shared/components`, `shared/ui`
+- **Descrição:** No mobile, o corpo (body) do drawer não está a aparecer. Investigar o componente `Drawer`/bottom sheet partilhado: altura, scroll interno, safe areas, teclado, animação e z-index. Corrigir para que o conteúdo seja visível e scrollável, sem ficar escondido atrás da tab bar nem do teclado. Testar em web e nativo.
+- **Critério de conclusão:**
+  - O drawer mostra o body com o conteúdo completo.
+  - O scroll interno funciona e o conteúdo não fica cortado.
+  - `pnpm --filter mobile typecheck`, `lint` e `test` passam.
+- **Dependências:** T75.
+
+#### T91 — Input inteligente para valores monetários
+
+- **Âmbito:** mobile, `shared/ui`
+- **Descrição:** Criar um input especializado para dinheiro que ajude o utilizador a cometer menos erros: apresentar opções de valores predefinidos (chips) e permitir digitação livre, formatando sempre o valor visível (em Kz). Incluir validação, cursor correcto e acessibilidade. Reutilizar onde existem inputs de preço (serviço, proposta, extras).
+- **Critério de conclusão:**
+  - O input mostra valores predefinidos e aceita digitação livre.
+  - O valor é sempre formatado para o utilizador.
+  - É utilizado nos ecrãs de preço relevantes.
+  - `pnpm --filter mobile typecheck`, `lint` e `test` passam, com teste do input.
+- **Dependências:** T64.
+
+#### T92 — Campos não visíveis quando o teclado está aberto
+
+- **Âmbito:** mobile
+- **Descrição:** Quando o teclado está aberto, alguns campos situados no fundo do formulário não ficam visíveis, pelo que o utilizador não consegue ver o campo nem o que está a digitar. Implementar scroll automático para o campo focado (`KeyboardAvoidingView`/`ScrollView` com `scrollIntoView` equivalente), mantendo o campo visível acima do teclado. Aplicar nos formulários principais (serviço, pedido, perfil, proposta).
+- **Critério de conclusão:**
+  - Ao focar um campo inferior, o scroll traz-no para cima do teclado.
+  - Funciona em iOS, Android e web.
+  - `pnpm --filter mobile typecheck`, `lint` e `test` passam.
+- **Dependências:** T75, T90.
+
+#### T93 — Upload de imagem ao criar serviço falha (Não foi possível ligar ao servidor)
+
+- **Âmbito:** mobile, api, docs/ops
+- **Descrição:** Ao criar um serviço, o upload de imagem falha com "Não foi possível ligar ao servidor. Verifica a tua ligação à internet e o host configurado em EXPO_PUBLIC_API_URL". Diagnosticar a causa real: valor efectivo de `EXPO_PUBLIC_API_URL`, host/porta da API, endpoint de upload, rede/firewall, CORS. Corrigir a configuração e/ou código necessário (sem mascarar o erro) e documentar o valor correcto por plataforma/alvo. Verificar que o host configurado é alcançável.
+- **Critério de conclusão:**
+  - O upload de imagem ao criar um serviço funciona contra a API real.
+  - A mensagem de erro de ligação não aparece em cenário válido.
+  - `apps/mobile/.env.example` e a documentação local indicam o valor correcto por alvo.
+  - `pnpm --filter mobile typecheck` e `test` passam se houver alteração de código.
+- **Dependências:** T04, T39, T78.
+
+#### T94 — Preview de imagem após selecção em todos os pontos de upload
+
+- **Âmbito:** mobile, `shared/components`
+- **Descrição:** Em todos os lugares da aplicação onde é possível subir uma imagem, após escolher a imagem deve ser disponibilizado um mecanismo de preview da foto (thumbnail), com opção de remover/substituir antes de enviar. Criar/reutilizar um componente partilhado de preview e aplicá-lo em perfil, portefólio, serviço, pedido, verificação e avatar.
+- **Critério de conclusão:**
+  - Todos os fluxos de upload mostram preview da imagem seleccionada.
+  - Remover/substituir funciona sem enviar a imagem.
+  - `pnpm --filter mobile typecheck`, `lint` e `test` passam.
+- **Dependências:** T39, T93.
+
+#### T95 — Input de minutos com valores por defeito e conversão para horas
+
+- **Âmbito:** mobile, `shared/ui`
+- **Descrição:** No input de minutos, apresentar valores por defeito (chips) com a opção de digitar, e mostrar ao lado a conversão para horas (ex.: 90 min = 1 h 30 min). Utilizar em duração de serviço, bloqueios, excepções e propostas.
+- **Critério de conclusão:**
+  - O input mostra valores por defeito e permite digitação.
+  - A conversão para horas aparece ao lado.
+  - É utilizado nos ecrãs relevantes.
+  - `pnpm --filter mobile typecheck`, `lint` e `test` passam, com teste do input.
+- **Dependências:** T91.
+
+#### T96 — Popular a base de dados com até 500 registos coerentes
+
+- **Âmbito:** api/prisma, docs
+- **Descrição:** Alargar o seed para até 500 registos por tabela operacional do MVP, mantendo dados limpos, coerentes e interligados (FKs válidas, estados coerentes, reservas com pagamento/avaliação conforme o estado, notificações a apontar para entidades existentes). O seed deve ser idempotente, preservar contas reais já registadas pela aplicação e não usar `deleteMany`/`delete` de utilizadores. Actualizar `docs/user-account.md` e o inventário de seed.
+- **Critério de conclusão:**
+  - Numa base limpa, `prisma db seed` termina com sucesso e as tabelas operacionais têm até 500 registos (excepto tabelas fixas/de configuração, justificadas).
+  - Correr o seed duas vezes mantém as contagens e não devolve erro de unicidade.
+  - Contas já existentes (incluindo o profissional existente) são preservadas com o mesmo id/e-mail/perfil.
+  - Uma verificação de integridade confirma zero relações órfãs e coerência de estados.
+  - `pnpm --filter api typecheck` e `test` passam.
+- **Dependências:** T44, T48.
+
+### Checklist desta ronda
+
+- [ ] Sombras e cores de borda removidas de todos os componentes, com a secção "Categorias" da home como modelo.
+- [ ] Notificações de alerta de proximidade de reserva (1 dia; 1h/30min/15min) funcionam para profissional e cliente, com e-mail.
+- [ ] O botão "Criar pedido" foi removido da tela de pedidos.
+- [ ] O body do drawer aparece e é scrollável no mobile.
+- [ ] Existe input inteligente para valores monetários com sugestões e formatação.
+- [ ] Campos inferiores ficam visíveis quando o teclado está aberto.
+- [ ] O upload de imagem ao criar serviço funciona contra a API real.
+- [x] Existe preview de imagem após a selecção em todos os pontos de upload.
+- [ ] O input de minutos tem valores por defeito e conversão para horas.
+- [ ] A base de dados tem até 500 registos coerentes por tabela operacional.
+- [ ] `docs/memorias.md` e `docs/IMPLEMENTATION-LEDGER.md` foram actualizados por cada tarefa concluída (T57).
+
+#### T97 — Confirmação dupla de conclusão do serviço (anti-fraude)
+
+- **Âmbito:** api, mobile, contracts
+- **Descrição:** Introduzir um estado intermédio `awaiting_confirmation` após o profissional marcar `complete`: o cliente deve confirmar a recepção do serviço (ou contestar) dentro de um prazo (ex.: 24h); se não contestar, a reserva passa automaticamente a `completed`. Isto evita fraude do profissional (marcar concluído sem servir) e do cliente (negar recepção). A avaliação só fica disponível após `completed`.
+- **Critério de conclusão:**
+  - Profissional marca "concluído" → estado `awaiting_confirmation` e notificação ao cliente.
+  - Cliente confirma → `completed` e notificação ao profissional.
+  - Cliente contesta → estado `disputed` e ticket de suporte criado automaticamente.
+  - Sem resposta em 24h → job passa a `completed`.
+  - `pnpm --filter api test` e mobile typecheck/lint/test passam.
+- **Dependências:** T10, T13, T14.
+
+#### T98 — Skeleton em ecrãs de listagem/detalhe
+
+- **Âmbito:** mobile, shared/components
+- **Descrição:** Substituir spinners por skeleton placeholders em ecrãs onde a estrutura final é conhecida (home, perfil, histórico, inbox, notificações), mantendo spinner apenas para acções curtas e desconhecidas. Reutilizar um componente `Skeleton` partilhado.
+- **Critério de conclusão:**
+  - Ecrãs de listagem/detalhe mostram skeleton durante o carregamento.
+  - Spinner mantido em login/envio de formulário/acções pontuais.
+  - `pnpm --filter mobile typecheck`, `lint` e `test` passam.
+- **Dependências:** T19.
+- **Estado:** concluída a 13 de dezembro de 2026.
+
+#### T99 — Expiração e renovação de pedidos
+
+- **Âmbito:** api, mobile, contracts
+- **Descrição:** Decidir e implementar a política de expiração de `ServiceRequest` (ex.: 7 dias sem proposta aceite → `expired`), com possibilidade de "renovar" (criar novo pedido a partir do anterior) ou fechar manualmente. Notificar o cliente quando o pedido expirar.
+- **Critério de conclusão:**
+  - Pedido sem aceite expira após N dias e notifica o cliente.
+  - Cliente pode renovar (novo pedido) ou fechar manualmente.
+  - Propostas pendentes do pedido expirado passam a `expired`.
+  - `pnpm --filter api test` passa.
+- **Dependências:** T11, T14.
+- **Estado:** concluída a 13 de dezembro de 2026.
+
+#### T100 — Notificação "a caminho" e estado in_progress
+
+- **Âmbito:** api, mobile
+- **Descrição:** Permitir ao profissional marcar a reserva como `in_progress` ("a caminho" / "iniciado"), notificando o cliente. O estado `in_progress` já existe no schema; expor o endpoint e o botão na app. A contagem de tempo do serviço começa neste momento.
+- **Critério de conclusão:**
+  - Profissional pode marcar `in_progress` em reserva `confirmed`.
+  - Cliente recebe notificação.
+  - `complete` aceita `in_progress` (já aceita).
+  - `pnpm --filter api test` e mobile passam.
+- **Dependências:** T10, T14.
+
+#### T101 — Cancelamento com motivo e política de no-show
+
+- **Âmbito:** api, mobile, contracts
+- **Descrição:** Exigir motivo ao cancelar (já parcialmente suportado) e registar no-show (profissional ou cliente não compareceu) como estado/flag, criando ticket de suporte automaticamente e bloqueando avaliações indevidas. Expor no detalhe da reserva e na administração.
+- **Critério de conclusão:**
+  - Cancelamento exige motivo (validado).
+  - No-show regista flag e cria ticket.
+  - Administração consulta no-shows.
+  - `pnpm --filter api test` passa.
+- **Dependências:** T10, T13.
+
+#### T102 — Dados de registo: género e data de nascimento (decisão)
+
+- **Âmbito:** api, mobile, contracts
+- **Descrição:** Decidir se o registo recolhe género e data de nascimento. Se aprovado, adicionar campos ao `User`/`UserProfile`, actualizar contratos, formulários de registo/perfil e seed. Caso contrário, documentar a decisão de não recolher.
+- **Critério de conclusão:**
+  - Decisão registada em `docs/MVP.md` §12.
+  - Se aprovado: migração + contrato + UI + seed.
+  - `pnpm --filter api typecheck` e mobile passam.
+- **Dependências:** nenhuma.
+
+#### T103 — Autenticação social (decisão)
+
+- **Âmbito:** api, mobile
+- **Descrição:** Avaliar adicionar autenticação social (Google/Apple) ao MVP. Se aprovado, implementar OAuth2 com verificação de e-mail e criação de conta; caso contrário, manter apenas OTP e documentar.
+- **Critério de conclusão:**
+  - Decisão registada em `docs/MVP.md` §12.
+  - Se aprovado: fluxo OAuth funcional em mobile e API.
+- **Dependências:** nenhuma.
+
+#### T105 — Migração obrigatória para react-native-maps em toda a aplicação
+
+- **Âmbito:** mobile, shared/utils, features
+- **Prioridade:** SEVERA (obrigatória)
+- **Descrição:** Substituir a implementação actual de mapas (tiles estáticos via OpenStreetMap/CARTO com `Image` e `mapTiles`) por `react-native-maps` em todos os ecrãs onde é mostrado um mapa (perfil do profissional, detalhe da reserva, pedido, partilha, etc.). A migração deve cobrir: instalação e configuração do `react-native-maps` (incluindo chave de API Google Maps para Android/iOS conforme a documentação oficial em https://www.npmjs.com/package/react-native-maps), substituição do componente de mapa estático, marcador do local acordado, fallback em texto quando não há coordenadas, e manutenção da regra do MVP de que o mapa é estático (sem rastreamento em tempo real). Documentar as variáveis de ambiente e os passos de configuração nativa (Android/iOS) em `docs/user-account.md` ou runbook.
+- **Critério de conclusão:**
+  - `react-native-maps` instalado e configurado para iOS e Android.
+  - Todos os ecrãs que mostravam o mapa estático (tiles) passam a usar `react-native-maps`.
+  - Marcador do local acordado visível; fallback em texto quando não há coordenadas.
+  - Nenhuma referência a `mapTiles`/tiles estáticos permanece em runtime.
+  - `pnpm --filter mobile typecheck`, `lint` e `test` passam.
+  - Documentação de configuração nativa actualizada.
+- **Dependências:** T01, T19.
+
+#### T104 — Skeleton/Spinner inconsistência e estados de carregamento
+
+- **Âmbito:** mobile
+- **Descrição:** Auditar todos os ecrãs e padronizar: skeleton para listagens/detalhes, spinner para acções curtas. Documentar a regra em `docs/conventions.md`.
+- **Critério de conclusão:**
+  - Regra documentada.
+  - Ecrãs auditados e corrigidos.
+  - `pnpm --filter mobile lint` passa.
+- **Dependências:** T98.
+
+
+#### T110 — Separar “a caminho”, “cheguei” e “serviço iniciado”
+
+- **Âmbito:** api, contracts, mobile, documentação
+- **Prioridade:** alta
+- **Descrição:** Corrigir a semântica da T100. `in_progress` deve significar que o serviço começou efectivamente, e não que o profissional está a caminho. Como o MVP actual é apenas no estabelecimento, não implementar deslocação nem tracking. No detalhe da reserva, o profissional pode indicar “Cheguei / pronto para iniciar” se isso for necessário ao fluxo; só a acção “Iniciar serviço” grava `startedAt` e transita para `in_progress`. O cliente vê o estado e a hora do início. Se futuramente o atendimento ao domicílio for aprovado, criar estados próprios de deslocação (`en_route`, `arrived`) numa tarefa separada.
+- **Critério de conclusão:**
+  - `confirmed` → `in_progress` só acontece quando o profissional inicia efectivamente o serviço.
+  - `startedAt` é gerado pelo servidor, imutável e guardado em UTC.
+  - Não existe texto “a caminho” associado a `in_progress`.
+  - O cliente vê “Serviço iniciado” e a hora correspondente.
+  - Não há GPS/tracking nem contagem de deslocação no MVP.
+- **Dependências:** T10, T14, T106.
+
+#### T113 — Fechar concorrência e prevenção de dupla reserva em todos os caminhos
+
+- **Âmbito:** API, Prisma, testes de integração
+- **Prioridade:** bloqueante
+- **Descrição:** Auditar os caminhos de criação directa, aceitação de proposta e reagendamento. A disponibilidade mostrada no calendário é apenas informativa; a decisão final deve ser feita no servidor dentro de transacção e protegida por constraint/lock adequado. Definir claramente se reservas `pending` bloqueiam o horário e garantir expiração real dos holds, não apenas expiração lazy durante uma leitura.
+- **Critério de conclusão:**
+  - Duas reservas concorrentes para o mesmo profissional e intervalo: apenas uma é persistida.
+  - Aceitação de proposta concorrente com reserva directa: apenas uma operação vence.
+  - Reagendamento concorrente não cria sobreposição.
+  - Holds expirados libertam o horário através de job ou limpeza transaccional segura.
+  - Testes cobrem intervalos parcialmente sobrepostos, duração diferente, fuso horário, mudança de hora e pedidos repetidos.
+  - Respostas de conflito usam códigos 409 estáveis.
+- **Dependências:** T09, T10, T11, T107.
+
+#### T114 — Tornar visível o estado e a duração real do serviço
+
+- **Âmbito:** API, contracts, mobile
+- **Prioridade:** alta
+- **Descrição:** Mostrar no detalhe da reserva uma linha temporal simples: solicitada, confirmada, serviço iniciado, conclusão solicitada, confirmada/contestada. Guardar timestamps no servidor (`confirmedAt`, `startedAt`, `completionRequestedAt`, `completedAt`, `cancelledAt`). Mostrar duração decorrida desde `startedAt` enquanto `in_progress`; o relógio é calculado a partir do timestamp do servidor e não de um contador local que reinicia ao fechar a app. A duração estimada do catálogo deve ser apresentada como estimativa, não como limite rígido ou prova de conclusão.
+- **Critério de conclusão:**
+  - Cliente e profissional vêem o estado actual e o histórico temporal.
+  - Duração decorrida mantém-se correcta após fechar/reabrir a app e em dispositivos com relógios diferentes.
+  - O fim do tempo estimado não conclui nem cancela automaticamente o serviço.
+  - A conclusão continua dependente do fluxo T111.
+  - Não existe tracking de deslocação nem cobrança de tempo.
+- **Dependências:** T110, T111.
+
+#### T116 — Gate E2E de piloto com os três perfis e PostgreSQL/PostGIS
+
+- **Âmbito:** API, mobile, contracts, CI, documentação operacional
+- **Prioridade:** bloqueante para declarar o MVP pronto
+- **Descrição:** Executar uma jornada completa com cliente, profissional e administrador, usando PostgreSQL + PostGIS real e migrations aplicadas. A memória operacional indica que ainda há fluxos sem validação E2E em dispositivo e que algumas verificações foram feitas apenas em PGlite ou browser. Criar dados isolados por teste e cobrir também falhas e concorrência.
+- **Critério de conclusão:**
+  - Cliente cria conta, completa OTP, pesquisa, consulta perfil e solicita reserva.
+  - Profissional submete verificação; administração aprova; profissional configura serviço e disponibilidade.
+  - Cliente publica pedido; profissional elegível recebe aviso e envia proposta; cliente aceita; reserva é criada atomicamente.
+  - Ambas as modalidades de contratação (reserva directa e pedido/proposta) são testadas.
+  - Serviço inicia, termina, cliente confirma ou contesta, avaliação/denúncia seguem as regras.
+  - Cancelamento, reagendamento, expiração, no-show e conflitos concorrentes são testados.
+  - Testes executam com permissões reais e sem dados hardcoded no mobile.
+  - A app é exercitada em pelo menos um dispositivo Android físico e, se iOS fizer parte do piloto, num dispositivo iOS.
+  - Runbook de deploy, migrations, SMTP, notificações, storage, backup/restauro e rollback é validado.
+- **Dependências:** T106–T115 e tarefas base correspondentes.
