@@ -9,7 +9,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-kubika}
       POSTGRES_DB: ${POSTGRES_DB:-kubika}
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "${POSTGRES_PORT:-55432}:5432"
     volumes:
       # Postgres 18+ keeps the cluster in a versioned subdirectory of this path.
       - postgres-data:/var/lib/postgresql
