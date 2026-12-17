@@ -10,6 +10,9 @@ export interface Slot extends BookedInterval {
 /** A time already within this lead counts as passed for today. */
 export const BOOKING_LEAD_MINUTES = 30;
 
+/** Minutes after scheduled start during which the provider may start the service. */
+export const BOOKING_START_TOLERANCE_MINUTES = 10;
+
 /** Current Luanda date (`YYYY-MM-DD`) and clock (`HH:mm`) without a TZ library. */
 export function luandaDayAndClock(now: Date = new Date()): { date: string; clock: string } {
   const shifted = new Date(now.getTime() + 60 * 60 * 1000);

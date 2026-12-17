@@ -362,3 +362,15 @@ Tarefas do plano concluídas (T01–T35), melhorias T36–T45 entregues e T46 ex
 - **Objectivo.** Povoar todas as tabelas operacionais do MVP com dados coerentes e idempotentes.
 - **Implementação.** Seed de demonstração já existente (`seed-demo-volume.ts`) popula 38 tabelas MVP; verificado com `verify-seed-coverage.mjs` (zero vazias, zero órfãos, zero perfis sem consentimento). Idempotência confirmada (contagens idênticas após segunda execução).
 - **Verificação.** `pnpm --filter api typecheck` OK; `pnpm --filter api test` → 269 passed, 15 skipped. Seed executado duas vezes sem alterar contagens.
+
+## Actualização (17 de Dezembro de 2026) — Plano de testes
+
+- Plano de testes documentado em `docs/testing/TEST-PLAN.md` (+ `BUSINESS-RULES.md`, `TEST-MATRIX.md`, `TEST-DATA.md`) e tarefas em `docs/task.test.md`.
+- Baseline de testes verificado: contracts 61/61, shared 15/15, API 272 unitários + 13 integração (PostgreSQL real) = 285 passed.
+- Base de teste `kubika_test` criada; `global-setup.ts` aplica 15 migrations + seed.
+
+## Actualização (17 de Dezembro de 2026) — Factories e testes lifecycle
+
+- Factories criadas em `apps/api/test/factories/index.ts`.
+- Novos testes em `apps/api/test/bookings-start-complete.test.ts` (5) cobrindo provider busy, janela de início e completedAt.
+- Baseline actual: API 277 unitários + 13 integração; contracts 61; shared 15.

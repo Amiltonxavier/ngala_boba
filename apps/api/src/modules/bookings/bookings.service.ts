@@ -1,5 +1,10 @@
 import { Injectable, Inject } from "@nestjs/common";
-import { BOOKING_LEAD_MINUTES, calculateQuote, combineLuandaDateTime } from "@ngala/shared";
+import {
+  BOOKING_LEAD_MINUTES,
+  BOOKING_START_TOLERANCE_MINUTES,
+  calculateQuote,
+  combineLuandaDateTime,
+} from "@ngala/shared";
 import { CreateBookingInput } from "@ngala/contracts";
 import { PrismaService } from "../../prisma/prisma.service";
 import { env } from "../../config/env";
@@ -15,6 +20,7 @@ import {
   luandaClock,
   luandaDate,
 } from "../../common/booking-availability";
+import { getProviderPerformance } from "../../common/booking-metrics";
 
 @Injectable()
 export class BookingsService {
@@ -304,6 +310,13 @@ export class BookingsService {
     };
   }
 
+  /** Provider performance over real, recorded executions (one booking = one execution). */
+  async performance(user: AuthUser) {
+    const provider = await this.prisma.provider.findUnique({ where: { userId: user.id }, select: { id: true } });
+    if (!provider) throw Errors.notFound("Profissional");
+    return getProviderPerformance(this.prisma, provider.id);
+  }
+
   async get(user: AuthUser, id: string) {
     await expirePendingHolds(this.prisma);
     const booking = await this.prisma.booking.findUnique({
@@ -512,17 +525,29 @@ export class BookingsService {
     // Validação temporal baseada no relógio do servidor (não confiar no dispositivo).
     const now = Date.now();
     const startsAt = booking.startsAt.getTime();
-    const toleranceMs = 30 * 60 * 1000;
+    const toleranceMs = BOOKING_START_TOLERANCE_MINUTES * 60 * 1000;
     if (now < startsAt) {
-      throw Errors.timeInPast();
+      throw Errors.bookingStartTooEarly();
     }
     if (now > startsAt + toleranceMs) {
       throw Errors.bookingStartTooLate();
     }
+    const startedAt = new Date();
+    const estimatedDurationMinutes = Math.max(1, Math.round((booking.endsAt.getTime() - booking.startsAt.getTime()) / 60_000));
     const updated = await this.prisma.$transaction(async (tx) => {
+      if (booking.providerId) {
+        if (typeof (tx as { $queryRaw?: unknown }).$queryRaw === "function") {
+          await (tx as { $queryRaw: (...args: unknown[]) => Promise<unknown> }).$queryRaw`SELECT 1 FROM "Provider" WHERE id = ${booking.providerId}::uuid FOR UPDATE`;
+        }
+        const active = await tx.booking.findFirst({
+          where: { providerId: booking.providerId, status: "in_progress", id: { not: booking.id } },
+          select: { id: true },
+        });
+        if (active) throw Errors.bookingProviderBusy();
+      }
       const result = await tx.booking.update({
         where: { id },
-        data: { status: "in_progress" },
+        data: { status: "in_progress", startedAt, estimatedDurationMinutes },
       });
       await tx.bookingStatusHistory.create({
         data: { bookingId: id, fromStatus: booking.status, toStatus: "in_progress" },
@@ -533,11 +558,11 @@ export class BookingsService {
           action: "booking.started",
           entityType: "booking",
           entityId: id,
-          metadata: { fromStatus: booking.status, toStatus: "in_progress" },
+          metadata: { fromStatus: booking.status, toStatus: "in_progress", startedAt: startedAt.toISOString() },
         },
       });
       await tx.outboxEvent.create({
-        data: { aggregateType: "booking", aggregateId: id, eventType: "booking.started", payload: { bookingId: id } },
+        data: { aggregateType: "booking", aggregateId: id, eventType: "booking.started", payload: { bookingId: id, startedAt: startedAt.toISOString() } },
       });
       await this.notifications.notify(tx, {
         userId: booking.customerId,
@@ -562,10 +587,29 @@ export class BookingsService {
     if (booking.status !== "confirmed" && booking.status !== "in_progress") {
       throw Errors.bookingNotCompletable();
     }
+    const completedAt = new Date();
+    const startedAt = booking.startedAt ?? (booking.status === "in_progress" ? booking.updatedAt : null);
+    const estimatedDurationMinutes =
+      booking.estimatedDurationMinutes ?? Math.max(1, Math.round((booking.endsAt.getTime() - booking.startsAt.getTime()) / 60_000));
+    const actualDurationMinutes = startedAt
+      ? Math.max(1, Math.round((completedAt.getTime() - startedAt.getTime()) / 60_000))
+      : null;
+    const durationDeltaMinutes =
+      actualDurationMinutes != null ? actualDurationMinutes - estimatedDurationMinutes : null;
+    const executionResult =
+      durationDeltaMinutes == null ? null : durationDeltaMinutes > 0 ? "overdue" : "within_time";
     const updated = await this.prisma.$transaction(async (tx) => {
       const result = await tx.booking.update({
         where: { id },
-        data: { status: "awaiting_confirmation" },
+                  data: {
+          status: "awaiting_confirmation",
+          startedAt: startedAt ?? undefined,
+          completedAt: new Date(),
+          estimatedDurationMinutes,
+          actualDurationMinutes,
+          durationDeltaMinutes,
+          executionResult,
+        },
       });
       await tx.bookingStatusHistory.create({
         data: { bookingId: id, fromStatus: booking.status, toStatus: "awaiting_confirmation" },
@@ -576,7 +620,15 @@ export class BookingsService {
           action: "booking.awaiting_confirmation",
           entityType: "booking",
           entityId: id,
-          metadata: { fromStatus: booking.status, toStatus: "awaiting_confirmation" },
+          metadata: {
+            fromStatus: booking.status,
+            toStatus: "awaiting_confirmation",
+            startedAt: startedAt?.toISOString() ?? null,
+            estimatedDurationMinutes,
+            actualDurationMinutes,
+            durationDeltaMinutes,
+            executionResult,
+          },
         },
       });
       await this.notifications.notify(tx, {
@@ -602,7 +654,7 @@ export class BookingsService {
     const updated = await this.prisma.$transaction(async (tx) => {
       const result = await tx.booking.update({
         where: { id },
-        data: { status: "completed", completedAt: new Date() },
+        data: { status: "completed", completedAt: booking.completedAt ?? new Date() },
       });
       await tx.bookingStatusHistory.create({
         data: { bookingId: id, fromStatus: "awaiting_confirmation", toStatus: "completed" },
@@ -870,6 +922,12 @@ export class BookingsService {
     status: string;
     startsAt: Date;
     endsAt: Date;
+    startedAt?: Date | null;
+    completedAt?: Date | null;
+    estimatedDurationMinutes?: number | null;
+    actualDurationMinutes?: number | null;
+    durationDeltaMinutes?: number | null;
+    executionResult?: string | null;
     modality: string;
     servicePriceKz: unknown;
     addonTotalKz: unknown;
@@ -880,6 +938,9 @@ export class BookingsService {
     providerPayoutKz: unknown;
     createdAt: Date;
   }) {
+    const estimatedDurationMinutes =
+      booking.estimatedDurationMinutes ??
+      Math.max(1, Math.round((booking.endsAt.getTime() - booking.startsAt.getTime()) / 60_000));
     return {
       id: booking.id,
       reference: booking.reference,
@@ -889,6 +950,12 @@ export class BookingsService {
       endTime: luandaClock(booking.endsAt),
       startsAt: booking.startsAt.toISOString(),
       endsAt: booking.endsAt.toISOString(),
+      startedAt: booking.startedAt ? booking.startedAt.toISOString() : null,
+      completedAt: booking.completedAt ? booking.completedAt.toISOString() : null,
+      estimatedDurationMinutes,
+      actualDurationMinutes: booking.actualDurationMinutes ?? null,
+      durationDeltaMinutes: booking.durationDeltaMinutes ?? null,
+      executionResult: booking.executionResult ?? null,
       modality: booking.modality,
       quote: {
         servicePriceKz: Number(booking.servicePriceKz),
@@ -896,6 +963,7 @@ export class BookingsService {
         totalKz: Number(booking.totalKz),
       },
       freeCancellationAt: this.freeCancellationAt(booking.startsAt),
+      serverNow: new Date().toISOString(),
       createdAt: booking.createdAt.toISOString(),
     };
   }

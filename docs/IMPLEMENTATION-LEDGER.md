@@ -779,3 +779,19 @@ Segunda execução do runbook num checkout limpo, sem Docker disponível. O obje
 - **Rulings.** Tabelas fixas/de configuração (`Role`, `Permission`, `RolePermission`) mantêm apenas os registos definidos pelo sistema (3/9/9). `Organization`, `Branch`, `OrganizationMember`, `CommissionRule`, `CommissionRecord`, `ProviderTravelConfig`, `ProviderTravelTier` ficam de fora do MVP (T01) e permanecem vazias. `ServicePriceHistory` tem 1 registo (histórico mínimo) e `ShareLink` tem 2 (um por tipo: provider e request), por serem registos gerados por acção do utilizador e não volume artificial. `Session` (23) e `VerificationCode` (39) reflectem sessões OTP reais do seed, não volume artificial. As contagens acima de 50 aplicam-se às tabelas operacionais do MVP com semântica de volume.
 - **Verificação.** `node apps/api/scripts/verify-seed-coverage.mjs` → PASS (38 tabelas MVP com dados, referências válidas, consentimento preservado). Idempotência: `pnpm db:seed` duas vezes → contagens idênticas. `pnpm --filter api typecheck` OK. `pnpm --filter api test` → 269 passed, 15 skipped.
 - **Limitações.** Sem teste automatizado dedicado à idempotência no CI (verificado manualmente). `ShareLink` e `ServicePriceHistory` ficam abaixo de 50 por serem gerados por acção do utilizador; justificado acima.
+
+## Actualização (17 de Dezembro de 2026) — Execução do plano de testes (docs/task.test.md)
+
+- Iniciada a execução do plano de testes `docs/task.test.md`.
+- TT01 (ambiente de teste): verificado. Criada base `kubika_test`; `TEST_DATABASE_URL` documentado em uso. `global-setup.ts` aplicou 15 migrations + seed com sucesso.
+- Baseline: contracts 61/61, shared 15/15, API 272 unitários + 13 integração = 285 passed (0 falhas após ajustes de teste).
+- Ajustes de teste (não de lógica): `flows.test.ts` passou a resolver o profissional demo (Ana Manuel) e o serviço via Prisma, em vez de depender da ordem do seed; actualizado o ciclo de conclusão para o novo fluxo de confirmação dupla (`complete` → `awaiting_confirmation`, depois `confirm-completion` → `completed`).
+- Documentos criados: `docs/testing/TEST-PLAN.md`, `BUSINESS-RULES.md`, `TEST-MATRIX.md`, `TEST-DATA.md`, `docs/task.test.md`.
+- Próximo: TT04 (factories/helpers) e TT05+ (API core).
+
+## Actualização (17 de Dezembro de 2026) — TT04 factories + testes lifecycle
+
+- Criado `apps/api/test/factories/index.ts` com factories reutilizáveis: actores (customer/provider/admin), linhas (provider/service/booking) e `buildPrisma` para testes unitários.
+- Criado `apps/api/test/bookings-start-complete.test.ts` (5 testes): bloqueio `BOOKING_PROVIDER_BUSY` em `start()`, janela temporal (too early), início válido, persistência de `completedAt` em `complete()` e preservação em `confirmCompletion()`.
+- Resultado: API 277 testes unitários passados (29 ficheiros), typecheck limpo; integração 13/13 passada.
+- TT02 (contracts 61/61) e TT03 (shared 15/15) confirmados verdes.

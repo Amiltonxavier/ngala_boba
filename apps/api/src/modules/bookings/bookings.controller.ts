@@ -45,6 +45,12 @@ export class BookingsController {
     return this.bookings.list(user, { status, view, date }, pagination);
   }
 
+  @Get("performance")
+  @Protected("provider")
+  performance(@CurrentUser() user: AuthUser) {
+    return this.bookings.performance(user);
+  }
+
   @Get(":id")
   @Protected("customer", "provider", "admin")
   get(@CurrentUser() user: AuthUser, @Param("id", UuidPipe) id: string) {

@@ -121,13 +121,15 @@ describeIntegration("fluxos críticos da API (PostgreSQL real)", () => {
     categoryId = categories.body.data.find(
       (item: { slug: string }) => item.slug === "cabeleireiro-penteados-trancas",
     ).id;
-    const providers = await get("/providers?limit=1");
-    providerId = providers.body.data[0].id;
-    const services = await get("/services?limit=1");
-    serviceId = services.body.data[0].id;
 
+    // Resolve the demo provider (Ana Manuel) and one of her services deterministically,
+    // so the test does not depend on the seed ordering of providers/services.
     const providerUser = await prisma.user.findUniqueOrThrow({ where: { email: "ana@exemplo.ao" } });
     providerUserId = providerUser.id;
+    const providerRecord = await prisma.provider.findUniqueOrThrow({ where: { userId: providerUser.id } });
+    providerId = providerRecord.id;
+    const serviceRecord = await prisma.service.findFirstOrThrow({ where: { providerId: providerRecord.id } });
+    serviceId = serviceRecord.id;
   }, 120_000);
 
   afterAll(async () => {
@@ -346,7 +348,11 @@ describeIntegration("fluxos críticos da API (PostgreSQL real)", () => {
 
     const completed = await post(`/bookings/${bookingId}/complete`, undefined, tokens.provider);
     expect(completed.status).toBe(201);
-    expect(completed.body.data.status).toBe("completed");
+    expect(completed.body.data.status).toBe("awaiting_confirmation");
+
+    const confirmedCompletion = await post(`/bookings/${bookingId}/confirm-completion`, undefined, tokens.customer);
+    expect(confirmedCompletion.status).toBe(201);
+    expect(confirmedCompletion.body.data.status).toBe("completed");
 
     const review = await post(
       "/reviews",

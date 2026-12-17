@@ -22,7 +22,6 @@ export function SignOutButton({
   confirm?: boolean;
 }) {
   const { signOut } = useAuthActions();
-  const email = useSessionStore((state) => state.user?.email);
   const [signingOut, setSigningOut] = useState(false);
 
   const handleSignOut = async () => {
@@ -54,11 +53,6 @@ export function SignOutButton({
 
   return (
     <View className={className}>
-      {email ? (
-        <Text className="text-[13px] leading-[18px] text-muted">
-          Sessão iniciada como {email}.
-        </Text>
-      ) : null}
       <PrimaryButton
         label={signingOut ? "A terminar sessão…" : "Terminar sessão"}
         className="mt-4"

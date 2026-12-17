@@ -41,9 +41,17 @@ export interface BookingCore {
   endTime: string;
   startsAt: string;
   endsAt: string;
+  startedAt?: string | null;
+  completedAt?: string | null;
+  estimatedDurationMinutes?: number | null;
+  actualDurationMinutes?: number | null;
+  durationDeltaMinutes?: number | null;
+  executionResult?: "within_time" | "overdue" | null;
   modality: "salon";
   quote: BookingQuote;
   freeCancellationAt: string;
+  /** Server clock at serialization time; used to anchor the in-progress timer. */
+  serverNow?: string;
   createdAt: string;
 }
 
@@ -52,6 +60,15 @@ export interface BookingSummary extends BookingCore {
   providerName: string;
   /** Client name, so the professional agenda and detail can identify the booking. */
   customerName?: string;
+}
+
+/** Aggregated from recorded executions; one booking counts once. */
+export interface ProviderPerformance {
+  totalExecutions: number;
+  withinTime: number;
+  overdue: number;
+  averageDurationMinutes: number;
+  averageDelayMinutes: number;
 }
 
 /** Agreed place for the static map: establishment or request zone centroid. */

@@ -7,6 +7,7 @@ import { availabilityApi, bookingsApi } from "../../../services";
 import { useApiQuery } from "../../../shared/hooks/useApiQuery";
 import { useNow } from "../../../shared/hooks/useNow";
 import { errorMessage } from "../../../shared/utils/errors";
+import { ApiError } from "../../../shared/utils/envelope";
 import { availableSlotStarts } from "../../../shared/utils/slots";
 import { dateHasPassed, dateIsValid, filterSelectableSlots, slotHasPassed } from "../../../shared/utils/availability";
 import { ErrorMessage, Input } from "../../../shared/ui";
@@ -49,7 +50,13 @@ export default function ClientReagendarReserva() {
     try {
       await bookingsApi.reschedule(bookingId, date, selectedTime);
       router.replace({ pathname: String(routeFor("C26")), params: { bookingId } });
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "Não foi possível reagendar a reserva."); }
+    } catch (cause) {
+      if (cause instanceof ApiError && cause.code === "BOOKING_SLOT_UNAVAILABLE") {
+        setError("Este horário já não está disponível. Escolhe outro horário.");
+      } else {
+        setError(cause instanceof Error ? cause.message : "Não foi possível reagendar a reserva.");
+      }
+    }
     finally { setLoading(false); }
   };
   return <DesignScreen>

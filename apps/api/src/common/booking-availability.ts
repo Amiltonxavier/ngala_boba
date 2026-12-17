@@ -150,6 +150,11 @@ export async function assertBookingAvailability(
     throw Errors.providerNotBookable();
   }
 
+  // Serialise concurrent writes for the same professional so two requests cannot
+  // both pass the conflict check and create overlapping bookings.
+  if (typeof (db as { $queryRaw?: unknown }).$queryRaw === "function") {
+    await (db as { $queryRaw: (...args: unknown[]) => Promise<unknown> }).$queryRaw`SELECT 1 FROM "Provider" WHERE id = ${input.providerId}::uuid FOR UPDATE`;
+  }
   await assertWithinSchedule(db, provider.id, input.startsAt, input.endsAt);
   if (await findBookingConflict(db, input)) throw Errors.slotUnavailable();
   return provider;

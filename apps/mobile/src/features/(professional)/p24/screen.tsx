@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { router } from "expo-router";
 import { Text, View } from "react-native";
+import { useQuery } from "@tanstack/react-query";
 import { SkeletonList } from "../../../shared/components/Skeleton";
 import { AppBar, Card, DesignScreen, Page, RowLink, Segmented, Title } from "../../../shared/components/design";
 import { ErrorMessage } from "../../../shared/ui";
@@ -25,6 +26,10 @@ export default function ProfessionalHistoricoDeServicos() {
     ["bookings", "history"],
     ({ limit, cursor }) => bookingsApi.list({ view: "history" }, { limit, cursor }),
   );
+  const performance = useQuery({
+    queryKey: ["bookings", "performance"],
+    queryFn: () => bookingsApi.performance(),
+  });
   const bookings = history.items.filter((booking) =>
     segment === "Concluídos" ? booking.status === "completed" : isCancelled(booking),
   );
@@ -34,6 +39,38 @@ export default function ProfessionalHistoricoDeServicos() {
       <AppBar title="Histórico de serviços" back onBack={() => router.push(routeFor("P14"))} />
       <Page>
         <Title>Trabalho que fica.</Title>
+
+        <View className="mt-4 rounded-[16px] bg-soft p-4">
+          <Text className="text-[14px] font-semibold text-primary">Desempenho</Text>
+          {performance.isLoading ? (
+            <Text className="mt-2 text-[13px] text-muted">A calcular métricas…</Text>
+          ) : performance.error ? (
+            <Text className="mt-2 text-[13px] text-muted">Métricas indisponíveis.</Text>
+          ) : (
+            <View className="mt-2 flex-row flex-wrap gap-3">
+              <View className="min-w-[45%] flex-1">
+                <Text className="text-[12px] text-muted">Serviços concluídos</Text>
+                <Text className="text-[18px] font-bold text-ink">{performance.data?.totalExecutions ?? 0}</Text>
+              </View>
+              <View className="min-w-[45%] flex-1">
+                <Text className="text-[12px] text-muted">Dentro do prazo</Text>
+                <Text className="text-[18px] font-bold text-ink">{performance.data?.withinTime ?? 0}</Text>
+              </View>
+              <View className="min-w-[45%] flex-1">
+                <Text className="text-[12px] text-muted">Acima do prazo</Text>
+                <Text className="text-[18px] font-bold text-ink">{performance.data?.overdue ?? 0}</Text>
+              </View>
+              <View className="min-w-[45%] flex-1">
+                <Text className="text-[12px] text-muted">Tempo médio</Text>
+                <Text className="text-[18px] font-bold text-ink">{performance.data?.averageDurationMinutes ?? 0} min</Text>
+              </View>
+              <View className="min-w-[45%] flex-1">
+                <Text className="text-[12px] text-muted">Atraso médio</Text>
+                <Text className="text-[18px] font-bold text-ink">{performance.data?.averageDelayMinutes ?? 0} min</Text>
+              </View>
+            </View>
+          )}
+        </View>
 
         <View className="mt-4">
           <Segmented

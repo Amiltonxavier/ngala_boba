@@ -2057,3 +2057,130 @@ T87–T96 corrigem problemas reportados em uso nesta ronda. Executam-se por orde
   - A app é exercitada em pelo menos um dispositivo Android físico e, se iOS fizer parte do piloto, num dispositivo iOS.
   - Runbook de deploy, migrations, SMTP, notificações, storage, backup/restauro e rollback é validado.
 - **Dependências:** T106–T115 e tarefas base correspondentes.
+
+
+---
+
+## 16. Feature: Avaliação de serviço (rating)
+
+### Fase 6 — Avaliação de serviço (rating)
+
+#### T117 — Modelar a base de dados para o sistema de ratings
+
+- **Âmbito:** api (prisma)
+- **Descrição:** Adicionar `serviceId` (nullable, FK para `Service`, `ON DELETE SET NULL`) e índice `Review(serviceId, createdAt)` ao modelo `Review`. Adicionar campos `rating` (decimal nullable) e `reviewCount` (int, default 0) ao modelo `Service`, com relação `reviews Review[]`. Criar migration com backfill de `serviceId` a partir de `Booking.serviceId` e recálculo dos agregados por serviço. Não alterar dados existentes de `Review`.
+- **Critério de conclusão:**
+  - Migration aplicada sem erros numa base semeada.
+  - `Review` referencia opcionalmente o `Service`; índice existe.
+  - `Service` tem `rating` e `reviewCount`.
+  - Backfill preenche `serviceId` nas reviews existentes.
+- **Dependências:** T02, T10.
+
+#### T118 — Calcular o rating final do profissional e por serviço na API
+
+- **Âmbito:** api
+- **Descrição:** Em `ReviewsService.create`, preencher `serviceId` a partir de `Booking.serviceId` e actualizar `Service.rating`/`Service.reviewCount` na mesma transacção. Em `ProvidersService`, substituir o cálculo baseado em `take: 20` por agregação Prisma (`_avg`, `_count`) sobre todas as reviews, em `list` e `getById`. Expor `rating`/`reviewCount` por serviço nos endpoints de serviços. Manter notificação `review_received`.
+- **Critério de conclusão:**
+  - `GET /providers/:id` devolve rating calculado sobre todas as reviews (não apenas 20).
+  - Review criada actualiza `Service.rating`/`Service.reviewCount`.
+  - Reserva não `completed`, não dono e duplicado devolvem 4xx com código estável.
+  - `pnpm --filter api typecheck`, `lint` e `test` passam.
+- **Dependências:** T117, T10.
+
+#### T119 — Renderizar o rating final e o histórico por serviço no mobile (C11)
+
+- **Âmbito:** mobile
+- **Descrição:** Substituir as 5 estrelas fixas em `C11` por representação dinâmica baseada em `profile.rating` (cheias/meias/vazias ou valor numérico + contagem), mostrando “Ainda sem avaliações” quando `null`. Em `C26`, manter a avaliação recebida e mostrar o rating do serviço associado. Em listagens/detalhe de serviço, mostrar `rating` e `reviewCount`. Actualizar `services/types.ts` para incluir os novos campos. Após criar review em `C31`, invalidar queries de reserva, serviço e profissional.
+- **Critério de conclusão:**
+  - C11 reflecte o valor numérico do rating final.
+  - Histórico da reserva e do serviço mostram o rating recebido.
+  - `pnpm --filter mobile typecheck` passa.
+- **Dependências:** T118, T19.
+
+---
+
+
+## 17. Implementação das Regras de Negócio — Gestão e Execução de Serviços
+
+### Fase 7 — Gestão e execução de serviços
+
+#### T120 — Validar o início de serviços no Backend e no Frontend
+
+- **Âmbito:** api, mobile
+- **Descrição:** Impedir o início de um serviço antes da data e hora agendadas, usando referência temporal do servidor (fuso horário configurado). Validar a janela de tolerância de início; caso ultrapassada, rejeitar. No Frontend, desabilitar a acção de iniciar e mostrar data/hora previstas. Aplicar validação no servidor (não confiar no relógio do dispositivo).
+- **Critério de conclusão:**
+  - Serviço não inicia antes da data/hora agendada.
+  - Início fora da janela de tolerância devolve erro estável.
+  - Frontend desabilita a acção e mostra mensagem clara.
+  - Validação confirmada no Backend.
+- **Dependências:** T10, T113.
+
+#### T121 — Experiência de serviço em execução (UI persistente + cronómetro)
+
+- **Âmbito:** mobile (profissional)
+- **Descrição:** Ao iniciar, alterar estado para `in_progress` e apresentar indicação visual persistente com dados essenciais (cliente, serviço, modalidade, horário acordado, hora efectiva de início) e cronómetro em tempo real a partir do timestamp do Backend. O cronómetro persiste entre ecrãs, actualizações e regresso à sessão. Disponibilizar acção clara para finalizar.
+- **Critério de conclusão:**
+  - Estado muda para `in_progress` no Backend.
+  - Indicação visual persistente aparece imediatamente.
+  - Cronómetro baseado em timestamp do servidor persiste entre sessões.
+  - Acção de finalizar disponível.
+- **Dependências:** T120, T100, T110.
+
+#### T122 — Cronómetro e controlo do tempo estimado
+
+- **Âmbito:** mobile, api
+- **Descrição:** Comparar tempo estimado com tempo decorrido (calculado a partir de timestamps persistidos). Estado normal dentro do prazo; estado de atenção ao atingir o tempo estimado; números a vermelho quando ultrapassado. O cronómetro não para ao fim do tempo estimado; continua até à finalização. Ao finalizar, calcular e guardar duração real e diferença face ao estimado.
+- **Critério de conclusão:**
+  - Indicador visual muda nos três estados (normal, atenção, atrasado).
+  - Cronómetro continua após o fim do tempo estimado.
+  - Duração real e diferença guardadas no Backend.
+- **Dependências:** T121.
+
+#### T123 — Histórico e métricas de desempenho do profissional
+
+- **Âmbito:** api, mobile
+- **Descrição:** Guardar por execução: data/hora agendadas, início/conclusão efectivos, duração estimada e real, tempo excedido/poupado, resultado (`within_time`/`overdue`). Calcular métricas: serviços dentro do prazo, acima do prazo, tempo médio de execução, tempo médio de atraso. Agregar a partir do histórico real, sem duplicações.
+- **Critério de conclusão:**
+  - Cada execução regista todos os campos exigidos.
+  - Métricas calculadas correctamente a partir do histórico.
+  - Ecrã de desempenho exibe as métricas.
+- **Dependências:** T122, T114.
+
+#### T124 — Bloqueio de agendamentos durante uma execução
+
+- **Âmbito:** api, mobile
+- **Descrição:** Enquanto existir serviço `in_progress`, o profissional é considerado ocupado. Bloquear criação/aceitação de serviços incompatíveis no Backend e reflectir no Frontend com mensagem explicativa. Impedir dois serviços em execução simultânea (mesmo clientes diferentes).
+- **Critério de conclusão:**
+  - Segundo serviço não inicia enquanto existir `in_progress`.
+  - Criação/aceitação incompatível bloqueada no Backend.
+  - Frontend mostra mensagem explicativa.
+- **Dependências:** T120, T113.
+
+#### T125 — Controlo de conflitos na agenda (sobreposição de horários)
+
+- **Âmbito:** api
+- **Descrição:** Antes de criar, aceitar ou reagendar um serviço, verificar disponibilidade real, existência de outros serviços confirmados/em execução, data/hora de início e fim previstas, duração estimada e intervalos de preparação/deslocação. Validar concorrência no Backend (transacções) para evitar reservas simultâneas do mesmo horário.
+- **Critério de conclusão:**
+  - Sobreposição de horários rejeitada.
+  - Operações concorrentes não duplicam reserva.
+  - Mensagem clara no Frontend.
+- **Dependências:** T113, T124.
+
+#### T126 — Requisitos técnicos e de integridade (estados e transições)
+
+- **Âmbito:** api, mobile
+- **Descrição:** Centralizar regras no Backend; reproduzir validações no Frontend. Definir estados e transições permitidas do ciclo de vida do serviço. Garantir consistência de estados/timestamps via transacções. Impedir contorno via chamadas directas à API. Garantir que actualização da página não reinicia/altera o cronómetro.
+- **Critério de conclusão:**
+  - Estados e transições documentados e aplicados.
+  - Transacções garantem consistência.
+  - Cronómetro não é alterado por refresh.
+- **Dependências:** T120, T125.
+
+#### T127 — Critérios de aceitação e testes automatizados
+
+- **Âmbito:** api, mobile
+- **Descrição:** Validar os 11 critérios de aceitação da feature (início temporal, janela, visualização, persistência do cronómetro, indicador, registo de duração/resultado, métricas, sem dois serviços simultâneos, sem conflitos de horário, validações em ambos os lados, testes automatizados de sucesso/falha/concorrência/limites).
+- **Critério de conclusão:**
+  - Testes automatizados cobrem cenários de sucesso, falha, concorrência e limites temporais.
+  - Todos os critérios de aceitação verificados.
+- **Dependências:** T120–T126.

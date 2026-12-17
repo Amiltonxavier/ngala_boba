@@ -28,6 +28,7 @@ import type {
   BookingDetail,
   BookingListFilters,
   BookingSummary,
+  ProviderPerformance,
   GeographyLocation,
   GeographyMatch,
   NotificationItem,
@@ -171,6 +172,8 @@ export const bookingsApi = {
   list: (filters?: BookingListFilters, params?: PageParams) =>
     requestPage<BookingSummary>(`/bookings${pageQuery({ ...filters, ...params })}`),
   get: (id: string) => request<BookingDetail>(`/bookings/${encodeURIComponent(id)}`),
+  /** Professional-only metrics aggregated from recorded executions. */
+  performance: () => request<ProviderPerformance>("/bookings/performance"),
   cancel: (id: string, reason?: string) =>
     request<BookingCore>(`/bookings/${encodeURIComponent(id)}/cancel`, { method: "PATCH", body: reason ? { reason } : {} }),
   reschedule: (id: string, date: string, startTime: string) =>

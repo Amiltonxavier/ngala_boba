@@ -85,6 +85,12 @@ export const Errors = {
       "Não é possível marcar ou reagendar para um horário no passado.",
       HttpStatus.BAD_REQUEST,
     ),
+  bookingStartTooEarly: () =>
+    new AppError(
+      "BOOKING_START_TOO_EARLY",
+      "O serviço só pode ser iniciado a partir da data e hora agendadas.",
+      HttpStatus.CONFLICT,
+    ),
   providerNotBookable: () =>
     new AppError(
       "PROVIDER_NOT_BOOKABLE",
@@ -123,6 +129,12 @@ export const Errors = {
     new AppError("BOOKING_NOT_RESCHEDULABLE", "Esta reserva não pode ser reagendada.", HttpStatus.CONFLICT),
   bookingNotCompletable: () =>
     new AppError("BOOKING_NOT_COMPLETABLE", "A reserva ainda não pode ser concluída.", HttpStatus.CONFLICT),
+  bookingProviderBusy: () =>
+    new AppError(
+      "BOOKING_PROVIDER_BUSY",
+      "Já existe um serviço em execução. Conclui-o antes de iniciar outro.",
+      HttpStatus.CONFLICT,
+    ),
   invalidProposalValidity: () =>
     new AppError(
       "PROPOSAL_INVALID_VALIDITY",
@@ -227,7 +239,7 @@ export const Errors = {
   bookingStartTooLate: () =>
     new AppError(
       "BOOKING_START_TOO_LATE",
-      "A janela de início do serviço já foi ultrapassada.",
+      "A janela de início do serviço já foi ultrapassada. Contacta o suporte para reagendar.",
       HttpStatus.CONFLICT,
     ),
   reviewNotEligible: () =>

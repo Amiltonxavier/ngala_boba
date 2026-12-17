@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SkeletonList } from "../../../shared/components/Skeleton";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -17,6 +18,8 @@ import { formatKz } from "../../../shared/utils/services";
 import { confirmAction } from "../../../shared/utils/confirm";
 import { LocationMap } from "../../../shared/components/LocationMap";
 import { routeFor } from "../../../shared/constants/design/routes";
+import { ACTIVE_BOOKING_QUERY_KEY, useActiveServiceBooking } from "../../../shared/hooks/useActiveServiceBooking";
+import { formatDurationClock, serviceTimerState, useElapsedSeconds } from "../../../shared/hooks/useServiceTimer";
 
 function moneyRows(booking: BookingDetail): [string, string][] {
   const rows: [string, string][] = [["Valor do serviço", formatKz(booking.quote.servicePriceKz)]];
@@ -50,6 +53,12 @@ function statusColors(status: string): { bg: string; text: string } {
   }
 }
 
+function formatClock(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "—";
+  return d.toLocaleTimeString("pt-AO", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Luanda" });
+}
+
 export default function ProfessionalDetalhesDaReserva() {
   const params = useLocalSearchParams<{ id?: string | string[] }>();
   const bookingId = typeof params.id === "string" ? params.id : (params.id?.[0] ?? null);
@@ -60,22 +69,40 @@ export default function ProfessionalDetalhesDaReserva() {
     queryFn: () => bookingsApi.get(bookingId as string),
     enabled: Boolean(bookingId),
   });
+  const activeBooking = useActiveServiceBooking();
+  const busyWithAnotherService = Boolean(
+    activeBooking.data && activeBooking.data.id !== bookingId,
+  );
 
-  const refresh = () => {
-    void queryClient.invalidateQueries({ queryKey: ["booking", bookingId] });
+  const elapsedSec = useElapsedSeconds(
+    booking.data?.status === "in_progress" ? (booking.data.startedAt as string | undefined) : null,
+    booking.data?.status === "in_progress" ? (booking.data.serverNow as string | undefined) : null,
+  );
+
+  const syncAfterMutation = (next: BookingDetail | (Partial<BookingDetail> & { id: string; status: string })) => {
+    if (bookingId) queryClient.setQueryData(["booking", bookingId], (prev: BookingDetail | undefined) => prev ? { ...prev, ...next } : prev);
+    // Keep active-service cache in sync without polling/refetch.
+    if (next.status === "in_progress") {
+      queryClient.setQueryData(ACTIVE_BOOKING_QUERY_KEY, (prev: any) => {
+        const base = prev ?? (booking.data ? { ...booking.data } : null);
+        return base ? { ...base, ...next } : null;
+      });
+    } else if (next.id && (queryClient.getQueryData(ACTIVE_BOOKING_QUERY_KEY) as any)?.id === next.id) {
+      queryClient.setQueryData(ACTIVE_BOOKING_QUERY_KEY, null);
+    }
     void queryClient.invalidateQueries({ queryKey: ["bookings"] });
   };
 
-  const confirm = useMutation({ mutationFn: () => bookingsApi.confirm(bookingId as string), onSuccess: refresh });
+  const confirm = useMutation({ mutationFn: () => bookingsApi.confirm(bookingId as string), onSuccess: (d) => syncAfterMutation(d as any) });
   const reject = useMutation({
     mutationFn: () => bookingsApi.reject(bookingId as string),
-    onSuccess: refresh,
+    onSuccess: (d) => syncAfterMutation(d as any),
   });
-  const complete = useMutation({ mutationFn: () => bookingsApi.complete(bookingId as string), onSuccess: refresh });
-  const start = useMutation({ mutationFn: () => bookingsApi.start(bookingId as string), onSuccess: refresh });
+  const complete = useMutation({ mutationFn: () => bookingsApi.complete(bookingId as string), onSuccess: (d) => syncAfterMutation(d as any) });
+  const start = useMutation({ mutationFn: () => bookingsApi.start(bookingId as string), onSuccess: (d) => syncAfterMutation(d as any) });
   const cancel = useMutation({
     mutationFn: () => bookingsApi.cancel(bookingId as string),
-    onSuccess: refresh,
+    onSuccess: (d) => syncAfterMutation(d as any),
   });
   const busy = confirm.isPending || reject.isPending || complete.isPending || start.isPending || cancel.isPending;
   const actionError = confirm.error ?? reject.error ?? complete.error ?? start.error ?? cancel.error;
@@ -98,14 +125,17 @@ export default function ProfessionalDetalhesDaReserva() {
 
   const detail = booking.data;
 
-  const startAvailable =
-    detail && detail.status === "confirmed"
-      ? (() => {
-          const now = Date.now();
-          const start = new Date(detail.startsAt).getTime();
-          return now >= start && now <= start + 30 * 60 * 1000;
-        })()
-      : false;
+  const startWindow = (() => {
+    if (!detail || detail.status !== "confirmed") return null;
+    const BOOKING_START_TOLERANCE_MINUTES = 10;
+    const now = Date.now();
+    const start = new Date(detail.startsAt).getTime();
+    const toleranceMs = BOOKING_START_TOLERANCE_MINUTES * 60 * 1000;
+    if (now < start) return "early" as const;
+    if (now > start + toleranceMs) return "late" as const;
+    return "open" as const;
+  })();
+  const startAvailable = startWindow === "open";
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: "#FAF8F4" }} edges={["top"]}>
@@ -177,6 +207,33 @@ export default function ProfessionalDetalhesDaReserva() {
                 </Text>
               </View>
 
+              {detail.status === "in_progress" && detail.startedAt ? (() => {
+                const estimatedMin = detail.estimatedDurationMinutes ?? Math.max(1, Math.round((new Date(detail.endsAt).getTime() - new Date(detail.startsAt).getTime()) / 60000));
+                const state = serviceTimerState(Math.floor(elapsedSec / 60), estimatedMin);
+                const colors = state === "overdue"
+                  ? { bg: "#FBE4E4", border: "#F2CACA", text: "#B3261E", label: "Tempo ultrapassado" }
+                  : state === "attention"
+                    ? { bg: "#FFF7E0", border: "#F2E2A6", text: "#7A5A00", label: "A atingir o tempo estimado" }
+                    : { bg: "#E6EFE9", border: "#CFE0D8", text: "#24503F", label: "Dentro do prazo" };
+                return (
+                  <View style={{ marginTop: 20, backgroundColor: colors.bg, borderRadius: 16, padding: 16, borderWidth: 1, borderColor: colors.border }}>
+                    <Text style={{ fontSize: 13, fontWeight: "700", color: colors.text }}>{colors.label}</Text>
+                    <Text style={{ marginTop: 8, fontSize: 34, fontWeight: "700", color: colors.text, fontVariant: ["tabular-nums"] }}>
+                      {formatDurationClock(elapsedSec)}
+                    </Text>
+                    <Text style={{ marginTop: 8, fontSize: 13, color: "#4F5B54" }}>
+                      Início efectivo: {formatClock(detail.startedAt as string)} · Estimado: {estimatedMin} min
+                    </Text>
+                    <Text style={{ marginTop: 4, fontSize: 13, color: "#4F5B54" }}>
+                      {detail.customerName} · {detail.serviceName} · {bookingModalityLabel(detail.modality)}
+                    </Text>
+                    <Text style={{ marginTop: 4, fontSize: 13, color: "#4F5B54" }}>
+                      Horário acordado: {detail.startTime} – {detail.endTime}
+                    </Text>
+                  </View>
+                );
+              })() : null}
+
               {/* Summary card */}
               <View style={{ backgroundColor: "#FFFFFF", borderRadius: 16, paddingVertical: 4, paddingHorizontal: 16, marginTop: 20 }}>
                 {[
@@ -239,9 +296,19 @@ export default function ProfessionalDetalhesDaReserva() {
                 A conclusão do serviço fica disponível depois de a reserva estar confirmada.
               </Text>
 
-              {detail.status === "confirmed" && !startAvailable ? (
+              {detail.status === "confirmed" && startWindow === "early" ? (
                 <Text style={{ marginTop: 8, fontSize: 12, lineHeight: 18, color: "#4F5B54" }}>
                   O início do serviço fica disponível a partir de {detail.startTime} de {formatBookingDate(detail.date)}.
+                </Text>
+              ) : null}
+              {detail.status === "confirmed" && startWindow === "late" ? (
+                <Text style={{ marginTop: 8, fontSize: 12, lineHeight: 18, color: "#B3261E" }}>
+                  A janela de início para esta reserva já foi ultrapassada. Contacta o suporte para reagendar.
+                </Text>
+              ) : null}
+              {detail.status === "confirmed" && busyWithAnotherService ? (
+                <Text style={{ marginTop: 8, fontSize: 12, lineHeight: 18, color: "#B3261E" }}>
+                  Já existe um serviço em execução. Conclui-o antes de iniciar outro.
                 </Text>
               ) : null}
 
@@ -301,9 +368,9 @@ export default function ProfessionalDetalhesDaReserva() {
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel="Iniciar serviço"
-                    disabled={busy || !startAvailable}
+                    disabled={busy || !startAvailable || busyWithAnotherService}
                     onPress={() => start.mutate()}
-                    style={{ flex: 1, height: 52, borderRadius: 14, backgroundColor: busy || !startAvailable ? "#9DB8AB" : "#24503F", alignItems: "center", justifyContent: "center", opacity: startAvailable ? 1 : 0.6 }}
+                    style={{ flex: 1, height: 52, borderRadius: 14, backgroundColor: busy || !startAvailable || busyWithAnotherService ? "#9DB8AB" : "#24503F", alignItems: "center", justifyContent: "center", opacity: startAvailable && !busyWithAnotherService ? 1 : 0.6 }}
                   >
                     <Text style={{ fontSize: 15, fontWeight: "700", color: "#FFFFFF" }}>
                       {start.isPending ? "A iniciar…" : "Iniciar serviço"}

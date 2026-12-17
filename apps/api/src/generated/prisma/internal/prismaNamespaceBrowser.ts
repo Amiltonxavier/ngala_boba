@@ -458,8 +458,13 @@ export const BookingScalarFieldEnum = {
   providerPayoutKz: 'providerPayoutKz',
   idempotencyKey: 'idempotencyKey',
   holdExpiresAt: 'holdExpiresAt',
+  startedAt: 'startedAt',
   cancelledAt: 'cancelledAt',
   completedAt: 'completedAt',
+  estimatedDurationMinutes: 'estimatedDurationMinutes',
+  actualDurationMinutes: 'actualDurationMinutes',
+  durationDeltaMinutes: 'durationDeltaMinutes',
+  executionResult: 'executionResult',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

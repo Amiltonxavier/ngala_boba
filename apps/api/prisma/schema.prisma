@@ -377,8 +377,13 @@ model Booking {
   providerPayoutKz Decimal             @db.Decimal(19, 4)
   idempotencyKey  String?              @unique @db.VarChar(120)
   holdExpiresAt   DateTime?            @db.Timestamptz(3)
+  startedAt       DateTime?            @db.Timestamptz(3)
   cancelledAt     DateTime?            @db.Timestamptz(3)
   completedAt     DateTime?            @db.Timestamptz(3)
+  estimatedDurationMinutes Int?
+  actualDurationMinutes    Int?
+  durationDeltaMinutes     Int?
+  executionResult          String?             @db.VarChar(20)
   createdAt       DateTime             @default(now()) @db.Timestamptz(3)
   updatedAt       DateTime             @updatedAt @db.Timestamptz(3)
   items           BookingItem[]
