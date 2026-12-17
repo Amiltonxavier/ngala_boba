@@ -224,6 +224,12 @@ export const Errors = {
     new AppError("PROPOSAL_EXPIRED", "Esta proposta já não é válida.", HttpStatus.CONFLICT),
   proposalClosed: () =>
     new AppError("PROPOSAL_CLOSED", "Esta proposta já foi encerrada.", HttpStatus.CONFLICT),
+  bookingStartTooLate: () =>
+    new AppError(
+      "BOOKING_START_TOO_LATE",
+      "A janela de início do serviço já foi ultrapassada.",
+      HttpStatus.CONFLICT,
+    ),
   reviewNotEligible: () =>
     new AppError(
       "REVIEW_NOT_ELIGIBLE",

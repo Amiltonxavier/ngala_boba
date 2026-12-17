@@ -509,6 +509,16 @@ export class BookingsService {
     if (booking.status !== "confirmed") {
       throw Errors.bookingNotCompletable();
     }
+    // Validação temporal baseada no relógio do servidor (não confiar no dispositivo).
+    const now = Date.now();
+    const startsAt = booking.startsAt.getTime();
+    const toleranceMs = 30 * 60 * 1000;
+    if (now < startsAt) {
+      throw Errors.timeInPast();
+    }
+    if (now > startsAt + toleranceMs) {
+      throw Errors.bookingStartTooLate();
+    }
     const updated = await this.prisma.$transaction(async (tx) => {
       const result = await tx.booking.update({
         where: { id },

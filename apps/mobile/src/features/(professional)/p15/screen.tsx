@@ -98,6 +98,15 @@ export default function ProfessionalDetalhesDaReserva() {
 
   const detail = booking.data;
 
+  const startAvailable =
+    detail && detail.status === "confirmed"
+      ? (() => {
+          const now = Date.now();
+          const start = new Date(detail.startsAt).getTime();
+          return now >= start && now <= start + 30 * 60 * 1000;
+        })()
+      : false;
+
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: "#FAF8F4" }} edges={["top"]}>
       <ScrollView
@@ -230,6 +239,12 @@ export default function ProfessionalDetalhesDaReserva() {
                 A conclusão do serviço fica disponível depois de a reserva estar confirmada.
               </Text>
 
+              {detail.status === "confirmed" && !startAvailable ? (
+                <Text style={{ marginTop: 8, fontSize: 12, lineHeight: 18, color: "#4F5B54" }}>
+                  O início do serviço fica disponível a partir de {detail.startTime} de {formatBookingDate(detail.date)}.
+                </Text>
+              ) : null}
+
               <ErrorMessage message={actionError ? errorMessage(actionError, "Não foi possível concluir a acção.") : null} />
 
               {detail.status === "completed" ? (
@@ -286,9 +301,9 @@ export default function ProfessionalDetalhesDaReserva() {
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel="Iniciar serviço"
-                    disabled={busy}
+                    disabled={busy || !startAvailable}
                     onPress={() => start.mutate()}
-                    style={{ flex: 1, height: 52, borderRadius: 14, backgroundColor: busy ? "#9DB8AB" : "#24503F", alignItems: "center", justifyContent: "center" }}
+                    style={{ flex: 1, height: 52, borderRadius: 14, backgroundColor: busy || !startAvailable ? "#9DB8AB" : "#24503F", alignItems: "center", justifyContent: "center", opacity: startAvailable ? 1 : 0.6 }}
                   >
                     <Text style={{ fontSize: 15, fontWeight: "700", color: "#FFFFFF" }}>
                       {start.isPending ? "A iniciar…" : "Iniciar serviço"}
