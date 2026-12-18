@@ -24,8 +24,8 @@ const provider = (overrides: Partial<ProviderSummary> = {}): ProviderSummary => 
 describe("home helpers", () => {
   it("maps catalogue icons to bundled design icons", () => {
     expect(categoryIconName("scissors")).toBe("scissors");
-    expect(categoryIconName("sparkles")).toBe("star");
-    expect(categoryIconName("nail")).toBe("grid");
+    expect(categoryIconName("sparkles")).toBe("sparkles");
+    expect(categoryIconName("nail")).toBe("hand");
     expect(categoryIconName(" Scissors ")).toBe("scissors");
     expect(categoryIconName(null)).toBe("grid");
     expect(categoryIconName("unknown")).toBe("grid");
