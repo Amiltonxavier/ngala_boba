@@ -148,11 +148,11 @@ export default function AdminCategoriasEServicos() {
               disabled={saveCategory.isPending} loading={saveCategory.isPending}
             />
             {selected ? <SecondaryButton label="Nova categoria" className="mt-3" onPress={resetForm} /> : null}
-            <Text className="mt-3 text-[12px] text-muted">
+            <Text className="mt-3 text-[12px] text-muted font-body">
               Categorias ocultas deixam de aparecer no catálogo público e nas subcategorias associadas.
             </Text>
 
-            <Text className="mt-6 text-[15px] font-semibold text-ink">Categorias existentes</Text>
+            <Text className="mt-6 text-[15px] font-body-semibold text-ink">Categorias existentes</Text>
             {!categories.isLoading && !categories.error && categories.items.length === 0 ? (
               <Body className="mt-2 text-muted">Ainda não há categorias.</Body>
             ) : null}

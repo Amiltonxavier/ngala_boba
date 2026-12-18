@@ -72,22 +72,22 @@ export default function ClientPerfilLocalizacao() {
         <Title>A tua zona.</Title>
 
         <Card className="mt-6">
-          <Text className="text-[15px] font-bold text-ink">Localização</Text>
-          <Text className="mt-2 text-[13px] leading-[18px] text-muted">
+          <Text className="text-[15px] font-body-bold text-ink">Localização</Text>
+          <Text className="mt-2 text-[13px] leading-[18px] text-muted font-body">
             {saved
               ? `Procuras em ${neighborhood}, ${city}. A localização não é partilhada com os profissionais.`
               : "Ainda não há uma zona guardada. Podes usar o dispositivo ou defini-la manualmente."}
           </Text>
           {saved && consentAt ? (
-            <Text className="mt-1 text-[12px] leading-[16px] text-muted">
+            <Text className="mt-1 text-[12px] leading-[16px] text-muted font-body">
               Consentimento registado em {formatDateLabel(consentAt.slice(0, 10))}. Podes revogá-lo em
               qualquer momento.
             </Text>
           ) : null}
           {automatic.message ? (
-            <Text className="mt-2 text-[12px] leading-[16px] text-primary">{automatic.message}</Text>
+            <Text className="mt-2 text-[12px] leading-[16px] text-primary font-body">{automatic.message}</Text>
           ) : null}
-          {error ? <Text className="mt-2 text-[12px] leading-[16px] text-error">{error}</Text> : null}
+          {error ? <Text className="mt-2 text-[12px] leading-[16px] text-error font-body">{error}</Text> : null}
           <PrimaryButton
             label={automatic.status === "loading" ? "A obter localização…" : "Usar a minha localização"}
             className="mt-3"

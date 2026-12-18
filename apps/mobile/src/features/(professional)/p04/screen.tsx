@@ -156,14 +156,14 @@ export default function ProfessionalPerfilEmAnalise() {
 
         {latest && stage !== "approved" ? (
           <Card className="mt-6">
-            <Text className="text-[13px] font-semibold uppercase tracking-[1px] text-primary">
+            <Text className="text-[13px] font-body-semibold uppercase tracking-[1px] text-primary">
               Processo actual
             </Text>
             <View className="mt-3 flex-row items-center justify-between">
-              <Text className="text-[15px] text-ink">{documentTypeLabel(latest.documentType)}</Text>
-              <Text className="text-[13px] font-semibold text-primary">{verificationStatusLabel(latest.status)}</Text>
+              <Text className="text-[15px] text-ink font-body">{documentTypeLabel(latest.documentType)}</Text>
+              <Text className="text-[13px] font-body-semibold text-primary">{verificationStatusLabel(latest.status)}</Text>
             </View>
-            <Text className="mt-1 text-[12px] text-muted">
+            <Text className="mt-1 text-[12px] text-muted font-body">
               Submetido em {new Date(latest.createdAt).toLocaleDateString("pt-PT")}
             </Text>
           </Card>

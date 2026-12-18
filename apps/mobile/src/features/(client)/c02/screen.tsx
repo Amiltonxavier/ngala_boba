@@ -17,7 +17,7 @@ export default function ClientComoQueresUsar() {
       <AppBar title="Como queres usar?" back onBack={() => router.push(routeFor("C01"))} />
       <Page>
         <Title>O cuidado certo.{"\n"}Do teu lado.</Title>
-        <Text className="mt-4 text-[15px] leading-[21px] text-muted">
+        <Text className="mt-4 text-[15px] leading-[21px] text-muted font-body">
           Escolhe o teu perfil. Podes mudar mais tarde.
         </Text>
 

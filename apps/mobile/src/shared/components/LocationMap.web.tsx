@@ -20,18 +20,18 @@ export function LocationMap({ location, title = "Local do serviço", className =
 
   return (
     <View className={`mt-5 ${className}`}>
-      <Text className="text-[17px] font-bold text-ink">{title}</Text>
-      {description ? <Text className="mt-2 text-[14px] leading-[20px] text-muted">{description}</Text> : null}
+      <Text className="text-[16px] font-body-bold text-ink">{title}</Text>
+      {description ? <Text className="mt-2 text-[13px] leading-[20px] text-muted font-body">{description}</Text> : null}
       {service ? (
         <Pressable accessibilityRole="link" onPress={openExternalMap} className="mt-3 self-start">
-          <Text className="text-[14px] font-semibold text-primary">Abrir no mapa</Text>
+          <Text className="text-[13px] font-body-semibold text-primary">Abrir no mapa</Text>
         </Pressable>
       ) : (
-        <Text className="mt-2 text-[13px] leading-[19px] text-muted">
+        <Text className="mt-2 text-[13px] leading-[19px] text-muted font-body">
           Mapa indisponível sem coordenadas do local. Usa a zona indicada acima.
         </Text>
       )}
-      <Text className="mt-2 text-[11px] text-muted">© OpenStreetMap · © CARTO</Text>
+      <Text className="mt-2 text-[11px] text-muted font-body">© OpenStreetMap · © CARTO</Text>
     </View>
   );
 }

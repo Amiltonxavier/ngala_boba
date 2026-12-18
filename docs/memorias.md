@@ -374,3 +374,10 @@ Tarefas do plano concluídas (T01–T35), melhorias T36–T45 entregues e T46 ex
 - Factories criadas em `apps/api/test/factories/index.ts`.
 - Novos testes em `apps/api/test/bookings-start-complete.test.ts` (5) cobrindo provider busy, janela de início e completedAt.
 - Baseline actual: API 277 unitários + 13 integração; contracts 61; shared 15.
+
+## Actualização (18 de Dezembro de 2026) — Direção visual v2 ("limpa e profissional")
+
+- Aplicada a EMENDA v2 à app mobile: paleta v2 (16 tokens), tipografia Sora/Manrope, espaçamento 4pt, componentes v2 (tiles sem borda/sombra, TabBar flutuante em pílula, IconCircleButton, Timeline, PromoBanner, Section, Display, StatusBadge).
+- Instaladas `@expo-google-fonts/sora` e `@expo-google-fonts/manrope`; removido DM Sans do carregamento.
+- Codemod de classes Tailwind e hex executado em `apps/mobile/src`; typecheck, lint e export web passam.
+- Documento de referência: `docs/IMPLEMENTATION-LEDGER.md`.

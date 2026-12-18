@@ -137,10 +137,10 @@ export function RequestComposer({ initialStep = 1, onSuccess, onCancel }: Reques
       <View>
         <Eyebrow>PEDIDO DE PROPOSTAS · 1 DE 3</Eyebrow>
         <Title className="mt-4">Conta-nos o que precisas.</Title>
-        <Text className="mt-3 text-[15px] leading-[21px] text-muted">Recebe propostas e escolhe com calma. Publicar é gratuito.</Text>
+        <Text className="mt-3 text-[15px] leading-[21px] text-muted font-body">Recebe propostas e escolhe com calma. Publicar é gratuito.</Text>
 
         <View className="mt-6 gap-3">
-          <Text className="text-[13px] font-medium text-ink">Categoria</Text>
+          <Text className="text-[13px] font-body-medium text-ink">Categoria</Text>
           {categories.isLoading ? <ActivityIndicator /> : null}
           <ErrorMessage message={categories.error instanceof Error ? categories.error.message : null} onRetry={() => void categories.refetch()} />
           <View className="flex-row flex-wrap gap-2">
@@ -160,8 +160,8 @@ export function RequestComposer({ initialStep = 1, onSuccess, onCancel }: Reques
           <Input label="Descreve o serviço" value={draft.description} onChangeText={(description) => { draft.update({ description }); setError(null); }} placeholder="Inclui os detalhes que ajudam a preparar uma proposta" autoCapitalize="sentences" />
 
           <View className="gap-2">
-            <Text className="text-[13px] font-medium text-ink">Fotografias de referência (opcional)</Text>
-            <Text className="text-[12px] leading-[16px] text-muted">
+            <Text className="text-[13px] font-body-medium text-ink">Fotografias de referência (opcional)</Text>
+            <Text className="text-[12px] leading-[16px] text-muted font-body">
               Até 3 imagens. Os metadados de localização são removidos antes de as partilhar.
             </Text>
             <View className="flex-row flex-wrap gap-3">
@@ -173,7 +173,7 @@ export function RequestComposer({ initialStep = 1, onSuccess, onCancel }: Reques
                     onPress={() => draft.update({ images: draft.images.filter((item) => item !== url) })}
                     className="mt-1 self-start py-1"
                   >
-                    <Text className="text-[12px] font-semibold text-error">Remover</Text>
+                    <Text className="text-[12px] font-body-semibold text-error">Remover</Text>
                   </Pressable>
                 </View>
               ))}
@@ -183,9 +183,9 @@ export function RequestComposer({ initialStep = 1, onSuccess, onCancel }: Reques
                   accessibilityState={{ disabled: uploading }}
                   disabled={uploading}
                   onPress={addImage}
-                  className={`h-[96px] w-[96px] items-center justify-center rounded-[12px] border border-line bg-soft px-2 ${uploading ? "opacity-60" : ""}`}
+                  className={`h-[96px] w-[96px] items-center justify-center rounded-xl border border-line bg-tile px-2 ${uploading ? "opacity-60" : ""}`}
                 >
-                  <Text className="text-center text-[12px] font-semibold text-primary">
+                  <Text className="text-center text-[12px] font-body-semibold text-primary">
                     {uploading ? "A carregar…" : "Adicionar"}
                   </Text>
                 </Pressable>
@@ -200,9 +200,9 @@ export function RequestComposer({ initialStep = 1, onSuccess, onCancel }: Reques
               <Pressable
                 accessibilityRole="button"
                 onPress={handleCancel}
-                className="h-[54px] flex-1 items-center justify-center rounded-[14px] bg-soft"
+                className="h-[54px] flex-1 items-center justify-center rounded-2xl bg-tile"
               >
-                <Text className="text-[16px] font-semibold text-primary">Cancelar</Text>
+                <Text className="text-[16px] font-body-semibold text-primary">Cancelar</Text>
               </Pressable>
             ) : null}
             <View className="flex-1">
@@ -230,7 +230,7 @@ export function RequestComposer({ initialStep = 1, onSuccess, onCancel }: Reques
         <Eyebrow>PEDIDO DE PROPOSTAS · 2 DE 3</Eyebrow>
         <Title className="mt-4">Onde e quando?</Title>
         <View className="mt-6 gap-3">
-          <Text className="text-[13px] font-medium text-ink">Tipo de atendimento</Text>
+          <Text className="text-[13px] font-body-medium text-ink">Tipo de atendimento</Text>
           <View className="flex-row flex-wrap gap-2">
             {modalities.map((item) => (
               <Chip key={item.value} label={item.label} active={draft.modality === item.value} onPress={() => draft.update({ modality: item.value })} />
@@ -248,9 +248,9 @@ export function RequestComposer({ initialStep = 1, onSuccess, onCancel }: Reques
               <Pressable
                 accessibilityRole="button"
                 onPress={handleCancel}
-                className="h-[54px] flex-1 items-center justify-center rounded-[14px] bg-soft"
+                className="h-[54px] flex-1 items-center justify-center rounded-2xl bg-tile"
               >
-                <Text className="text-[16px] font-semibold text-primary">Cancelar</Text>
+                <Text className="text-[16px] font-body-semibold text-primary">Cancelar</Text>
               </Pressable>
             ) : null}
             <View className="flex-1">
@@ -279,13 +279,13 @@ export function RequestComposer({ initialStep = 1, onSuccess, onCancel }: Reques
       <Title className="mt-4">Pronto para publicar?</Title>
       <View className="mt-5">
         <Card>
-          <Text className="text-[17px] font-bold text-ink">{draft.title || "Sem título"}</Text>
-          <Text className="mt-2 text-[13px] text-muted">{draft.categoryName} · {draft.city}, {draft.neighborhood} · {draft.desiredDate}</Text>
-          <Text className="mt-3 text-[15px] leading-[21px] text-ink">{draft.description}</Text>
-          <Text className="mt-2 text-[13px] font-medium text-primary">{serviceModeLabel(draft.serviceMode)}</Text>
+          <Text className="text-[16px] font-body-bold text-ink">{draft.title || "Sem título"}</Text>
+          <Text className="mt-2 text-[13px] text-muted font-body">{draft.categoryName} · {draft.city}, {draft.neighborhood} · {draft.desiredDate}</Text>
+          <Text className="mt-3 text-[15px] leading-[21px] text-ink font-body">{draft.description}</Text>
+          <Text className="mt-2 text-[13px] font-body-medium text-primary">{serviceModeLabel(draft.serviceMode)}</Text>
         </Card>
         <View className="mt-4">
-          <Text className="mb-2 text-[13px] font-medium text-ink">Onde precisas do serviço?</Text>
+          <Text className="mb-2 text-[13px] font-body-medium text-ink">Onde precisas do serviço?</Text>
           <Segmented
             items={SERVICE_MODE_OPTIONS.map((option) => serviceModeShortLabel(option.value))}
             active={serviceModeShortLabel(draft.serviceMode)}

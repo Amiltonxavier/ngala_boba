@@ -34,7 +34,7 @@ export default function ClientCategorias() {
       <AppBar title="Categorias" back onBack={() => router.push(routeFor("C08"))} />
       <Page>
         <Title>Escolhe o teu cuidado.</Title>
-        <Text className="mt-2 text-[15px] text-muted">
+        <Text className="mt-2 text-[15px] text-muted font-body">
           {filters.q ? `Pesquisa: “${filters.q}”` : "Todas as categorias"}
           {where ? ` · ${where}` : ""}
         </Text>

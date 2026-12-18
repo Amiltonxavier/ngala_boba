@@ -1,7 +1,7 @@
 import { Text, View } from "react-native";
 import { router } from "expo-router";
 import { SkeletonList } from "../../../shared/components/Skeleton";
-import { AppBar, Body, DesignScreen, Page, RowLink, Title } from "../../../shared/components/design";
+import { AppBar, Body, DesignScreen, Page, RowLink, Stat, Title } from "../../../shared/components/design";
 import { SignOutButton } from "../../../shared/components/SignOutButton";
 import { routeFor } from "../../../shared/constants/design/routes";
 import { adminApi } from "../../../services";
@@ -38,12 +38,9 @@ export default function AdminOperacoes() {
         ) : null}
         {!token ? <Body className="mt-4 text-muted">Inicia sessão como administrador para carregar os indicadores.</Body> : null}
 
-        <View className="mt-4 rounded-[16px] bg-surface p-4">
+        <View className="mt-4 flex-row flex-wrap gap-3">
           {stats.map(([label, value]) => (
-            <View key={label} className="flex-row items-center justify-between py-[7px]">
-              <Text className="text-[14px] text-muted">{label}</Text>
-              <Text className="text-[15px] font-bold text-ink">{value}</Text>
-            </View>
+            <Stat key={label} value={value} label={label} />
           ))}
         </View>
 

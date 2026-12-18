@@ -23,7 +23,7 @@ export function RoleRouteGate({
   const screen = pathname.split("/")[2]?.toLowerCase() ?? "";
 
   if (!isReady) {
-    return <View className="flex-1 items-center justify-center bg-canvas"><ActivityIndicator color={colors.primary} /></View>;
+    return <View className="flex-1 items-center justify-center bg-surface"><ActivityIndicator color={colors.primary} /></View>;
   }
 
   if (publicScreens.includes(screen)) return children;

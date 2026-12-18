@@ -71,7 +71,7 @@ export default function ClientReagendarReserva() {
       {slots.isLoading ? <View className="mt-4"><SkeletonList rows={3} /></View> : null}
       <ErrorMessage message={slots.error ? errorMessage(slots.error, "Não foi possível carregar os horários.") : null} onRetry={() => void slots.refetch()} />
       {!slots.isLoading && date && times.length === 0 ? <Banner className="mt-4">Não existem horários disponíveis nesta data.</Banner> : null}
-      <View className="mt-4 flex-row flex-wrap gap-2">{times.map((time) => <Pressable key={time} accessibilityRole="button" accessibilityState={{ selected: selectedTime === time }} onPress={() => setSelectedTime(time)} className={`rounded-[12px] px-4 py-3 ${selectedTime === time ? "bg-primary" : "bg-soft"}`}><Text className={selectedTime === time ? "font-semibold text-surface" : "font-semibold text-ink"}>{time}</Text></Pressable>)}</View>
+      <View className="mt-4 flex-row flex-wrap gap-2">{times.map((time) => <Pressable key={time} accessibilityRole="button" accessibilityState={{ selected: selectedTime === time }} onPress={() => setSelectedTime(time)} className={`rounded-xl px-4 py-3 ${selectedTime === time ? "bg-primary" : "bg-tile"}`}><Text className={selectedTime === time ? "font-body-semibold text-surface" : "font-body-semibold text-ink"}>{time}</Text></Pressable>)}</View>
       <ErrorMessage message={error} />
       <Banner className="mt-4">O horário actual mantém-se até a alteração ser guardada.</Banner>
       <PrimaryButton label={loading ? "A guardar…" : "Confirmar novo horário"} className="mt-4" loading={loading} disabled={loading || !selectedTime || booking.isLoading || !details} onPress={confirm} />

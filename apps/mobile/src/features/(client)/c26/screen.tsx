@@ -1,9 +1,10 @@
+import { colors } from "../../../theme/tokens";
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SkeletonList } from "../../../shared/components/Skeleton";
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Icon } from '../../../shared/components/design';
+import { Display, Icon, Timeline } from '../../../shared/components/design';
 import { ErrorMessage } from '../../../shared/ui';
 import {
   bookingModalityLabel,
@@ -34,15 +35,15 @@ function formatBookingDate(date: string): string {
 function statusColors(status: string): { bg: string; text: string } {
   switch (status) {
     case 'pending':
-      return { bg: '#FFF3CD', text: '#7A5A00' };
+      return { bg: colors.warningSoft, text: colors.warning };
     case 'completed':
-      return { bg: '#ECE7DE', text: '#4F5B54' };
+      return { bg: colors.tileStrong, text: colors.muted };
     case 'cancelled':
-      return { bg: '#FBE4E4', text: '#B3261E' };
+      return { bg: colors.errorSoft, text: colors.error };
     case 'expired':
-      return { bg: '#ECE7DE', text: '#4F5B54' };
+      return { bg: colors.tileStrong, text: colors.muted };
     default:
-      return { bg: '#E6EFE9', text: '#24503F' };
+      return { bg: colors.tile, text: colors.primaryDark };
   }
 }
 
@@ -57,7 +58,7 @@ export default function ClientDetalhesDaReserva() {
   const dispute = useMutation({ mutationFn: () => bookingsApi.dispute(bookingId!), onSuccess: refresh });
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#FAF8F4' }} edges={['top']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.surface }} edges={['top']}>
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={{ paddingBottom: 100, alignItems: 'center' }}
@@ -72,9 +73,9 @@ export default function ClientDetalhesDaReserva() {
               onPress={() => router.push(routeFor('C25'))}
               style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
             >
-              <Icon name='back' tint='#255C4D' />
+              <Icon name='back' tint={colors.primary} />
             </Pressable>
-            <Text style={{ flex: 1, textAlign: 'center', fontSize: 16, fontWeight: '700', color: '#1B2B24' }}>
+            <Text style={{ flex: 1, textAlign: 'center', fontSize: 16, color: colors.ink }}>
               Detalhes da reserva
             </Text>
             <View style={{ width: 44, height: 44 }} />
@@ -101,49 +102,47 @@ export default function ClientDetalhesDaReserva() {
                   return (
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.bg, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 }}>
                       <Icon name='check' size={14} tint={colors.text} />
-                      <Text style={{ fontSize: 14, fontWeight: '700', color: colors.text }}>
+                      <Text style={{ fontSize: 14, color: colors.text }}>
                         {bookingStatusLabel(data.status)}
                       </Text>
                     </View>
                   );
                 })()}
-                <Text style={{ fontSize: 13, color: '#4F5B54' }}>
-                  Reserva <Text style={{ fontWeight: '700', color: '#1B2B24' }}>{data.reference}</Text>
-                </Text>
+                <Display className="text-center">{data.reference}</Display>
               </View>
 
               {/* Title + professional */}
-              <Text style={{ fontSize: 26, fontWeight: '700', color: '#1B2B24', marginTop: 16 }}>{data.serviceName}</Text>
+              <Text style={{ fontSize: 26, color: colors.ink, marginTop: 16 }}>{data.serviceName}</Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 6 }}>
-                <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: '#E6EFE9', alignItems: 'center', justifyContent: 'center' }}>
-                  <Icon name='user' size={16} tint='#24503F' />
+                <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: colors.tile, alignItems: 'center', justifyContent: 'center' }}>
+                  <Icon name='user' size={16} tint={colors.primaryDark} />
                 </View>
-                <Text style={{ fontSize: 15, color: '#4F5B54', marginLeft: 8 }}>
-                  com <Text style={{ fontWeight: '700', color: '#1B2B24' }}>{data.providerName}</Text>
+                <Text style={{ fontSize: 15, color: colors.muted, marginLeft: 8 }}>
+                  com <Text style={{ color: colors.ink }}>{data.providerName}</Text>
                 </Text>
               </View>
 
               {/* Summary card */}
-              <View style={{ backgroundColor: '#FFFFFF', borderRadius: 16, paddingVertical: 4, paddingHorizontal: 16, marginTop: 20 }}>
+              <View style={{ backgroundColor: colors.surface, borderRadius: 16, paddingVertical: 4, paddingHorizontal: 16, marginTop: 20 }}>
                 {[
                   { icon: 'calendar' as const, label: 'Data', value: formatBookingDate(data.date) },
                   { icon: 'calendar' as const, label: 'Horário', value: `${data.startTime} – ${data.endTime}` },
                   { icon: 'pin' as const, label: 'Local', value: bookingModalityLabel(data.modality) },
                 ].map((row, index) => (
-                  <View key={row.label} style={{ height: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopWidth: index === 0 ? 0 : 1, borderTopColor: '#F0ECE4' }}>
+                  <View key={row.label} style={{ height: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopWidth: index === 0 ? 0 : 1, borderTopColor: colors.tileStrong }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                      <Icon name={row.icon} size={18} tint='#24503F' />
-                      <Text style={{ fontSize: 14, color: '#4F5B54' }}>{row.label}</Text>
+                      <Icon name={row.icon} size={18} tint={colors.primaryDark} />
+                      <Text style={{ fontSize: 14, color: colors.muted }}>{row.label}</Text>
                     </View>
-                    <Text style={{ fontSize: 15, fontWeight: '700', color: '#1B2B24' }}>{row.value}</Text>
+                    <Text style={{ fontSize: 15, color: colors.ink }}>{row.value}</Text>
                   </View>
                 ))}
-                <View style={{ height: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopColor: '#F0ECE4' }}>
+                <View style={{ height: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopColor: colors.tileStrong }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                    <Icon name='wallet' size={18} tint='#24503F' />
-                    <Text style={{ fontSize: 14, color: '#4F5B54' }}>Valor</Text>
+                    <Icon name='wallet' size={18} tint={colors.primaryDark} />
+                    <Text style={{ fontSize: 14, color: colors.muted }}>Valor</Text>
                   </View>
-                  <Text style={{ fontSize: 18, fontWeight: '700', color: '#24503F' }}>
+                  <Text style={{ fontSize: 18, color: colors.primaryDark }}>
                     {data.quote.totalKz.toLocaleString('pt-AO')} Kz
                   </Text>
                 </View>
@@ -152,8 +151,8 @@ export default function ClientDetalhesDaReserva() {
               {/* About service */}
               {data.description ? (
                 <View style={{ marginTop: 28 }}>
-                  <Text style={{ fontSize: 17, fontWeight: '700', color: '#1B2B24', marginBottom: 12 }}>Sobre o serviço</Text>
-                  <Text style={{ fontSize: 15, lineHeight: 23, color: '#4F5B54' }}>{data.description}</Text>
+                  <Text style={{ fontSize: 17, color: colors.ink, marginBottom: 12 }}>Sobre o serviço</Text>
+                  <Text style={{ fontSize: 15, lineHeight: 23, color: colors.muted }}>{data.description}</Text>
                 </View>
               ) : null}
 
@@ -166,7 +165,7 @@ export default function ClientDetalhesDaReserva() {
 
               {data?.status === 'awaiting_confirmation' ? (
                 <View style={{ marginTop: 20, gap: 12 }}>
-                  <Text style={{ fontSize: 15, fontWeight: '600', color: '#1B2B24' }}>
+                  <Text style={{ fontSize: 15, color: colors.ink }}>
                     O profissional marcou o serviço como concluído. Confirma ou contesta?
                   </Text>
                   <View style={{ flexDirection: 'row', gap: 12 }}>
@@ -174,9 +173,9 @@ export default function ClientDetalhesDaReserva() {
                       accessibilityRole='button'
                       disabled={confirmCompletion.isPending || dispute.isPending}
                       onPress={() => confirmCompletion.mutate()}
-                      style={{ flex: 1, height: 48, borderRadius: 12, backgroundColor: '#24503F', alignItems: 'center', justifyContent: 'center' }}
+                      style={{ flex: 1, height: 48, borderRadius: 12, backgroundColor: colors.primaryDark, alignItems: 'center', justifyContent: 'center' }}
                     >
-                      <Text style={{ color: '#FFFFFF', fontWeight: '700' }}>
+                      <Text style={{ color: colors.surface,}}>
                         {confirmCompletion.isPending ? 'A confirmar…' : 'Confirmar conclusão'}
                       </Text>
                     </Pressable>
@@ -184,9 +183,9 @@ export default function ClientDetalhesDaReserva() {
                       accessibilityRole='button'
                       disabled={confirmCompletion.isPending || dispute.isPending}
                       onPress={() => dispute.mutate()}
-                      style={{ flex: 1, height: 48, borderRadius: 12, borderWidth: 2, borderColor: '#B3261E', backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}
+                      style={{ flex: 1, height: 48, borderRadius: 12, borderWidth: 2, borderColor: colors.error, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' }}
                     >
-                      <Text style={{ color: '#B3261E', fontWeight: '700' }}>
+                      <Text style={{ color: colors.error,}}>
                         {dispute.isPending ? 'A contestar…' : 'Contestar'}
                       </Text>
                     </Pressable>
@@ -196,10 +195,10 @@ export default function ClientDetalhesDaReserva() {
 
               {review ? (
                 <View style={{ marginTop: 28 }}>
-                  <Text style={{ fontSize: 17, fontWeight: '700', color: '#1B2B24', marginBottom: 12 }}>A tua avaliação</Text>
-                  <View style={{ backgroundColor: '#FFFFFF', borderRadius: 16, padding: 16 }}>
-                    <View style={{ flexDirection: "row" }}>{Array.from({ length: review.rating }).map((_, i) => <Icon key={i} name="star" size={16} tint="#E0A526" />)}</View>
-                    <Text style={{ marginTop: 8, fontSize: 14, lineHeight: 20, color: '#4F5B54' }}>{review.comment}</Text>
+                  <Text style={{ fontSize: 17, color: colors.ink, marginBottom: 12 }}>A tua avaliação</Text>
+                  <View style={{ backgroundColor: colors.surface, borderRadius: 16, padding: 16 }}>
+                    <View style={{ flexDirection: "row" }}>{Array.from({ length: review.rating }).map((_, i) => <Icon key={i} name="star" size={16} tint={colors.amber} />)}</View>
+                    <Text style={{ marginTop: 8, fontSize: 14, lineHeight: 20, color: colors.muted }}>{review.comment}</Text>
                   </View>
                 </View>
               ) : canReviewBooking(data.status, false) ? (
@@ -208,7 +207,7 @@ export default function ClientDetalhesDaReserva() {
                   onPress={() => router.push({ pathname: String(routeFor('C31')), params: { bookingId } })}
                   style={{ marginTop: 20, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' }}
                 >
-                  <Text style={{ fontSize: 14, fontWeight: '600', color: '#24503F' }}>Avaliar serviço</Text>
+                  <Text style={{ fontSize: 14, color: colors.primaryDark }}>Avaliar serviço</Text>
                 </Pressable>
               ) : null}
             </>
@@ -217,7 +216,7 @@ export default function ClientDetalhesDaReserva() {
       </ScrollView>
 
       {data && canChangeBooking(data.status) ? (
-        <View style={{ position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: '#FAF8F4', borderTopColor: '#ECE7DE', paddingHorizontal: 20, paddingTop: 12, paddingBottom: 16 }}>
+        <View style={{ position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: colors.surface, borderTopColor: colors.tileStrong, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 16 }}>
           <View style={{ width: '100%', maxWidth: 480, alignSelf: 'center', flexDirection: 'row', gap: 12 }}>
             <Pressable
               accessibilityRole='button'
@@ -226,17 +225,17 @@ export default function ClientDetalhesDaReserva() {
                 const confirmed = await confirmAction('Cancelar esta reserva?', { title: 'Cancelar reserva', confirmLabel: 'Sim, cancelar', destructive: true });
                 if (confirmed) router.push({ pathname: String(routeFor('C37')), params: { bookingId } });
               }}
-              style={{ flex: 1, height: 52, borderRadius: 14, borderWidth: 2, borderColor: '#B3261E', backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}
+              style={{ flex: 1, height: 52, borderRadius: 14, borderWidth: 2, borderColor: colors.error, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' }}
             >
-              <Text style={{ fontSize: 15, fontWeight: '700', color: '#B3261E' }}>Cancelar reserva</Text>
+              <Text style={{ fontSize: 15, color: colors.error }}>Cancelar reserva</Text>
             </Pressable>
             <Pressable
               accessibilityRole='button'
               accessibilityLabel='Reagendar'
               onPress={() => router.push({ pathname: String(routeFor('C51')), params: { bookingId } })}
-              style={{ flex: 1, height: 52, borderRadius: 14, backgroundColor: '#24503F', alignItems: 'center', justifyContent: 'center' }}
+              style={{ flex: 1, height: 52, borderRadius: 14, backgroundColor: colors.primaryDark, alignItems: 'center', justifyContent: 'center' }}
             >
-              <Text style={{ fontSize: 15, fontWeight: '700', color: '#FFFFFF' }}>Reagendar</Text>
+              <Text style={{ fontSize: 15, color: colors.surface }}>Reagendar</Text>
             </Pressable>
           </View>
         </View>

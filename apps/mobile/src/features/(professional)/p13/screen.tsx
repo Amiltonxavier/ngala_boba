@@ -65,13 +65,13 @@ export default function ProfessionalAsMinhasPropostas() {
         ) : null}
 
         {!sent.isLoading && !sent.error && proposals.length === 0 ? (
-          <View className="mt-4 rounded-[16px] bg-soft p-4">
-            <Text className="text-[14px] font-semibold text-primary">
+          <View className="mt-4 rounded-2xl bg-tile p-4">
+            <Text className="text-[13px] font-body-semibold text-primary">
               {segment === "Contratadas"
                 ? "Ainda não tens propostas contratadas."
                 : "Ainda não enviaste propostas."}
             </Text>
-            <Text className="mt-1 text-[13px] leading-[18px] text-primary">
+            <Text className="mt-1 text-[13px] leading-[18px] text-primary font-body">
               Os pedidos compatíveis com a tua zona aparecem em “Pedidos”.
             </Text>
           </View>
@@ -89,28 +89,28 @@ export default function ProfessionalAsMinhasPropostas() {
               }
             >
               <View className="flex-row items-start justify-between gap-2">
-                <Text className="flex-1 text-[17px] font-bold text-ink">
+                <Text className="flex-1 text-[16px] font-body-bold text-ink">
                   {proposal.request?.title ?? "Pedido"}
                 </Text>
-                <Text className={`text-[13px] font-semibold ${statusClass(proposal.status)}`}>
+                <Text className={`text-[13px] font-body-semibold ${statusClass(proposal.status)}`}>
                   {proposalStatusLabel(proposal.status)}
                 </Text>
               </View>
 
-              <Text className="mt-2 text-[13px] text-muted">
+              <Text className="mt-2 text-[13px] text-muted font-body">
                 {proposal.request
                   ? `${formatDateLabel(proposal.request.desiredDate.slice(0, 10))} · ${proposal.request.neighborhood}, ${proposal.request.city}`
                   : "Pedido"}
               </Text>
 
-              <Text className="mt-2 text-[16px] font-bold text-primary">
+              <Text className="mt-2 text-[16px] font-body-bold text-primary">
                 {formatKz(proposal.priceKz)} · {proposalScheduleLabel(proposal)}
               </Text>
-              <Text className="mt-1 text-[12px] text-muted">
+              <Text className="mt-1 text-[12px] text-muted font-body">
                 Válida até {formatDateLabel(proposalValidityLabel(proposal.validUntil))}
               </Text>
 
-              <Text className="mt-3 text-[14px] leading-[20px] text-ink" numberOfLines={2}>
+              <Text className="mt-3 text-[13px] leading-[20px] text-ink font-body" numberOfLines={2}>
                 {proposal.message}
               </Text>
             </Card>

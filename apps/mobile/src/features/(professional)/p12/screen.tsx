@@ -158,8 +158,8 @@ export default function ProfessionalCriarProposta() {
 
         {request.data ? (
           <Card className="mt-4">
-            <Text className="text-[16px] font-bold text-ink">{request.data.title}</Text>
-            <Text className="mt-1 text-[13px] text-muted">
+            <Text className="text-[16px] font-body-bold text-ink">{request.data.title}</Text>
+            <Text className="mt-1 text-[13px] text-muted font-body">
               {formatDateLabel(request.data.desiredDate.slice(0, 10))} · {request.data.neighborhood}, {request.data.city} · {bookingModalityLabel(request.data.modality)}
             </Text>
           </Card>

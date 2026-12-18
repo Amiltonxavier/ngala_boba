@@ -62,13 +62,13 @@ export default function ClientResumoReserva() {
       <ErrorMessage message={service.error instanceof Error ? service.error.message : null} onRetry={() => void service.refetch()} />
       {service.data ? <>
         <View className="mt-5"><Card>
-          <Text className="text-[17px] font-bold text-ink">{service.data.name}</Text>
-          <Text className="mt-2 text-[13px] text-muted">{service.data.provider.displayName} · No estabelecimento</Text>
-          <Text className="mt-2 text-[18px] font-bold text-primary">{date} · {startTime} · {service.data.durationMinutes} min</Text>
+          <Text className="text-[16px] font-body-bold text-ink">{service.data.name}</Text>
+          <Text className="mt-2 text-[13px] text-muted font-body">{service.data.provider.displayName} · No estabelecimento</Text>
+          <Text className="mt-2 text-[18px] font-heading text-primary">{date} · {startTime} · {service.data.durationMinutes} min</Text>
         </Card></View>
         <Card className="mt-3">
-          <View className="flex-row justify-between py-1"><Text className="text-[14px] text-muted">Serviço</Text><Text className="text-[15px] font-bold text-ink">{service.data.priceKz.toLocaleString("pt-AO")} Kz</Text></View>
-          <View className="flex-row justify-between py-1"><Text className="text-[14px] text-muted">Total do serviço</Text><Text className="text-[15px] font-bold text-ink">{service.data.priceKz.toLocaleString("pt-AO")} Kz</Text></View>
+          <View className="flex-row justify-between py-1"><Text className="text-[13px] text-muted font-body">Serviço</Text><Text className="text-[15px] font-body-bold text-ink">{service.data.priceKz.toLocaleString("pt-AO")} Kz</Text></View>
+          <View className="flex-row justify-between py-1"><Text className="text-[13px] text-muted font-body">Total do serviço</Text><Text className="text-[15px] font-body-bold text-ink">{service.data.priceKz.toLocaleString("pt-AO")} Kz</Text></View>
         </Card>
         <Banner className="mt-4">A reserva não inclui pagamento na aplicação. O horário será confirmado pelo profissional.</Banner>
       </> : null}

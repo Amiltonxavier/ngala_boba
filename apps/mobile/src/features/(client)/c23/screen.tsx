@@ -1,3 +1,4 @@
+import { colors } from "../../../theme/tokens";
 import { useState } from "react";
 import { Linking, Pressable, ScrollView, Share, Text, View } from "react-native";
 import { SkeletonList } from "../../../shared/components/Skeleton";
@@ -112,7 +113,7 @@ export default function ClientCompararPropostas() {
     : [];
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#FAF8F4" }} edges={["top"]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.surface }} edges={["top"]}>
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={{ paddingBottom: 100, alignItems: "center" }}
@@ -127,9 +128,9 @@ export default function ClientCompararPropostas() {
               onPress={() => router.push(routeFor("C22"))}
               style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}
             >
-              <Icon name="back" tint="#24503F" />
+              <Icon name="back" tint={colors.primaryDark} />
             </Pressable>
-            <Text style={{ flex: 1, fontSize: 16, fontWeight: "700", color: "#1B2B24" }}>Propostas</Text>
+            <Text style={{ flex: 1, fontSize: 16, color: colors.ink }}>Propostas</Text>
             <View style={{ width: 44, height: 44 }} />
           </View>
 
@@ -155,23 +156,23 @@ export default function ClientCompararPropostas() {
                     flexDirection: "row",
                     alignItems: "center",
                     gap: 6,
-                    backgroundColor: data.status === "open" ? "#E6EFE9" : "#ECE7DE",
+                    backgroundColor: data.status === "open" ? colors.tile : colors.tileStrong,
                     borderRadius: 999,
                     paddingHorizontal: 12,
                     paddingVertical: 6,
                   }}
                 >
-                  <Text style={{ fontSize: 14, fontWeight: "700", color: data.status === "open" ? "#24503F" : "#4F5B54" }}>
+                  <Text style={{ fontSize: 14, color: data.status === "open" ? colors.primaryDark : colors.muted }}>
                     {data.status === "open" ? "● Aberto" : "● Concluído"}
                   </Text>
                 </View>
-                <Text style={{ fontSize: 14, color: "#4F5B54" }}>{proposalCountLabel}</Text>
+                <Text style={{ fontSize: 14, color: colors.muted }}>{proposalCountLabel}</Text>
               </View>
 
               {/* Title */}
               <Text
                 numberOfLines={2}
-                style={{ fontSize: 26, fontWeight: "700", color: "#1B2B24", marginTop: 16 }}
+                style={{ fontSize: 26, color: colors.ink, marginTop: 16 }}
               >
                 {data.title}
               </Text>
@@ -179,7 +180,7 @@ export default function ClientCompararPropostas() {
               {/* Summary card */}
               <View
                 style={{
-                  backgroundColor: "#FFFFFF",
+                  backgroundColor: colors.surface,
                   borderRadius: 16,
                   paddingVertical: 4,
                   paddingHorizontal: 16,
@@ -198,10 +199,10 @@ export default function ClientCompararPropostas() {
                     }}
                   >
                     <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-                      <Icon name={row.icon} size={18} tint="#24503F" />
-                      <Text style={{ fontSize: 14, color: "#4F5B54" }}>{row.label}</Text>
+                      <Icon name={row.icon} size={18} tint={colors.primaryDark} />
+                      <Text style={{ fontSize: 14, color: colors.muted }}>{row.label}</Text>
                     </View>
-                    <Text style={{ fontSize: 15, fontWeight: "700", color: "#1B2B24" }}>{row.value}</Text>
+                    <Text style={{ fontSize: 15, color: colors.ink }}>{row.value}</Text>
                   </View>
                 ))}
               </View>
@@ -216,7 +217,7 @@ export default function ClientCompararPropostas() {
                   <View
                     style={{
                       marginTop: 20,
-                      backgroundColor: "#FFFFFF",
+                      backgroundColor: colors.surface,
                       borderRadius: 16,
                       paddingVertical: 28,
                       paddingHorizontal: 24,
@@ -228,19 +229,18 @@ export default function ClientCompararPropostas() {
                         width: 56,
                         height: 56,
                         borderRadius: 28,
-                        backgroundColor: "#E6EFE9",
+                        backgroundColor: colors.tile,
                         alignItems: "center",
                         justifyContent: "center",
                       }}
                     >
-                      <Icon name="grid" size={24} tint="#24503F" />
+                      <Icon name="grid" size={24} tint={colors.primaryDark} />
                     </View>
                     <Text
                       style={{
                         marginTop: 16,
                         fontSize: 18,
-                        fontWeight: "700",
-                        color: "#1B2B24",
+                        color: colors.ink,
                         textAlign: "center",
                       }}
                     >
@@ -251,7 +251,7 @@ export default function ClientCompararPropostas() {
                         marginTop: 8,
                         fontSize: 15,
                         lineHeight: 23,
-                        color: "#4F5B54",
+                        color: colors.muted,
                         textAlign: "center",
                       }}
                     >
@@ -261,10 +261,10 @@ export default function ClientCompararPropostas() {
 
                   {/* Share section */}
                   <View style={{ marginTop: 28 }}>
-                    <Text style={{ fontSize: 17, fontWeight: "700", color: "#1B2B24", marginBottom: 4 }}>
+                    <Text style={{ fontSize: 17, color: colors.ink, marginBottom: 4 }}>
                       Quer receber propostas mais depressa?
                     </Text>
-                    <Text style={{ fontSize: 14, color: "#4F5B54", marginBottom: 12 }}>
+                    <Text style={{ fontSize: 14, color: colors.muted, marginBottom: 12 }}>
                       Partilha o pedido com profissionais que conheces.
                     </Text>
                     <Pressable
@@ -275,7 +275,7 @@ export default function ClientCompararPropostas() {
                         height: 52,
                         borderRadius: 14,
                         borderWidth: 2,
-                        backgroundColor: "#FFFFFF",
+                        backgroundColor: colors.surface,
                         flexDirection: "row",
                         alignItems: "center",
                         justifyContent: "center",
@@ -283,16 +283,16 @@ export default function ClientCompararPropostas() {
                         opacity: sharing ? 0.6 : 1,
                       }}
                     >
-                      <Icon name="chat" size={18} tint="#24503F" />
-                      <Text style={{ fontSize: 16, fontWeight: "700", color: "#24503F" }}>
+                      <Icon name="chat" size={18} tint={colors.primaryDark} />
+                      <Text style={{ fontSize: 16, color: colors.primaryDark }}>
                         {sharing ? "A preparar link…" : "Partilhar no WhatsApp"}
                       </Text>
                     </Pressable>
 
                     {fallbackUrl ? (
-                      <View style={{ marginTop: 12, borderRadius: 14, backgroundColor: "#E6EFE9", padding: 16 }}>
-                        <Text style={{ fontSize: 13, fontWeight: "600", color: "#24503F" }}>Copia o link para partilhar:</Text>
-                        <Text selectable style={{ marginTop: 8, fontSize: 13, color: "#4F5B54" }}>
+                      <View style={{ marginTop: 12, borderRadius: 14, backgroundColor: colors.tile, padding: 16 }}>
+                        <Text style={{ fontSize: 13, color: colors.primaryDark }}>Copia o link para partilhar:</Text>
+                        <Text selectable style={{ marginTop: 8, fontSize: 13, color: colors.muted }}>
                           {fallbackUrl}
                         </Text>
                       </View>
@@ -303,8 +303,7 @@ export default function ClientCompararPropostas() {
                         <Text
                           style={{
                             fontSize: 12,
-                            fontWeight: "700",
-                            color: "#4F5B54",
+                            color: colors.muted,
                             textTransform: "uppercase",
                             letterSpacing: 0.5,
                             marginBottom: 8,
@@ -314,7 +313,7 @@ export default function ClientCompararPropostas() {
                         </Text>
                         <View
                           style={{
-                            backgroundColor: "#FFFFFF",
+                            backgroundColor: colors.surface,
                             borderRadius: 16,
                             paddingVertical: 4,
                             paddingHorizontal: 16,
@@ -331,7 +330,7 @@ export default function ClientCompararPropostas() {
                                 borderTopWidth: index === 0 ? 0 : 1,
                               }}
                             >
-                              <Text style={{ flex: 1, fontSize: 13, color: "#4F5B54", marginRight: 12 }}>
+                              <Text style={{ flex: 1, fontSize: 13, color: colors.muted, marginRight: 12 }}>
                                 Válido até {shareExpiryLabel(link.expiresAt)}
                               </Text>
                               <Pressable
@@ -340,7 +339,7 @@ export default function ClientCompararPropostas() {
                                 onPress={() => void handleRevoke(link.id)}
                                 style={{ height: 36, paddingHorizontal: 12, alignItems: "center", justifyContent: "center" }}
                               >
-                                <Text style={{ fontSize: 13, fontWeight: "600", color: "#24503F" }}>
+                                <Text style={{ fontSize: 13, color: colors.primaryDark }}>
                                   {revoking === link.id ? "A revogar…" : "Revogar"}
                                 </Text>
                               </Pressable>
@@ -369,23 +368,23 @@ export default function ClientCompararPropostas() {
                           }
                         >
                           <View className="flex-row items-start justify-between">
-                            <Text className="flex-1 text-[17px] font-bold text-ink">
+                            <Text className="flex-1 text-[16px] font-body-bold text-ink">
                               {proposal.provider.displayName}
                               {proposal.provider.isVerified ? " · Verificado" : ""}
                             </Text>
-                            <Text className="ml-2 text-[12px] font-semibold text-muted">{proposalStatusLabel(proposal.status)}</Text>
+                            <Text className="ml-2 text-[12px] font-body-semibold text-muted">{proposalStatusLabel(proposal.status)}</Text>
                           </View>
-                          <Text className="mt-2 text-[13px] text-muted">
+                          <Text className="mt-2 text-[13px] text-muted font-body">
                             {rating === null ? "Ainda sem avaliações" : `${rating.toLocaleString("pt-AO")}`} ·{" "}
                             {proposalScheduleLabel(proposal)}
                           </Text>
-                          <Text className="mt-2 text-[18px] font-bold text-primary">
+                          <Text className="mt-2 text-[18px] font-heading text-primary">
                             {Number(proposal.priceKz).toLocaleString("pt-AO")} Kz
                           </Text>
-                          {proposal.message ? <Text className="mt-2 text-[13px] text-muted">{proposal.message}</Text> : null}
-                          <Text className="mt-2 text-[12px] text-muted">Válida até {proposalValidityLabel(proposal.validUntil)}</Text>
+                          {proposal.message ? <Text className="mt-2 text-[13px] text-muted font-body">{proposal.message}</Text> : null}
+                          <Text className="mt-2 text-[12px] text-muted font-body">Válida até {proposalValidityLabel(proposal.validUntil)}</Text>
                           {!acceptable ? (
-                            <Text className="mt-2 text-[12px] font-medium text-muted">
+                            <Text className="mt-2 text-[12px] font-body-medium text-muted">
                               {proposal.status === "pending" ? "Pedido concluído" : "Esta proposta já não pode ser aceite"}
                             </Text>
                           ) : null}

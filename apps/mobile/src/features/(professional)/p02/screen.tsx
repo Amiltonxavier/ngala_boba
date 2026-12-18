@@ -233,7 +233,7 @@ export default function ProfessionalConfigurarPerfil() {
       <AppBar title={editing ? "Editar perfil" : "Configurar perfil"} back onBack={() => router.back()} />
       <Page>
         <Title>{editing ? "Actualiza o teu perfil." : "Apresenta o teu trabalho."}</Title>
-        <Text className="mt-2 text-[15px] leading-[21px] text-muted">
+        <Text className="mt-2 text-[15px] leading-[21px] text-muted font-body">
           {editing ? "As alterações aparecem no teu perfil público." : "1 de 3 · Dados profissionais"}
         </Text>
 
@@ -254,14 +254,14 @@ export default function ProfessionalConfigurarPerfil() {
           )} />
 
           <View>
-            <Text className="mb-2 text-[13px] font-medium text-ink">Especialidades</Text>
+            <Text className="mb-2 text-[13px] font-body-medium text-ink">Especialidades</Text>
             {loadingData && categories.length === 0 ? <ActivityIndicator /> : (
               <View className="flex-row flex-wrap gap-2">
                 {categoryOptions.map((category) => {
                   const selected = (categoryIds ?? []).includes(category.id);
                   return (
-                    <Pressable key={category.id} accessibilityRole="button" accessibilityState={{ selected }} onPress={() => toggleCategory(category.id)} className={`rounded-full px-4 py-2 ${selected ? "bg-primary" : "bg-soft"}`}>
-                      <Text className={`text-[13px] font-medium ${selected ? "text-white" : "text-primary"}`}>{category.name}</Text>
+                    <Pressable key={category.id} accessibilityRole="button" accessibilityState={{ selected }} onPress={() => toggleCategory(category.id)} className={`rounded-full px-4 py-2 ${selected ? "bg-primary" : "bg-tile"}`}>
+                      <Text className={`text-[13px] font-body-medium ${selected ? "text-white" : "text-primary"}`}>{category.name}</Text>
                     </Pressable>
                   );
                 })}
@@ -270,14 +270,14 @@ export default function ProfessionalConfigurarPerfil() {
           </View>
 
           <View>
-            <Text className="mb-2 text-[13px] font-medium text-ink">Zona onde atendes</Text>
+            <Text className="mb-2 text-[13px] font-body-medium text-ink">Zona onde atendes</Text>
             {loadingData && zones.length === 0 ? <ActivityIndicator /> : (
               <View className="flex-row flex-wrap gap-2">
                 {zones.map((zone) => {
                   const selected = zone.id === zoneId;
                   return (
-                    <Pressable key={zone.id} accessibilityRole="button" accessibilityState={{ selected }} onPress={() => { setValue("zoneId", zone.id); setError(null); }} className={`rounded-full px-4 py-2 ${selected ? "bg-primary" : "bg-soft"}`}>
-                      <Text className={`text-[13px] font-medium ${selected ? "text-white" : "text-primary"}`}>{zone.name}</Text>
+                    <Pressable key={zone.id} accessibilityRole="button" accessibilityState={{ selected }} onPress={() => { setValue("zoneId", zone.id); setError(null); }} className={`rounded-full px-4 py-2 ${selected ? "bg-primary" : "bg-tile"}`}>
+                      <Text className={`text-[13px] font-body-medium ${selected ? "text-white" : "text-primary"}`}>{zone.name}</Text>
                     </Pressable>
                   );
                 })}
@@ -290,9 +290,9 @@ export default function ProfessionalConfigurarPerfil() {
           )} />
 
           <View>
-            <Text className="mb-2 text-[13px] font-medium text-ink">Fotografia de perfil · opcional</Text>
-            <Pressable accessibilityRole="button" onPress={pickPhoto} disabled={uploadingPhoto} className="h-[55px] items-center justify-center rounded-[12px] border border-line bg-surface web:hover:border-primary">
-              {uploadingPhoto ? <ActivityIndicator /> : photoUrl ? <Image source={{ uri: photoUrl }} style={{ width: 64, height: 64, borderRadius: 32 }} contentFit="cover" /> : <Text className="text-[14px] font-medium text-primary">Escolher fotografia</Text>}
+            <Text className="mb-2 text-[13px] font-body-medium text-ink">Fotografia de perfil · opcional</Text>
+            <Pressable accessibilityRole="button" onPress={pickPhoto} disabled={uploadingPhoto} className="h-[55px] items-center justify-center rounded-xl border border-line bg-surface web:hover:border-primary">
+              {uploadingPhoto ? <ActivityIndicator /> : photoUrl ? <Image source={{ uri: photoUrl }} style={{ width: 64, height: 64, borderRadius: 32 }} contentFit="cover" /> : <Text className="text-[13px] font-body-medium text-primary">Escolher fotografia</Text>}
             </Pressable>
           </View>
 

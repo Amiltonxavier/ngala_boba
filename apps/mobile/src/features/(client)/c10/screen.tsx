@@ -42,7 +42,7 @@ export default function ClientResultados() {
       <AppBar title="Resultados" back />
       <Page>
         <Title>{filters.q ? `Resultados para “${filters.q}”` : "Profissionais disponíveis"}</Title>
-        <Text className="mt-2 text-[15px] text-muted">
+        <Text className="mt-2 text-[15px] text-muted font-body">
           {providers.isLoading ? "A procurar…" : `${providers.total} ${providers.total === 1 ? "profissional encontrado" : "profissionais encontrados"}`}
           {areaSummary ? ` · ${areaSummary}` : ""}
         </Text>

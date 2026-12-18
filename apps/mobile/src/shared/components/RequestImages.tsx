@@ -7,7 +7,7 @@ export function RequestImages({ images, className = "" }: { images: RequestImage
   if (images.length === 0) return null;
   return (
     <View className={className}>
-      <Text className="text-[12px] font-bold uppercase tracking-[0.5px] text-muted">
+      <Text className="text-[12px] font-body-bold uppercase tracking-[0.5px] text-muted">
         Imagens de referência
       </Text>
       <ScrollView

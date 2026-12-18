@@ -213,30 +213,30 @@ export default function ProfessionalDisponibilidade() {
         {!providerId && !me.isLoading ? <ErrorMessage message="Ainda não existe perfil profissional nesta conta." /> : null}
         {error ? <ErrorMessage message={error} /> : null}
 
-        <Text className="mt-6 text-[20px] font-bold text-ink">Horário semanal</Text>
+        <Text className="mt-6 text-[18px] font-heading text-ink">Horário semanal</Text>
         {schedules.error ? (
           <ErrorMessage message={errorMessage(schedules.error, "Não foi possível carregar os horários.")} onRetry={() => void schedules.refetch()} />
         ) : null}
-        {schedules.data?.length === 0 ? <Text className="mt-2 text-[13px] text-muted">Ainda não há janelas de atendimento.</Text> : null}
+        {schedules.data?.length === 0 ? <Text className="mt-2 text-[13px] text-muted font-body">Ainda não há janelas de atendimento.</Text> : null}
         <View className="mt-3 gap-2">
           {schedules.data?.map((schedule) => (
-            <View key={schedule.id} className="flex-row items-center justify-between rounded-[12px] bg-surface px-4 py-3">
-              <Text className="flex-1 text-[14px] text-ink">{scheduleLabel(schedule.dayOfWeek, schedule.startTime, schedule.endTime)}</Text>
+            <View key={schedule.id} className="flex-row items-center justify-between rounded-xl bg-surface px-4 py-3">
+              <Text className="flex-1 text-[13px] text-ink font-body">{scheduleLabel(schedule.dayOfWeek, schedule.startTime, schedule.endTime)}</Text>
               <Pressable accessibilityRole="button" accessibilityLabel={`Remover ${scheduleLabel(schedule.dayOfWeek, schedule.startTime, schedule.endTime)}`} onPress={() => void confirmRemove("Remover esta janela de atendimento?", () => removeSchedule.mutate(schedule.id))} className="ml-3 py-1 web:hover:opacity-80 active:opacity-70">
-                <Text className="text-[12px] font-semibold text-error">Remover</Text>
+                <Text className="text-[12px] font-body-semibold text-error">Remover</Text>
               </Pressable>
             </View>
           ))}
         </View>
 
         <Card className="mt-4">
-          <Text className="text-[15px] font-semibold text-ink">Adicionar janela</Text>
+          <Text className="text-[15px] font-body-semibold text-ink">Adicionar janela</Text>
           <View className="mt-3 flex-row flex-wrap gap-1">
             {DAY_SHORT_LABELS.map((label, day) => {
               const selected = day === scheduleDay;
               return (
-                <Pressable key={label} accessibilityRole="button" accessibilityState={{ selected }} onPress={() => setValue("scheduleDay", day)} className={`rounded-full px-2 py-2 ${selected ? "bg-primary" : "bg-soft"}`}>
-                  <Text className={`text-[11px] font-medium ${selected ? "text-white" : "text-primary"}`}>{label}</Text>
+                <Pressable key={label} accessibilityRole="button" accessibilityState={{ selected }} onPress={() => setValue("scheduleDay", day)} className={`rounded-full px-2 py-2 ${selected ? "bg-primary" : "bg-tile"}`}>
+                  <Text className={`text-[11px] font-body-medium ${selected ? "text-white" : "text-primary"}`}>{label}</Text>
                 </Pressable>
               );
             })}
@@ -256,15 +256,15 @@ export default function ProfessionalDisponibilidade() {
           <PrimaryButton label={createSchedule.isPending ? "A adicionar…" : "Adicionar horário"} className="mt-3" onPress={addSchedule} loading={createSchedule.isPending} disabled={createSchedule.isPending || !providerId} />
         </Card>
 
-        <Text className="mt-6 text-[20px] font-bold text-ink">Excepções</Text>
-        <Text className="mt-1 text-[13px] leading-[18px] text-muted">Fecha um dia ou define um horário diferente para uma data.</Text>
-        {exceptions.data?.length === 0 ? <Text className="mt-2 text-[13px] text-muted">Sem excepções marcadas.</Text> : null}
+        <Text className="mt-6 text-[18px] font-heading text-ink">Excepções</Text>
+        <Text className="mt-1 text-[13px] leading-[18px] text-muted font-body">Fecha um dia ou define um horário diferente para uma data.</Text>
+        {exceptions.data?.length === 0 ? <Text className="mt-2 text-[13px] text-muted font-body">Sem excepções marcadas.</Text> : null}
         <View className="mt-3 gap-2">
           {exceptions.data?.map((exception) => (
-            <View key={exception.id} className="flex-row items-center justify-between rounded-[12px] bg-surface px-4 py-3">
-              <Text className="flex-1 text-[14px] text-ink">{exceptionLabel(exception)}</Text>
+            <View key={exception.id} className="flex-row items-center justify-between rounded-xl bg-surface px-4 py-3">
+              <Text className="flex-1 text-[13px] text-ink font-body">{exceptionLabel(exception)}</Text>
               <Pressable accessibilityRole="button" accessibilityLabel={`Remover ${exceptionLabel(exception)}`} onPress={() => void confirmRemove("Remover esta excepção?", () => removeException.mutate(exception.id))} className="ml-3 py-1 web:hover:opacity-80 active:opacity-70">
-                <Text className="text-[12px] font-semibold text-error">Remover</Text>
+                <Text className="text-[12px] font-body-semibold text-error">Remover</Text>
               </Pressable>
             </View>
           ))}
@@ -294,46 +294,46 @@ export default function ProfessionalDisponibilidade() {
           </FormStack>
         </Card>
 
-        <Text className="mt-6 text-[20px] font-bold text-ink">Bloqueios</Text>
-        <Text className="mt-1 text-[13px] leading-[18px] text-muted">Períodos privados que impedem novas marcações.</Text>
-        {blocks.data?.length === 0 ? <Text className="mt-2 text-[13px] text-muted">Sem bloqueios marcados.</Text> : null}
+        <Text className="mt-6 text-[18px] font-heading text-ink">Bloqueios</Text>
+        <Text className="mt-1 text-[13px] leading-[18px] text-muted font-body">Períodos privados que impedem novas marcações.</Text>
+        {blocks.data?.length === 0 ? <Text className="mt-2 text-[13px] text-muted font-body">Sem bloqueios marcados.</Text> : null}
         <View className="mt-3 gap-2">
           {blocks.data?.map((block) => (
-            <View key={block.id} className="rounded-[12px] bg-surface px-4 py-3">
-              <Text className="text-[14px] text-ink">{blockLabel(block)}</Text>
-              {block.reason ? <Text className="mt-1 text-[12px] text-muted">{block.reason}</Text> : null}
+            <View key={block.id} className="rounded-xl bg-surface px-4 py-3">
+              <Text className="text-[13px] text-ink font-body">{blockLabel(block)}</Text>
+              {block.reason ? <Text className="mt-1 text-[12px] text-muted font-body">{block.reason}</Text> : null}
               <Pressable accessibilityRole="button" accessibilityLabel={`Remover bloqueio de ${blockLabel(block)}`} onPress={() => void confirmRemove("Remover este bloqueio?", () => removeBlock.mutate(block.id))} className="mt-2 self-start py-1 web:hover:opacity-80 active:opacity-70">
-                <Text className="text-[12px] font-semibold text-error">Remover</Text>
+                <Text className="text-[12px] font-body-semibold text-error">Remover</Text>
               </Pressable>
             </View>
           ))}
         </View>
         <SecondaryButton label="Criar bloqueio" className="mt-3" onPress={() => router.push(routeFor("P22"))} />
 
-        <Text className="mt-6 text-[20px] font-bold text-ink">Zonas de atendimento</Text>
+        <Text className="mt-6 text-[18px] font-heading text-ink">Zonas de atendimento</Text>
         {locations.error ? <ErrorMessage message={errorMessage(locations.error, "Não foi possível carregar as zonas.")} onRetry={() => void locations.refetch()} /> : null}
-        {locations.data?.items.length === 0 ? <Text className="mt-2 text-[13px] text-muted">Sem zonas. Adiciona pelo menos uma.</Text> : null}
+        {locations.data?.items.length === 0 ? <Text className="mt-2 text-[13px] text-muted font-body">Sem zonas. Adiciona pelo menos uma.</Text> : null}
         <View className="mt-3 gap-2">
           {locations.data?.items.map((location) => (
-            <View key={location.id} className="flex-row items-center justify-between rounded-[12px] bg-surface px-4 py-3">
-              <Text className="flex-1 text-[14px] text-ink">{location.label}</Text>
+            <View key={location.id} className="flex-row items-center justify-between rounded-xl bg-surface px-4 py-3">
+              <Text className="flex-1 text-[13px] text-ink font-body">{location.label}</Text>
               <Pressable accessibilityRole="button" accessibilityLabel={`Remover zona ${location.label}`} onPress={() => void confirmRemove(`Remover a zona ${location.label}?`, () => removeLocation.mutate(location.id))} className="ml-3 py-1 web:hover:opacity-80 active:opacity-70">
-                <Text className="text-[12px] font-semibold text-error">Remover</Text>
+                <Text className="text-[12px] font-body-semibold text-error">Remover</Text>
               </Pressable>
             </View>
           ))}
         </View>
 
         <Card className="mt-4">
-          <Text className="text-[15px] font-semibold text-ink">Adicionar zona</Text>
+          <Text className="text-[15px] font-body-semibold text-ink">Adicionar zona</Text>
           {zones.isLoading ? <ActivityIndicator className="mt-3" /> : null}
           {zones.error ? <ErrorMessage message={errorMessage(zones.error, "Não foi possível carregar as zonas disponíveis.")} onRetry={() => void zones.refetch()} /> : null}
           <View className="mt-3 flex-row flex-wrap gap-2">
             {zones.data?.map((zone) => {
               const selected = zone.id === zoneId;
               return (
-                <Pressable key={zone.id} accessibilityRole="button" accessibilityState={{ selected }} onPress={() => setValue("zoneId", zone.id)} className={`rounded-full px-4 py-2 ${selected ? "bg-primary" : "bg-soft"}`}>
-                  <Text className={`text-[13px] font-medium ${selected ? "text-white" : "text-primary"}`}>{zone.name}</Text>
+                <Pressable key={zone.id} accessibilityRole="button" accessibilityState={{ selected }} onPress={() => setValue("zoneId", zone.id)} className={`rounded-full px-4 py-2 ${selected ? "bg-primary" : "bg-tile"}`}>
+                  <Text className={`text-[13px] font-body-medium ${selected ? "text-white" : "text-primary"}`}>{zone.name}</Text>
                 </Pressable>
               );
             })}

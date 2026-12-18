@@ -30,7 +30,7 @@ export default function ProfessionalAMinhaAgenda() {
       <AppBar title="A minha agenda" />
       <Page>
         <Title>Tempo bem organizado.</Title>
-        <Text className="mt-4 text-[15px] text-muted">{selectedDay.fullLabel}</Text>
+        <Text className="mt-4 text-[15px] text-muted font-body">{selectedDay.fullLabel}</Text>
 
         <View className="mt-4">
           <Segmented
@@ -55,11 +55,11 @@ export default function ProfessionalAMinhaAgenda() {
         ) : null}
 
         {!agenda.isLoading && !agenda.error && agenda.items.length === 0 ? (
-          <View className="mt-4 rounded-[16px] bg-soft p-4">
-            <Text className="text-[14px] font-semibold text-primary">
+          <View className="mt-4 rounded-2xl bg-tile p-4">
+            <Text className="text-[13px] font-body-semibold text-primary">
               Sem reservas neste dia.
             </Text>
-            <Text className="mt-1 text-[13px] leading-[18px] text-primary">
+            <Text className="mt-1 text-[13px] leading-[18px] text-primary font-body">
               As reservas confirmadas ou a aguardar confirmação aparecem aqui.
             </Text>
           </View>
@@ -73,14 +73,14 @@ export default function ProfessionalAMinhaAgenda() {
                 router.push({ pathname: String(routeFor("P15")), params: { id: booking.id } })
               }
             >
-              <Text className="text-[17px] font-bold text-ink">
+              <Text className="text-[16px] font-body-bold text-ink">
                 {booking.startTime} · {booking.serviceName}
               </Text>
-              <Text className="mt-2 text-[13px] text-muted">
+              <Text className="mt-2 text-[13px] text-muted font-body">
                 {booking.customerName ?? "Cliente"} ·{" "}
                 {durationLabel(bookingDurationMinutes(booking.startTime, booking.endTime))}
               </Text>
-              <Text className="mt-2 text-[15px] font-semibold text-primary">
+              <Text className="mt-2 text-[15px] font-body-semibold text-primary">
                 {bookingStatusLabel(booking.status)}
                 {booking.status === "pending" ? " · Confirma o horário" : ""}
               </Text>

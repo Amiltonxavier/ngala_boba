@@ -130,7 +130,7 @@ export default function VerifyEmailScreen() {
       <AppBar title="Verificar e-mail" back onBack={() => router.push(routeFor("C03"))} />
       <Page>
         <Title>Confirma que és tu.</Title>
-        {email ? <Text className="mt-3 text-[15px] leading-[21px] text-muted">Introduz o código de 6 dígitos enviado para {email}.</Text> : null}
+        {email ? <Text className="mt-3 text-[15px] leading-[21px] text-muted font-body">Introduz o código de 6 dígitos enviado para {email}.</Text> : null}
 
         {!email ? (
           <>
@@ -152,22 +152,22 @@ export default function VerifyEmailScreen() {
             <ErrorMessage message={otpRequestError} />
             {devCode ? <Banner className="mt-4">Código de desenvolvimento: {devCode}</Banner> : null}
             {expiresAt && remainingMs !== null ? (
-              <Text className="mt-4 text-[13px] leading-[18px] text-muted" accessibilityLabel="Tempo restante">
+              <Text className="mt-4 text-[13px] leading-[18px] text-muted font-body" accessibilityLabel="Tempo restante">
                 Tempo restante: {formatCountdown(remainingMs)}
               </Text>
             ) : null}
             {expired ? (
-              <Text className="mt-2 text-[13px] leading-[18px] text-[#B3261E]">O código expirou. Pede um novo código.</Text>
+              <Text className="mt-2 text-[13px] leading-[18px] text-error font-body">O código expirou. Pede um novo código.</Text>
             ) : null}
             <Pressable
               accessibilityRole="button"
               accessibilityState={{ disabled: resendDisabled }}
               disabled={resendDisabled}
               onPress={resend}
-              className="mt-4 self-start rounded-full bg-soft px-4 py-2"
+              className="mt-4 self-start rounded-full bg-tile px-4 py-2"
               style={({ pressed }) => ({ opacity: resendDisabled ? 0.55 : pressed ? 0.88 : 1 })}
             >
-              <Text className="text-[14px] font-semibold text-primary">Reenviar o código</Text>
+              <Text className="text-[13px] font-body-semibold text-primary">Reenviar o código</Text>
             </Pressable>
           </>
         )}

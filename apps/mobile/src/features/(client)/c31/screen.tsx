@@ -1,3 +1,4 @@
+import { colors } from "../../../theme/tokens";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { SkeletonList } from "../../../shared/components/Skeleton";
@@ -80,11 +81,11 @@ export default function ClientAvaliarServico() {
         <View className="mt-6 flex-row justify-center gap-2">
           {STARS.map((star) => (
             <Pressable key={star} onPress={() => setValue("rating", star, { shouldValidate: true })} accessibilityRole="button" accessibilityLabel={`${star} estrelas`}>
-              <Icon name="star" size={32} tint={star <= rating ? "#255C4D" : "#63716C"} />
+              <Icon name="star" size={32} tint={star <= rating ? colors.primary : colors.muted} />
             </Pressable>
           ))}
         </View>
-        {errors.rating?.message ? <Text className="mt-2 text-center text-[13px] text-danger">{errors.rating.message}</Text> : null}
+        {errors.rating?.message ? <Text className="mt-2 text-center text-[13px] text-error font-body">{errors.rating.message}</Text> : null}
 
         <Controller
           control={control}

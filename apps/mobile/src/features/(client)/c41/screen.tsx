@@ -142,7 +142,7 @@ export default function ClientEditarPerfil() {
       <AppBar title="Editar perfil" back onBack={() => router.push(routeFor("C29"))} />
       <Page>
         <Title>Os teus dados.</Title>
-        {profile.isLoading ? <Text className="mt-4 text-[13px] text-muted">A carregar o perfil…</Text> : null}
+        {profile.isLoading ? <Text className="mt-4 text-[13px] text-muted font-body">A carregar o perfil…</Text> : null}
         <View className="mt-5 flex-row items-center">
           {(() => {
             const previewUri = avatarCleared ? null : (pickedAvatar?.uri ?? profile.data?.avatarUrl ?? null);
@@ -152,27 +152,27 @@ export default function ClientEditarPerfil() {
             return <Avatar name={profile.data?.fullName ?? sessionUser?.fullName ?? "?"} size={56} uri={null} />;
           })()}
           <View className="ml-4 flex-1 gap-2">
-            <Text className="text-[13px] leading-[18px] text-muted">
+            <Text className="text-[13px] leading-[18px] text-muted font-body">
               {avatarCleared || (!pickedAvatar && !profile.data?.avatarUrl)
                 ? "A tua conta ainda não tem fotografia de perfil."
                 : "A tua fotografia de perfil está associada a esta conta."}
             </Text>
             <View className="flex-row gap-3">
               <Pressable accessibilityRole="button" onPress={pickAvatar} disabled={uploadingAvatar} className="py-1 web:hover:opacity-80 active:opacity-70">
-                <Text className="text-[12px] font-semibold text-primary">{pickedAvatar ? "Trocar" : "Escolher fotografia"}</Text>
+                <Text className="text-[12px] font-body-semibold text-primary">{pickedAvatar ? "Trocar" : "Escolher fotografia"}</Text>
               </Pressable>
               {(pickedAvatar || profile.data?.avatarUrl) && !avatarCleared ? (
                 <Pressable accessibilityRole="button" onPress={removeAvatar} disabled={uploadingAvatar} className="py-1 web:hover:opacity-80 active:opacity-70">
-                  <Text className="text-[12px] font-semibold text-error">Remover</Text>
+                  <Text className="text-[12px] font-body-semibold text-error">Remover</Text>
                 </Pressable>
               ) : null}
             </View>
             {uploadingAvatar ? <ActivityIndicator /> : null}
           </View>
         </View>
-        <Text className="mt-4 text-[13px] leading-[18px] text-muted">E-mail · {profile.data?.email ?? sessionUser?.email ?? ""}</Text>
+        <Text className="mt-4 text-[13px] leading-[18px] text-muted font-body">E-mail · {profile.data?.email ?? sessionUser?.email ?? ""}</Text>
         {missingPhone ? (
-          <Text className="mt-3 text-[13px] leading-[18px] text-primary">
+          <Text className="mt-3 text-[13px] leading-[18px] text-primary font-body">
             Adiciona o teu telemóvel para continuares a usar a conta.
           </Text>
         ) : null}
@@ -205,7 +205,7 @@ export default function ClientEditarPerfil() {
               <Input label="Bairro ou zona" value={value ?? ""} onChangeText={(v) => onChange(v === "" ? null : v)} placeholder="Talatona" autoCapitalize="words" error={errors.neighborhood?.message} />
             )}
           />
-          <Text className="text-[12px] leading-[16px] text-muted">O telemóvel é obrigatório. Deixar a cidade ou o bairro vazio remove esse dado do perfil.</Text>
+          <Text className="text-[12px] leading-[16px] text-muted font-body">O telemóvel é obrigatório. Deixar a cidade ou o bairro vazio remove esse dado do perfil.</Text>
           <ErrorMessage message={submitError ?? (profile.error ? errorMessage(profile.error, "Não foi possível carregar o perfil.") : null)} onRetry={() => void profile.refetch()} />
           <Button title="Guardar alterações" onPress={handleSubmit(save)} loading={isSubmitting} disabled={!token} />
         </FormStack>

@@ -1,3 +1,4 @@
+import { colors } from "../../../theme/tokens";
 import { useEffect, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SkeletonList } from "../../../shared/components/Skeleton";
@@ -5,7 +6,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { Icon } from "../../../shared/components/design";
+import { Display, Icon, Timeline } from "../../../shared/components/design";
 import { ErrorMessage } from "../../../shared/ui";
 import { bookingsApi, type BookingDetail } from "../../../services";
 import { errorMessage } from "../../../shared/utils/errors";
@@ -42,14 +43,14 @@ function formatBookingDate(date: string): string {
 function statusColors(status: string): { bg: string; text: string } {
   switch (status) {
     case "pending":
-      return { bg: "#FFF3CD", text: "#7A5A00" };
+      return { bg: colors.warningSoft, text: colors.warning };
     case "completed":
-      return { bg: "#ECE7DE", text: "#4F5B54" };
+      return { bg: colors.tileStrong, text: colors.muted };
     case "cancelled":
     case "expired":
-      return { bg: "#FBE4E4", text: "#B3261E" };
+      return { bg: colors.errorSoft, text: colors.error };
     default:
-      return { bg: "#E6EFE9", text: "#24503F" };
+      return { bg: colors.tile, text: colors.primaryDark };
   }
 }
 
@@ -138,7 +139,7 @@ export default function ProfessionalDetalhesDaReserva() {
   const startAvailable = startWindow === "open";
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#FAF8F4" }} edges={["top"]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.surface }} edges={["top"]}>
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={{ paddingBottom: 120, alignItems: "center" }}
@@ -153,9 +154,9 @@ export default function ProfessionalDetalhesDaReserva() {
               onPress={() => router.push(routeFor("P14"))}
               style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}
             >
-              <Icon name="back" tint="#255C4D" />
+              <Icon name="back" tint={colors.primary} />
             </Pressable>
-            <Text style={{ flex: 1, textAlign: "center", fontSize: 16, fontWeight: "700", color: "#1B2B24" }}>
+            <Text style={{ flex: 1, textAlign: "center", fontSize: 16, color: colors.ink }}>
               Detalhes da reserva
             </Text>
             <View style={{ width: 44, height: 44 }} />
@@ -185,24 +186,22 @@ export default function ProfessionalDetalhesDaReserva() {
                   return (
                     <View style={{ flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: colors.bg, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 }}>
                       <Icon name="check" size={14} tint={colors.text} />
-                      <Text style={{ fontSize: 14, fontWeight: "700", color: colors.text }}>
+                      <Text style={{ fontSize: 14, color: colors.text }}>
                         {bookingStatusLabel(detail.status)}
                       </Text>
                     </View>
                   );
                 })()}
-                <Text style={{ fontSize: 13, color: "#4F5B54" }}>
-                  Reserva <Text style={{ fontWeight: "700", color: "#1B2B24" }}>{detail.reference}</Text>
-                </Text>
+                <Display className="text-center">{detail.reference}</Display>
               </View>
 
               {/* Title + customer */}
-              <Text style={{ fontSize: 26, fontWeight: "700", color: "#1B2B24", marginTop: 16 }}>{detail.customerName}</Text>
+              <Text style={{ fontSize: 26, color: colors.ink, marginTop: 16 }}>{detail.customerName}</Text>
               <View style={{ flexDirection: "row", alignItems: "center", marginTop: 6 }}>
-                <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: "#E6EFE9", alignItems: "center", justifyContent: "center" }}>
-                  <Icon name="user" size={16} tint="#24503F" />
+                <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: colors.tile, alignItems: "center", justifyContent: "center" }}>
+                  <Icon name="user" size={16} tint={colors.primaryDark} />
                 </View>
-                <Text style={{ fontSize: 15, color: "#4F5B54", marginLeft: 8 }}>
+                <Text style={{ fontSize: 15, color: colors.muted, marginLeft: 8 }}>
                   {detail.serviceName}
                 </Text>
               </View>
@@ -210,24 +209,24 @@ export default function ProfessionalDetalhesDaReserva() {
               {detail.status === "in_progress" && detail.startedAt ? (() => {
                 const estimatedMin = detail.estimatedDurationMinutes ?? Math.max(1, Math.round((new Date(detail.endsAt).getTime() - new Date(detail.startsAt).getTime()) / 60000));
                 const state = serviceTimerState(Math.floor(elapsedSec / 60), estimatedMin);
-                const colors = state === "overdue"
-                  ? { bg: "#FBE4E4", border: "#F2CACA", text: "#B3261E", label: "Tempo ultrapassado" }
+                const timerColors = state === "overdue"
+                  ? { bg: colors.errorSoft, border: colors.errorSoft, text: colors.error, label: "Tempo ultrapassado" }
                   : state === "attention"
-                    ? { bg: "#FFF7E0", border: "#F2E2A6", text: "#7A5A00", label: "A atingir o tempo estimado" }
-                    : { bg: "#E6EFE9", border: "#CFE0D8", text: "#24503F", label: "Dentro do prazo" };
+                    ? { bg: colors.warningSoft, border: colors.warningSoft, text: colors.warning, label: "A atingir o tempo estimado" }
+                    : { bg: colors.tile, border: colors.primarySoft, text: colors.primaryDark, label: "Dentro do prazo" };
                 return (
-                  <View style={{ marginTop: 20, backgroundColor: colors.bg, borderRadius: 16, padding: 16, borderWidth: 1, borderColor: colors.border }}>
-                    <Text style={{ fontSize: 13, fontWeight: "700", color: colors.text }}>{colors.label}</Text>
-                    <Text style={{ marginTop: 8, fontSize: 34, fontWeight: "700", color: colors.text, fontVariant: ["tabular-nums"] }}>
+                                      <View style={{ marginTop: 20, backgroundColor: timerColors.bg, borderRadius: 16, padding: 16, borderWidth: 1, borderColor: timerColors.border }}>
+                    <Text style={{ fontSize: 13, color: timerColors.text }}>{timerColors.label}</Text>
+                    <Text style={{ marginTop: 8, fontSize: 34, color: timerColors.text, fontVariant: ["tabular-nums"] }}>
                       {formatDurationClock(elapsedSec)}
                     </Text>
-                    <Text style={{ marginTop: 8, fontSize: 13, color: "#4F5B54" }}>
+                    <Text style={{ marginTop: 8, fontSize: 13, color: colors.muted }}>
                       Início efectivo: {formatClock(detail.startedAt as string)} · Estimado: {estimatedMin} min
                     </Text>
-                    <Text style={{ marginTop: 4, fontSize: 13, color: "#4F5B54" }}>
+                    <Text style={{ marginTop: 4, fontSize: 13, color: colors.muted }}>
                       {detail.customerName} · {detail.serviceName} · {bookingModalityLabel(detail.modality)}
                     </Text>
-                    <Text style={{ marginTop: 4, fontSize: 13, color: "#4F5B54" }}>
+                    <Text style={{ marginTop: 4, fontSize: 13, color: colors.muted }}>
                       Horário acordado: {detail.startTime} – {detail.endTime}
                     </Text>
                   </View>
@@ -235,29 +234,29 @@ export default function ProfessionalDetalhesDaReserva() {
               })() : null}
 
               {/* Summary card */}
-              <View style={{ backgroundColor: "#FFFFFF", borderRadius: 16, paddingVertical: 4, paddingHorizontal: 16, marginTop: 20 }}>
+              <View style={{ backgroundColor: colors.surface, borderRadius: 16, paddingVertical: 4, paddingHorizontal: 16, marginTop: 20 }}>
                 {[
                   { icon: "calendar" as const, label: "Data", value: formatBookingDate(detail.date) },
                   { icon: "calendar" as const, label: "Horário", value: `${detail.startTime} – ${detail.endTime}` },
                   { icon: "pin" as const, label: "Local", value: bookingModalityLabel(detail.modality) },
                   { icon: "wallet" as const, label: "Valor", value: formatKz(detail.quote.totalKz) },
                 ].map((row, index) => (
-                  <View key={row.label} style={{ height: 56, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderTopWidth: index === 0 ? 0 : 1, borderTopColor: "#F0ECE4" }}>
+                  <View key={row.label} style={{ height: 56, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderTopWidth: index === 0 ? 0 : 1, borderTopColor: colors.tileStrong }}>
                     <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-                      <Icon name={row.icon} size={18} tint="#24503F" />
-                      <Text style={{ fontSize: 14, color: "#4F5B54" }}>{row.label}</Text>
+                      <Icon name={row.icon} size={18} tint={colors.primaryDark} />
+                      <Text style={{ fontSize: 14, color: colors.muted }}>{row.label}</Text>
                     </View>
-                    <Text style={{ fontSize: 15, fontWeight: "700", color: row.label === "Valor" ? "#24503F" : "#1B2B24" }}>{row.value}</Text>
+                    <Text style={{ fontSize: 15, color: row.label === "Valor" ? colors.primaryDark : colors.ink }}>{row.value}</Text>
                   </View>
                 ))}
               </View>
 
               {/* Money breakdown */}
-              <View style={{ backgroundColor: "#FFFFFF", borderRadius: 16, paddingVertical: 4, paddingHorizontal: 16, marginTop: 16 }}>
+              <View style={{ backgroundColor: colors.surface, borderRadius: 16, paddingVertical: 4, paddingHorizontal: 16, marginTop: 16 }}>
                 {moneyRows(detail).map(([label, value], index) => (
-                  <View key={label} style={{ height: 56, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderTopWidth: index === 0 ? 0 : 1, borderTopColor: "#F0ECE4" }}>
-                    <Text style={{ fontSize: 14, color: "#4F5B54" }}>{label}</Text>
-                    <Text style={{ fontSize: 15, fontWeight: "700", color: "#1B2B24" }}>{value}</Text>
+                  <View key={label} style={{ height: 56, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderTopWidth: index === 0 ? 0 : 1, borderTopColor: colors.tileStrong }}>
+                    <Text style={{ fontSize: 14, color: colors.muted }}>{label}</Text>
+                    <Text style={{ fontSize: 15, color: colors.ink }}>{value}</Text>
                   </View>
                 ))}
               </View>
@@ -265,12 +264,12 @@ export default function ProfessionalDetalhesDaReserva() {
               {/* Payment */}
               {detail.payment ? (
                 <View style={{ marginTop: 28 }}>
-                  <Text style={{ fontSize: 17, fontWeight: "700", color: "#1B2B24", marginBottom: 12 }}>Pagamento</Text>
-                  <View style={{ backgroundColor: "#FFFFFF", borderRadius: 16, padding: 16 }}>
-                    <Text style={{ fontSize: 14, color: "#4F5B54" }}>
+                  <Text style={{ fontSize: 17, color: colors.ink, marginBottom: 12 }}>Pagamento</Text>
+                  <View style={{ backgroundColor: colors.surface, borderRadius: 16, padding: 16 }}>
+                    <Text style={{ fontSize: 14, color: colors.muted }}>
                       {detail.payment.method} · {detail.payment.status}
                     </Text>
-                    <Text style={{ fontSize: 16, fontWeight: "700", color: "#24503F", marginTop: 4 }}>
+                    <Text style={{ fontSize: 16, color: colors.primaryDark, marginTop: 4 }}>
                       {formatKz(detail.payment.amountKz)}
                     </Text>
                   </View>
@@ -280,8 +279,8 @@ export default function ProfessionalDetalhesDaReserva() {
               {/* About service */}
               {detail.description ? (
                 <View style={{ marginTop: 28 }}>
-                  <Text style={{ fontSize: 17, fontWeight: "700", color: "#1B2B24", marginBottom: 12 }}>Sobre o serviço</Text>
-                  <Text style={{ fontSize: 15, lineHeight: 23, color: "#4F5B54" }}>{detail.description}</Text>
+                  <Text style={{ fontSize: 17, color: colors.ink, marginBottom: 12 }}>Sobre o serviço</Text>
+                  <Text style={{ fontSize: 15, lineHeight: 23, color: colors.muted }}>{detail.description}</Text>
                 </View>
               ) : null}
 
@@ -292,22 +291,22 @@ export default function ProfessionalDetalhesDaReserva() {
                 </View>
               ) : null}
 
-              <Text style={{ marginTop: 16, fontSize: 12, lineHeight: 18, color: "#4F5B54" }}>
+              <Text style={{ marginTop: 16, fontSize: 12, lineHeight: 18, color: colors.muted }}>
                 A conclusão do serviço fica disponível depois de a reserva estar confirmada.
               </Text>
 
               {detail.status === "confirmed" && startWindow === "early" ? (
-                <Text style={{ marginTop: 8, fontSize: 12, lineHeight: 18, color: "#4F5B54" }}>
+                <Text style={{ marginTop: 8, fontSize: 12, lineHeight: 18, color: colors.muted }}>
                   O início do serviço fica disponível a partir de {detail.startTime} de {formatBookingDate(detail.date)}.
                 </Text>
               ) : null}
               {detail.status === "confirmed" && startWindow === "late" ? (
-                <Text style={{ marginTop: 8, fontSize: 12, lineHeight: 18, color: "#B3261E" }}>
+                <Text style={{ marginTop: 8, fontSize: 12, lineHeight: 18, color: colors.error }}>
                   A janela de início para esta reserva já foi ultrapassada. Contacta o suporte para reagendar.
                 </Text>
               ) : null}
               {detail.status === "confirmed" && busyWithAnotherService ? (
-                <Text style={{ marginTop: 8, fontSize: 12, lineHeight: 18, color: "#B3261E" }}>
+                <Text style={{ marginTop: 8, fontSize: 12, lineHeight: 18, color: colors.error }}>
                   Já existe um serviço em execução. Conclui-o antes de iniciar outro.
                 </Text>
               ) : null}
@@ -315,16 +314,16 @@ export default function ProfessionalDetalhesDaReserva() {
               <ErrorMessage message={actionError ? errorMessage(actionError, "Não foi possível concluir a acção.") : null} />
 
               {detail.status === "completed" ? (
-                <View style={{ marginTop: 16, backgroundColor: "#E6EFE9", borderRadius: 12, padding: 16 }}>
-                  <Text style={{ fontSize: 14, fontWeight: "600", color: "#24503F" }}>
+                <View style={{ marginTop: 16, backgroundColor: colors.tile, borderRadius: 12, padding: 16 }}>
+                  <Text style={{ fontSize: 14, color: colors.primaryDark }}>
                     Serviço concluído. A avaliação do cliente ficou desbloqueada.
                   </Text>
                 </View>
               ) : null}
 
               {detail.status === "cancelled" || detail.status === "expired" ? (
-                <View style={{ marginTop: 16, backgroundColor: "#FBE4E4", borderRadius: 12, padding: 16 }}>
-                  <Text style={{ fontSize: 14, fontWeight: "600", color: "#B3261E" }}>Esta reserva já não pode ser alterada.</Text>
+                <View style={{ marginTop: 16, backgroundColor: colors.errorSoft, borderRadius: 12, padding: 16 }}>
+                  <Text style={{ fontSize: 14, color: colors.error }}>Esta reserva já não pode ser alterada.</Text>
                 </View>
               ) : null}
             </>
@@ -333,7 +332,7 @@ export default function ProfessionalDetalhesDaReserva() {
       </ScrollView>
 
       {detail && (detail.status === "pending" || detail.status === "confirmed" || detail.status === "in_progress") ? (
-        <View style={{ position: "absolute", bottom: 0, left: 0, right: 0, backgroundColor: "#FAF8F4", borderTopColor: "#ECE7DE", paddingHorizontal: 20, paddingTop: 12, paddingBottom: 16 }}>
+        <View style={{ position: "absolute", bottom: 0, left: 0, right: 0, backgroundColor: colors.surface, borderTopColor: colors.tileStrong, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 16 }}>
           <View style={{ width: "100%", maxWidth: 480, alignSelf: "center", flexDirection: "row", gap: 12 }}>
             {detail.status === "pending" ? (
               <>
@@ -342,9 +341,9 @@ export default function ProfessionalDetalhesDaReserva() {
                   accessibilityLabel="Confirmar reserva"
                   disabled={busy}
                   onPress={() => confirm.mutate()}
-                  style={{ flex: 1, height: 52, borderRadius: 14, backgroundColor: busy ? "#9DB8AB" : "#24503F", alignItems: "center", justifyContent: "center" }}
+                  style={{ flex: 1, height: 52, borderRadius: 14, backgroundColor: busy ? colors.muted : colors.primaryDark, alignItems: "center", justifyContent: "center" }}
                 >
-                  <Text style={{ fontSize: 15, fontWeight: "700", color: "#FFFFFF" }}>
+                  <Text style={{ fontSize: 15, color: colors.surface }}>
                     {confirm.isPending ? "A confirmar…" : "Confirmar reserva"}
                   </Text>
                 </Pressable>
@@ -353,9 +352,9 @@ export default function ProfessionalDetalhesDaReserva() {
                   accessibilityLabel="Recusar reserva"
                   disabled={busy}
                   onPress={() => void askReject()}
-                  style={{ flex: 1, height: 52, borderRadius: 14, borderWidth: 2, borderColor: "#B3261E", backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", opacity: busy ? 0.6 : 1 }}
+                  style={{ flex: 1, height: 52, borderRadius: 14, borderWidth: 2, borderColor: colors.error, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center", opacity: busy ? 0.6 : 1 }}
                 >
-                  <Text style={{ fontSize: 15, fontWeight: "700", color: "#B3261E" }}>
+                  <Text style={{ fontSize: 15, color: colors.error }}>
                     {reject.isPending ? "A recusar…" : "Recusar reserva"}
                   </Text>
                 </Pressable>
@@ -370,9 +369,9 @@ export default function ProfessionalDetalhesDaReserva() {
                     accessibilityLabel="Iniciar serviço"
                     disabled={busy || !startAvailable || busyWithAnotherService}
                     onPress={() => start.mutate()}
-                    style={{ flex: 1, height: 52, borderRadius: 14, backgroundColor: busy || !startAvailable || busyWithAnotherService ? "#9DB8AB" : "#24503F", alignItems: "center", justifyContent: "center", opacity: startAvailable && !busyWithAnotherService ? 1 : 0.6 }}
+                    style={{ flex: 1, height: 52, borderRadius: 14, backgroundColor: busy || !startAvailable || busyWithAnotherService ? colors.muted : colors.primaryDark, alignItems: "center", justifyContent: "center", opacity: startAvailable && !busyWithAnotherService ? 1 : 0.6 }}
                   >
-                    <Text style={{ fontSize: 15, fontWeight: "700", color: "#FFFFFF" }}>
+                    <Text style={{ fontSize: 15, color: colors.surface }}>
                       {start.isPending ? "A iniciar…" : "Iniciar serviço"}
                     </Text>
                   </Pressable>
@@ -382,9 +381,9 @@ export default function ProfessionalDetalhesDaReserva() {
                   accessibilityLabel="Concluir serviço"
                   disabled={busy}
                   onPress={() => void askComplete()}
-                  style={{ flex: 1, height: 52, borderRadius: 14, backgroundColor: busy ? "#9DB8AB" : "#24503F", alignItems: "center", justifyContent: "center" }}
+                  style={{ flex: 1, height: 52, borderRadius: 14, backgroundColor: busy ? colors.muted : colors.primaryDark, alignItems: "center", justifyContent: "center" }}
                 >
-                  <Text style={{ fontSize: 15, fontWeight: "700", color: "#FFFFFF" }}>
+                  <Text style={{ fontSize: 15, color: colors.surface }}>
                     {complete.isPending ? "A concluir…" : "Concluir serviço"}
                   </Text>
                 </Pressable>
@@ -394,9 +393,9 @@ export default function ProfessionalDetalhesDaReserva() {
                     accessibilityLabel="Cancelar reserva"
                     disabled={busy}
                     onPress={() => void askCancel()}
-                    style={{ flex: 1, height: 52, borderRadius: 14, borderWidth: 2, borderColor: "#B3261E", backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", opacity: busy ? 0.6 : 1 }}
+                    style={{ flex: 1, height: 52, borderRadius: 14, borderWidth: 2, borderColor: colors.error, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center", opacity: busy ? 0.6 : 1 }}
                   >
-                    <Text style={{ fontSize: 15, fontWeight: "700", color: "#B3261E" }}>
+                    <Text style={{ fontSize: 15, color: colors.error }}>
                       {cancel.isPending ? "A cancelar…" : "Cancelar reserva"}
                     </Text>
                   </Pressable>

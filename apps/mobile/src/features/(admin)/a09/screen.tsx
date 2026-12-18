@@ -53,7 +53,7 @@ export default function AdminModeracaoEDenuncias() {
               key={ticket.id}
               title={ticket.subject}
               subtitle={`${ticket.user?.fullName ?? "Utilizador"} · ${createdLabel(ticket.createdAt)}`}
-              right={<Text className="text-[12px] font-semibold text-primary">{ticketStatusLabel(ticket.status)}</Text>}
+              right={<Text className="text-[12px] font-body-semibold text-primary">{ticketStatusLabel(ticket.status)}</Text>}
               onPress={() =>
                 router.push({ pathname: routeFor("A12") as string, params: { id: ticket.id } })
               }

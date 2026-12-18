@@ -9,7 +9,7 @@ export function OtpCodeField({ value, onChangeText, error }: { value: string; on
   const focusIndex = Math.min(value.length, OTP_LENGTH - 1);
 
   return <View className="gap-2">
-    <Text className="text-[13px] font-medium text-ink">Código de verificação</Text>
+    <Text className="text-[13px] font-body-medium text-ink">Código de verificação</Text>
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`Código de verificação, ${value.length} de ${OTP_LENGTH} dígitos`}
@@ -18,8 +18,8 @@ export function OtpCodeField({ value, onChangeText, error }: { value: string; on
     >
       <View className="flex-row justify-between gap-2">
         {Array.from({ length: OTP_LENGTH }, (_, index) => (
-          <View key={index} className={`h-[58px] flex-1 items-center justify-center rounded-[12px] bg-surface ${error ? "border-2 border-error" : `border ${focused && focusIndex === index ? "border-primary" : "border-line"}`}`}>
-            <Text className="text-[22px] font-semibold text-ink">{value[index] ?? ""}</Text>
+          <View key={index} className={`h-[58px] flex-1 items-center justify-center rounded-2xl bg-tile ${error ? "border-[1.5px] border-error" : focused && focusIndex === index ? "border-[1.5px] border-primary bg-surface" : ""}`}>
+            <Text className="text-[24px] font-heading text-ink">{value[index] ?? ""}</Text>
           </View>
         ))}
       </View>
@@ -39,6 +39,6 @@ export function OtpCodeField({ value, onChangeText, error }: { value: string; on
         style={{ position: "absolute", opacity: 0, width: "100%", height: "100%" }}
       />
     </Pressable>
-    {error ? <Text accessibilityRole="alert" className="text-[12px] leading-[16px] text-error">{error}</Text> : null}
+    {error ? <Text accessibilityRole="alert" className="text-[12px] leading-[16px] text-error font-body">{error}</Text> : null}
   </View>;
 }

@@ -65,9 +65,9 @@ export default function ProfessionalOMeuPortfolio() {
         ) : null}
 
         {portfolio.data?.items.length === 0 ? (
-          <View className="mt-6 rounded-[16px] bg-soft p-4">
-            <Text className="text-[14px] font-semibold text-primary">Ainda não há fotografias.</Text>
-            <Text className="mt-1 text-[13px] leading-[18px] text-primary">
+          <View className="mt-6 rounded-2xl bg-tile p-4">
+            <Text className="text-[13px] font-body-semibold text-primary">Ainda não há fotografias.</Text>
+            <Text className="mt-1 text-[13px] leading-[18px] text-primary font-body">
               Publica o teu trabalho para ganhares confiança.
             </Text>
           </View>
@@ -75,7 +75,7 @@ export default function ProfessionalOMeuPortfolio() {
 
         <View className="mt-4 gap-3">
           {portfolio.data?.items.map((item) => (
-            <View key={item.id} className="overflow-hidden rounded-[18px] bg-surface">
+            <View key={item.id} className="overflow-hidden rounded-2xl bg-surface">
               <Image source={{ uri: item.imageUrl }} style={{ width: "100%", height: 180 }} contentFit="cover" />
               <View className="p-4">
                 <Pressable
@@ -83,12 +83,12 @@ export default function ProfessionalOMeuPortfolio() {
                   onPress={() => router.push({ pathname: String(routeFor("P21")), params: { itemId: item.id } })}
                   className="web:hover:opacity-90 active:opacity-80"
                 >
-                  <Text className="text-[16px] font-semibold text-ink">{item.caption}</Text>
-                  <Text className="mt-1 text-[12px] text-primary">Editar legenda</Text>
+                  <Text className="text-[16px] font-body-semibold text-ink">{item.caption}</Text>
+                  <Text className="mt-1 text-[12px] text-primary font-body">Editar legenda</Text>
                 </Pressable>
                 {confirmingId === item.id ? (
-                  <View className="mt-3 rounded-[12px] bg-warm p-3">
-                    <Text className="text-[13px] leading-[18px] text-ink">
+                  <View className="mt-3 rounded-xl bg-tile p-3">
+                    <Text className="text-[13px] leading-[18px] text-ink font-body">
                       Remover esta fotografia do portefólio? Não pode ser desfeito.
                     </Text>
                     <View className="mt-2 flex-row gap-2">
@@ -98,7 +98,7 @@ export default function ProfessionalOMeuPortfolio() {
                         onPress={() => remove.mutate(item.id)}
                         className="rounded-full bg-error px-4 py-2 active:opacity-80"
                       >
-                        <Text className="text-[12px] font-semibold text-white">
+                        <Text className="text-[12px] font-body-semibold text-white">
                           {remove.isPending ? "A remover…" : "Confirmar remoção"}
                         </Text>
                       </Pressable>
@@ -108,7 +108,7 @@ export default function ProfessionalOMeuPortfolio() {
                         onPress={() => setConfirmingId(null)}
                         className="rounded-full bg-surface px-4 py-2 active:opacity-80"
                       >
-                        <Text className="text-[12px] font-semibold text-ink">Cancelar</Text>
+                        <Text className="text-[12px] font-body-semibold text-ink">Cancelar</Text>
                       </Pressable>
                     </View>
                   </View>
@@ -116,9 +116,9 @@ export default function ProfessionalOMeuPortfolio() {
                   <Pressable
                     accessibilityRole="button"
                     onPress={() => setConfirmingId(item.id)}
-                    className="mt-3 self-start rounded-full bg-soft px-4 py-2 web:hover:bg-primary-light active:bg-primary-light"
+                    className="mt-3 self-start rounded-full bg-tile px-4 py-2 web:hover:bg-primary-soft active:bg-primary-soft"
                   >
-                    <Text className="text-[12px] font-semibold text-error">Remover fotografia</Text>
+                    <Text className="text-[12px] font-body-semibold text-error">Remover fotografia</Text>
                   </Pressable>
                 )}
               </View>

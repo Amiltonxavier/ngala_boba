@@ -795,3 +795,10 @@ Segunda execução do runbook num checkout limpo, sem Docker disponível. O obje
 - Criado `apps/api/test/bookings-start-complete.test.ts` (5 testes): bloqueio `BOOKING_PROVIDER_BUSY` em `start()`, janela temporal (too early), início válido, persistência de `completedAt` em `complete()` e preservação em `confirmCompletion()`.
 - Resultado: API 277 testes unitários passados (29 ficheiros), typecheck limpo; integração 13/13 passada.
 - TT02 (contracts 61/61) e TT03 (shared 15/15) confirmados verdes.
+
+## Actualização (18 de Dezembro de 2026) — Direção visual v2
+
+- Aplicada a EMENDA v2 à app mobile: paleta v2 (16 tokens em `src/theme/tokens.ts`), tipografia Sora/Manrope, espaçamento 4pt, componentes v2 em `src/shared/components/design.tsx`.
+- Instaladas `@expo-google-fonts/sora` e `@expo-google-fonts/manrope`; removido o carregamento de DM Sans em `src/app/_layout.tsx`.
+- Codemod executado em `apps/mobile/src` (classes Tailwind, hex, raios, espaçamento, tipografia).
+- Verificações: `tsc` OK, `eslint` OK, `expo export --platform web` OK (exit 0).

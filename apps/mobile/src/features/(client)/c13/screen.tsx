@@ -1,3 +1,4 @@
+import { colors } from "../../../theme/tokens";
 import { Text, View } from "react-native";
 import { SkeletonList } from "../../../shared/components/Skeleton";
 import { router, useLocalSearchParams } from "expo-router";
@@ -24,7 +25,7 @@ export default function ClientAvaliacoesProfissional() {
       />
       {profile ? <>
         <Title>{profile.displayName}</Title>
-        <Text className="mt-2 text-[15px] text-muted">{profile.rating === null ? "Ainda sem avaliações" : `${profile.rating.toLocaleString("pt-AO")} · ${profile.reviewCount} avaliações`}</Text>
+        <Text className="mt-2 text-[15px] text-muted font-body">{profile.rating === null ? "Ainda sem avaliações" : `${profile.rating.toLocaleString("pt-AO")} · ${profile.reviewCount} avaliações`}</Text>
         <Banner className="mt-4">As avaliações são publicadas apenas após a conclusão de uma reserva.</Banner>
         {profile.portfolio.length === 0 ? <Banner className="mt-3">O portefólio não está disponível nesta versão.</Banner> : null}
       </> : null}
@@ -35,9 +36,9 @@ export default function ClientAvaliacoesProfissional() {
       />
       {!reviews.isLoading && !reviews.error && providerId && reviews.items.length === 0 ? <Banner className="mt-3">Este profissional ainda não tem avaliações publicadas.</Banner> : null}
       {reviews.items.map((review) => <View key={review.id} className="mt-3"><Card>
-        <View style={{ flexDirection: "row" }}>{Array.from({ length: review.rating }).map((_, i) => <Icon key={i} name="star" size={16} tint="#E0A526" />)}</View>
-        <Text className="mt-2 text-[14px] leading-[20px] text-muted">{review.comment}</Text>
-        <Text className="mt-2 text-[12px] text-muted">{review.customer?.fullName ?? "Cliente verificado"}</Text>
+        <View style={{ flexDirection: "row" }}>{Array.from({ length: review.rating }).map((_, i) => <Icon key={i} name="star" size={16} tint={colors.amber} />)}</View>
+        <Text className="mt-2 text-[13px] leading-[20px] text-muted font-body">{review.comment}</Text>
+        <Text className="mt-2 text-[12px] text-muted font-body">{review.customer?.fullName ?? "Cliente verificado"}</Text>
       </Card></View>)}
       {reviews.hasMore ? <SecondaryButton
         label={reviews.isFetchingNextPage ? "A carregar…" : "Carregar mais avaliações"}

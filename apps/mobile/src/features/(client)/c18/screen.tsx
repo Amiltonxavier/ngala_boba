@@ -26,10 +26,10 @@ export default function ClientReservaCriada() {
             : `${bookingStatusLabel(data.status)} · ${data.reference}`}
         </Banner>
         <Title className="mt-4">{data.serviceName}</Title>
-        <Text className="mt-3 text-[15px] text-muted">{data.providerName} · {bookingModalityLabel(data.modality)} · {data.date} · {data.startTime}</Text>
+        <Text className="mt-3 text-[15px] text-muted font-body">{data.providerName} · {bookingModalityLabel(data.modality)} · {data.date} · {data.startTime}</Text>
         <View className="mt-5"><Card>
-          <View className="flex-row justify-between py-1"><Text className="text-[14px] text-muted">Valor do serviço</Text><Text className="text-[15px] font-bold text-ink">{(data.quote?.totalKz ?? 0).toLocaleString("pt-AO")} Kz</Text></View>
-          <View className="flex-row justify-between py-1"><Text className="text-[14px] text-muted">Referência</Text><Text className="text-[15px] font-bold text-ink">{data.reference}</Text></View>
+          <View className="flex-row justify-between py-1"><Text className="text-[13px] text-muted font-body">Valor do serviço</Text><Text className="text-[15px] font-body-bold text-ink">{(data.quote?.totalKz ?? 0).toLocaleString("pt-AO")} Kz</Text></View>
+          <View className="flex-row justify-between py-1"><Text className="text-[13px] text-muted font-body">Referência</Text><Text className="text-[15px] font-body-bold text-ink">{data.reference}</Text></View>
         </Card></View>
         <Banner className="mt-4">O pagamento é combinado directamente com o profissional.</Banner>
         <PrimaryButton label="Ver reserva" className="mt-5" onPress={() => router.push({ pathname: String(routeFor("C26")), params: { bookingId } })} />

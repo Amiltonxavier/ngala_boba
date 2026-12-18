@@ -12,8 +12,8 @@ import { useSessionStore } from "../../../store/sessionStore";
 function ProfileField({ label, value }: { label: string; value: string }) {
   return (
     <View className="flex-row items-center justify-between py-2">
-      <Text className="text-[13px] text-muted">{label}</Text>
-      <Text className="ml-4 flex-1 text-right text-[15px] text-ink" numberOfLines={2}>
+      <Text className="text-[13px] text-muted font-body">{label}</Text>
+      <Text className="ml-4 flex-1 text-right text-[15px] text-ink font-body" numberOfLines={2}>
         {value}
       </Text>
     </View>

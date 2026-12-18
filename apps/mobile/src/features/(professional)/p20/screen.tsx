@@ -1,3 +1,4 @@
+import { colors } from "../../../theme/tokens";
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useState } from "react";
@@ -79,21 +80,21 @@ export default function ProfessionalPerfilProfissional() {
               <View className="flex-row items-center">
                 <Avatar name={provider.displayName} size={76} uri={provider.photoUrl} />
                 <View className="ml-4 flex-1">
-                  <Text className="text-[24px] font-bold text-ink">{provider.displayName}</Text>
-                  <Body className="mt-1 text-[14px] text-muted">
+                  <Text className="text-[24px] font-heading text-ink">{provider.displayName}</Text>
+                  <Body className="mt-1 text-[13px] text-muted">
                     {[categories, provider.neighborhood].filter(Boolean).join(" · ")}
                   </Body>
                 </View>
               </View>
-              {(provider.isVerified || true) ? (
-                <View className="mt-3 flex-row items-center gap-2 rounded-[14px] bg-soft px-4 py-2">
-                  <Icon name="check" size={16} tint="#246247" />
-                  <Text className="text-[13px] font-medium text-primary">
+              {provider.isVerified ? (
+                <View className="mt-3 flex-row items-center gap-2 rounded-2xl bg-tile px-4 py-2">
+                  <Icon name="check" size={16} tint={colors.primary} />
+                  <Text className="text-[13px] font-body-medium text-primary">
                     Identidade verificada · Perfil activo
                   </Text>
                 </View>
               ) : null}
-              {provider.bio ? <Text className="mt-4 text-[15px] leading-[21px] text-muted">{provider.bio}</Text> : null}
+              {provider.bio ? <Text className="mt-4 text-[15px] leading-[21px] text-muted font-body">{provider.bio}</Text> : null}
             </View>
 
             <View className="mt-4">
@@ -124,17 +125,17 @@ export default function ProfessionalPerfilProfissional() {
               />
             </View>
 
-            <Text className="mt-2 text-[13px] text-muted">O teu perfil é mostrado aos clientes tal como o completaste.</Text>
+            <Text className="mt-2 text-[13px] text-muted font-body">O teu perfil é mostrado aos clientes tal como o completaste.</Text>
           </>
         ) : null}
 
         <View className="mt-8 items-center">
           <Pressable accessibilityRole="button" accessibilityLabel="Terminar sessão" onPress={() => void handleSignOut()} disabled={signingOut}>
-            <Text className="text-[15px] font-bold" style={{ color: "#B3261E" }}>
+            <Text className="text-[15px] font-body-bold" style={{ color: colors.error }}>
               {signingOut ? "A terminar sessão…" : "Terminar sessão"}
             </Text>
           </Pressable>
-          {email ? <Text className="mt-1 text-[12px] text-muted">{email}</Text> : null}
+          {email ? <Text className="mt-1 text-[12px] text-muted font-body">{email}</Text> : null}
         </View>
       </Page>
     </DesignScreen>

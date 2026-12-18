@@ -43,7 +43,7 @@ export default function ClientRegistrationScreen() {
       <AppBar title="Criar conta" back onBack={() => router.push(routeFor("C02"))} />
       <Page>
         <Title>Vamos conhecer-nos.</Title>
-        <Text className="mt-3 text-[15px] leading-[21px] text-muted">Começa pelo essencial.</Text>
+        <Text className="mt-3 text-[15px] leading-[21px] text-muted font-body">Começa pelo essencial.</Text>
         <FormStack className="mt-6">
           <Controller
             control={control}
@@ -87,7 +87,7 @@ export default function ClientRegistrationScreen() {
           <ErrorMessage message={submitError} />
           <Button title="Criar conta e receber código" onPress={handleSubmit(onSubmit)} loading={isSubmitting} />
         </FormStack>
-        <Text className="mt-4 text-[13px] leading-[18px] text-muted">Ao continuar, aceitas os Termos de utilização e a Política de privacidade.</Text>
+        <Text className="mt-4 text-[13px] leading-[18px] text-muted font-body">Ao continuar, aceitas os Termos de utilização e a Política de privacidade.</Text>
       </Page>
     </DesignScreen>
   );

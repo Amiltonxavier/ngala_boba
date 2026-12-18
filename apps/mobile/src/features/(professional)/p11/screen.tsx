@@ -86,54 +86,54 @@ export default function ProfessionalDetalhesDoPedido() {
         {request.data ? (
           <>
             <View className="mt-2 flex-row items-center justify-between">
-              <View className="rounded-full bg-soft px-3 py-1">
-                <Text className="text-[13px] font-semibold text-primary">
+              <View className="rounded-full bg-tile px-3 py-1">
+                <Text className="text-[13px] font-body-semibold text-primary">
                   {request.data.status === "open" ? "● Aberto" : `● ${request.data.status}`}
                 </Text>
               </View>
-              <Text className="text-[13px] text-muted">
+              <Text className="text-[13px] text-muted font-body">
                 {request.data.proposalCount === 1 ? "1 proposta" : `${request.data.proposalCount} propostas`}
               </Text>
             </View>
 
             <Title className="mt-4">{request.data.title}</Title>
             <View className="mt-2 flex-row items-center gap-2">
-              <View className="h-8 w-8 items-center justify-center rounded-full bg-soft">
-                <Text className="text-[13px] font-bold text-primary">
+              <View className="h-8 w-8 items-center justify-center rounded-full bg-tile">
+                <Text className="text-[13px] font-body-bold text-primary">
                   {(request.data.customer?.fullName ?? "C").charAt(0).toUpperCase()}
                 </Text>
               </View>
               <Body className="text-muted">
-                Pedido de <Text className="font-bold text-ink">{request.data.customer?.fullName ?? "Cliente"}</Text>
+                Pedido de <Text className="font-body-bold text-ink">{request.data.customer?.fullName ?? "Cliente"}</Text>
               </Body>
             </View>
-            <View className="mt-2 self-start rounded-full bg-soft px-3 py-1">
-              <Text className="text-[12px] font-semibold text-primary">{request.data.category.name}</Text>
+            <View className="mt-2 self-start rounded-full bg-tile px-3 py-1">
+              <Text className="text-[12px] font-body-semibold text-primary">{request.data.category.name}</Text>
             </View>
 
             <Card className="mt-4">
               <View className="flex-row items-center justify-between py-2">
-                <Text className="text-[13px] text-muted">Data pretendida</Text>
-                <Text className="text-[15px] font-bold text-ink">{desiredDateLabel}</Text>
+                <Text className="text-[13px] text-muted font-body">Data pretendida</Text>
+                <Text className="text-[15px] font-body-bold text-ink">{desiredDateLabel}</Text>
               </View>
               <View className="h-px bg-line" />
               <View className="flex-row items-center justify-between py-2">
-                <Text className="text-[13px] text-muted">Zona</Text>
-                <Text className="text-[15px] font-bold text-ink">
+                <Text className="text-[13px] text-muted font-body">Zona</Text>
+                <Text className="text-[15px] font-body-bold text-ink">
                   {request.data.neighborhood}, {request.data.city}
                 </Text>
               </View>
               <View className="h-px bg-line" />
               <View className="flex-row items-center justify-between py-2">
-                <Text className="text-[13px] text-muted">Onde</Text>
-                <Text className="text-[15px] font-bold text-ink">
+                <Text className="text-[13px] text-muted font-body">Onde</Text>
+                <Text className="text-[15px] font-body-bold text-ink">
                   {bookingModalityLabel(request.data.modality)}
                 </Text>
               </View>
             </Card>
 
             <Card className="mt-4">
-              <Text className="text-[15px] leading-[23px] text-ink">{request.data.description}</Text>
+              <Text className="text-[15px] leading-[23px] text-ink font-body">{request.data.description}</Text>
             </Card>
 
             <RequestImages images={request.data.images} className="mt-1" />
@@ -149,17 +149,17 @@ export default function ProfessionalDetalhesDoPedido() {
             {ownProposal ? (
               <Card className="mt-4">
                 <View className="flex-row items-start justify-between gap-2">
-                  <Text className="text-[15px] font-bold text-ink">A tua proposta</Text>
-                  <Text className="text-[13px] font-semibold text-primary">{proposalStatusLabel(ownProposal.status)}</Text>
+                  <Text className="text-[15px] font-body-bold text-ink">A tua proposta</Text>
+                  <Text className="text-[13px] font-body-semibold text-primary">{proposalStatusLabel(ownProposal.status)}</Text>
                 </View>
-                <Text className="mt-2 text-[15px] font-semibold text-primary">
+                <Text className="mt-2 text-[15px] font-body-semibold text-primary">
                   {formatKz(ownProposal.priceKz)} · {proposalScheduleLabel(ownProposal)}
                 </Text>
-                <Text className="mt-1 text-[13px] text-muted">
+                <Text className="mt-1 text-[13px] text-muted font-body">
                   Válida até {proposalValidityLabel(ownProposal.validUntil)}
                 </Text>
-                <Text className="mt-3 text-[14px] leading-[20px] text-ink">{ownProposal.message}</Text>
-                <Text className="mt-3 text-[13px] leading-[18px] text-muted">{proposalStatusMessage(ownProposal.status)}</Text>
+                <Text className="mt-3 text-[13px] leading-[20px] text-ink font-body">{ownProposal.message}</Text>
+                <Text className="mt-3 text-[13px] leading-[18px] text-muted font-body">{proposalStatusMessage(ownProposal.status)}</Text>
               </Card>
             ) : null}
 

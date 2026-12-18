@@ -47,19 +47,19 @@ export default function AdminRelatorios() {
               <Stat value={String(data.proposals.accepted)} label={`Propostas aceites (${data.proposals.total})`} />
             </View>
 
-            <Text className="mt-6 text-[15px] font-semibold text-ink">Reservas por estado</Text>
+            <Text className="mt-6 text-[15px] font-body-semibold text-ink">Reservas por estado</Text>
             {data.bookingsByStatus.length === 0 ? (
               <Body className="mt-2 text-muted">Ainda não há reservas registadas.</Body>
             ) : (
-              <View className="mt-3 flex-row items-end gap-2 rounded-[16px] bg-surface p-4">
+              <View className="mt-3 flex-row items-end gap-2 rounded-2xl bg-surface p-4">
                 {data.bookingsByStatus.map((row) => (
                   <View key={row.status} className="flex-1 items-center justify-end">
-                    <Text className="mb-1 text-[11px] font-semibold text-primary">{row.count}</Text>
+                    <Text className="mb-1 text-[11px] font-body-semibold text-primary">{row.count}</Text>
                     <View
                       className="w-9 rounded-t-[6px] bg-primary"
                       style={{ height: 16 + Math.round((row.count / maxBookingCount) * 72) }}
                     />
-                    <Text className="mt-2 text-center text-[9px] text-muted" numberOfLines={2}>
+                    <Text className="mt-2 text-center text-[11px] text-muted font-body" numberOfLines={2}>
                       {bookingStatusLabel(row.status)}
                     </Text>
                   </View>

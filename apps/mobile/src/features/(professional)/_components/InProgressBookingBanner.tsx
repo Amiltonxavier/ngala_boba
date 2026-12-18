@@ -1,3 +1,4 @@
+import { colors } from "../../../theme/tokens";
 import { Pressable, Text, View } from "react-native";
 import { router } from "expo-router";
 import { routeFor } from "../../../shared/constants/design/routes";
@@ -14,9 +15,9 @@ export function InProgressBookingBanner() {
     booking.estimatedDurationMinutes ??
     Math.max(1, Math.round((new Date(booking.endsAt).getTime() - new Date(booking.startsAt).getTime()) / 60000));
   const state = serviceTimerState(Math.floor(elapsedSec / 60), estimatedMin);
-  const color = state === "overdue" ? "#B3261E" : state === "attention" ? "#7A5A00" : "#24503F";
-  const bg = state === "overdue" ? "#FBE4E4" : state === "attention" ? "#FFF7E0" : "#E6EFE9";
-  const border = state === "overdue" ? "#F2CACA" : state === "attention" ? "#F2E2A6" : "#CFE0D8";
+  const color = state === "overdue" ? colors.error : state === "attention" ? colors.warning : colors.primaryDark;
+  const bg = state === "overdue" ? colors.errorSoft : state === "attention" ? colors.warningSoft : colors.tile;
+  const border = state === "overdue" ? colors.errorSoft : state === "attention" ? colors.warningSoft : colors.primarySoft;
 
   return (
     <Pressable
@@ -26,12 +27,12 @@ export function InProgressBookingBanner() {
       style={{ marginHorizontal: 12, marginBottom: 8, backgroundColor: bg, borderColor: border, borderWidth: 1, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}
     >
       <View style={{ flex: 1, paddingRight: 12 }}>
-        <Text style={{ fontSize: 12, fontWeight: "700", color }}>Serviço em curso</Text>
-        <Text style={{ marginTop: 2, fontSize: 13, color: "#4F5B54" }} numberOfLines={1}>
+        <Text style={{ fontSize: 12, color }}>Serviço em curso</Text>
+        <Text style={{ marginTop: 2, fontSize: 13, color: colors.muted }} numberOfLines={1}>
           {(booking.customerName ?? "Cliente") + " · " + booking.serviceName}
         </Text>
       </View>
-      <Text style={{ fontSize: 18, fontWeight: "700", color, fontVariant: ["tabular-nums"] }}>{formatDurationClock(elapsedSec)}</Text>
+      <Text style={{ fontSize: 18, color, fontVariant: ["tabular-nums"] }}>{formatDurationClock(elapsedSec)}</Text>
     </Pressable>
   );
 }

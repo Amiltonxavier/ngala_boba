@@ -88,9 +88,9 @@ export function ShareButton({
         onPress={handleShare}
       />
       {fallbackUrl ? (
-        <View className="mt-3 rounded-[14px] bg-soft p-4">
-          <Text className="text-[13px] font-semibold text-primary">Copia o link para partilhar:</Text>
-          <Text selectable className="mt-2 text-[13px] text-muted">
+        <View className="mt-3 rounded-2xl bg-tile p-4">
+          <Text className="text-[13px] font-body-semibold text-primary">Copia o link para partilhar:</Text>
+          <Text selectable className="mt-2 text-[13px] text-muted font-body">
             {fallbackUrl}
           </Text>
         </View>
@@ -98,25 +98,25 @@ export function ShareButton({
 
       {canManage ? (
         <View className="mt-4">
-          <Text className="text-[12px] font-bold uppercase tracking-[0.5px] text-muted">Links activos</Text>
+          <Text className="text-[12px] font-body-bold uppercase tracking-[0.5px] text-muted">Links activos</Text>
           {links.isLoading ? <ActivityIndicator className="mt-3" /> : null}
           {links.error ? (
             <View className="mt-2">
-              <Text className="text-[13px] text-error">
+              <Text className="text-[13px] text-error font-body">
                 {errorMessage(links.error, "Não foi possível carregar os links.")}
               </Text>
               <GhostButton label="Tentar novamente" onPress={() => void links.refetch()} />
             </View>
           ) : null}
           {!links.isLoading && !links.error && links.data?.length === 0 ? (
-            <Text className="mt-2 text-[13px] text-muted">Ainda não partilhaste este conteúdo.</Text>
+            <Text className="mt-2 text-[13px] text-muted font-body">Ainda não partilhaste este conteúdo.</Text>
           ) : null}
           {links.data?.map((link) => (
             <View
               key={link.id}
-              className="mt-2 flex-row items-center justify-between rounded-[14px] bg-soft px-4 py-3"
+              className="mt-2 flex-row items-center justify-between rounded-2xl bg-tile px-4 py-3"
             >
-              <Text className="mr-3 flex-1 text-[13px] text-muted">
+              <Text className="mr-3 flex-1 text-[13px] text-muted font-body">
                 Válido até {shareExpiryLabel(link.expiresAt)}
               </Text>
               <GhostButton

@@ -18,8 +18,8 @@ export function Button({ title, onPress, disabled = false, loading = false, vari
   return <Pressable accessibilityRole="button" accessibilityState={{ disabled: disabled || loading }} disabled={disabled || loading} onPress={onPress}
     accessibilityLabel={accessibilityLabel ?? title}
     style={({ pressed }) => ({ opacity: disabled || loading ? 0.55 : pressed ? 0.88 : 1, transform: [{ scale: pressed && !disabled && !loading ? 0.99 : 1 }] })}
-    className={`h-[54px] w-full flex-row items-center justify-center rounded-[14px] px-5 ${disabled || loading ? "bg-muted" : primary ? "bg-primary web:hover:bg-primary-dark active:bg-primary-dark" : "bg-soft web:hover:bg-primary-light active:bg-primary-light"} ${className}`}>
-    {loading ? <ActivityIndicator color={primary ? "#fff" : colors.primary} /> : <Text numberOfLines={1} className={`text-[16px] font-semibold ${primary || disabled ? "text-white" : "text-primary"}`}>{title}</Text>}
+    className={`h-[52px] w-full flex-row items-center justify-center rounded-full px-5 ${disabled || loading ? "bg-tile-strong" : primary ? "bg-primary active:bg-primary-dark" : "bg-primary-soft active:bg-primary-soft"} ${className}`}>
+    {loading ? <ActivityIndicator color={primary ? colors.surface : colors.primary} /> : <Text numberOfLines={1} className={`text-[16px] font-body-semibold ${primary || disabled ? "text-white" : "text-primary"}`}>{title}</Text>}
   </Pressable>;
 }
 
@@ -32,13 +32,13 @@ export function Input({ label, value, onChangeText, placeholder, keyboardType, s
   className?: string; multiline?: boolean;
 }) {
   const [focused, setFocused] = useState(false);
-  return <View className="gap-2"><Text className="text-[13px] font-medium text-ink">{label}</Text>
+  return <View className="gap-2"><Text className="text-[13px] font-body-medium text-ink">{label}</Text>
     <TextInput value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={colors.muted} multiline={multiline} textAlignVertical={multiline ? "top" : "center"}
       keyboardType={keyboardType} secureTextEntry={secureTextEntry} autoCapitalize={autoCapitalize}
       autoComplete={autoComplete} maxLength={maxLength} returnKeyType={returnKeyType} onSubmitEditing={onSubmitEditing}
       onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} selectionColor={colors.primary}
-      className={`${multiline ? "min-h-[110px] py-3" : "h-[55px]"} rounded-[12px] bg-surface px-4 text-[15px] text-ink ${error ? "border-2 border-error web:hover:border-error" : `border ${focused ? "border-primary" : "border-line"} web:hover:border-primary`} ${className}`} />
-    {error ? <Text accessibilityRole="alert" className="text-[12px] leading-[16px] text-error">{error}</Text> : null}</View>;
+      className={`${multiline ? "min-h-[110px] py-3" : "h-[52px]"} rounded-2xl bg-tile px-4 text-[15px] font-body text-ink ${error ? "border-[1.5px] border-error" : focused ? "border-[1.5px] border-primary bg-surface" : ""} ${className}`} />
+    {error ? <Text accessibilityRole="alert" className="text-[12px] leading-[16px] text-error font-body">{error}</Text> : null}</View>;
 }
 
 /**
@@ -76,9 +76,9 @@ export function FormStack({ children, className = "" }: { children: React.ReactN
 export function ErrorMessage({ message, onRetry, retryLabel = "Tentar novamente" }: { message?: string | null; onRetry?: () => void; retryLabel?: string }) {
   if (!message) return null;
   return <View className="gap-1">
-    <Text accessibilityRole="alert" className="text-[13px] leading-5 text-error">{message}</Text>
+    <Text accessibilityRole="alert" className="text-[13px] leading-5 text-error font-body">{message}</Text>
     {onRetry ? <Pressable accessibilityRole="button" onPress={onRetry} className="self-start py-2 web:hover:opacity-80 active:opacity-70">
-      <Text className="text-[13px] font-semibold text-primary underline">{retryLabel}</Text>
+      <Text className="text-[13px] font-body-semibold text-primary underline">{retryLabel}</Text>
     </Pressable> : null}
   </View>;
 }
@@ -94,16 +94,16 @@ export function MoneyInput({ label, value, onChangeText, presets = [1000, 2000, 
   const display = raw.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
   return (
     <View className="gap-2">
-      <Text className="text-[13px] font-medium text-ink">{label}</Text>
+      <Text className="text-[13px] font-body-medium text-ink">{label}</Text>
       <View className="flex-row flex-wrap gap-2">
         {presets.map((preset) => (
           <Pressable
             key={preset}
             accessibilityRole="button"
             onPress={() => onChangeText(String(preset))}
-            className={`rounded-full px-3 py-1 ${raw === String(preset) ? "bg-primary" : "bg-soft"}`}
+            className={`rounded-full px-3 py-1 ${raw === String(preset) ? "bg-primary" : "bg-tile"}`}
           >
-            <Text className={`text-[12px] font-semibold ${raw === String(preset) ? "text-surface" : "text-primary"}`}>
+            <Text className={`text-[12px] font-body-semibold ${raw === String(preset) ? "text-surface" : "text-primary"}`}>
               {preset.toLocaleString("pt-PT").replace(/,/g, " ")} Kz
             </Text>
           </Pressable>
@@ -114,9 +114,9 @@ export function MoneyInput({ label, value, onChangeText, presets = [1000, 2000, 
         onChangeText={(text) => onChangeText(text.replace(/\D/g, ""))}
         placeholder="0"
         keyboardType="number-pad"
-        className={`h-[55px] rounded-[12px] bg-surface px-4 text-[15px] text-ink ${error ? "border-2 border-error" : "border border-line"}`}
+        className={`h-[52px] rounded-2xl bg-tile px-4 text-[15px] font-body text-ink ${error ? "border-[1.5px] border-error" : ""}`}
       />
-      {error ? <Text accessibilityRole="alert" className="text-[12px] leading-[16px] text-error">{error}</Text> : null}
+      {error ? <Text accessibilityRole="alert" className="text-[12px] leading-[16px] text-error font-body">{error}</Text> : null}
     </View>
   );
 }
@@ -135,16 +135,16 @@ export function MinutesInput({ label, value, onChangeText, presets = [15, 30, 45
   const conversion = num > 0 ? (hours > 0 ? `${hours} h${mins > 0 ? ` ${mins} min` : ""}` : `${mins} min`) : "";
   return (
     <View className="gap-2">
-      <Text className="text-[13px] font-medium text-ink">{label}</Text>
+      <Text className="text-[13px] font-body-medium text-ink">{label}</Text>
       <View className="flex-row flex-wrap gap-2">
         {presets.map((preset) => (
           <Pressable
             key={preset}
             accessibilityRole="button"
             onPress={() => onChangeText(String(preset))}
-            className={`rounded-full px-3 py-1 ${raw === String(preset) ? "bg-primary" : "bg-soft"}`}
+            className={`rounded-full px-3 py-1 ${raw === String(preset) ? "bg-primary" : "bg-tile"}`}
           >
-            <Text className={`text-[12px] font-semibold ${raw === String(preset) ? "text-surface" : "text-primary"}`}>
+            <Text className={`text-[12px] font-body-semibold ${raw === String(preset) ? "text-surface" : "text-primary"}`}>
               {preset} min
             </Text>
           </Pressable>
@@ -156,11 +156,11 @@ export function MinutesInput({ label, value, onChangeText, presets = [15, 30, 45
           onChangeText={(text) => onChangeText(text.replace(/\D/g, ""))}
           placeholder="0"
           keyboardType="number-pad"
-          className={`h-[55px] flex-1 rounded-[12px] bg-surface px-4 text-[15px] text-ink ${error ? "border-2 border-error" : "border border-line"}`}
+          className={`h-[55px] flex-1 rounded-xl bg-surface px-4 text-[15px] text-ink ${error ? "border-2 border-error" : "border border-line"}`}
         />
-        {conversion ? <Text className="text-[13px] font-semibold text-muted">{conversion}</Text> : null}
+        {conversion ? <Text className="text-[13px] font-body-semibold text-muted">{conversion}</Text> : null}
       </View>
-      {error ? <Text accessibilityRole="alert" className="text-[12px] leading-[16px] text-error">{error}</Text> : null}
+      {error ? <Text accessibilityRole="alert" className="text-[12px] leading-[16px] text-error font-body">{error}</Text> : null}
     </View>
   );
 }

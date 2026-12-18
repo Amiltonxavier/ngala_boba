@@ -1,3 +1,4 @@
+import { colors } from "../../../theme/tokens";
 import { useEffect, useState } from "react";
 import { router } from "expo-router";
 import { ActivityIndicator, Pressable, Switch, Text, View } from "react-native";
@@ -251,8 +252,8 @@ export function ServiceEditor({ serviceId = null, providerId: providerIdProp = n
         <View className="mt-6">
           <ErrorMessage message={error} onRetry={() => setReloadKey((current) => current + 1)} />
           {onCancel ? (
-            <Pressable accessibilityRole="button" onPress={onCancel} className="mt-4 self-start rounded-full bg-soft px-4 py-2">
-              <Text className="text-[12px] font-semibold text-primary">Voltar</Text>
+            <Pressable accessibilityRole="button" onPress={onCancel} className="mt-4 self-start rounded-full bg-tile px-4 py-2">
+              <Text className="text-[12px] font-body-semibold text-primary">Voltar</Text>
             </Pressable>
           ) : null}
         </View>
@@ -274,11 +275,11 @@ export function ServiceEditor({ serviceId = null, providerId: providerIdProp = n
           <SelectField label="Categoria" value={categoryId} options={categoryOptions} onSelect={(value) => { setValue("categoryId", value); setCategoryLabel(categories.find((category) => category.id === value)?.name ?? null); setError(null); }} placeholder="Escolhe a categoria" searchable />
 
           <View>
-            <Text className="mb-2 text-[13px] font-medium text-ink">Onde o serviço acontece</Text>
+            <Text className="mb-2 text-[13px] font-body-medium text-ink">Onde o serviço acontece</Text>
             <View className="flex-row flex-wrap gap-2">
               {SERVICE_MODE_OPTIONS.map((option) => (
                 <Pressable key={option.value} accessibilityRole="button" accessibilityState={{ selected: serviceMode === option.value }} onPress={() => { setValue("serviceMode", option.value); setError(null); }} className={`rounded-full px-4 py-2 ${serviceMode === option.value ? "bg-primary" : "border border-line bg-surface"}`}>
-                  <Text className={`text-[13px] font-semibold ${serviceMode === option.value ? "text-surface" : "text-muted"}`}>{serviceModeShortLabel(option.value)}</Text>
+                  <Text className={`text-[13px] font-body-semibold ${serviceMode === option.value ? "text-surface" : "text-muted"}`}>{serviceModeShortLabel(option.value)}</Text>
                 </Pressable>
               ))}
             </View>
@@ -290,42 +291,42 @@ export function ServiceEditor({ serviceId = null, providerId: providerIdProp = n
                 <Input label="Acréscimo ao domicílio · %" value={value} onChangeText={(v) => { onChange(v); setError(null); }} placeholder="Ex.: 10" keyboardType="number-pad" error={errors.homeSurchargePercent?.message} />
               )} />
               <Pressable accessibilityRole="button" onPress={() => router.push("/professional/travel-config")} className="mt-2 self-start">
-                <Text className="text-[12px] font-semibold text-primary">Configurar deslocação e escalões →</Text>
+                <Text className="text-[12px] font-body-semibold text-primary">Configurar deslocação e escalões →</Text>
               </Pressable>
             </View>
           ) : null}
 
           <View>
-            <Text className="mb-2 text-[13px] font-medium text-ink">Fotografias do serviço · opcional</Text>
+            <Text className="mb-2 text-[13px] font-body-medium text-ink">Fotografias do serviço · opcional</Text>
             <View className="mb-2 flex-row flex-wrap gap-2">
-              <Pressable accessibilityRole="button" disabled={uploading || photos.length >= 6} onPress={() => void pickPhoto()} className={`h-[88px] w-[88px] items-center justify-center rounded-[12px] border-2 border-dashed border-[#9DB8AB] ${uploading || photos.length >= 6 ? "opacity-60" : ""}`}>
-                <Text className="text-[22px] font-bold text-primary">+</Text>
-                <Text className="text-[10px] font-semibold text-primary">Adicionar</Text>
+              <Pressable accessibilityRole="button" disabled={uploading || photos.length >= 6} onPress={() => void pickPhoto()} className={`h-[88px] w-[88px] items-center justify-center rounded-xl border-2 border-dashed border-line ${uploading || photos.length >= 6 ? "opacity-60" : ""}`}>
+                <Text className="text-[24px] font-heading text-primary">+</Text>
+                <Text className="text-[11px] font-body-semibold text-primary">Adicionar</Text>
               </Pressable>
               {photos.map((photo) => (
                 <View key={photo} className="relative">
-                  <Image source={{ uri: photo }} className="h-[88px] w-[88px] rounded-[12px]" resizeMode="cover" />
+                  <Image source={{ uri: photo }} className="h-[88px] w-[88px] rounded-xl" resizeMode="cover" />
                   <Pressable accessibilityRole="button" accessibilityLabel="Remover fotografia" onPress={() => setValue("photos", photos.filter((item) => item !== photo))} className="absolute -right-1 -top-1 h-6 w-6 items-center justify-center rounded-full bg-ink">
-                    <Text className="text-[13px] font-bold text-surface">×</Text>
+                    <Text className="text-[13px] font-body-bold text-surface">×</Text>
                   </Pressable>
                 </View>
               ))}
             </View>
-            <Text className="mb-2 text-[12px] leading-[18px] text-muted">Mostra o resultado do serviço. Podes adicionar até 6 fotografias.</Text>
+            <Text className="mb-2 text-[12px] leading-[18px] text-muted font-body">Mostra o resultado do serviço. Podes adicionar até 6 fotografias.</Text>
           </View>
 
-          <View className="flex-row items-center justify-between rounded-[14px] bg-soft p-3">
+          <View className="flex-row items-center justify-between rounded-2xl bg-tile p-3">
             <View>
-              <Text className="text-[13px] font-medium text-ink">Serviço activo</Text>
-              <Text className="text-[12px] text-muted">Visível para os clientes</Text>
+              <Text className="text-[13px] font-body-medium text-ink">Serviço activo</Text>
+              <Text className="text-[12px] text-muted font-body">Visível para os clientes</Text>
             </View>
-            <Switch value={isActive} onValueChange={(value) => setValue("isActive", value)} trackColor={{ false: "#D5CFC4", true: "#24503F" }} />
+            <Switch value={isActive} onValueChange={(value) => setValue("isActive", value)} trackColor={{ false: colors.line, true: colors.primaryDark }} />
           </View>
 
           <View>
-            <Text className="mb-2 text-[13px] font-medium text-ink">Extras · opcional</Text>
+            <Text className="mb-2 text-[13px] font-body-medium text-ink">Extras · opcional</Text>
             {addonFields.map((field, index) => (
-              <View key={field.id} className="mb-3 rounded-[14px] bg-soft p-3">
+              <View key={field.id} className="mb-3 rounded-2xl bg-tile p-3">
                 <Controller control={control} name={`addons.${index}.name`} render={({ field: { value, onChange } }) => (
                   <Input label={`Extra ${index + 1}`} value={value} onChangeText={(v) => { onChange(v); setError(null); }} placeholder="Ex.: Tratamento adicional" autoCapitalize="sentences" />
                 )} />
@@ -342,25 +343,25 @@ export function ServiceEditor({ serviceId = null, providerId: providerIdProp = n
                   </View>
                 </View>
                 <Pressable accessibilityRole="button" onPress={() => removeAddon(index)} className="mt-2 self-start py-1">
-                  <Text className="text-[12px] font-semibold text-error">Remover extra</Text>
+                  <Text className="text-[12px] font-body-semibold text-error">Remover extra</Text>
                 </Pressable>
               </View>
             ))}
-            <Pressable accessibilityRole="button" onPress={() => appendAddon({ name: "", priceKz: "", durationMinutes: "0" })} className="self-start rounded-full bg-soft px-4 py-2">
-              <Text className="text-[12px] font-semibold text-primary">Adicionar extra</Text>
+            <Pressable accessibilityRole="button" onPress={() => appendAddon({ name: "", priceKz: "", durationMinutes: "0" })} className="self-start rounded-full bg-tile px-4 py-2">
+              <Text className="text-[12px] font-body-semibold text-primary">Adicionar extra</Text>
             </Pressable>
           </View>
 
           <ErrorMessage message={error} />
           <View className="flex-row gap-2">
             {onCancel ? (
-              <Pressable accessibilityRole="button" onPress={onCancel} disabled={submitting} className="h-[54px] flex-1 items-center justify-center rounded-[14px] bg-soft">
-                <Text className="text-[16px] font-semibold text-primary">Cancelar</Text>
+              <Pressable accessibilityRole="button" onPress={onCancel} disabled={submitting} className="h-[54px] flex-1 items-center justify-center rounded-2xl bg-tile">
+                <Text className="text-[16px] font-body-semibold text-primary">Cancelar</Text>
               </Pressable>
             ) : null}
             <View className="flex-1">
-              <Pressable accessibilityRole="button" disabled={submitting || !name?.trim() || !price?.trim() || !duration?.trim() || !categoryId} onPress={() => { void handleSubmit(onSubmit)(); }} className={`h-[54px] w-full items-center justify-center rounded-[14px] bg-primary ${submitting || !name?.trim() || !price?.trim() || !duration?.trim() || !categoryId ? "opacity-60" : ""}`}>
-                <Text className="text-[16px] font-semibold text-surface">{submitting ? "A guardar…" : "Guardar serviço"}</Text>
+              <Pressable accessibilityRole="button" disabled={submitting || !name?.trim() || !price?.trim() || !duration?.trim() || !categoryId} onPress={() => { void handleSubmit(onSubmit)(); }} className={`h-[54px] w-full items-center justify-center rounded-2xl bg-primary ${submitting || !name?.trim() || !price?.trim() || !duration?.trim() || !categoryId ? "opacity-60" : ""}`}>
+                <Text className="text-[16px] font-body-semibold text-surface">{submitting ? "A guardar…" : "Guardar serviço"}</Text>
               </Pressable>
             </View>
           </View>

@@ -55,27 +55,27 @@ export default function AdminDetalheDoPedido() {
             </Body>
             <Caption className="mt-2">{data.description}</Caption>
 
-            <Text className="mt-5 text-[15px] font-semibold text-ink">Pedido</Text>
+            <Text className="mt-5 text-[15px] font-body-semibold text-ink">Pedido</Text>
             <Card className="mt-2">
               <View className="flex-row justify-between py-1">
-                <Text className="text-[14px] text-muted">Data desejada</Text>
-                <Text className="text-[14px] font-semibold text-ink">{data.desiredDate}</Text>
+                <Text className="text-[13px] text-muted font-body">Data desejada</Text>
+                <Text className="text-[13px] font-body-semibold text-ink">{data.desiredDate}</Text>
               </View>
               <View className="flex-row justify-between py-1">
-                <Text className="text-[14px] text-muted">Zona</Text>
-                <Text className="flex-1 pl-4 text-right text-[14px] font-semibold text-ink">
+                <Text className="text-[13px] text-muted font-body">Zona</Text>
+                <Text className="flex-1 pl-4 text-right text-[13px] font-body-semibold text-ink">
                   {data.city}, {data.neighborhood}
                 </Text>
               </View>
               <View className="flex-row justify-between py-1">
-                <Text className="text-[14px] text-muted">Propostas</Text>
-                <Text className="text-[14px] font-semibold text-ink">{data.proposalCount}</Text>
+                <Text className="text-[13px] text-muted font-body">Propostas</Text>
+                <Text className="text-[13px] font-body-semibold text-ink">{data.proposalCount}</Text>
               </View>
             </Card>
 
             <LocationMap location={data.location} title="Zona do pedido" />
 
-            <Text className="mt-3 text-[15px] font-semibold text-ink">Propostas recebidas</Text>
+            <Text className="mt-3 text-[15px] font-body-semibold text-ink">Propostas recebidas</Text>
             {data.proposals.length === 0 ? (
               <Body className="mt-2 text-muted">Ainda não há propostas para este pedido.</Body>
             ) : (
@@ -83,19 +83,19 @@ export default function AdminDetalheDoPedido() {
                 {data.proposals.map((proposal) => (
                   <Card key={proposal.id}>
                     <View className="flex-row items-start justify-between">
-                      <Text className="flex-1 pr-3 text-[15px] font-semibold text-ink">
+                      <Text className="flex-1 pr-3 text-[15px] font-body-semibold text-ink">
                         {proposal.provider.displayName}
                       </Text>
-                      <Text className="text-[12px] font-semibold text-primary">
+                      <Text className="text-[12px] font-body-semibold text-primary">
                         {proposalStatusLabel(proposal.status)}
                       </Text>
                     </View>
-                    <Text className="mt-2 text-[15px] font-bold text-primary">{formatKz(proposal.priceKz)}</Text>
+                    <Text className="mt-2 text-[15px] font-body-bold text-primary">{formatKz(proposal.priceKz)}</Text>
                     <Caption className="mt-1">
                       {proposalScheduleLabel(proposal)}
                       {proposal.provider.isVerified ? " · Profissional verificado" : ""}
                     </Caption>
-                    <Body className="mt-2 text-[14px]">{proposal.message}</Body>
+                    <Body className="mt-2 text-[13px]">{proposal.message}</Body>
                   </Card>
                 ))}
               </View>

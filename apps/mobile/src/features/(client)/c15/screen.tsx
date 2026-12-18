@@ -37,7 +37,7 @@ export default function ClientDataHorario() {
       <Title className="mt-4">Quando te dá jeito?</Title>
       {service.isLoading ? <View className="mt-4"><SkeletonList rows={2} /></View> : null}
       <ErrorMessage message={service.error ? errorMessage(service.error, "Não foi possível carregar o serviço.") : null} onRetry={() => void service.refetch()} />
-      <Text className="mt-3 text-[15px] text-muted">
+      <Text className="mt-3 text-[15px] text-muted font-body">
         {service.data?.name ?? "Serviço seleccionado"}
         {service.data ? ` · ${service.data.durationMinutes} min · No estabelecimento` : ""}
       </Text>
@@ -47,8 +47,8 @@ export default function ClientDataHorario() {
       <ErrorMessage message={slots.error ? errorMessage(slots.error, "Não foi possível carregar os horários.") : null} onRetry={() => void slots.refetch()} />
       {!slots.isLoading && !slots.error && slotList.length === 0 ? <Banner className="mt-4">Não existem horários disponíveis nesta data. Escolhe outro dia.</Banner> : null}
       <View className="mt-4 flex-row flex-wrap gap-2">
-        {slotList.map((time) => <Pressable key={time} accessibilityRole="button" accessibilityState={{ selected: selectedTime === time }} onPress={() => setSelectedTime(time)} className={`rounded-[12px] px-4 py-3 ${selectedTime === time ? "bg-primary" : "bg-soft"}`}>
-          <Text className={`font-semibold ${selectedTime === time ? "text-surface" : "text-ink"}`}>{time}</Text>
+        {slotList.map((time) => <Pressable key={time} accessibilityRole="button" accessibilityState={{ selected: selectedTime === time }} onPress={() => setSelectedTime(time)} className={`rounded-xl px-4 py-3 ${selectedTime === time ? "bg-primary" : "bg-tile"}`}>
+          <Text className={`font-body-semibold ${selectedTime === time ? "text-surface" : "text-ink"}`}>{time}</Text>
         </Pressable>)}
       </View>
       {selectedTime ? <Banner className="mt-4">Selecionado: {selectedTime} · Hora local de Angola.</Banner> : null}

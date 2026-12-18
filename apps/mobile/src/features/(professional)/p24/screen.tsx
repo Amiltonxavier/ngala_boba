@@ -40,33 +40,33 @@ export default function ProfessionalHistoricoDeServicos() {
       <Page>
         <Title>Trabalho que fica.</Title>
 
-        <View className="mt-4 rounded-[16px] bg-soft p-4">
-          <Text className="text-[14px] font-semibold text-primary">Desempenho</Text>
+        <View className="mt-4 rounded-2xl bg-tile p-4">
+          <Text className="text-[13px] font-body-semibold text-primary">Desempenho</Text>
           {performance.isLoading ? (
-            <Text className="mt-2 text-[13px] text-muted">A calcular métricas…</Text>
+            <Text className="mt-2 text-[13px] text-muted font-body">A calcular métricas…</Text>
           ) : performance.error ? (
-            <Text className="mt-2 text-[13px] text-muted">Métricas indisponíveis.</Text>
+            <Text className="mt-2 text-[13px] text-muted font-body">Métricas indisponíveis.</Text>
           ) : (
             <View className="mt-2 flex-row flex-wrap gap-3">
               <View className="min-w-[45%] flex-1">
-                <Text className="text-[12px] text-muted">Serviços concluídos</Text>
-                <Text className="text-[18px] font-bold text-ink">{performance.data?.totalExecutions ?? 0}</Text>
+                <Text className="text-[12px] text-muted font-body">Serviços concluídos</Text>
+                <Text className="text-[18px] font-heading text-ink">{performance.data?.totalExecutions ?? 0}</Text>
               </View>
               <View className="min-w-[45%] flex-1">
-                <Text className="text-[12px] text-muted">Dentro do prazo</Text>
-                <Text className="text-[18px] font-bold text-ink">{performance.data?.withinTime ?? 0}</Text>
+                <Text className="text-[12px] text-muted font-body">Dentro do prazo</Text>
+                <Text className="text-[18px] font-heading text-ink">{performance.data?.withinTime ?? 0}</Text>
               </View>
               <View className="min-w-[45%] flex-1">
-                <Text className="text-[12px] text-muted">Acima do prazo</Text>
-                <Text className="text-[18px] font-bold text-ink">{performance.data?.overdue ?? 0}</Text>
+                <Text className="text-[12px] text-muted font-body">Acima do prazo</Text>
+                <Text className="text-[18px] font-heading text-ink">{performance.data?.overdue ?? 0}</Text>
               </View>
               <View className="min-w-[45%] flex-1">
-                <Text className="text-[12px] text-muted">Tempo médio</Text>
-                <Text className="text-[18px] font-bold text-ink">{performance.data?.averageDurationMinutes ?? 0} min</Text>
+                <Text className="text-[12px] text-muted font-body">Tempo médio</Text>
+                <Text className="text-[18px] font-heading text-ink">{performance.data?.averageDurationMinutes ?? 0} min</Text>
               </View>
               <View className="min-w-[45%] flex-1">
-                <Text className="text-[12px] text-muted">Atraso médio</Text>
-                <Text className="text-[18px] font-bold text-ink">{performance.data?.averageDelayMinutes ?? 0} min</Text>
+                <Text className="text-[12px] text-muted font-body">Atraso médio</Text>
+                <Text className="text-[18px] font-heading text-ink">{performance.data?.averageDelayMinutes ?? 0} min</Text>
               </View>
             </View>
           )}
@@ -92,13 +92,13 @@ export default function ProfessionalHistoricoDeServicos() {
         ) : null}
 
         {!history.isLoading && !history.error && bookings.length === 0 ? (
-          <View className="mt-4 rounded-[16px] bg-soft p-4">
-            <Text className="text-[14px] font-semibold text-primary">
+          <View className="mt-4 rounded-2xl bg-tile p-4">
+            <Text className="text-[13px] font-body-semibold text-primary">
               {segment === "Concluídos"
                 ? "Ainda não há serviços concluídos."
                 : "Ainda não há reservas canceladas."}
             </Text>
-            <Text className="mt-1 text-[13px] leading-[18px] text-primary">
+            <Text className="mt-1 text-[13px] leading-[18px] text-primary font-body">
               O histórico mostra as reservas concluídas e canceladas.
             </Text>
           </View>
@@ -113,15 +113,15 @@ export default function ProfessionalHistoricoDeServicos() {
               }
             >
               <View className="flex-row items-start justify-between gap-2">
-                <Text className="flex-1 text-[17px] font-bold text-ink">{booking.serviceName}</Text>
-                <Text className="text-[12px] font-semibold text-muted">
+                <Text className="flex-1 text-[16px] font-body-bold text-ink">{booking.serviceName}</Text>
+                <Text className="text-[12px] font-body-semibold text-muted">
                   {bookingStatusLabel(booking.status)}
                 </Text>
               </View>
-              <Text className="mt-2 text-[13px] text-muted">
+              <Text className="mt-2 text-[13px] text-muted font-body">
                 {formatDateLabel(booking.date)} · {booking.customerName ?? "Cliente"}
               </Text>
-              <Text className="mt-2 text-[15px] font-semibold text-primary">
+              <Text className="mt-2 text-[15px] font-body-semibold text-primary">
                 {formatKz(booking.quote.totalKz)} · {booking.startTime}–{booking.endTime}
               </Text>
             </Card>

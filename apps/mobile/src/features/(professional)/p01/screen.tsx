@@ -40,17 +40,17 @@ export default function ProfessionalBemVindo() {
   return (
     <DesignScreen>
       <Page className="pt-16">
-        <Text className="text-[13px] font-semibold uppercase tracking-[2px] text-primary">
+        <Text className="text-[13px] font-body-semibold uppercase tracking-[2px] text-primary">
           Ngala boba · Profissional
         </Text>
-        <Title className="mt-4 text-[34px] leading-[42px]">
+        <Title className="mt-4 text-[32px] leading-[42px]">
           O teu talento.{"\n"}Mais perto de quem precisa.
         </Title>
         <Body className="mt-4 text-muted">
           Mostra o teu trabalho, recebe reservas e faz crescer o teu negócio.
         </Body>
 
-        <Text className="mt-8 text-[14px] leading-[22px] text-ink">
+        <Text className="mt-8 text-[13px] leading-[22px] text-ink font-body">
           Preços claros. Agenda nas tuas mãos. Pagamentos acompanhados.
         </Text>
 

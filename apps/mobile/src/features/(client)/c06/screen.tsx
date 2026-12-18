@@ -1,3 +1,4 @@
+import { colors } from "../../../theme/tokens";
 import { useState } from "react";
 import { Text } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
@@ -89,9 +90,9 @@ export default function ClientTuaLocalizacao() {
         }}
       />
       <Page>
-        <Icon name="pin" tint="#255C4D" />
+        <Icon name="pin" tint={colors.primary} />
         <Title className="mt-4">Quem cuida de ti, perto de ti.</Title>
-        <Text className="mt-3 text-[15px] leading-[21px] text-muted">Escolhe a zona onde procuras um serviço.</Text>
+        <Text className="mt-3 text-[15px] leading-[21px] text-muted font-body">Escolhe a zona onde procuras um serviço.</Text>
         <FormStack className="mt-6">
           <Controller
             control={control}

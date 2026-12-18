@@ -117,7 +117,7 @@ export default function AdminAnalisarDenuncia() {
               ) : null}
             </View>
 
-            <Text className="mt-4 mb-2 text-[13px] font-medium text-ink">Decisão de moderação</Text>
+            <Text className="mt-4 mb-2 text-[13px] font-body-medium text-ink">Decisão de moderação</Text>
             <Segmented
               items={DECISIONS.map((decision) => decision.label)}
               active={DECISIONS.find((decision) => decision.status === status)?.label ?? "Resolvida"}

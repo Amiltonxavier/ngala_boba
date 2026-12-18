@@ -169,9 +169,9 @@ export default function ProfessionalAdicionarAoPortfolio() {
             onRemove={uploading || submitting ? undefined : removeImage}
           />
         ) : (
-          <Pressable accessibilityRole="button" onPress={pickImage} disabled={uploading || submitting} className="mt-4 overflow-hidden rounded-[16px] border border-line bg-soft web:hover:border-primary">
+          <Pressable accessibilityRole="button" onPress={pickImage} disabled={uploading || submitting} className="mt-4 overflow-hidden rounded-2xl border border-line bg-tile web:hover:border-primary">
             <View className="h-[180px] items-center justify-center">
-              <Text className="text-[14px] font-medium text-primary">{uploading ? "A carregar…" : "Escolher fotografia"}</Text>
+              <Text className="text-[13px] font-body-medium text-primary">{uploading ? "A carregar…" : "Escolher fotografia"}</Text>
             </View>
           </Pressable>
         )}

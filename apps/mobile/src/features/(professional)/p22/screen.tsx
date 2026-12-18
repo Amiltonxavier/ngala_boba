@@ -84,16 +84,16 @@ export default function ProfessionalBloquearHorario() {
             <Pressable
               accessibilityRole="button"
               onPress={() => setValue("fullDay", true)}
-              className={`flex-1 rounded-[12px] px-4 py-3 ${fullDay ? "bg-primary" : "bg-soft"}`}
+              className={`flex-1 rounded-xl px-4 py-3 ${fullDay ? "bg-primary" : "bg-tile"}`}
             >
-              <Text className={`text-center font-semibold ${fullDay ? "text-surface" : "text-ink"}`}>Dia inteiro</Text>
+              <Text className={`text-center font-body-semibold ${fullDay ? "text-surface" : "text-ink"}`}>Dia inteiro</Text>
             </Pressable>
             <Pressable
               accessibilityRole="button"
               onPress={() => setValue("fullDay", false)}
-              className={`flex-1 rounded-[12px] px-4 py-3 ${!fullDay ? "bg-primary" : "bg-soft"}`}
+              className={`flex-1 rounded-xl px-4 py-3 ${!fullDay ? "bg-primary" : "bg-tile"}`}
             >
-              <Text className={`text-center font-semibold ${!fullDay ? "text-surface" : "text-ink"}`}>Intervalo</Text>
+              <Text className={`text-center font-body-semibold ${!fullDay ? "text-surface" : "text-ink"}`}>Intervalo</Text>
             </Pressable>
           </View>
 

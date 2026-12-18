@@ -64,17 +64,17 @@ export default function ClientContratarProposta() {
         />
         {proposal && data ? (
           <>
-            <Text className="mt-3 text-[15px] text-muted">{data.title} · {data.desiredDate}</Text>
+            <Text className="mt-3 text-[15px] text-muted font-body">{data.title} · {data.desiredDate}</Text>
             <View className="mt-5">
               <Card>
                 <View className="flex-row items-start justify-between">
-                  <Text className="flex-1 text-[17px] font-bold text-ink">{proposal.provider.displayName}</Text>
-                  <Text className="ml-2 text-[12px] font-semibold text-muted">{proposalStatusLabel(proposal.status)}</Text>
+                  <Text className="flex-1 text-[16px] font-body-bold text-ink">{proposal.provider.displayName}</Text>
+                  <Text className="ml-2 text-[12px] font-body-semibold text-muted">{proposalStatusLabel(proposal.status)}</Text>
                 </View>
-                <Text className="mt-2 text-[13px] text-muted">No estabelecimento · {proposalScheduleLabel(proposal)}</Text>
-                <Text className="mt-3 text-[18px] font-bold text-primary">{Number(proposal.priceKz).toLocaleString("pt-AO")} Kz</Text>
-                {proposal.message ? <Text className="mt-2 text-[13px] text-muted">{proposal.message}</Text> : null}
-                <Text className="mt-2 text-[12px] text-muted">Válida até {proposalValidityLabel(proposal.validUntil)}</Text>
+                <Text className="mt-2 text-[13px] text-muted font-body">No estabelecimento · {proposalScheduleLabel(proposal)}</Text>
+                <Text className="mt-3 text-[18px] font-heading text-primary">{Number(proposal.priceKz).toLocaleString("pt-AO")} Kz</Text>
+                {proposal.message ? <Text className="mt-2 text-[13px] text-muted font-body">{proposal.message}</Text> : null}
+                <Text className="mt-2 text-[12px] text-muted font-body">Válida até {proposalValidityLabel(proposal.validUntil)}</Text>
               </Card>
             </View>
             {!acceptable ? (

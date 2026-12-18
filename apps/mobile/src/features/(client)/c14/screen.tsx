@@ -1,3 +1,4 @@
+import { colors } from "../../../theme/tokens";
 import { useState } from 'react';
 import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { SkeletonList } from "../../../shared/components/Skeleton";
@@ -20,7 +21,7 @@ export default function ClientDetalhesServico() {
   const photos = item?.photos?.length ? item.photos : [];
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#FAF8F4' }} edges={['top']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.surface }} edges={['top']}>
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={{ paddingBottom: 100, alignItems: 'center' }}
@@ -35,9 +36,9 @@ export default function ClientDetalhesServico() {
               onPress={() => router.back()}
               style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
             >
-              <Icon name='back' tint='#255C4D' />
+              <Icon name='back' tint={colors.primary} />
             </Pressable>
-            <Text style={{ flex: 1, textAlign: 'center', fontSize: 16, fontWeight: '700', color: '#1B2B24' }}>
+            <Text style={{ flex: 1, textAlign: 'center', fontSize: 16, color: colors.ink }}>
               Detalhes do serviço
             </Text>
             <View style={{ width: 44, height: 44 }} />
@@ -47,7 +48,7 @@ export default function ClientDetalhesServico() {
           <ErrorMessage message={service.error instanceof Error ? service.error.message : null} onRetry={() => void service.refetch()} />
 
           {!item ? (
-            <Text style={{ marginTop: 20, color: '#4F5B54' }}>Não foi possível carregar os detalhes deste serviço.</Text>
+            <Text style={{ marginTop: 20, color: colors.muted }}>Não foi possível carregar os detalhes deste serviço.</Text>
           ) : (
             <>
               {/* Gallery */}
@@ -59,8 +60,8 @@ export default function ClientDetalhesServico() {
                     resizeMode='cover'
                   />
                   {photos.length > 1 ? (
-                    <View style={{ position: 'absolute', bottom: 12, right: 12, backgroundColor: '#1B2B24', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}>
-                      <Text style={{ color: '#FFFFFF', fontSize: 12, fontWeight: '600' }}>
+                    <View style={{ position: 'absolute', bottom: 12, right: 12, backgroundColor: colors.ink, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}>
+                      <Text style={{ color: colors.surface, fontSize: 12,}}>
                         {activePhoto + 1} / {photos.length}
                       </Text>
                     </View>
@@ -90,28 +91,28 @@ export default function ClientDetalhesServico() {
               </View>
 
               {/* Title + price */}
-              <Text style={{ fontSize: 26, fontWeight: '700', color: '#1B2B24', marginTop: 20 }}>{item.name}</Text>
-              <Text style={{ fontSize: 26, fontWeight: '700', color: '#24503F', marginTop: 4 }}>
+              <Text style={{ fontSize: 26, color: colors.ink, marginTop: 20 }}>{item.name}</Text>
+              <Text style={{ fontSize: 26, color: colors.primaryDark, marginTop: 4 }}>
                 {item.priceKz.toLocaleString('pt-AO')} Kz
               </Text>
 
               {/* Info cards */}
               <View style={{ flexDirection: 'row', gap: 10, marginTop: 20 }}>
-                <View style={{ flex: 1, backgroundColor: '#FFFFFF', borderRadius: 14, paddingVertical: 10, paddingHorizontal: 12, alignItems: 'center' }}>
-                  <Icon name='calendar' size={20} tint='#24503F' />
-                  <Text style={{ fontSize: 12, color: '#4F5B54', marginTop: 4 }}>Duração</Text>
-                  <Text style={{ fontSize: 14, fontWeight: '700', color: '#1B2B24', marginTop: 2 }}>{item.durationMinutes} min</Text>
+                <View style={{ flex: 1, backgroundColor: colors.surface, borderRadius: 14, paddingVertical: 10, paddingHorizontal: 12, alignItems: 'center' }}>
+                  <Icon name='calendar' size={20} tint={colors.primaryDark} />
+                  <Text style={{ fontSize: 12, color: colors.muted, marginTop: 4 }}>Duração</Text>
+                  <Text style={{ fontSize: 14, color: colors.ink, marginTop: 2 }}>{item.durationMinutes} min</Text>
                 </View>
-                <View style={{ flex: 1, backgroundColor: '#FFFFFF', borderRadius: 14, paddingVertical: 10, paddingHorizontal: 12, alignItems: 'center' }}>
-                  <Icon name='pin' size={20} tint='#24503F' />
-                  <Text style={{ fontSize: 12, color: '#4F5B54', marginTop: 4 }}>Local</Text>
-                  <Text style={{ fontSize: 14, fontWeight: '700', color: '#1B2B24', marginTop: 2 }}>{serviceModeLabel(item.serviceMode)}</Text>
+                <View style={{ flex: 1, backgroundColor: colors.surface, borderRadius: 14, paddingVertical: 10, paddingHorizontal: 12, alignItems: 'center' }}>
+                  <Icon name='pin' size={20} tint={colors.primaryDark} />
+                  <Text style={{ fontSize: 12, color: colors.muted, marginTop: 4 }}>Local</Text>
+                  <Text style={{ fontSize: 14, color: colors.ink, marginTop: 2 }}>{serviceModeLabel(item.serviceMode)}</Text>
                 </View>
                 {item.addons?.length ? (
-                  <View style={{ flex: 1, backgroundColor: '#FFFFFF', borderRadius: 14, paddingVertical: 10, paddingHorizontal: 12, alignItems: 'center' }}>
-                    <Icon name='plus' size={20} tint='#24503F' />
-                    <Text style={{ fontSize: 12, color: '#4F5B54', marginTop: 4 }}>Extras</Text>
-                    <Text style={{ fontSize: 14, fontWeight: '700', color: '#1B2B24', marginTop: 2 }}>
+                  <View style={{ flex: 1, backgroundColor: colors.surface, borderRadius: 14, paddingVertical: 10, paddingHorizontal: 12, alignItems: 'center' }}>
+                    <Icon name='plus' size={20} tint={colors.primaryDark} />
+                    <Text style={{ fontSize: 12, color: colors.muted, marginTop: 4 }}>Extras</Text>
+                    <Text style={{ fontSize: 14, color: colors.ink, marginTop: 2 }}>
                       {item.addons.length} {item.addons.length === 1 ? 'disponível' : 'disponíveis'}
                     </Text>
                   </View>
@@ -121,30 +122,30 @@ export default function ClientDetalhesServico() {
               {/* About */}
               {item.description ? (
                 <View style={{ marginTop: 28 }}>
-                  <Text style={{ fontSize: 17, fontWeight: '700', color: '#1B2B24', marginBottom: 12 }}>Sobre o serviço</Text>
-                  <Text style={{ fontSize: 15, lineHeight: 23, color: '#4F5B54' }}>{item.description}</Text>
+                  <Text style={{ fontSize: 17, color: colors.ink, marginBottom: 12 }}>Sobre o serviço</Text>
+                  <Text style={{ fontSize: 15, lineHeight: 23, color: colors.muted }}>{item.description}</Text>
                 </View>
               ) : null}
 
               {/* Professional */}
               {item.provider ? (
                 <View style={{ marginTop: 28 }}>
-                  <Text style={{ fontSize: 17, fontWeight: '700', color: '#1B2B24', marginBottom: 12 }}>Profissional</Text>
+                  <Text style={{ fontSize: 17, color: colors.ink, marginBottom: 12 }}>Profissional</Text>
                   <Pressable
                     accessibilityRole='button'
                     accessibilityLabel='Ver perfil do profissional'
                     onPress={() => router.push({ pathname: String(routeFor('C11')), params: { providerId: item.provider.id } })}
-                    style={{ backgroundColor: '#FFFFFF', borderRadius: 16, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}
+                    style={{ backgroundColor: colors.surface, borderRadius: 16, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}
                   >
-                    <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: '#E6EFE9', alignItems: 'center', justifyContent: 'center' }}>
-                      <Icon name='user' size={24} tint='#24503F' />
+                    <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: colors.tile, alignItems: 'center', justifyContent: 'center' }}>
+                      <Icon name='user' size={24} tint={colors.primaryDark} />
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Text style={{ fontSize: 16, fontWeight: '700', color: '#1B2B24' }}>{item.provider.displayName}</Text>
-                      <Text style={{ fontSize: 13, color: '#24503F', marginTop: 2 }}>Ver perfil</Text>
+                      <Text style={{ fontSize: 16, color: colors.ink }}>{item.provider.displayName}</Text>
+                      <Text style={{ fontSize: 13, color: colors.primaryDark, marginTop: 2 }}>Ver perfil</Text>
                     </View>
                     <View style={{ transform: [{ rotate: '180deg' }] }}>
-                      <Icon name='back' size={18} tint='#4F5B54' />
+                      <Icon name='back' size={18} tint={colors.muted} />
                     </View>
                   </Pressable>
                 </View>
@@ -155,16 +156,16 @@ export default function ClientDetalhesServico() {
       </ScrollView>
 
       {item ? (
-        <View style={{ position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: '#FAF8F4', borderTopColor: '#ECE7DE', paddingHorizontal: 20, paddingTop: 12, paddingBottom: 16 }}>
+        <View style={{ position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: colors.surface, borderTopColor: colors.tileStrong, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 16 }}>
           <View style={{ width: '100%', maxWidth: 480, alignSelf: 'center' }}>
             <Pressable
               accessibilityRole='button'
               accessibilityLabel='Escolher data e horário'
               disabled={!serviceId || !providerId}
               onPress={() => router.push({ pathname: String(routeFor('C15')), params: { serviceId, providerId } })}
-              style={{ height: 54, borderRadius: 14, backgroundColor: '#24503F', alignItems: 'center', justifyContent: 'center' }}
+              style={{ height: 54, borderRadius: 14, backgroundColor: colors.primaryDark, alignItems: 'center', justifyContent: 'center' }}
             >
-              <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: 16 }}>Escolher data e horário</Text>
+              <Text style={{ color: colors.surface, fontSize: 16 }}>Escolher data e horário</Text>
             </Pressable>
           </View>
         </View>

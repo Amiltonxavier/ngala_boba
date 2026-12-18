@@ -75,11 +75,11 @@ export default function ProfessionalPedidosNaTuaZona() {
         {segment === "Disponíveis" ? (
           <View className="mt-4">
             {!inbox.isLoading && !inbox.error && available.length === 0 ? (
-              <View className="rounded-[16px] bg-soft p-4">
-                <Text className="text-[14px] font-semibold text-primary">
+              <View className="rounded-2xl bg-tile p-4">
+                <Text className="text-[13px] font-body-semibold text-primary">
                   Sem pedidos disponíveis agora.
                 </Text>
-                <Text className="mt-1 text-[13px] leading-[18px] text-primary">
+                <Text className="mt-1 text-[13px] leading-[18px] text-primary font-body">
                   Os pedidos compatíveis com a tua zona e categoria aparecem aqui.
                 </Text>
               </View>
@@ -101,16 +101,16 @@ export default function ProfessionalPedidosNaTuaZona() {
                     />
                   ) : null}
                   <View className="flex-1">
-                    <Text className="text-[17px] font-bold text-ink">{request.title}</Text>
-                    <Text className="mt-2 text-[13px] text-muted">
+                    <Text className="text-[16px] font-body-bold text-ink">{request.title}</Text>
+                    <Text className="mt-2 text-[13px] text-muted font-body">
                       {request.category.name} · {formatDateLabel(request.desiredDate.slice(0, 10))}
                     </Text>
-                    <Text className="mt-1 text-[13px] text-muted">
+                    <Text className="mt-1 text-[13px] text-muted font-body">
                       {request.neighborhood}, {request.city} · {bookingModalityLabel(request.modality)}
                     </Text>
                   </View>
                 </View>
-                <Text className="mt-2 text-[14px] leading-[20px] text-ink" numberOfLines={2}>
+                <Text className="mt-2 text-[13px] leading-[20px] text-ink font-body" numberOfLines={2}>
                   {request.description}
                 </Text>
               </Card>
@@ -127,11 +127,11 @@ export default function ProfessionalPedidosNaTuaZona() {
         ) : (
           <View className="mt-4">
             {!sent.isLoading && !sent.error && sent.items.length === 0 ? (
-              <View className="rounded-[16px] bg-soft p-4">
-                <Text className="text-[14px] font-semibold text-primary">
+              <View className="rounded-2xl bg-tile p-4">
+                <Text className="text-[13px] font-body-semibold text-primary">
                   Ainda não enviaste propostas.
                 </Text>
-                <Text className="mt-1 text-[13px] leading-[18px] text-primary">
+                <Text className="mt-1 text-[13px] leading-[18px] text-primary font-body">
                   Abre um pedido disponível e apresenta o teu preço e horário.
                 </Text>
               </View>
@@ -148,19 +148,19 @@ export default function ProfessionalPedidosNaTuaZona() {
                 }
               >
                 <View className="flex-row items-start justify-between gap-2">
-                  <Text className="flex-1 text-[17px] font-bold text-ink">
+                  <Text className="flex-1 text-[16px] font-body-bold text-ink">
                     {proposal.request?.title ?? "Pedido"}
                   </Text>
-                  <Text className="text-[12px] font-semibold text-primary">
+                  <Text className="text-[12px] font-body-semibold text-primary">
                     {proposalStatusLabel(proposal.status)}
                   </Text>
                 </View>
-                <Text className="mt-2 text-[13px] text-muted">
+                <Text className="mt-2 text-[13px] text-muted font-body">
                   {proposal.request
                     ? `${formatDateLabel(proposal.request.desiredDate.slice(0, 10))} · ${proposal.request.neighborhood}`
                     : "Pedido"}
                 </Text>
-                <Text className="mt-2 text-[15px] font-semibold text-primary">
+                <Text className="mt-2 text-[15px] font-body-semibold text-primary">
                   {formatKz(proposal.priceKz)} · {proposalScheduleLabel(proposal)}
                 </Text>
               </Card>

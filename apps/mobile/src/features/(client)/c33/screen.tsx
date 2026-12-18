@@ -86,8 +86,8 @@ export default function ClientFiltros() {
       <Page>
         <Title>Encontra o teu ideal.</Title>
 
-        <Text className="mt-5 text-[17px] font-bold text-ink">Categoria</Text>
-        {categories.isLoading ? <Text className="mt-3 text-[13px] text-muted">A carregar categorias…</Text> : null}
+        <Text className="mt-5 text-[16px] font-body-bold text-ink">Categoria</Text>
+        {categories.isLoading ? <Text className="mt-3 text-[13px] text-muted font-body">A carregar categorias…</Text> : null}
         <ErrorMessage
           message={categories.error ? errorMessage(categories.error, "Não foi possível carregar as categorias.") : null}
           onRetry={() => void categories.refetch()}
@@ -115,7 +115,7 @@ export default function ClientFiltros() {
           />
         </FormStack>
 
-        <Text className="mt-6 text-[17px] font-bold text-ink">Modalidade de atendimento</Text>
+        <Text className="mt-6 text-[16px] font-body-bold text-ink">Modalidade de atendimento</Text>
         <View className="mt-3 flex-row flex-wrap gap-2">
           <Chip label="Todos" active={!serviceMode} onPress={() => setServiceMode("")} />
           <Chip label="No estabelecimento" active={serviceMode === "ESTABLISHMENT"} onPress={() => setServiceMode("ESTABLISHMENT")} />
@@ -123,7 +123,7 @@ export default function ClientFiltros() {
           <Chip label="Ambos" active={serviceMode === "BOTH"} onPress={() => setServiceMode("BOTH")} />
         </View>
 
-        <Text className="mt-6 text-[17px] font-bold text-ink">Raio de procura</Text>
+        <Text className="mt-6 text-[16px] font-body-bold text-ink">Raio de procura</Text>
         <View className="mt-3 flex-row flex-wrap gap-2">
           {RADIUS_OPTIONS.map((option) => (
             <Chip
@@ -135,7 +135,7 @@ export default function ClientFiltros() {
           ))}
         </View>
         {radiusWithoutArea ? (
-          <Text className="mt-2 text-[12px] leading-[16px] text-muted">
+          <Text className="mt-2 text-[12px] leading-[16px] text-muted font-body">
             Esta zona ainda não tem coordenadas conhecidas, por isso o raio não será aplicado.
           </Text>
         ) : null}

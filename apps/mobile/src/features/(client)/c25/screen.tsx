@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Text, View } from "react-native";
 import { Skeleton, SkeletonList } from "../../../shared/components/Skeleton";
 import { router } from "expo-router";
-import { AppBar, Banner, Card, DesignScreen, Page, SecondaryButton, Segmented, Title } from "../../../shared/components/design";
+import { AppBar, Banner, Card, DesignScreen, Page, SecondaryButton, Segmented, StatusBadge, Subheading, Title } from "../../../shared/components/design";
 import { routeFor } from "../../../shared/constants/design/routes";
 import { bookingsApi } from "../../../services";
 import { usePaginatedQuery } from "../../../shared/hooks/usePaginatedQuery";
@@ -23,7 +23,6 @@ export default function ClientAsMinhasReservas() {
     <DesignScreen>
       <AppBar title="As minhas reservas" />
       <Page>
-        <Title>Os teus próximos cuidados.</Title>
 
         <View className="mt-4">
           <Segmented items={[...views]} active={active} onChange={(item) => setActive(item as (typeof views)[number])} />
@@ -42,9 +41,12 @@ export default function ClientAsMinhasReservas() {
         ) : null}
         {bookings.items.map((booking) => <View className="mt-4" key={booking.id}>
           <Card onPress={() => router.push({ pathname: String(routeFor("C26")), params: { bookingId: booking.id } })}>
-            <Text className="text-[17px] font-bold text-ink">{booking.serviceName}</Text>
-            <Text className="mt-2 text-[13px] text-muted">{booking.providerName} · {booking.startTime} · {booking.date}</Text>
-            <Text className="mt-2 text-[18px] font-bold text-primary">{booking.quote.totalKz.toLocaleString("pt-AO")} Kz · {bookingStatusLabel(booking.status)}</Text>
+            <Subheading>{booking.serviceName}</Subheading>
+            <Text className="mt-1 text-[12px] font-body-medium text-muted">{booking.providerName} · {booking.startTime} · {booking.date}</Text>
+            <View className="mt-2 flex-row items-center justify-between">
+              <StatusBadge label={bookingStatusLabel(booking.status)} tone="confirmed" />
+              <Text className="text-[16px] font-heading text-primary">{booking.quote.totalKz.toLocaleString("pt-AO")} Kz</Text>
+            </View>
           </Card>
         </View>)}
 

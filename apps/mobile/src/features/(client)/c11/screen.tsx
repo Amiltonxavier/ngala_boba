@@ -1,3 +1,4 @@
+import { colors } from "../../../theme/tokens";
 import { useState } from 'react';
 import { Image, Linking, Platform, Pressable, ScrollView, Share, Text, View } from 'react-native';
 import { SkeletonList } from "../../../shared/components/Skeleton";
@@ -60,7 +61,7 @@ export default function ClientAnaManuel() {
 
   if (!providerId) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: '#FAF8F4' }}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: colors.surface }}>
         <View style={{ flex: 1, justifyContent: 'center', padding: 20 }}>
           <ErrorMessage message='Abre este perfil a partir dos resultados da pesquisa.' />
         </View>
@@ -80,7 +81,7 @@ export default function ClientAnaManuel() {
 
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#FAF8F4' }} edges={['top']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.surface }} edges={['top']}>
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={{ paddingBottom: 100 }}
@@ -94,7 +95,7 @@ export default function ClientAnaManuel() {
             onPress={() => router.back()}
             style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
           >
-            <Icon name='back' tint='#255C4D' />
+            <Icon name='back' tint={colors.primary} />
           </Pressable>
           <View style={{ flex: 1 }} />
           <Pressable
@@ -103,7 +104,7 @@ export default function ClientAnaManuel() {
             onPress={handleShare}
             style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
           >
-            <Text style={{ fontSize: 18, color: '#255C4D' }}>↗</Text>
+            <Text style={{ fontSize: 18, color: colors.primary }}>↗</Text>
           </Pressable>
         </View>
 
@@ -126,7 +127,7 @@ export default function ClientAnaManuel() {
 
             {/* Avatar overlapping */}
             <View style={{ marginTop: -40, paddingLeft: 16 }}>
-              <View style={{ width: 80, height: 80, borderRadius: 40, borderWidth: 4, borderColor: '#FAF8F4', overflow: 'hidden', backgroundColor: '#FFFFFF' }}>
+              <View style={{ width: 80, height: 80, borderRadius: 40, borderWidth: 4, borderColor: colors.surface, overflow: 'hidden', backgroundColor: colors.surface }}>
                 {profile.photoUrl && !imageFailed ? (
                   <Image source={{ uri: profile.photoUrl }} style={{ width: 80, height: 80 }} resizeMode='cover' />
                 ) : (
@@ -138,29 +139,29 @@ export default function ClientAnaManuel() {
             {/* Identity */}
             <View style={{ marginTop: 12 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <Text numberOfLines={1} ellipsizeMode='tail' style={{ fontSize: 26, fontWeight: '700', color: '#1B2B24', flexShrink: 1 }}>
+                <Text numberOfLines={1} ellipsizeMode='tail' style={{ fontSize: 26, color: colors.ink, flexShrink: 1 }}>
                   {profile.displayName}
                 </Text>
                 {profile.isVerified ? (
                   <View style={{ marginLeft: 8 }}>
-                    <Icon name='check' size={20} tint='#246247' />
+                    <Icon name='check' size={20} tint={colors.primary} />
                   </View>
                 ) : null}
               </View>
-              <Text style={{ fontSize: 15, color: '#4F5B54', marginTop: 4 }}>
+              <Text style={{ fontSize: 15, color: colors.muted, marginTop: 4 }}>
                 {profile.categories.map((item) => item.category.name).join(' · ')}
               </Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 6, flexWrap: 'wrap' }}>
-                <Icon name="star" size={14} tint="#E0A526" />
-                <Text style={{ fontSize: 14, fontWeight: '600', color: '#1B2B24', marginLeft: 4 }}>
+                <Icon name="star" size={14} tint={colors.amber} />
+                <Text style={{ fontSize: 14, color: colors.ink, marginLeft: 4 }}>
                   {profile.rating !== null ? profile.rating.toLocaleString('pt-AO') : '—'}
                 </Text>
-                <Text style={{ fontSize: 14, color: '#4F5B54', marginLeft: 4 }}>
+                <Text style={{ fontSize: 14, color: colors.muted, marginLeft: 4 }}>
                   ({profile.reviewCount} {profile.reviewCount === 1 ? 'avaliação' : 'avaliações'})
                 </Text>
-                <Text style={{ fontSize: 14, color: '#4F5B54', marginLeft: 8 }}>·</Text>
-                <Icon name='pin' size={14} tint='#4F5B54' />
-                <Text style={{ fontSize: 14, color: '#4F5B54', marginLeft: 4 }}>
+                <Text style={{ fontSize: 14, color: colors.muted, marginLeft: 8 }}>·</Text>
+                <Icon name='pin' size={14} tint={colors.muted} />
+                <Text style={{ fontSize: 14, color: colors.muted, marginLeft: 4 }}>
                   {profile.neighborhood}, {profile.city}
                 </Text>
               </View>
@@ -173,18 +174,18 @@ export default function ClientAnaManuel() {
                   accessibilityRole='button'
                   accessibilityLabel='Ligar'
                   onPress={() => void openContact('call', telUrl(contactPhone))}
-                  style={{ flex: 1, height: 52, borderRadius: 14, backgroundColor: '#24503F', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}
+                  style={{ flex: 1, height: 52, borderRadius: 14, backgroundColor: colors.primaryDark, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}
                 >
-                  <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: 15 }}>Ligar</Text>
+                  <Text style={{ color: colors.surface, fontSize: 15 }}>Ligar</Text>
                 </Pressable>
                 <Pressable
                   accessibilityRole='button'
                   accessibilityLabel='WhatsApp'
                   onPress={() => void openContact('whatsapp', whatsappContactUrl(contactPhone, contactMessage))}
-                  style={{ flex: 1, height: 52, borderRadius: 14, borderWidth: 2, borderColor: '#24503F', backgroundColor: '#FFFFFF', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}
+                  style={{ flex: 1, height: 52, borderRadius: 14, borderWidth: 2, borderColor: colors.primaryDark, backgroundColor: colors.surface, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}
                 >
-                  <Icon name='chat' size={18} tint='#24503F' />
-                  <Text style={{ color: '#24503F', fontWeight: '700', fontSize: 15 }}>WhatsApp</Text>
+                  <Icon name='chat' size={18} tint={colors.primaryDark} />
+                  <Text style={{ color: colors.primaryDark, fontSize: 15 }}>WhatsApp</Text>
                 </Pressable>
               </View>
             ) : null}
@@ -193,9 +194,9 @@ export default function ClientAnaManuel() {
             {profile.services.length ? (
               <View style={{ marginTop: 28 }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-                  <Text style={{ fontSize: 17, fontWeight: '700', color: '#1B2B24' }}>Serviços</Text>
+                  <Text style={{ fontSize: 17, color: colors.ink }}>Serviços</Text>
                   <Pressable accessibilityRole='button' accessibilityLabel='Ver todos os serviços'>
-                    <Text style={{ fontSize: 14, fontWeight: '600', color: '#24503F' }}>Ver todos</Text>
+                    <Text style={{ fontSize: 14, color: colors.primaryDark }}>Ver todos</Text>
                   </Pressable>
                 </View>
                 <View style={{ gap: 10 }}>
@@ -204,17 +205,17 @@ export default function ClientAnaManuel() {
                       key={service.id}
                       accessibilityRole='button'
                       onPress={() => router.push({ pathname: String(routeFor('C14')), params: { serviceId: service.id, providerId: profile.id } })}
-                      style={{ flexDirection: 'row', backgroundColor: '#FFFFFF', borderRadius: 16, padding: 10, gap: 12 }}
+                      style={{ flexDirection: 'row', backgroundColor: colors.surface, borderRadius: 16, padding: 10, gap: 12 }}
                     >
                       {service.photos[0] ? (
                         <Image source={{ uri: service.photos[0] }} style={{ width: 76, height: 76, borderRadius: 12 }} resizeMode='cover' />
                       ) : (
-                        <View style={{ width: 76, height: 76, borderRadius: 12, backgroundColor: '#E6EFE9' }} />
+                        <View style={{ width: 76, height: 76, borderRadius: 12, backgroundColor: colors.tile }} />
                       )}
                       <View style={{ flex: 1, justifyContent: 'center' }}>
-                        <Text style={{ fontSize: 16, fontWeight: '700', color: '#1B2B24' }}>{service.name}</Text>
-                        <Text style={{ fontSize: 13, color: '#4F5B54', marginTop: 2 }}>{service.durationMinutes} min · {serviceModeLabel(service.serviceMode)}</Text>
-                        <Text style={{ fontSize: 16, fontWeight: '700', color: '#24503F', marginTop: 4 }}>{service.priceKz.toLocaleString('pt-AO')} Kz</Text>
+                        <Text style={{ fontSize: 16, color: colors.ink }}>{service.name}</Text>
+                        <Text style={{ fontSize: 13, color: colors.muted, marginTop: 2 }}>{service.durationMinutes} min · {serviceModeLabel(service.serviceMode)}</Text>
+                        <Text style={{ fontSize: 16, color: colors.primaryDark, marginTop: 4 }}>{service.priceKz.toLocaleString('pt-AO')} Kz</Text>
                       </View>
                     </Pressable>
                   ))}
@@ -224,36 +225,36 @@ export default function ClientAnaManuel() {
 
             {/* Location */}
             <View style={{ marginTop: 28 }}>
-              <Text style={{ fontSize: 17, fontWeight: '700', color: '#1B2B24', marginBottom: 12 }}>Localização</Text>
-              <View style={{ backgroundColor: '#FFFFFF', borderRadius: 16, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: '#E6EFE9', alignItems: 'center', justifyContent: 'center' }}>
-                  <Icon name='pin' size={20} tint='#24503F' />
+              <Text style={{ fontSize: 17, color: colors.ink, marginBottom: 12 }}>Localização</Text>
+              <View style={{ backgroundColor: colors.surface, borderRadius: 16, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: colors.tile, alignItems: 'center', justifyContent: 'center' }}>
+                  <Icon name='pin' size={20} tint={colors.primaryDark} />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 15, fontWeight: '700', color: '#1B2B24' }}>{profile.neighborhood}, {profile.city}</Text>
-                  <Text style={{ fontSize: 13, color: '#4F5B54', marginTop: 2 }}>{attendanceMode}</Text>
+                  <Text style={{ fontSize: 15, color: colors.ink }}>{profile.neighborhood}, {profile.city}</Text>
+                  <Text style={{ fontSize: 13, color: colors.muted, marginTop: 2 }}>{attendanceMode}</Text>
                 </View>
                 <Pressable
                   accessibilityRole='button'
                   accessibilityLabel='Ver localização no mapa'
                   onPress={() => router.push({ pathname: '/client/c44', params: { providerId: profile.id } })}
-                  style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: '#E6EFE9', alignItems: 'center', justifyContent: 'center' }}
+                  style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: colors.tile, alignItems: 'center', justifyContent: 'center' }}
                 >
-                  <Icon name='pin' size={18} tint='#24503F' />
+                  <Icon name='pin' size={18} tint={colors.primaryDark} />
                 </Pressable>
               </View>
             </View>
 
             {/* Working hours */}
             <View style={{ marginTop: 28 }}>
-              <Text style={{ fontSize: 17, fontWeight: '700', color: '#1B2B24', marginBottom: 12 }}>Horário de trabalho</Text>
-              <View style={{ backgroundColor: '#FFFFFF', borderRadius: 16, padding: 12 }}>
+              <Text style={{ fontSize: 17, color: colors.ink, marginBottom: 12 }}>Horário de trabalho</Text>
+              <View style={{ backgroundColor: colors.surface, borderRadius: 16, padding: 12 }}>
                 {!profile.schedules?.length ? (
-                  <Text style={{ fontSize: 13, color: '#4F5B54' }}>Horário não definido.</Text>
+                  <Text style={{ fontSize: 13, color: colors.muted }}>Horário não definido.</Text>
                 ) : null}
                 <View style={{ gap: 6 }}>
                   {(profile.schedules ?? []).map((schedule) => (
-                    <Text key={schedule.id} style={{ fontSize: 14, color: '#1B2B24' }}>
+                    <Text key={schedule.id} style={{ fontSize: 14, color: colors.ink }}>
                       {scheduleLabel(schedule.dayOfWeek, schedule.startTime, schedule.endTime)}
                     </Text>
                   ))}
@@ -265,9 +266,9 @@ export default function ClientAnaManuel() {
             {profile.portfolio.length ? (
               <View style={{ marginTop: 28 }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-                  <Text style={{ fontSize: 17, fontWeight: '700', color: '#1B2B24' }}>Portfólio</Text>
+                  <Text style={{ fontSize: 17, color: colors.ink }}>Portfólio</Text>
                   <Pressable accessibilityRole='button' accessibilityLabel='Ver todo o portfólio'>
-                    <Text style={{ fontSize: 14, fontWeight: '600', color: '#24503F' }}>Ver todos</Text>
+                    <Text style={{ fontSize: 14, color: colors.primaryDark }}>Ver todos</Text>
                   </Pressable>
                 </View>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
@@ -283,12 +284,12 @@ export default function ClientAnaManuel() {
             {/* About */}
             {profile.bio ? (
               <View style={{ marginTop: 28 }}>
-                <Text style={{ fontSize: 17, fontWeight: '700', color: '#1B2B24', marginBottom: 12 }}>Sobre</Text>
-                <Text style={{ fontSize: 15, lineHeight: 23, color: '#4F5B54' }}>{profile.bio}</Text>
+                <Text style={{ fontSize: 17, color: colors.ink, marginBottom: 12 }}>Sobre</Text>
+                <Text style={{ fontSize: 15, lineHeight: 23, color: colors.muted }}>{profile.bio}</Text>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
                   {profile.categories.map((item) => (
-                    <View key={item.category.id} style={{ backgroundColor: '#E6EFE9', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 }}>
-                      <Text style={{ fontSize: 13, color: '#24503F', fontWeight: '600' }}>{item.category.name}</Text>
+                    <View key={item.category.id} style={{ backgroundColor: colors.tile, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 }}>
+                      <Text style={{ fontSize: 13, color: colors.primaryDark,}}>{item.category.name}</Text>
                     </View>
                   ))}
                 </View>
@@ -297,8 +298,8 @@ export default function ClientAnaManuel() {
 
             {/* Trust & safety */}
             <View style={{ marginTop: 28 }}>
-              <Text style={{ fontSize: 17, fontWeight: '700', color: '#1B2B24', marginBottom: 12 }}>Confiança e segurança</Text>
-              <View style={{ backgroundColor: '#FFFFFF', borderRadius: 16, padding: 12 }}>
+              <Text style={{ fontSize: 17, color: colors.ink, marginBottom: 12 }}>Confiança e segurança</Text>
+              <View style={{ backgroundColor: colors.surface, borderRadius: 16, padding: 12 }}>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
                   {[
                     { label: 'Identidade verificada', ok: profile.isVerified },
@@ -307,8 +308,8 @@ export default function ClientAnaManuel() {
                     { label: 'Portfólio disponível', ok: profile.portfolio.length > 0 },
                   ].map((item) => (
                     <View key={item.label} style={{ width: '47%', flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                      <Icon name='check' size={16} tint={item.ok ? '#246247' : '#9AA5A0'} />
-                      <Text style={{ fontSize: 13, color: '#1B2B24', flexShrink: 1 }}>{item.label}</Text>
+                      <Icon name='check' size={16} tint={item.ok ? colors.primary : colors.muted} />
+                      <Text style={{ fontSize: 13, color: colors.ink, flexShrink: 1 }}>{item.label}</Text>
                     </View>
                   ))}
                 </View>
@@ -319,21 +320,21 @@ export default function ClientAnaManuel() {
             {profile.reviews?.length ? (
               <View style={{ marginTop: 28 }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-                  <Text style={{ fontSize: 17, fontWeight: '700', color: '#1B2B24' }}>Avaliações</Text>
+                  <Text style={{ fontSize: 17, color: colors.ink }}>Avaliações</Text>
                   <Pressable
                     accessibilityRole='button'
                     accessibilityLabel='Ver avaliações'
                     onPress={() => router.push({ pathname: String(routeFor('C13')), params: { providerId: profile.id } })}
                   >
-                    <Text style={{ fontSize: 14, fontWeight: '600', color: '#24503F' }}>Ver avaliações</Text>
+                    <Text style={{ fontSize: 14, color: colors.primaryDark }}>Ver avaliações</Text>
                   </Pressable>
                 </View>
-                <View style={{ backgroundColor: '#FFFFFF', borderRadius: 16, padding: 16, alignItems: 'center' }}>
-                  <Text style={{ fontSize: 34, fontWeight: '700', color: '#1B2B24' }}>
+                <View style={{ backgroundColor: colors.surface, borderRadius: 16, padding: 16, alignItems: 'center' }}>
+                  <Text style={{ fontSize: 34, color: colors.ink }}>
                     {profile.rating !== null ? profile.rating.toLocaleString('pt-AO') : '—'}
                   </Text>
-                  <View style={{ flexDirection: "row", marginTop: 4 }}><Icon name="star" size={16} tint="#E0A526" /><Icon name="star" size={16} tint="#E0A526" /><Icon name="star" size={16} tint="#E0A526" /><Icon name="star" size={16} tint="#E0A526" /><Icon name="star" size={16} tint="#E0A526" /></View>
-                  <Text style={{ fontSize: 13, color: '#4F5B54', marginTop: 4 }}>
+                  <View style={{ flexDirection: "row", marginTop: 4 }}><Icon name="star" size={16} tint={colors.amber} /><Icon name="star" size={16} tint={colors.amber} /><Icon name="star" size={16} tint={colors.amber} /><Icon name="star" size={16} tint={colors.amber} /><Icon name="star" size={16} tint={colors.amber} /></View>
+                  <Text style={{ fontSize: 13, color: colors.muted, marginTop: 4 }}>
                     Baseado em {profile.reviewCount} {profile.reviewCount === 1 ? 'avaliação' : 'avaliações'}
                   </Text>
                 </View>
@@ -345,30 +346,30 @@ export default function ClientAnaManuel() {
 
       {/* Fixed bottom action bar */}
       {contactPhone ? (
-        <View style={{ position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: '#FAF8F4', borderTopColor: '#ECE7DE', paddingHorizontal: 20, paddingTop: 12, paddingBottom: 16, flexDirection: 'row', gap: 12 }}>
+        <View style={{ position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: colors.surface, borderTopColor: colors.tileStrong, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 16, flexDirection: 'row', gap: 12 }}>
           <Pressable
             accessibilityRole='button'
             accessibilityLabel='Ligar'
             onPress={() => void openContact('call', telUrl(contactPhone))}
-            style={{ flex: 1, height: 52, borderRadius: 14, backgroundColor: '#24503F', alignItems: 'center', justifyContent: 'center' }}
+            style={{ flex: 1, height: 52, borderRadius: 14, backgroundColor: colors.primaryDark, alignItems: 'center', justifyContent: 'center' }}
           >
-            <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: 15 }}>Ligar</Text>
+            <Text style={{ color: colors.surface, fontSize: 15 }}>Ligar</Text>
           </Pressable>
           <Pressable
             accessibilityRole='button'
             accessibilityLabel='WhatsApp'
             onPress={() => void openContact('whatsapp', whatsappContactUrl(contactPhone, contactMessage))}
-            style={{ flex: 1, height: 52, borderRadius: 14, borderWidth: 2, borderColor: '#24503F', backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}
+            style={{ flex: 1, height: 52, borderRadius: 14, borderWidth: 2, borderColor: colors.primaryDark, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' }}
           >
-            <Text style={{ color: '#24503F', fontWeight: '700', fontSize: 15 }}>WhatsApp</Text>
+            <Text style={{ color: colors.primaryDark, fontSize: 15 }}>WhatsApp</Text>
           </Pressable>
           <Pressable
             accessibilityRole='button'
             accessibilityLabel='Enviar mensagem'
             onPress={() => void openContact('sms', smsUrl(contactPhone, contactMessage, Platform.OS === 'ios' ? 'ios' : 'android'))}
-            style={{ width: 52, height: 52, borderRadius: 14, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}
+            style={{ width: 52, height: 52, borderRadius: 14, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' }}
           >
-            <Icon name='chat' size={22} tint='#24503F' />
+            <Icon name='chat' size={22} tint={colors.primaryDark} />
           </Pressable>
         </View>
       ) : null}

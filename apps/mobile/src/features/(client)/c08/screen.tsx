@@ -65,7 +65,7 @@ export default function ClientPesquisar() {
             onSubmitEditing={() => submit()}
           />
           <View className="gap-2">
-            <Text className="text-[13px] font-medium text-ink">Onde</Text>
+            <Text className="text-[13px] font-body-medium text-ink">Onde</Text>
             <RowLink title={neighborhood || "Escolher zona"} subtitle={city} onPress={() => {
               reset({ city, neighborhood });
               setLocationDrawerOpen(true);

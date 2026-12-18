@@ -1,3 +1,4 @@
+import { colors } from "../../../theme/tokens";
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { SkeletonList } from "../../../shared/components/Skeleton";
@@ -58,7 +59,7 @@ export default function ClientProviderLocation() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#FAF8F4' }} edges={['top']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.surface }} edges={['top']}>
       <AppBar title='Localização' back onBack={() => router.back()} />
       <DesignScreen>
         <Page>
@@ -70,13 +71,13 @@ export default function ClientProviderLocation() {
             <Pressable
               accessibilityRole='button'
               onPress={() => void handleCalculateDistance()}
-              style={{ height: 48, borderRadius: 12, backgroundColor: '#24503F', alignItems: 'center', justifyContent: 'center' }}
+              style={{ height: 48, borderRadius: 12, backgroundColor: colors.primaryDark, alignItems: 'center', justifyContent: 'center' }}
             >
-              <Text style={{ color: '#FFFFFF', fontWeight: '700' }}>
+              <Text style={{ color: colors.surface,}}>
                 {calculating ? 'A calcular…' : 'Calcular distância'}
               </Text>
             </Pressable>
-            {distanceText ? <Text style={{ fontSize: 14, color: '#4F5B54' }}>{distanceText}</Text> : null}
+            {distanceText ? <Text style={{ fontSize: 14, color: colors.muted }}>{distanceText}</Text> : null}
           </View>
           {provider.data ? (
             <Pressable
@@ -84,7 +85,7 @@ export default function ClientProviderLocation() {
               onPress={() => router.push({ pathname: String(routeFor('C11')), params: { providerId: provider.data!.id } })}
               style={{ marginTop: 16 }}
             >
-              <Text style={{ color: '#24503F', fontWeight: '600' }}>Voltar ao perfil</Text>
+              <Text style={{ color: colors.primaryDark,}}>Voltar ao perfil</Text>
             </Pressable>
           ) : null}
         </Page>

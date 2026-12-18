@@ -148,7 +148,7 @@ export default function ProfessionalTravelConfig() {
       <AppBar title="Configurar deslocação" back onBack={() => router.back()} />
       <Page>
         <Title>Deslocação ao domicílio</Title>
-        <Text className="mt-2 text-[13px] leading-[19px] text-muted">
+        <Text className="mt-2 text-[13px] leading-[19px] text-muted font-body">
           Define o ponto base, o raio máximo e os escalões de taxa por distância.
         </Text>
 
@@ -173,9 +173,9 @@ export default function ProfessionalTravelConfig() {
           )} />
 
           <View>
-            <Text className="mb-2 text-[13px] font-medium text-ink">Escalões de taxa</Text>
+            <Text className="mb-2 text-[13px] font-body-medium text-ink">Escalões de taxa</Text>
             {fields.map((field, index) => (
-              <View key={field.id} className="mb-3 rounded-[14px] bg-soft p-3">
+              <View key={field.id} className="mb-3 rounded-2xl bg-tile p-3">
                 <View className="flex-row gap-2">
                   <View className="flex-1">
                     <Controller control={control} name={`tiers.${index}.distanceUpToKm`} render={({ field: { value, onChange } }) => (
@@ -189,20 +189,20 @@ export default function ProfessionalTravelConfig() {
                   </View>
                 </View>
                 <Pressable accessibilityRole="button" onPress={() => remove(index)} className="mt-2 self-start py-1">
-                  <Text className="text-[12px] font-semibold text-error">Remover escalão</Text>
+                  <Text className="text-[12px] font-body-semibold text-error">Remover escalão</Text>
                 </Pressable>
               </View>
             ))}
-            <Pressable accessibilityRole="button" onPress={() => append({ distanceUpToKm: "", feeKz: "" })} className="self-start rounded-full bg-soft px-4 py-2">
-              <Text className="text-[12px] font-semibold text-primary">Adicionar escalão</Text>
+            <Pressable accessibilityRole="button" onPress={() => append({ distanceUpToKm: "", feeKz: "" })} className="self-start rounded-full bg-tile px-4 py-2">
+              <Text className="text-[12px] font-body-semibold text-primary">Adicionar escalão</Text>
             </Pressable>
           </View>
 
           <ErrorMessage message={error} />
-          {success ? <Text className="text-[13px] font-medium text-primary">{success}</Text> : null}
+          {success ? <Text className="text-[13px] font-body-medium text-primary">{success}</Text> : null}
 
-          <Pressable accessibilityRole="button" disabled={loading} onPress={() => { void handleSubmit(onSubmit)(); }} className={`h-[54px] w-full items-center justify-center rounded-[14px] bg-primary ${loading ? "opacity-60" : ""}`}>
-            <Text className="text-[16px] font-semibold text-surface">{loading ? "A guardar…" : "Guardar configuração"}</Text>
+          <Pressable accessibilityRole="button" disabled={loading} onPress={() => { void handleSubmit(onSubmit)(); }} className={`h-[54px] w-full items-center justify-center rounded-2xl bg-primary ${loading ? "opacity-60" : ""}`}>
+            <Text className="text-[16px] font-body-semibold text-surface">{loading ? "A guardar…" : "Guardar configuração"}</Text>
           </Pressable>
         </FormStack>
       </Page>

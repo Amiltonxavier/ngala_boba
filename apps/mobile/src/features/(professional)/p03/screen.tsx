@@ -134,7 +134,7 @@ export default function ProfessionalVerificarIdentidade() {
       <AppBar title="Verificar identidade" back onBack={() => router.push(routeFor("P20"))} />
       <Page>
         <Title>Mais confiança, para todos.</Title>
-        <Text className="mt-3 text-[15px] leading-[21px] text-muted">
+        <Text className="mt-3 text-[15px] leading-[21px] text-muted font-body">
           2 de 3 · Os documentos são privados e usados apenas para validar a tua identidade.
         </Text>
 
@@ -143,7 +143,7 @@ export default function ProfessionalVerificarIdentidade() {
         ) : (
           <>
             <View className="mt-5">
-              <Text className="mb-2 text-[13px] font-medium text-ink">Tipo de documento</Text>
+              <Text className="mb-2 text-[13px] font-body-medium text-ink">Tipo de documento</Text>
               <View className="flex-row flex-wrap gap-2">
                 {DOCUMENT_TYPES.map((type) => {
                   const selected = type === documentType;
@@ -153,9 +153,9 @@ export default function ProfessionalVerificarIdentidade() {
                       accessibilityRole="button"
                       accessibilityState={{ selected }}
                       onPress={() => setValue("documentType", type as SubmitVerificationInput["documentType"])}
-                      className={`rounded-full px-4 py-2 ${selected ? "bg-primary" : "bg-soft"}`}
+                      className={`rounded-full px-4 py-2 ${selected ? "bg-primary" : "bg-tile"}`}
                     >
-                      <Text className={`text-[13px] font-medium ${selected ? "text-white" : "text-primary"}`}>
+                      <Text className={`text-[13px] font-body-medium ${selected ? "text-white" : "text-primary"}`}>
                         {documentTypeLabel(type)}
                       </Text>
                     </Pressable>
@@ -163,7 +163,7 @@ export default function ProfessionalVerificarIdentidade() {
                 })}
               </View>
               {errors.documentType?.message ? (
-                <Text className="mt-1 text-[12px] text-error">{errors.documentType.message}</Text>
+                <Text className="mt-1 text-[12px] text-error font-body">{errors.documentType.message}</Text>
               ) : null}
             </View>
 
@@ -171,10 +171,10 @@ export default function ProfessionalVerificarIdentidade() {
               accessibilityRole="button"
               onPress={pickDocument}
               disabled={uploading}
-              className="mt-5 rounded-[14px] border border-line bg-surface p-4 web:hover:border-primary"
+              className="mt-5 rounded-2xl border border-line bg-surface p-4 web:hover:border-primary"
             >
-              <Text className="text-[15px] font-semibold text-ink">Fotografia do documento</Text>
-              <Text className="mt-1 text-[13px] text-muted">
+              <Text className="text-[15px] font-body-semibold text-ink">Fotografia do documento</Text>
+              <Text className="mt-1 text-[13px] text-muted font-body">
                 {picked ? `${picked.name} · Pronto a enviar` : "Toca para escolher ou fotografar"}
               </Text>
             </Pressable>

@@ -21,7 +21,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   }, []);
 
   if (!isReady && !initializationFailed) {
-    return <View className="flex-1 items-center justify-center bg-canvas"><ActivityIndicator color={colors.primary} /></View>;
+    return <View className="flex-1 items-center justify-center bg-surface"><ActivityIndicator color={colors.primary} /></View>;
   }
   return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
 }

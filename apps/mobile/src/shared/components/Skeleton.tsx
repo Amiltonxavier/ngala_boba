@@ -1,3 +1,4 @@
+import { colors } from "../../theme/tokens";
 import { useEffect, useRef } from "react";
 import { Animated, View, type ViewStyle } from "react-native";
 
@@ -26,7 +27,7 @@ export function Skeleton({ width = "100%", height = 16, borderRadius = 8, style 
   return (
     <Animated.View
       style={[
-        { width: width as number, height, borderRadius, backgroundColor: "#ECE7DE", opacity },
+        { width: width as number, height, borderRadius, backgroundColor: colors.tileStrong, opacity },
         style,
       ]}
     />

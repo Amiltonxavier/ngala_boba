@@ -30,7 +30,7 @@ export function ImagePreview({
   const radius = rounded ? height / 2 : 12;
   return (
     <View
-      className="overflow-hidden border border-line bg-soft"
+      className="overflow-hidden border border-line bg-tile"
       style={{ borderRadius: radius }}
     >
       <Image
@@ -51,7 +51,7 @@ export function ImagePreview({
               onPress={onReplace}
               className="py-1 web:hover:opacity-80 active:opacity-70"
             >
-              <Text className="text-[12px] font-semibold text-primary">{replaceLabel}</Text>
+              <Text className="text-[12px] font-body-semibold text-primary">{replaceLabel}</Text>
             </Pressable>
           ) : null}
           {onRemove ? (
@@ -60,7 +60,7 @@ export function ImagePreview({
               onPress={onRemove}
               className="py-1 web:hover:opacity-80 active:opacity-70"
             >
-              <Text className="text-[12px] font-semibold text-error">{removeLabel}</Text>
+              <Text className="text-[12px] font-body-semibold text-error">{removeLabel}</Text>
             </Pressable>
           ) : null}
         </View>
