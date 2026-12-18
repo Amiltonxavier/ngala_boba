@@ -1,3 +1,4 @@
+import { colors } from "../../../theme/tokens";
 import { Pressable, Text, View } from "react-native";
 import { SkeletonList } from "../../../shared/components/Skeleton";
 import { router } from "expo-router";
@@ -5,7 +6,6 @@ import {
   Avatar,
   Banner,
   Caption,
-  CategoryCard,
   DesignScreen,
   Icon,
   Page,
@@ -17,7 +17,8 @@ import {
 import { ErrorMessage } from "../../../shared/ui";
 import { errorMessage } from "../../../shared/utils/errors";
 import { areaCoordinates, emptyDiscoveryFilters, sortProvidersByDistance } from "../../../shared/utils/discovery";
-import { categoryIconName, locationLabel, nearbyMeta } from "../../../shared/utils/home";
+import { CategoriesSection } from "../../../shared/utils/CategoriesSection";
+import { locationLabel, nearbyMeta } from "../../../shared/utils/home";
 import { firstName } from "../../../shared/utils/profile";
 import { profileLocationRoute, routeFor } from "../../../shared/constants/design/routes";
 import { catalogApi, geographyApi, notificationsApi, providersApi } from "../../../services";
@@ -101,12 +102,12 @@ export default function ClientNgalaBoba() {
           className="flex-1 pr-3"
         >
           <View className="flex-row items-center">
-            <Icon name="pin" size={16} tint="#255C4D" />
-            <Text className="ml-1 text-[11px] font-semibold uppercase tracking-[1.5px] text-primary">
+            <Icon name="pin" size={16} tint={colors.primary} />
+            <Text className="ml-1 text-[11px] font-body-semibold uppercase tracking-[1.5px] text-primary">
               A sua localização
             </Text>
           </View>
-          <Text className="mt-1 text-[17px] font-bold text-ink" numberOfLines={1}>
+          <Text className="mt-1 text-[16px] font-body-bold text-ink" numberOfLines={1}>
             {place || "Definir localização"}
           </Text>
         </Pressable>
@@ -116,10 +117,10 @@ export default function ClientNgalaBoba() {
           onPress={() => router.push(routeFor("C28"))}
           className="h-11 w-11 items-center justify-center"
         >
-          <Icon name="bell" tint="#255C4D" />
+          <Icon name="bell" tint={colors.primary} />
           {unreadCount > 0 ? (
             <View className="absolute right-0 top-1 h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1">
-              <Text className="text-[10px] font-bold text-surface">{unreadCount > 9 ? "9+" : unreadCount}</Text>
+              <Text className="text-[11px] font-body-bold text-surface">{unreadCount > 9 ? "9+" : unreadCount}</Text>
             </View>
           ) : null}
         </Pressable>
@@ -134,7 +135,7 @@ export default function ClientNgalaBoba() {
       </View>
       <Page>
         <Title className="mt-5">Um tempo para ti.</Title>
-        <Text className="mt-2 text-[15px] text-muted">Quem vai cuidar de ti hoje?</Text>
+        <Text className="mt-2 text-[15px] text-muted font-body">Quem vai cuidar de ti hoje?</Text>
 
         <LocationNotice
           status={automaticLocation.status}
@@ -146,36 +147,27 @@ export default function ClientNgalaBoba() {
         <Pressable
           accessibilityRole="button"
           onPress={() => router.push(routeFor("C08"))}
-          className="mt-5 flex-row items-center rounded-[14px] bg-surface p-4"
+          className="mt-5 flex-row items-center rounded-2xl bg-surface p-4"
         >
           <View className="flex-1">
-            <Text className="text-[16px] font-semibold text-ink">Pesquisar um serviço</Text>
-            <Text className="mt-1 text-[13px] text-muted">Tranças, unhas, maquilhagem…</Text>
+            <Text className="text-[16px] font-body-semibold text-ink">Pesquisar um serviço</Text>
+            <Text className="mt-1 text-[13px] text-muted font-body">Tranças, unhas, maquilhagem…</Text>
           </View>
-          <Icon name="search" size={20} tint="#63716C" />
+          <Icon name="search" size={20} tint={colors.muted} />
         </Pressable>
 
-        <View className="mt-6">
-          <SectionTitle>Categorias</SectionTitle>
-          <View className="mt-4 flex-row flex-wrap justify-between">
-            {categories.isLoading ? <View><SkeletonList rows={2} /></View> : null}
-            {categories.data?.map((category) => (
-              <CategoryCard
-                key={category.id}
-                label={category.name}
-                icon={categoryIconName(category.icon)}
-                onPress={() => openCategory(category.id)}
-              />
-            ))}
-          </View>
-          <ErrorMessage
-            message={categories.error ? errorMessage(categories.error, "Não foi possível carregar as categorias.") : null}
-            onRetry={() => void categories.refetch()}
-          />
-          {!categories.isLoading && !categories.error && categories.data?.length === 0 ? (
-            <Banner>Ainda não há categorias disponíveis.</Banner>
-          ) : null}
-        </View>
+        <CategoriesSection
+          categories={categories.data}
+          isLoading={categories.isLoading}
+          onOpen={openCategory}
+        />
+        <ErrorMessage
+          message={categories.error ? errorMessage(categories.error, "Não foi possível carregar as categorias.") : null}
+          onRetry={() => void categories.refetch()}
+        />
+        {!categories.isLoading && !categories.error && categories.data?.length === 0 ? (
+          <Banner>Ainda não há categorias disponíveis.</Banner>
+        ) : null}
 
         <SectionTitle className="mt-3">Próximo</SectionTitle>
         {hasLocation && coordinates === null && !geography.isLoading ? (
@@ -205,20 +197,20 @@ export default function ClientNgalaBoba() {
             if (modes.has("ESTABLISHMENT") || modes.has("BOTH")) badges.push("establishment");
             if (modes.has("DOMICILE") || modes.has("BOTH")) badges.push("domicile");
             return (
-            <PersonRow
-              key={provider.id}
-              name={provider.displayName}
-              meta={nearbyMeta(provider)}
-              badges={badges}
-              rating={
-                provider.rating === null
-                  ? "Ainda sem avaliações"
-                  : `${provider.rating.toLocaleString("pt-AO")} (${provider.reviewCount})${provider.isVerified ? " · Verificado" : ""}`
-              }
-              note={provider.minPriceKz !== null ? `Desde ${provider.minPriceKz.toLocaleString("pt-AO")} Kz` : undefined}
-              image={provider.photoUrl}
-              onPress={() => router.push({ pathname: String(routeFor("C11")), params: { providerId: provider.id } })}
-            />
+              <PersonRow
+                key={provider.id}
+                name={provider.displayName}
+                meta={nearbyMeta(provider)}
+                badges={badges}
+                rating={
+                  provider.rating === null
+                    ? "Ainda sem avaliações"
+                    : `${provider.rating.toLocaleString("pt-AO")} (${provider.reviewCount})${provider.isVerified ? " · Verificado" : ""}`
+                }
+                note={provider.minPriceKz !== null ? `Desde ${provider.minPriceKz.toLocaleString("pt-AO")} Kz` : undefined}
+                image={provider.photoUrl}
+                onPress={() => router.push({ pathname: String(routeFor("C11")), params: { providerId: provider.id } })}
+              />
             );
           })}
         </View>

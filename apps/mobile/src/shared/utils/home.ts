@@ -8,10 +8,10 @@ const CATEGORY_ICONS: Record<string, DesignIconName> = {
   barbearia: "scissors",
   hair: "scissors",
   cabelo: "scissors",
-  nail: "grid",
-  unhas: "grid",
-  sparkles: "star",
-  maquilhagem: "star",
+  nail: "hand",
+  unhas: "hand",
+  sparkles: "sparkles",
+  maquilhagem: "sparkles",
   wig: "user",
   perucas: "user",
 };
@@ -34,7 +34,9 @@ export function locationLabel(
 }
 
 /** Distance is shown only when the API computed it from a known area. */
-export function providerDistanceKm(provider: { distanceFromUserKm?: number | null }): number | null {
+export function providerDistanceKm(provider: {
+  distanceFromUserKm?: number | null;
+}): number | null {
   const distance = provider.distanceFromUserKm;
   return typeof distance === "number" && Number.isFinite(distance) ? distance : null;
 }
@@ -43,7 +45,10 @@ export function providerDistanceKm(provider: { distanceFromUserKm?: number | nul
 export function nearbyMeta(provider: ProviderSummary): string {
   const categories = provider.categories.map((entry) => entry.category.name).join(" · ");
   const distance = providerDistanceKm(provider);
-  const where = [provider.neighborhood, provider.city].map((part) => part.trim()).filter(Boolean).join(", ");
+  const where = [provider.neighborhood, provider.city]
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .join(", ");
   const place = distance === null ? where : formatDistanceKm(distance);
   return [categories, place].filter(Boolean).join(" · ");
 }
