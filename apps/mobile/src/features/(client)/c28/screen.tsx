@@ -1,3 +1,4 @@
+import { colors } from "../../../theme/tokens";
 import { Text, View } from "react-native";
 import { SkeletonList } from "../../../shared/components/Skeleton";
 import { router } from "expo-router";
@@ -27,7 +28,7 @@ function NotificationRow({ item, onOpen }: { item: NotificationItem; onOpen: (it
       right={
         <View className="flex-row items-center gap-2">
           {!item.isRead ? <View className="h-2.5 w-2.5 rounded-full bg-primary" /> : null}
-          <Icon name="back" size={20} tint="#63716C" style={{ transform: [{ rotate: "180deg" }] }} />
+          <Icon name="chevronRight" size={20} tint={colors.muted} />
         </View>
       }
     />
@@ -66,7 +67,7 @@ export default function ClientNotificacoes() {
       <Page>
         <Title>Fica a par.</Title>
         {unread.data !== undefined ? (
-          <Text className="mt-2 text-[14px] font-medium text-primary">{unreadCountLabel(unread.data)}</Text>
+          <Text className="mt-2 text-[13px] font-body-medium text-primary">{unreadCountLabel(unread.data)}</Text>
         ) : null}
 
         {!token ? <Banner className="mt-4">Inicia sessão para consultar as tuas notificações.</Banner> : null}

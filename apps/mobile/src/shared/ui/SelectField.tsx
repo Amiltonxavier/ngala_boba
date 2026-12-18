@@ -48,23 +48,23 @@ export function SelectField({
 
   return (
     <View className={`gap-2 ${className}`}>
-      <Text className="text-[13px] font-medium text-ink">{label}</Text>
+      <Text className="text-[13px] font-body-medium text-ink">{label}</Text>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${label}: ${selected?.label ?? placeholder}`}
         accessibilityState={{ expanded: open }}
         onPress={() => setOpen(true)}
-        className={`h-[55px] flex-row items-center justify-between rounded-[12px] border bg-surface px-4 ${
-          error ? "border-2 border-error" : "border-line web:hover:border-primary"
+        className={`h-[52px] flex-row items-center justify-between rounded-2xl bg-tile px-4 ${
+          error ? "border-[1.5px] border-error" : ""
         }`}
       >
-        <Text className={`text-[15px] ${selected ? "text-ink" : "text-muted"}`} numberOfLines={1}>
+        <Text className={`text-[15px] ${selected ? "text-ink" : "text-muted"} font-body`} numberOfLines={1}>
           {selected?.label ?? placeholder}
         </Text>
-        <Text className="ml-2 text-[12px] text-muted">▾</Text>
+        <Icon name="chevronDown" size={12} tint={colors.muted} />
       </Pressable>
       {error ? (
-        <Text accessibilityRole="alert" className="text-[12px] leading-[16px] text-error">
+        <Text accessibilityRole="alert" className="text-[12px] leading-[16px] text-error font-body">
           {error}
         </Text>
       ) : null}
@@ -72,18 +72,18 @@ export function SelectField({
       <Modal visible={open} transparent animationType="slide" onRequestClose={close}>
         <View className="flex-1 justify-end bg-black/30">
           <View
-            className="max-h-[80%] rounded-t-[22px] bg-surface px-4 pt-3"
+            className="max-h-[80%] rounded-sheet bg-surface px-4 pt-3"
             style={{ paddingBottom: 16 + insets.bottom }}
           >
             <View className="mb-2 flex-row items-center justify-between">
-              <Text className="text-[16px] font-bold text-ink">{label}</Text>
+              <Text className="text-[16px] font-body-bold text-ink">{label}</Text>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Fechar"
                 onPress={close}
-                className="h-11 w-11 items-center justify-center rounded-full active:bg-soft"
+                className="h-11 w-11 items-center justify-center rounded-full active:bg-tile-strong"
               >
-                <Text className="text-[15px] font-semibold text-primary">Fechar</Text>
+                <Text className="text-[15px] font-body-semibold text-primary">Fechar</Text>
               </Pressable>
             </View>
 
@@ -94,7 +94,7 @@ export function SelectField({
                 placeholder="Pesquisar"
                 placeholderTextColor={colors.muted}
                 accessibilityLabel={`Pesquisar ${label.toLowerCase()}`}
-                className="mb-2 h-[48px] rounded-[12px] border border-line bg-canvas px-4 text-[15px] text-ink"
+                className="mb-2 h-[48px] rounded-2xl bg-tile px-4 text-[15px] text-ink font-body"
               />
             ) : null}
 
@@ -105,7 +105,7 @@ export function SelectField({
                 return (
                   <View key={option.value}>
                     {showGroup ? (
-                      <Text className="mb-1 mt-3 text-[11px] font-semibold uppercase text-muted">
+                      <Text className="mb-1 mt-3 text-[11px] font-body-semibold uppercase text-muted">
                         {option.group}
                       </Text>
                     ) : null}
@@ -117,25 +117,25 @@ export function SelectField({
                         onSelect(option.value);
                         close();
                       }}
-                      className={`h-[50px] flex-row items-center justify-between rounded-[12px] px-4 ${
-                        isSelected ? "bg-soft" : "active:bg-soft"
+                      className={`h-[50px] flex-row items-center justify-between rounded-2xl px-4 ${
+                        isSelected ? "bg-primary-soft" : "active:bg-tile"
                       }`}
                     >
                       <Text
                         className={`flex-1 text-[15px] ${
-                          isSelected ? "font-semibold text-primary" : "text-ink"
+                          isSelected ? "font-body-semibold text-primary" : "text-ink"
                         }`}
                         numberOfLines={2}
                       >
                         {option.label}
                       </Text>
-                      {isSelected ? <Icon name="check" size={16} tint="#255C4D" /> : null}
+                      {isSelected ? <Icon name="check" size={16} tint={colors.primary} /> : null}
                     </Pressable>
                   </View>
                 );
               })}
               {visible.length === 0 ? (
-                <Text className="py-6 text-center text-[14px] text-muted">Sem resultados.</Text>
+                <Text className="py-6 text-center text-[13px] text-muted font-body">Sem resultados.</Text>
               ) : null}
             </ScrollView>
           </View>

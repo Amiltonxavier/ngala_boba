@@ -1,3 +1,4 @@
+import { colors } from "../../../theme/tokens";
 import { useState } from "react";
 import { router } from "expo-router";
 import { Text, View } from "react-native";
@@ -73,16 +74,16 @@ export default function AdminReservasDaPlataforma() {
                   onPress={() => router.push({ pathname: "/admin/booking" as string, params: { id: booking.id } })}
                 >
                   <View className="flex-row items-start justify-between">
-                    <Text className="flex-1 pr-3 text-[13px] font-semibold text-primary">
+                    <Text className="flex-1 pr-3 text-[13px] font-body-semibold text-primary">
                       {booking.reference} · {bookingStatusLabel(booking.status)}
                     </Text>
-                    <Icon name="back" size={20} tint="#63716C" style={{ transform: [{ rotate: "180deg" }] }} />
+                    <Icon name="chevronRight" size={20} tint={colors.muted} />
                   </View>
-                  <Text className="mt-2 text-[15px] text-ink">
+                  <Text className="mt-2 text-[15px] text-ink font-body">
                     {booking.customer?.fullName ?? "Cliente"} → {booking.provider?.displayName ?? "Profissional"}
                   </Text>
-                  <Text className="mt-1 text-[13px] text-muted">{dateLabel(booking.startsAt)}</Text>
-                  <Text className="mt-2 text-[15px] font-bold text-primary">{formatKz(Number(booking.totalKz))}</Text>
+                  <Text className="mt-1 text-[13px] text-muted font-body">{dateLabel(booking.startsAt)}</Text>
+                  <Text className="mt-2 text-[15px] font-body-bold text-primary">{formatKz(Number(booking.totalKz))}</Text>
                 </Card>
               ))}
             </View>
@@ -122,7 +123,7 @@ export default function AdminReservasDaPlataforma() {
                   title={request.title}
                   subtitle={`${request.customer.fullName} · ${request.category.name} · ${request.city}, ${request.neighborhood} · ${request.desiredDate}`}
                   right={
-                    <Text className="text-[12px] font-semibold text-primary">
+                    <Text className="text-[12px] font-body-semibold text-primary">
                       {request.proposalCount} propostas · {request.status === "open" ? "Em aberto" : "Concluído"}
                     </Text>
                   }

@@ -1,3 +1,4 @@
+import { colors } from "../../theme/tokens";
 import React from "react";
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
@@ -25,7 +26,7 @@ export function Drawer({
       onRequestClose={onClose}
       statusBarTranslucent
     >
-      <View style={{ flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.45)" }}>
+      <View style={{ flex: 1, justifyContent: "flex-end", backgroundColor: colors.overlay }}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Fechar"
@@ -37,9 +38,9 @@ export function Drawer({
           style={{
             maxHeight: "92%",
             width: "100%",
-            borderTopLeftRadius: 24,
-            borderTopRightRadius: 24,
-            backgroundColor: "#FAF8F4",
+            borderTopLeftRadius: 28,
+            borderTopRightRadius: 28,
+            backgroundColor: colors.surface,
           }}
         >
           <KeyboardAvoidingView
@@ -57,7 +58,7 @@ export function Drawer({
                 paddingBottom: 8,
               }}
             >
-              {title ? <Text style={{ fontSize: 17, fontWeight: "700", color: "#1B2B24" }}>{title}</Text> : <View />}
+              {title ? <Text style={{ fontSize: 17, color: colors.ink }}>{title}</Text> : <View />}
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Fechar"
@@ -68,10 +69,10 @@ export function Drawer({
                   alignItems: "center",
                   justifyContent: "center",
                   borderRadius: 20,
-                  backgroundColor: "#E6EFE9",
+                  backgroundColor: colors.tile,
                 }}
               >
-                <Text style={{ fontSize: 18, fontWeight: "700", color: "#24503F" }}>×</Text>
+                <Icon name="close" size={18} tint={colors.primaryDark} />
               </Pressable>
             </View>
             <ScrollView

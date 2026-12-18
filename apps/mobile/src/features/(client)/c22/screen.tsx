@@ -1,3 +1,4 @@
+import { colors } from "../../../theme/tokens";
 import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SkeletonList } from "../../../shared/components/Skeleton";
@@ -48,7 +49,7 @@ export default function ClientOsMeusPedidos() {
   const openLabel = openRequests.isLoading ? "Em aberto" : `Em aberto · ${openRequests.total}`;
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#FAF8F4" }} edges={["top"]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.surface }} edges={["top"]}>
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={{ paddingBottom: 100, alignItems: "center" }}
@@ -57,14 +58,14 @@ export default function ClientOsMeusPedidos() {
         <View style={{ width: "100%", maxWidth: 480, paddingHorizontal: 20 }}>
           {/* Header */}
           <View style={{ height: 56, flexDirection: "row", alignItems: "center" }}>
-            <Text style={{ fontSize: 16, fontWeight: "700", color: "#1B2B24" }}>Os meus pedidos</Text>
+            <Text style={{ fontSize: 16, color: colors.ink }}>Os meus pedidos</Text>
           </View>
 
           {/* Segmented control */}
           <View
             style={{
               flexDirection: "row",
-              backgroundColor: "#E6EFE9",
+              backgroundColor: colors.tile,
               borderRadius: 14,
               padding: 4,
               gap: 4,
@@ -84,14 +85,13 @@ export default function ClientOsMeusPedidos() {
                     borderRadius: 11,
                     alignItems: "center",
                     justifyContent: "center",
-                    backgroundColor: selected ? "#FFFFFF" : "transparent",
+                    backgroundColor: selected ? colors.surface : "transparent",
                   }}
                 >
                   <Text
                     style={{
                       fontSize: 13,
-                      fontWeight: "700",
-                      color: selected ? "#24503F" : "#4F5B54",
+                      color: selected ? colors.primaryDark : colors.muted,
                     }}
                   >
                     {label}
@@ -109,14 +109,14 @@ export default function ClientOsMeusPedidos() {
           />
 
           {!token ? (
-            <View style={{ marginTop: 16, backgroundColor: "#E6EFE9", borderRadius: 12, padding: 16 }}>
-              <Text style={{ fontSize: 14, fontWeight: "600", color: "#24503F" }}>Inicia sessão para consultar os teus pedidos.</Text>
+            <View style={{ marginTop: 16, backgroundColor: colors.tile, borderRadius: 12, padding: 16 }}>
+              <Text style={{ fontSize: 14, color: colors.primaryDark }}>Inicia sessão para consultar os teus pedidos.</Text>
             </View>
           ) : null}
 
           {token && !activeRequests.isLoading && !activeRequests.error && items.length === 0 ? (
             <View style={{ marginTop: 24, alignItems: "center", paddingHorizontal: 8 }}>
-              <Text style={{ fontSize: 15, fontWeight: "600", color: "#4F5B54", textAlign: "center" }}>
+              <Text style={{ fontSize: 15, color: colors.muted, textAlign: "center" }}>
                 {status === "open" ? "Ainda não tens pedidos em aberto" : "Ainda não tens pedidos concluídos"}
               </Text>
             </View>
@@ -132,37 +132,37 @@ export default function ClientOsMeusPedidos() {
                   accessibilityRole="button"
                   onPress={() => router.push({ pathname: String(routeFor("C23")), params: { requestId: request.id } })}
                   style={{
-                    backgroundColor: "#FFFFFF",
+                    backgroundColor: colors.surface,
                     borderRadius: 16,
                     padding: 16,
                   }}
                 >
                   {/* Line 1 */}
                   <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-                    <Text numberOfLines={2} style={{ flex: 1, fontSize: 17, fontWeight: "700", color: "#1B2B24" }}>
+                    <Text numberOfLines={2} style={{ flex: 1, fontSize: 17, color: colors.ink }}>
                       {request.title}
                     </Text>
-                    <Icon name="back" size={20} tint="#4F5B54" style={{ transform: [{ rotate: "180deg" }] }} />
+                    <Icon name="chevronRight" size={20} tint={colors.muted} />
                   </View>
 
                   {/* Line 2 chip */}
                   <View style={{ marginTop: 8, alignSelf: "flex-start" }}>
-                    <View style={{ backgroundColor: "#E6EFE9", borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4 }}>
-                      <Text style={{ fontSize: 13, color: "#24503F", fontWeight: "600" }}>{request.category.name}</Text>
+                    <View style={{ backgroundColor: colors.tile, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4 }}>
+                      <Text style={{ fontSize: 13, color: colors.primaryDark,}}>{request.category.name}</Text>
                     </View>
                   </View>
 
                   {/* Line 3 */}
                   <View style={{ marginTop: 12, flexDirection: "row", alignItems: "center", gap: 16 }}>
                     <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-                      <Icon name="pin" size={14} tint="#4F5B54" />
-                      <Text style={{ fontSize: 14, color: "#4F5B54" }}>
+                      <Icon name="pin" size={14} tint={colors.muted} />
+                      <Text style={{ fontSize: 14, color: colors.muted }}>
                         {request.neighborhood || request.city}
                       </Text>
                     </View>
                     <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-                      <Icon name="calendar" size={14} tint="#4F5B54" />
-                      <Text style={{ fontSize: 14, color: "#4F5B54" }}>{formatRequestDate(request.desiredDate)}</Text>
+                      <Icon name="calendar" size={14} tint={colors.muted} />
+                      <Text style={{ fontSize: 14, color: colors.muted }}>{formatRequestDate(request.desiredDate)}</Text>
                     </View>
                   </View>
 
@@ -178,22 +178,22 @@ export default function ClientOsMeusPedidos() {
                   >
                     {status === "open" ? (
                       proposalCount === 0 ? (
-                        <View style={{ backgroundColor: "#F0ECE4", borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 }}>
-                          <Text style={{ fontSize: 13, fontWeight: "700", color: "#4F5B54" }}>Sem propostas ainda</Text>
+                        <View style={{ backgroundColor: colors.tileStrong, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 }}>
+                          <Text style={{ fontSize: 13, color: colors.muted }}>Sem propostas ainda</Text>
                         </View>
                       ) : (
                         <>
-                          <View style={{ backgroundColor: "#24503F", borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 }}>
-                            <Text style={{ fontSize: 13, fontWeight: "700", color: "#FFFFFF" }}>
+                          <View style={{ backgroundColor: colors.primaryDark, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 }}>
+                            <Text style={{ fontSize: 13, color: colors.surface }}>
                               {proposalCount === 1 ? "1 proposta" : `${proposalCount} propostas`}
                             </Text>
                           </View>
-                          <Text style={{ fontSize: 14, fontWeight: "700", color: "#24503F" }}>Ver propostas</Text>
+                          <Text style={{ fontSize: 14, color: colors.primaryDark }}>Ver propostas</Text>
                         </>
                       )
                     ) : (
-                      <View style={{ backgroundColor: "#E6EFE9", borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 }}>
-                        <Text style={{ fontSize: 13, fontWeight: "700", color: "#24503F" }}>Concluído</Text>
+                      <View style={{ backgroundColor: colors.tile, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 }}>
+                        <Text style={{ fontSize: 13, color: colors.primaryDark }}>Concluído</Text>
                       </View>
                     )}
                   </View>
@@ -211,13 +211,13 @@ export default function ClientOsMeusPedidos() {
                 marginTop: 12,
                 height: 48,
                 borderRadius: 12,
-                backgroundColor: "#E6EFE9",
+                backgroundColor: colors.tile,
                 alignItems: "center",
                 justifyContent: "center",
                 opacity: activeRequests.isFetchingNextPage ? 0.6 : 1,
               }}
             >
-              <Text style={{ fontSize: 14, fontWeight: "600", color: "#24503F" }}>
+              <Text style={{ fontSize: 14, color: colors.primaryDark }}>
                 {activeRequests.isFetchingNextPage ? "A carregar…" : "Carregar mais"}
               </Text>
             </Pressable>
